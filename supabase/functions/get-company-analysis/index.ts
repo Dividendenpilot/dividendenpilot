@@ -20,6 +20,22 @@ function response(data: unknown, status = 200) {
   });
 }
 
+function normalizeExchange(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const normalized = value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const aliases: Record<string, string> = {
+    NASDAQ: "NASDAQ",
+    NASDAQGS: "NASDAQ",
+    NASDAQGM: "NASDAQ",
+    NASDAQCM: "NASDAQ",
+    NYSE: "NYSE",
+    NEWYORKSTOCKEXCHANGE: "NYSE",
+    NYSEAMERICAN: "NYSEAMERICAN",
+    AMEX: "NYSEAMERICAN",
+  };
+  return aliases[normalized] || normalized;
+}
+
 function getCurrencyFromUnit(value: unknown): string | null {
   if (typeof value !== "string" || !value.trim()) return null;
   const code = value.trim().split("/")[0].toUpperCase();
@@ -399,8 +415,16 @@ Deno.serve(async (req) => {
           const price = Number(profile?.price);
           const quoteCurrency = String(profile?.currency || security.currency || "").toUpperCase();
           const validCurrency = /^[A-Z]{3}$/.test(quoteCurrency);
+          const expectedExchange = normalizeExchange(security.exchange);
+          const returnedExchange = normalizeExchange(profile?.exchange);
+          const exchangeMustMatch = expectedExchange && expectedExchange !== "UNKNOWN";
+          const exchangeMatches = !exchangeMustMatch || returnedExchange === expectedExchange;
 
-          if (profile && Number.isFinite(price) && price > 0 && validCurrency) {
+          if (profile && !exchangeMatches) {
+            marketDataStatus = "symbol_exchange_mismatch";
+            marketDataMessage = "Der Anbieter hat einen anderen Börsenplatz für dieses Kürzel zurückgegeben. Der Kurs wurde deshalb nicht übernommen.";
+            marketQuote = cachedMarketQuote ?? null;
+          } else if (profile && Number.isFinite(price) && price > 0 && validCurrency) {
             const rangeMatch = typeof profile.range === "string"
               ? profile.range.match(/^\s*([0-9]+(?:\.[0-9]+)?)\s*-\s*([0-9]+(?:\.[0-9]+)?)\s*$/)
               : null;

@@ -392,18 +392,50 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   // Diese Prüfungen erkennen Auffälligkeiten, ersetzen aber keinen manuellen Abgleich der FFO-Überleitung im Original-Supplement.
   // Expliziter Abgleich mit bekannten Originalberichten. Unbekannte Unternehmen
   // oder Perioden werden niemals automatisch als "bestätigt" gekennzeichnet.
-  const officialReportProfiles = [{
-    name: "VICI Q3 2026 Financial Supplement",
-    sourceUrlPart: "8c323d8b-8cba-49bc-bc9b-680632632829",
-    reportUrl: "https://investors.viciproperties.com/static-files/8c323d8b-8cba-49bc-bc9b-680632632829",
-    periods: {
-      "2026-09-30": { FFO: 342534000, FFO_PER_SHARE: 0.31, AFFO: 685205000, AFFO_PER_SHARE: 0.62 },
-      "2026-06-30": { FFO: 526521000, FFO_PER_SHARE: 0.48, AFFO: 679636000, AFFO_PER_SHARE: 0.62 },
-      "2026-03-31": { FFO: 872390000, FFO_PER_SHARE: 0.82, AFFO: 650907000, AFFO_PER_SHARE: 0.61 },
-      "2025-12-31": { FFO: 604767000, FFO_PER_SHARE: 0.57, AFFO: 642527000, AFFO_PER_SHARE: 0.60 },
-      "2025-09-30": { FFO: 762040000, FFO_PER_SHARE: 0.71, AFFO: 637569000, AFFO_PER_SHARE: 0.60 }
+  const officialReportProfiles = [
+    {
+      name: "VICI Q3 2026 Financial Supplement",
+      sourceUrlPart: "8c323d8b-8cba-49bc-bc9b-680632632829",
+      reportUrl: "https://investors.viciproperties.com/static-files/8c323d8b-8cba-49bc-bc9b-680632632829",
+      periods: {
+        "2026-09-30": { FFO: 342534000, FFO_PER_SHARE: 0.31, AFFO: 685205000, AFFO_PER_SHARE: 0.62 },
+        "2026-06-30": { FFO: 526521000, FFO_PER_SHARE: 0.48, AFFO: 679636000, AFFO_PER_SHARE: 0.62 },
+        "2026-03-31": { FFO: 872390000, FFO_PER_SHARE: 0.82, AFFO: 650907000, AFFO_PER_SHARE: 0.61 },
+        "2025-12-31": { FFO: 604767000, FFO_PER_SHARE: 0.57, AFFO: 642527000, AFFO_PER_SHARE: 0.60 },
+        "2025-09-30": { FFO: 762040000, FFO_PER_SHARE: 0.71, AFFO: 637569000, AFFO_PER_SHARE: 0.60 }
+      }
+    },
+    {
+      name: "Realty Income Q3 2026 Supplement sowie Quartalsberichte Q2/Q1 2026 und Q4 2025",
+      sourceUrlPart: "realtyincomeq32026supple.htm",
+      reportUrl: "https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf",
+      reportLinks: [
+        {
+          label: "Q3 2026 – Finanz-Supplement",
+          url: "https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf"
+        },
+        {
+          label: "Q2 2026 – Quartalsbericht",
+          url: "https://www.realtyincome.com/sites/realty-income/files/realty-income/press-releases/08%2005%2026%20Realty%20Income%20Announces%20Operating%20Results%20for%20the%20Three%20and%20Six%20Months%20Ended%20June%2030,%202026.pdf"
+        },
+        {
+          label: "Q1 2026 – Quartalsbericht",
+          url: "https://www.realtyincome.com/sites/realty-income/files/2026-05/05-06-26-realty-income-announces-operating-results-for-the-three-months-ended-march-31-2026.pdf"
+        },
+        {
+          label: "Q4 2025 – Quartalsbericht",
+          url: "https://www.realtyincome.com/sites/realty-income/files/2026-02/02-24-26-realty-income-announces-operating-results-for-the-three-months-and-year-ended-december-31-2025.pdf"
+        }
+      ],
+      periods: {
+        "2026-09-30": { FFO: 1041026000, FFO_PER_SHARE: 1.10, AFFO: 1061097000, AFFO_PER_SHARE: 1.12 },
+        "2026-06-30": { FFO: 996600000, FFO_PER_SHARE: 1.07, AFFO: 1022120000, AFFO_PER_SHARE: 1.09 },
+        "2026-03-31": { FFO: 993601000, FFO_PER_SHARE: 1.06, AFFO: 1057553000, AFFO_PER_SHARE: 1.13 },
+        "2025-12-31": { FFO: 985870000, FFO_PER_SHARE: 1.07, AFFO: 996703000, AFFO_PER_SHARE: 1.08 },
+        "2025-09-30": { FFO: 981050000, FFO_PER_SHARE: 1.07, AFFO: 991988000, AFFO_PER_SHARE: 1.08 }
+      }
     }
-  }];
+  ];
   const matchedOfficialProfile = officialReportProfiles.find(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))
   );
@@ -455,7 +487,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     officialCheckTitle.textContent = confirmedSourcePeriods.size === totalPeriods
       ? "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " Quartale bestätigt"
       : "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " von " + totalPeriods + " Quartalen bestätigt";
-    officialCheckDescription.textContent = "FFO, FFO je Aktie, AFFO und AFFO je Aktie wurden für die hinterlegten Quartale mit dem offiziellen " + matchedOfficialProfile.name + " verglichen. Als bestätigt gelten nur vollständige Wertepaare innerhalb der dokumentierten Rundungstoleranz.";
+    officialCheckDescription.textContent = "FFO, FFO je Aktie, AFFO und AFFO je Aktie wurden für die hinterlegten Quartale mit den hinterlegten offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur vollständige Wertepaare innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die konkret aufgeführten Perioden.";
     if (officialVerificationIssues.length) {
       const issueList = document.createElement("ul");
       officialVerificationIssues.forEach(note => {
@@ -465,13 +497,19 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       });
       officialCheckBox.appendChild(issueList);
     }
-    const reportLink = document.createElement("a");
-    reportLink.href = matchedOfficialProfile.reportUrl;
-    reportLink.target = "_blank";
-    reportLink.rel = "noopener noreferrer";
-    reportLink.textContent = "Originalbericht öffnen";
-    reportLink.className = "analysis-note";
-    officialCheckBox.appendChild(reportLink);
+    const reportLinks = Array.isArray(matchedOfficialProfile.reportLinks) && matchedOfficialProfile.reportLinks.length
+      ? matchedOfficialProfile.reportLinks
+      : [{ label: "Originalbericht öffnen", url: matchedOfficialProfile.reportUrl }];
+    reportLinks.forEach(report => {
+      const reportLink = document.createElement("a");
+      reportLink.href = report.url;
+      reportLink.target = "_blank";
+      reportLink.rel = "noopener noreferrer";
+      reportLink.textContent = report.label;
+      reportLink.className = "analysis-note";
+      reportLink.style.display = "block";
+      officialCheckBox.appendChild(reportLink);
+    });
   } else {
     officialCheckTitle.textContent = "Originalbericht-Abgleich: Noch nicht hinterlegt";
     officialCheckDescription.textContent = "Für diese Datenquelle ist noch kein automatischer Soll-Ist-Abgleich mit einem Original-Unternehmensbericht hinterlegt. Die Datenprüfung bestätigt deshalb hier nur technische und rechnerische Plausibilität – nicht die Richtigkeit im Geschäftsbericht.";

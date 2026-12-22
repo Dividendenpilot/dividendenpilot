@@ -42,21 +42,31 @@
 
 ## SEC-Datenabdeckung
 
-Letzter Datenbankcheck am 22.12.2026:
-- Fundamentaldaten: 195 von 200 Unternehmen mit Status `current`, 5 mit `partial`.
-- Dividenden: 188 von 200 Unternehmen mit Status `current`, 12 mit `partial`.
-- Bei 10 der 12 partiellen Dividendenfälle wurde im offiziellen SEC-XBRL-Taxonomie-Probe ein per-share-Tag `CommonStockDividendsPerShareCashPaid` gefunden. Der Importer berücksichtigt bisher nur `CommonStockDividendsPerShareDeclared`; eine sichere Fallback-Erweiterung ist noch offen.
-- Bei DHR und IR wurde im Probe kein passender Dividenden-pro-Aktie-Tag gefunden. Gesamtzahlungen werden nicht ohne belastbare Aktienzahl in eine Dividende je Aktie umgerechnet.
-- Bei SJM und VLO wurden alternative Umsatz-Tags gefunden, die in der aktuellen Import-Allowlist noch fehlen. Bei FITB, GS und RF ist kein direkt vergleichbarer Umsatz-Standardtag vorhanden; die Finanzdaten sind importiert, der Status bleibt daher `partial`.
-- Die allgemeine SEC-Datenbank enthält weitere Wertpapiere. Die SEC-Enqueue- und Worker-Jobs sind jetzt jedoch auf die 200 verifizierten `sparcero_iex`-MVP-Zuordnungen begrenzt. Bereits vorhandene Aufträge außerhalb des MVP bleiben für eine spätere Erweiterung erhalten, werden aktuell aber nicht verarbeitet.
+Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
+- SEC-Neuimport für das komplette MVP: 200 von 200 Unternehmen verarbeitet; 400 Aufträge erfolgreich, keine offenen oder fehlgeschlagenen MVP-Aufträge.
+- Fundamentaldaten: 195 von 200 Unternehmen mit Status `current`, 5 mit `partial`; 484.142 SEC-Fakten für alle 200 Unternehmen gespeichert.
+- Dividenden: 198 von 200 Unternehmen mit Status `current`, 2 mit `partial`.
+- Die teilweise fehlenden Dividenden-pro-Aktie-Angaben betreffen DHR und IR. In den geprüften SEC CompanyFacts sind keine geeigneten standardisierten Werte je Aktie vorhanden. Gesamtzahlungen werden nicht ohne belastbare Aktienzahl in eine Dividende je Aktie umgerechnet.
+- Die partiellen Fundamentaldaten betreffen FITB, GS, RF, SJM und VLO. Bei Banken und Finanzinstituten (FITB, GS, RF) wird kein gewöhnlicher Umsatz-Standardtag erzwungen. Bei SJM und VLO sind Umsatz-/Net-Sales-Werte in den Berichten sichtbar, aber ein passender, sicher zuordenbarer CompanyFacts-Standardtag ist noch nicht in der Import-Allowlist enthalten. Die Analyse kennzeichnet diese Fälle daher weiter als teilweise unvollständig, statt Umsätze zu schätzen.
+- Die SEC-Dividendenansichten priorisieren deklarierte per-share-Werte und nutzen Cash-paid-Fallbacks nur für exakt passende, ansonsten fehlende Berichtszeiträume. Damit werden deklarierte und gezahlte Werte nicht für denselben Zeitraum doppelt gezählt.
+- Die Dividendendeklarationen decken im aktuellen Import 98 Unternehmen mit deklarierten per-share-Daten und 54 Unternehmen mit ergänzenden paid-fallback-Daten ab. Diese Gruppen überschneiden sich; sie addieren sich nicht zu einer Unternehmensabdeckung.
+- Die SEC-Enqueue- und Worker-Jobs sind auf die 200 verifizierten `sparcero_iex`-MVP-Zuordnungen begrenzt. Bereits vorhandene Aufträge außerhalb des MVP bleiben für eine spätere Erweiterung erhalten, werden aktuell aber nicht verarbeitet.
+
+## Dividendenhistorie und angekündigte Zahlungen
+
+- Tatsächlich gezahlte Monatsdividenden und aktuell angekündigte Ausschüttungen werden getrennt gespeichert. TTM basiert auf tatsächlich gezahlten bzw. berichteten Ausschüttungen; die annualisierte laufende Rate kann eine neuere Unternehmensankündigung berücksichtigen.
+- Neue backendgeschützte Tabelle `company_dividend_announcements` speichert Veröffentlichungsdatum, Record Date, Zahlungstag, Betrag je Aktie, Währung, Häufigkeit und Quellenbeleg. RLS ist aktiviert; anonyme und angemeldete Nutzer erhalten keinen direkten Tabellenzugriff.
+- Für Realty Income (O) wurde die Unternehmensmitteilung vom 08.12.2026 erfasst: 0,2745 USD je Aktie monatlich, Record Date 31.12.2026, Zahlung am 15.01.2027. Die daraus annualisierte laufende Dividende beträgt 3,294 USD je Aktie.
+- Die tatsächlichen Zahlungen von Januar bis Dezember 2026 ergeben für O eine TTM-Summe von 3,2515 USD je Aktie. Diese wird nicht durch die für Januar 2027 angekündigte, aber noch nicht gezahlte Dividende erhöht.
+- Die Analysefunktion v18 berücksichtigt die neueste gültige wiederkehrende Unternehmensankündigung für die annualisierte Rate und gibt die nächste angekündigte Zahlung separat zurück. Sonderdividenden werden nicht als laufende Jahresrate annualisiert.
 
 ## Noch offen
 
-1. SEC-Importer um den geprüften Cash-paid-per-share-Fallback ergänzen und Dividendenauswertung so erweitern, dass deklarierte Werte Vorrang haben und keine Doppelzählung entsteht.
+1. Umsatz-Tags für SJM und VLO gezielt ergänzen, sobald die konkreten CompanyFacts-Tags und Einheiten belastbar verifiziert sind; Bank- und Versicherungswerte getrennt behandeln.
 2. Alternative, belastbare Dividenden-pro-Aktie-Quellen für DHR und IR prüfen.
-3. Umsatz-Tags für SJM und VLO gezielt ergänzen; Bank-/Versicherungswerte separat behandeln statt nicht vergleichbare Umsatzgrößen als Standardumsatz auszugeben.
-4. Vollständigen Browser-End-to-End-Test der Vorschau durchführen.
-5. Europäische Wertpapiere separat über den MiFID-II-Feed mit ISIN + Operating MIC ergänzen.
-6. Historie bei Bedarf schrittweise weiter zurückfüllen, ohne Tageslimits zu überschreiten; IEX-Splits-/Dividendenanpassung vor Renditeberechnungen ergänzen.
+3. Vollständigen Browser-End-to-End-Test der Vorschau durchführen. Die Vorschau wurde statisch geprüft und erfolgreich deployed; ein echter Klick-/Suchtest im Browser ist noch nicht abgeschlossen.
+4. Europäische Wertpapiere separat über den MiFID-II-Feed mit ISIN + Operating MIC ergänzen.
+5. Historie bei Bedarf schrittweise weiter zurückfüllen, ohne Tageslimits zu überschreiten; IEX-Splits-/Dividendenanpassung vor Renditeberechnungen ergänzen.
+
 
 **Lizenzrahmen:** Die Nutzung erfolgt über Sparcero Free Personal Plan. Die veröffentlichte Definition erlaubt kleine Projekte, die von einer einzelnen Person und nicht von einer Firma betrieben werden und unter 500 USD monatlichen Einnahmen bleiben. Vor Gründung/Übertragung an eine Gesellschaft oder beim Erreichen der Umsatzgrenze muss auf einen passenden Business-Tarif gewechselt werden. Der API-Schlüssel liegt serverseitig als Supabase Secret `SPARCERO_API_KEY`; er wird nicht im Frontend offengelegt.

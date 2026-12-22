@@ -141,7 +141,7 @@ function calculateTtmFromAnnualAndYtdDeclarations(
 ): { amount: number; currency: string; source: string; period: string } | null {
   const valid = declarations.filter(row =>
     row &&
-    row.declaration_type === "declared" &&
+    (row.declaration_type === "declared" || row.declaration_type === "paid") &&
     row.taxonomy &&
     row.fact_tag &&
     Number.isFinite(Number(row.dividend_per_share)) &&

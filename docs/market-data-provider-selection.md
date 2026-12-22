@@ -5,7 +5,7 @@
 
 ## Anforderungen von Dividendenpilot
 
-Dividendenpilot ist als Website mit Aktienanalyse und Kursdatenanzeige konzipiert. Deshalb reicht ein Tarif für rein persönliche oder interne Nutzung nicht aus. Vor jeder Aktivierung müssen schriftlich geklärt sein:
+Dividendenpilot ist als Website mit Aktienanalyse und Kursdatenanzeige konzipiert. Dafür muss ein Tarif gewählt werden, der die konkrete Anzeige erlaubt. Laut aktueller Sparcero-Definition darf der Free Personal Plan kleine Projekte anzeigen, wenn sie von einer einzelnen Person (nicht von einer Firma) betrieben werden und unter 500 USD monatlichen Einnahmen bleiben. Für Firmen oder Projekte, die eine dieser Bedingungen nicht erfüllen, ist ein Business-Tarif erforderlich. Vor jedem Tarifwechsel und bei geänderter Betreiberstruktur sind die aktuellen Bedingungen erneut zu prüfen:
 
 - Externe Anzeige von End-of-Day-Kursen in einer eigenen Website/App, auch für nicht angemeldete Besucher.
 - Speicherung und Caching in der eigenen Datenbank, historische Zeitreihen und tägliche Aktualisierung.
@@ -21,7 +21,7 @@ Der aktuelle Wertpapierbestand umfasst rund 10.333 aktive Listings. Die vorhande
 
 ## Sparcero – bevorzugter kostenloser Startanbieter
 
-**Status:** Technisch erfolgreich mit 200 Startsymbolen geprüft. Der API-Schlüssel ist als Supabase Secret `SPARCERO_API_KEY` hinterlegt. Das öffentliche Kursdaten-Gate bleibt geschlossen; Testabrufe wurden nur lesend ausgeführt und nicht gespeichert.
+**Status:** Sparcero Free Personal Plan für den 200-Aktien-MVP aktiviert. Der API-Schlüssel ist als Supabase Secret `SPARCERO_API_KEY` hinterlegt. Der Initialimport ist abgeschlossen: 50.000 Tageskurs-Datensätze für 200 Wertpapiere, alle 200 Importjobs erfolgreich.
 
 **EU/UK MiFID-II-Feed:** kostenlos auf allen Tarifen, 38 Handelsplätze, etwa 15 Minuten verzögerte Transaktionsdaten sowie tägliche OHLCV-Bars. Instrumente werden über ISIN und Operating MIC identifiziert. Der EOD-Endpunkt liefert die tägliche Historie; der laufende Tag und als unvollständig markierte Tage müssen aus Statistiken ausgeschlossen werden. Historische Daten sind nicht um Splits oder Dividenden bereinigt. Für die Anzeige und kostenlose Weitergabe gilt eine eigene MiFID-II-Lizenz; indirekte Erlöse wie Werbung sind zulässig, ein Verkauf oder eine Bezahlschranke für die Daten nicht. Sichtbarer Quellenhinweis: „Market data by Sparcero“. UK-Handelsplätze können zusätzliche venue-spezifische Bedingungen haben; Cboe verlangt für Redistribution eine Vereinbarung.
 

@@ -125,10 +125,113 @@ function calculateAnnualizedDeclaredDividend(
   return null;
 }
 
+function getDateOnly(value: unknown): Date | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function calendarDaysBetween(later: Date, earlier: Date): number {
+  return Math.round((later.getTime() - earlier.getTime()) / 86400000);
+}
+
+function calculateTtmFromAnnualAndYtdDeclarations(
+  declarations: any[],
+  currency: string
+): { amount: number; currency: string; source: string; period: string } | null {
+  const valid = declarations.filter(row =>
+    row &&
+    row.declaration_type === "declared" &&
+    row.taxonomy &&
+    row.fact_tag &&
+    Number.isFinite(Number(row.dividend_per_share)) &&
+    Number(row.dividend_per_share) > 0 &&
+    getCurrencyFromUnit(row.unit) === currency &&
+    getDateOnly(row.period_start) &&
+    getDateOnly(row.period_end)
+  );
+
+  const currentYtdRows = valid
+    .filter(row =>
+      row.period_type === "other_period" &&
+      Number(row.period_days) >= 140 &&
+      Number(row.period_days) <= 300
+    )
+    .slice()
+    .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
+
+  for (const currentYtd of currentYtdRows) {
+    const currentStart = getDateOnly(currentYtd.period_start)!;
+    const currentEnd = getDateOnly(currentYtd.period_end)!;
+
+    const matchingAnnuals = valid
+      .filter(row =>
+        row.period_type === "annual_period" &&
+        row.taxonomy === currentYtd.taxonomy &&
+        row.fact_tag === currentYtd.fact_tag &&
+        row.unit === currentYtd.unit &&
+        Number(row.period_days) >= 350 &&
+        Number(row.period_days) <= 380
+      )
+      .filter(row => {
+        const annualEnd = getDateOnly(row.period_end)!;
+        return calendarDaysBetween(currentStart, annualEnd) >= 0 &&
+          calendarDaysBetween(currentStart, annualEnd) <= 2;
+      })
+      .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
+
+    for (const priorAnnual of matchingAnnuals) {
+      const priorAnnualStart = getDateOnly(priorAnnual.period_start)!;
+      const expectedPriorYtdEnd = new Date(currentEnd.getTime());
+      expectedPriorYtdEnd.setUTCFullYear(expectedPriorYtdEnd.getUTCFullYear() - 1);
+
+      const priorYtdRows = valid
+        .filter(row =>
+          row.period_type === "other_period" &&
+          row.taxonomy === currentYtd.taxonomy &&
+          row.fact_tag === currentYtd.fact_tag &&
+          row.unit === currentYtd.unit &&
+          Number(row.period_days) >= 140 &&
+          Number(row.period_days) <= 300 &&
+          String(row.period_start) === String(priorAnnual.period_start)
+        )
+        .filter(row => {
+          const priorEnd = getDateOnly(row.period_end)!;
+          return Math.abs(calendarDaysBetween(expectedPriorYtdEnd, priorEnd)) <= 8;
+        });
+
+      for (const priorYtd of priorYtdRows) {
+        const annualAmount = Number(priorAnnual.dividend_per_share);
+        const priorYtdAmount = Number(priorYtd.dividend_per_share);
+        const currentYtdAmount = Number(currentYtd.dividend_per_share);
+        const priorFiscalFourthQuarter = annualAmount - priorYtdAmount;
+        const ttmAmount = currentYtdAmount + priorFiscalFourthQuarter;
+
+        if (
+          annualAmount > priorYtdAmount &&
+          priorFiscalFourthQuarter > 0 &&
+          Number.isFinite(ttmAmount) &&
+          ttmAmount > 0
+        ) {
+          return {
+            amount: ttmAmount,
+            currency,
+            source: "SEC CompanyFacts",
+            period: "TTM aus aktuellem Geschäftsjahres-YTD und Vorjahres-Jahres-/YTD-Vergleich",
+          };
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
 function calculateReportedTtmDividend(
   secDividends: any[],
   reitDividends: any[],
   monthlyPayments: any[],
+  dividendDeclarations: any[],
   currency: string
 ): { amount: number; currency: string; source: string; period: string } | null {
   // Preferred: SEC TTM aggregate, when it is explicitly reported in the quote currency.
@@ -148,6 +251,12 @@ function calculateReportedTtmDividend(
       period: "letzte 12 Monate (SEC-TTM)",
     };
   }
+
+  // Fiscal-year reporters sometimes disclose only the cumulative YTD amount,
+  // not a discrete Q4 value. Reconstruct the rolling 12-month figure from
+  // current YTD + prior annual total - prior-year comparable YTD.
+  const ytdTtm = calculateTtmFromAnnualAndYtdDeclarations(dividendDeclarations, currency);
+  if (ytdTtm) return ytdTtm;
 
   // SEC quarterly declarations: accept four sequential fiscal quarters even when
   // a company's fiscal calendar shifts by a day around leap years.
@@ -581,6 +690,7 @@ Deno.serve(async (req) => {
           dividends || [],
           reitDividends || [],
           reitDividendPayments || [],
+          dividendDeclarations || [],
           quoteCurrency
         )
       : null;

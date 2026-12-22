@@ -78,7 +78,7 @@ async function fetchSparceroIexPrices(
     throw new Error(`Sparcero IEX antwortete mit HTTP ${response.status}.`);
   }
 
-  return body.split(/\\r?\\n/).filter((line) => line.trim().length > 0).map((line) => {
+  return body.split(/\r?\n/).filter((line) => line.trim().length > 0).map((line) => {
     let item: unknown;
     try {
       item = JSON.parse(line);

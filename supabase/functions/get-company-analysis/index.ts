@@ -571,6 +571,23 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Letzter gespeicherter Sparcero-IEX-Tageskurs als kostenloser Fallback.
+    // daily_prices ist nach security_id + price_date indiziert.
+    const {
+      data: latestDailyPrice,
+      error: latestDailyPriceError,
+    } = await supabase
+      .from("daily_prices")
+      .select("price_date, close_price, currency, volume, provider_timestamp, fetched_at, source")
+      .eq("security_id", security.id)
+      .order("price_date", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (latestDailyPriceError) {
+      throw new Error(`Historischer Tageskurs: ${latestDailyPriceError.message}`);
+    }
+
     // Gecachter letzter Profilkurs von FMP. Dieser Endpunkt liefert einen Preis,
     // aber keinen separaten Börsenzeitstempel; deshalb bleibt provider_timestamp NULL.
     let marketQuote: Record<string, unknown> | null = null;
@@ -681,7 +698,37 @@ Deno.serve(async (req) => {
       }
     } else {
       marketDataStatus = "not_configured";
-      marketDataMessage = "Für Kursdaten ist kein Anbieter-Schlüssel hinterlegt.";
+      marketDataMessage = "Für FMP-Profilkurse ist kein Anbieter-Schlüssel hinterlegt.";
+    }
+
+    // Prefer a fresh FMP profile quote when present. Otherwise use the latest
+    // stored IEX daily close, provided its currency matches the listing.
+    const dailyCurrency = String(latestDailyPrice?.currency || "").toUpperCase();
+    const listingCurrency = String(security.currency || "").toUpperCase();
+    const dailyClose = Number(latestDailyPrice?.close_price);
+    const validDailyPrice = latestDailyPrice &&
+      Number.isFinite(dailyClose) && dailyClose > 0 &&
+      /^[A-Z]{3}$/.test(dailyCurrency) &&
+      (!listingCurrency || dailyCurrency === listingCurrency);
+
+    if (validDailyPrice && marketDataStatus !== "cached" && marketDataStatus !== "refreshed") {
+      marketQuote = {
+        provider: "SPARCERO_IEX_DAILY",
+        provider_symbol: security.ticker,
+        price: dailyClose,
+        currency: dailyCurrency,
+        change_value: null,
+        change_percentage: null,
+        market_cap: null,
+        volume: latestDailyPrice.volume ?? null,
+        year_low: null,
+        year_high: null,
+        last_dividend: null,
+        provider_timestamp: latestDailyPrice.provider_timestamp ?? null,
+        fetched_at: latestDailyPrice.fetched_at,
+      };
+      marketDataStatus = "daily_history";
+      marketDataMessage = "Historischer IEX-Tageskurs. IEX ist ein einzelner US-Handelsplatz, kein konsolidierter US-Marktfeed; Tageskurse sind nicht um Splits oder Dividenden bereinigt.";
     }
 
     const quoteCurrency = String(marketQuote?.currency || "").toUpperCase();

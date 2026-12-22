@@ -1,447 +1,51 @@
-
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071d16">
-<title>Dividendenpilot</title>
-
-<style>
-:root{
---bg:#061a14;
---p:#0d281f;
---line:#294b39;
---mint:#79dfa0;
---muted:#a9c1b2;
-}
-
-*{box-sizing:border-box}
-
-body{
-margin:0;
-background:radial-gradient(ellipse at 75% 5%,#17412c,transparent 38%),var(--bg);
-color:#f4fbf6;
-font:16px/1.5 system-ui,Arial;
-}
-
-a{color:inherit;text-decoration:none}
-
-.wrap{max-width:1120px;margin:auto;padding:0 22px}
-
-header{
-position:sticky;
-top:0;
-background:#061a14ed;
-border-bottom:1px solid var(--line);
-}
-
-.nav{
-height:72px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-}
-
-.brand{font-size:25px;font-weight:850}
-.brand b,h1 span{color:var(--mint)}
-
-nav{display:flex;gap:26px;color:#d4e5da}
-
-.btn{
-display:inline-block;
-background:linear-gradient(110deg,#56c987,#a3efb1);
-color:#062116;
-padding:13px 19px;
-border-radius:12px;
-font-weight:800;
-border:0;
-cursor:pointer;
-}
-
-.hero{
-padding:65px 0 42px;
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:36px;
-align-items:center;
-}
-
-.tag{
-display:inline-block;
-border:1px solid #47745a;
-background:#123225;
-padding:8px 14px;
-border-radius:30px;
-color:#b4f2c5;
-font-size:13px;
-}
-
-h1{
-font-size:clamp(42px,5vw,65px);
-line-height:1.04;
-letter-spacing:-2px;
-margin:20px 0;
-}
-
-.lead{font-size:19px;color:#c5d8cc}
-.checks{line-height:2.2;margin:24px 0}
-
-.visual,.card,.feature{
-background:linear-gradient(145deg,#123526,#091e16);
-border:1px solid var(--line);
-border-radius:22px;
-}
-
-.visual{
-height:390px;
-padding:25px;
-display:flex;
-flex-direction:column;
-justify-content:space-between;
-overflow:hidden;
-background:radial-gradient(circle at 75% 25%,#28613a,#0c281d 60%);
-}
-
-.visual .plant{font-size:65px}
-
-.coins{
-display:flex;
-align-items:end;
-gap:13px;
-height:190px;
-}
-
-.coin{
-width:22%;
-border-radius:8px;
-background:repeating-linear-gradient(0deg,#bd8d43 0 5px,#e6c27a 6px 9px,#986b2e 10px 12px);
-}
-
-.coin:nth-child(1){height:35%}
-.coin:nth-child(2){height:52%}
-.coin:nth-child(3){height:72%}
-.coin:nth-child(4){height:95%}
-
-.section{padding:45px 0}
-
-.head{
-text-align:center;
-margin:0 auto 28px;
-max-width:700px;
-}
-
-.head h2{font-size:36px;margin:0 0 8px}
-.head p,.sub,.note{color:var(--muted)}
-
-.layout{
-display:grid;
-grid-template-columns:1.05fr .95fr;
-gap:18px;
-}
-
-.card{padding:25px}
-.card h3{margin:0;font-size:22px}
-
-.sub{font-size:13px;margin:4px 0 20px}
-
-.fields{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:15px;
-}
-
-.field label{
-display:block;
-font-size:13px;
-margin-bottom:6px;
-color:#d6e7dc;
-}
-
-.field input{
-width:100%;
-padding:12px;
-background:#071b14;
-border:1px solid #365745;
-border-radius:10px;
-color:white;
-font:600 17px system-ui;
-}
-
-.unit{font-size:12px;color:#9eb9a8}
-
-.mainresult{
-padding:18px;
-background:linear-gradient(120deg,#153e2b,#1a5034);
-border:1px solid #39744e;
-border-radius:15px;
-}
-
-.mainresult small,.metric small{color:#c3e6cf}
-
-.big{
-font-size:32px;
-font-weight:850;
-color:#b4f2c5;
-}
-
-.metrics{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:10px;
-margin:12px 0;
-}
-
-.metric{
-background:#071d16;
-border:1px solid #234434;
-border-radius:13px;
-padding:13px;
-}
-
-.metric small{
-display:block;
-font-size:12px;
-color:#9eb9a8;
-}
-
-.metric strong{font-size:19px}
-
-.progress{
-height:9px;
-background:#1a3b2b;
-border-radius:20px;
-overflow:hidden;
-margin:12px 0;
-}
-
-.progress span{
-display:block;
-height:100%;
-background:linear-gradient(90deg,#4fc77f,#b5f2c5);
-width:0;
-}
-
-.note{font-size:11px;line-height:1.5}
-
-.features{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:14px;
-}
-
-.feature{padding:20px}
-.feature h3{margin:7px 0}
-.feature p{color:var(--muted);font-size:14px;margin:0}
-
-.search-input{
-flex:1;
-min-width:220px;
-padding:14px;
-background:#071b14;
-border:1px solid #365745;
-border-radius:10px;
-color:white;
-font-size:16px;
-}
-
-.search-row{
-display:flex;
-gap:10px;
-flex-wrap:wrap;
-}
-
-.search-result{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:12px;
-padding:15px 5px;
-border-bottom:1px solid #294b39;
-flex-wrap:wrap;
-}
-
-.search-details{
-color:#a9c1b2;
-font-size:13px;
-}
-
-footer{
-border-top:1px solid var(--line);
-padding:25px 0;
-color:var(--muted);
-font-size:13px;
-}
-
-@media(max-width:800px){
-nav{display:none}
-.hero,.layout{grid-template-columns:1fr}
-.features{grid-template-columns:1fr}
-.visual{height:310px}
-}
-
-@media(max-width:480px){
-.wrap{padding:0 15px}
-.fields{grid-template-columns:1fr}
-.hero{padding-top:38px}
-h1{font-size:43px}
-.card{padding:18px}
-.head h2{font-size:29px}
-}
-</style>
-
-<!-- Supabase wird VOR unserem JavaScript geladen -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-</head>
-
-<body>
-
-<header>
-<div class="wrap nav">
-<a class="brand" href="#">↗ Dividenden<b>pilot</b></a>
-
-<nav>
-<a href="#start">Startseite</a>
-<a href="#rechner">Rechner</a>
-<a href="#aktienfinder">Aktienfinder</a>
-<a href="#wissen">Wissen</a>
-</nav>
-
-<a class="btn" href="#rechner">Rechner nutzen →</a>
-</div>
-</header>
-
-<main>
-
-<section class="wrap hero" id="start">
-<div>
-<span class="tag">✦ Dein Partner für finanzielle Freiheit</span>
-
-<h1>Dein Weg zur<br>finanziellen <span>Freiheit.</span></h1>
-
-<p class="lead">
-Plane deine Dividenden, berechne deine Ziele und lass dein Geld langfristig für dich arbeiten.
-</p>
-
-<div class="checks">
-✓ Smarter Dividendenrechner<br>
-✓ Verständliche Planung statt komplizierter Tabellen<br>
-✓ Für langfristigen Vermögensaufbau
-</div>
-
-<a class="btn" href="#rechner">Jetzt Dividendenrechner starten →</a>
-</div>
-
-<div class="visual">
-<div class="plant">🌱　↗</div>
-<div class="coins">
-<div class="coin"></div>
-<div class="coin"></div>
-<div class="coin"></div>
-<div class="coin"></div>
-</div>
-<b>Kleine Schritte. Große Ziele.</b>
-</div>
-</section>
-
-<section class="section" id="rechner">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071d16"><title>Dividendenpilot</title><style>
+:root{--bg:#061a14;--p:#0d281f;--line:#294b39;--mint:#79dfa0;--muted:#a9c1b2}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 5%,#17412c,transparent 38%),var(--bg);color:#f4fbf6;font:16px/1.5 system-ui,Arial}a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:0 22px}header{position:sticky;top:0;background:#061a14ed;border-bottom:1px solid var(--line)}.nav{height:72px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:25px;font-weight:850}.brand b,h1 span{color:var(--mint)}nav{display:flex;gap:26px;color:#d4e5da}.btn{display:inline-block;background:linear-gradient(110deg,#56c987,#a3efb1);color:#062116;padding:13px 19px;border-radius:12px;font-weight:800}.hero{padding:65px 0 42px;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.tag{display:inline-block;border:1px solid #47745a;background:#123225;padding:8px 14px;border-radius:30px;color:#b4f2c5;font-size:13px}h1{font-size:clamp(42px,5vw,65px);line-height:1.04;letter-spacing:-2px;margin:20px 0}.lead{font-size:19px;color:#c5d8cc}.checks{line-height:2.2;margin:24px 0}.visual,.card,.feature{background:linear-gradient(145deg,#123526,#091e16);border:1px solid var(--line);border-radius:22px}.visual{height:390px;padding:25px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:radial-gradient(circle at 75% 25%,#28613a,#0c281d 60%)}.visual .plant{font-size:65px}.coins{display:flex;align-items:end;gap:13px;height:190px}.coin{width:22%;border-radius:8px;background:repeating-linear-gradient(0deg,#bd8d43 0 5px,#e6c27a 6px 9px,#986b2e 10px 12px)}.coin:nth-child(1){height:35%}.coin:nth-child(2){height:52%}.coin:nth-child(3){height:72%}.coin:nth-child(4){height:95%}.section{padding:45px 0}.head{text-align:center;margin:0 auto 28px;max-width:700px}.head h2{font-size:36px;margin:0 0 8px}.head p,.sub,.note{color:var(--muted)}.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.card{padding:25px}.card h3{margin:0;font-size:22px}.sub{font-size:13px;margin:4px 0 20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field label{display:block;font-size:13px;margin-bottom:6px;color:#d6e7dc}.field input{width:100%;padding:12px;background:#071b14;border:1px solid #365745;border-radius:10px;color:white;font:600 17px system-ui}.unit{font-size:12px;color:#9eb9a8}.mainresult{padding:18px;background:linear-gradient(120deg,#153e2b,#1a5034);border:1px solid #39744e;border-radius:15px}.mainresult small,.metric small{color:#c3e6cf}.big{font-size:32px;font-weight:850;color:#b4f2c5}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.metric{background:#071d16;border:1px solid #234434;border-radius:13px;padding:13px}.metric small{display:block;font-size:12px;color:#9eb9a8}.metric strong{font-size:19px}.progress{height:9px;background:#1a3b2b;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#4fc77f,#b5f2c5);width:0}.note{font-size:11px;line-height:1.5}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:20px}.feature h3{margin:7px 0}.feature p{color:var(--muted);font-size:14px;margin:0}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:13px}@media(max-width:800px){nav{display:none}.hero,.layout{grid-template-columns:1fr}.features{grid-template-columns:1fr}.visual{height:310px}}@media(max-width:480px){.wrap{padding:0 15px}.fields{grid-template-columns:1fr}.hero{padding-top:38px}h1{font-size:43px}.card{padding:18px}.head h2{font-size:29px}}
+
+.analysis-panel{margin-top:22px;border-color:#39744e;background:linear-gradient(145deg,#102f22,#081b14)}
+.analysis-panel[hidden]{display:none}
+.analysis-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.analysis-top h3{margin:0 0 4px;font-size:23px}
+.analysis-meta{color:var(--muted);font-size:13px}
+.analysis-close{background:transparent;border:1px solid #456b55;color:#dceee2;border-radius:9px;padding:8px 11px;cursor:pointer}
+.analysis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:16px 0}
+.analysis-stat{background:#071d16;border:1px solid #294b39;border-radius:13px;padding:14px;min-width:0}
+.analysis-stat small{display:block;color:#a9c1b2;font-size:12px;margin-bottom:5px}
+.analysis-stat strong{font-size:19px;display:block;overflow-wrap:anywhere}
+.analysis-stat .change{font-size:12px;color:#b4f2c5;margin-top:3px}
+.analysis-subhead{font-size:17px;margin:22px 0 9px}
+.analysis-table-wrap{overflow-x:auto;border:1px solid #294b39;border-radius:12px}
+.analysis-table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}
+.analysis-table th,.analysis-table td{padding:10px 12px;text-align:right;border-bottom:1px solid #294b39;white-space:nowrap}
+.analysis-table th:first-child,.analysis-table td:first-child{text-align:left}
+.analysis-table th{color:#b4f2c5;background:#0a2419;font-weight:700}
+.analysis-table tr:last-child td{border-bottom:0}
+.analysis-note{font-size:12px;color:#a9c1b2;line-height:1.55;margin-top:14px}
+.result-actions{display:flex;align-items:center;gap:10px}
+.result-action{border:1px solid #4b9967;background:#143b27;color:#c9f3d4;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer}
+.result-action:hover{background:#1b5134}
+.result-name{min-width:180px;flex:1}
+@media(max-width:700px){.analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-stat strong{font-size:17px}}
+@media(max-width:420px){.analysis-grid{grid-template-columns:1fr 1fr}.analysis-stat{padding:11px}.analysis-stat strong{font-size:15px}}
+
+
+.reit-rating{border:1px solid #294b39;border-radius:14px;padding:17px;margin:18px 0;background:#071d16}
+.reit-rating-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.reit-dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:0 0 13px}
+.reit-green{background:#45d483;box-shadow:0 0 12px #45d48366}.reit-yellow{background:#f2c14e;box-shadow:0 0 12px #f2c14e66}.reit-red{background:#ef6868;box-shadow:0 0 12px #ef686866}.reit-grey{background:#9aa9a0}
+.reit-rating strong{font-size:18px}.reit-rating p{color:#a9c1b2;font-size:13px;margin:6px 0 0}.reit-rating ul{margin:10px 0 0;padding-left:19px;color:#dceee2;font-size:13px}.reit-rating li{margin:4px 0}
+</style></head><body>
+<header><div class="wrap nav"><a class="brand" href="#">↗ Dividenden<b>pilot</b></a><nav><a href="#start">Startseite</a><a href="#rechner">Rechner</a><a href="#wissen">Wissen</a></nav><a class="btn" href="#rechner">Rechner nutzen →</a></div></header>
+<main><section class="wrap hero" id="start"><div><span class="tag">✦ Dein Partner für finanzielle Freiheit</span><h1>Dein Weg zur<br>finanziellen <span>Freiheit.</span></h1><p class="lead">Plane deine Dividenden, berechne deine Ziele und lass dein Geld langfristig für dich arbeiten.</p><div class="checks">✓ Smarter Dividendenrechner<br>✓ Verständliche Planung statt komplizierter Tabellen<br>✓ Für langfristigen Vermögensaufbau</div><a class="btn" href="#rechner">Jetzt Dividendenrechner starten →</a></div><div class="visual"><div class="plant">🌱　↗</div><div class="coins"><div class="coin"></div><div class="coin"></div><div class="coin"></div><div class="coin"></div></div><b>Kleine Schritte. Große Ziele.</b></div></section>
+<section class="section" id="rechner"><div class="wrap"><div class="head"><h2>Dein persönlicher Dividendenplan</h2><p>Spiele verschiedene Szenarien durch und finde heraus, wie dein Weg zum Ziel aussehen könnte.</p></div><div class="layout"><div class="card"><h3>Dividendenrechner</h3><p class="sub">Passe die Werte an – die Berechnung aktualisiert sich automatisch.</p><div class="fields">
+<div class="field"><label>Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" value="62000"></div>
+<div class="field"><label>Dividendenrendite (%)</label><input id="yield" type="number" min=".1" step=".1" value="4.5"></div>
+<div class="field"><label>Monatliche Sparrate (€)</label><input id="saving" type="number" min="0" value="2000"></div>
+<div class="field"><label>Dividendenziel pro Monat (€ brutto)</label><input id="goal" type="number" min="1" value="2000"></div>
+<div class="field"><label>Gesamtrendite pro Jahr (%)</label><input id="return" type="number" min="-99" max="50" step=".1" value="6"><span class="unit">Kursentwicklung + reinvestierte Ausschüttungen</span></div>
+<div class="field"><label>Steuerannahme (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="26.375"><span class="unit">Vereinfacht, ohne Kirchensteuer</span></div></div></div>
+<div class="card" aria-live="polite"><div class="mainresult"><small>Geschätzter Weg zum Brutto-Dividendenziel</small><div class="big" id="years">–</div><small id="date">–</small></div><div class="metrics"><div class="metric"><small>Aktuelle Dividende / Monat</small><strong id="gross">–</strong></div><div class="metric"><small>Nach Steuer / Monat</small><strong id="net">–</strong></div><div class="metric"><small>Benötigtes Depotvermögen</small><strong id="needed">–</strong></div><div class="metric"><small>Fortschritt</small><strong id="pct">–</strong></div></div><div class="progress"><span id="bar"></span></div><p class="note" id="forecast">–</p><p class="note">Modellrechnung, keine Renditeprognose. Konstante Sparrate und angenommene jährliche Gesamtrendite, monatlich umgerechnet. Dividendenziel und Zielkapital sind brutto; Steuer wird nur bei der geschätzten aktuellen Netto-Ausschüttung abgezogen. Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt.</p></div></div></div></section>
+  <section class="section" id="aktienfinder">
 <div class="wrap">
-
-<div class="head">
-<h2>Dein persönlicher Dividendenplan</h2>
-<p>Spiele verschiedene Szenarien durch und finde heraus, wie dein Weg zum Ziel aussehen könnte.</p>
-</div>
-
-<div class="layout">
-
-<div class="card">
-<h3>Dividendenrechner</h3>
-<p class="sub">Passe die Werte an – die Berechnung aktualisiert sich automatisch.</p>
-
-<div class="fields">
-
-<div class="field">
-<label>Aktuelles Depotvermögen (€)</label>
-<input id="capital" type="number" min="0" value="62000">
-</div>
-
-<div class="field">
-<label>Dividendenrendite (%)</label>
-<input id="yield" type="number" min=".1" step=".1" value="4.5">
-</div>
-
-<div class="field">
-<label>Monatliche Sparrate (€)</label>
-<input id="saving" type="number" min="0" value="2000">
-</div>
-
-<div class="field">
-<label>Dividendenziel pro Monat (€ brutto)</label>
-<input id="goal" type="number" min="1" value="2000">
-</div>
-
-<div class="field">
-<label>Gesamtrendite pro Jahr (%)</label>
-<input id="return" type="number" min="-99" max="50" step=".1" value="6">
-<span class="unit">Kursentwicklung + reinvestierte Ausschüttungen</span>
-</div>
-
-<div class="field">
-<label>Steuerannahme (%)</label>
-<input id="tax" type="number" min="0" max="100" step=".1" value="26.375">
-<span class="unit">Vereinfacht, ohne Kirchensteuer</span>
-</div>
-
-</div>
-</div>
-
-<div class="card" aria-live="polite">
-
-<div class="mainresult">
-<small>Geschätzter Weg zum Brutto-Dividendenziel</small>
-<div class="big" id="years">–</div>
-<small id="date">–</small>
-</div>
-
-<div class="metrics">
-<div class="metric">
-<small>Aktuelle Dividende / Monat</small>
-<strong id="gross">–</strong>
-</div>
-
-<div class="metric">
-<small>Nach Steuer / Monat</small>
-<strong id="net">–</strong>
-</div>
-
-<div class="metric">
-<small>Benötigtes Depotvermögen</small>
-<strong id="needed">–</strong>
-</div>
-
-<div class="metric">
-<small>Fortschritt</small>
-<strong id="pct">–</strong>
-</div>
-</div>
-
-<div class="progress"><span id="bar"></span></div>
-
-<p class="note" id="forecast">–</p>
-
-<p class="note">
-Modellrechnung, keine Renditeprognose. Konstante Sparrate und angenommene jährliche Gesamtrendite, monatlich umgerechnet. Dividendenziel und Zielkapital sind brutto; Steuer wird nur bei der geschätzten aktuellen Netto-Ausschüttung abgezogen. Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt.
-</p>
-
-</div>
-</div>
-</div>
-</section>
-
-<section class="section" id="aktienfinder">
-<div class="wrap">
-
 <div class="head">
 <h2>Dein Aktienfinder</h2>
 <p>Finde Unternehmen und Wertpapiere aus unserer Datenbank.</p>
@@ -451,13 +55,11 @@ Modellrechnung, keine Renditeprognose. Konstante Sparrate und angenommene jährl
 <h3>Aktien und Unternehmen suchen</h3>
 <p class="sub">Suche nach Unternehmensnamen oder Börsenkürzeln.</p>
 
-<div class="search-row">
-<input
-id="securitySearch"
-class="search-input"
-type="text"
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<input id="securitySearch" type="text"
 placeholder="z.B. Microsoft, VICI, Coca-Cola"
->
+style="flex:1;min-width:220px;padding:14px;background:#071b14;border:1px solid #365745;border-radius:10px;color:white;font-size:16px">
+
 <button class="btn" id="searchButton" type="button">
 Suchen
 </button>
@@ -468,245 +70,593 @@ Gib einen Namen oder ein Börsenkürzel ein.
 </p>
 
 <div id="searchResults"></div>
-</div>
-
-</div>
-</section>
-
-<section class="section" id="wissen">
-<div class="wrap">
-
-<div class="head">
-<h2>Einfach planen. Klar entscheiden.</h2>
-<p>Dividendenpilot hilft dir, deine Zahlen zu verstehen – unabhängig und ohne unnötige Komplexität.</p>
-</div>
-
-<div class="features">
-
-<div class="feature">
-<h3>↗ Dein Ziel im Blick</h3>
-<p>Berechne, welches Depotvermögen du für deine gewünschte Dividende ungefähr benötigst.</p>
-</div>
-
-<div class="feature">
-<h3>◷ Szenarien vergleichen</h3>
-<p>Verändere Sparrate, Rendite und Ziel und beobachte, wie sich die Rechnung verändert.</p>
-</div>
-
-<div class="feature">
-<h3>◇ Wissen aufbauen</h3>
-<p>Verständliche Inhalte rund um Dividenden, Steuern und langfristigen Vermögensaufbau.</p>
-</div>
-
+<div id="analysisPanel" class="card analysis-panel" hidden aria-live="polite"></div>
 </div>
 </div>
 </section>
-
-</main>
-
-<footer>
-<div class="wrap">
-© 2026 Dividendenpilot · Konzept in Entwicklung · Keine Anlageberatung
-</div>
-</footer>
-
+<section class="section" id="wissen"><div class="wrap"><div class="head"><h2>Einfach planen. Klar entscheiden.</h2><p>Dividendenpilot hilft dir, deine Zahlen zu verstehen – unabhängig und ohne unnötige Komplexität.</p></div><div class="features"><div class="feature"><h3>↗ Dein Ziel im Blick</h3><p>Berechne, welches Depotvermögen du für deine gewünschte Dividende ungefähr benötigst.</p></div><div class="feature"><h3>◷ Szenarien vergleichen</h3><p>Verändere Sparrate, Rendite und Ziel und beobachte, wie sich die Rechnung verändert.</p></div><div class="feature"><h3>◇ Wissen aufbauen</h3><p>Verständliche Inhalte rund um Dividenden, Steuern und langfristigen Vermögensaufbau.</p></div></div></div></section></main>
+<footer><div class="wrap">© 2026 Dividendenpilot · Konzept in Entwicklung · Keine Anlageberatung</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-
-// =====================================
-// DIVIDENDENRECHNER
-// =====================================
-
 const $ = id => document.getElementById(id);
-
-const ids = ["capital","yield","saving","goal","return","tax"];
-
-const money = n => new Intl.NumberFormat("de-DE",{
-style:"currency",
-currency:"EUR",
-maximumFractionDigits:0
+const ids = ["capital", "yield", "saving", "goal", "return", "tax"];
+const money = n => new Intl.NumberFormat("de-DE", {
+  style: "currency", currency: "EUR", maximumFractionDigits: 0
 }).format(n);
 
-function calc(){
+function calc() {
+  let c = Math.max(0, +$("capital").value || 0);
+  let y = (+$("yield").value || 0) / 100;
+  let s = Math.max(0, +$("saving").value || 0);
+  let g = Math.max(0, +$("goal").value || 0);
+  let r = (+$("return").value || 0) / 100;
+  let t = Math.min(100, Math.max(0, +$("tax").value || 0)) / 100;
 
-let c = Math.max(0,+$("capital").value||0);
-let y = (+$("yield").value||0)/100;
-let s = Math.max(0,+$("saving").value||0);
-let g = Math.max(0,+$("goal").value||0);
-let r = (+$("return").value||0)/100;
-let t = Math.min(100,Math.max(0,+$("tax").value||0))/100;
+  if (y <= 0 || g <= 0 || r <= -1) {
+    $("years").textContent = "Eingaben prüfen";
+    return;
+  }
 
-if(y<=0 || g<=0 || r<=-1){
-$("years").textContent="Eingaben prüfen";
-return;
+  let need = g * 12 / y;
+  let monthly = c * y / 12;
+  let progress = Math.min(100, c / need * 100);
+  let rm = Math.pow(1 + r, 1 / 12) - 1;
+  let b = c;
+  let m = 0;
+
+  while (b < need && m < 1200) {
+    b = b * (1 + rm) + s;
+    m++;
+  }
+
+  $("gross").textContent = money(monthly);
+  $("net").textContent = money(monthly * (1 - t));
+  $("needed").textContent = money(need);
+  $("pct").textContent = progress.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %";
+  $("bar").style.width = progress + "%";
+
+  if (b >= need) {
+    $("years").textContent = m < 12
+      ? m + " Monate"
+      : (m / 12).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Jahre";
+    let d = new Date();
+    d.setMonth(d.getMonth() + m);
+    $("date").textContent = "Voraussichtlich im Jahr " + d.getFullYear() + " – bei gleichbleibenden Annahmen.";
+  } else {
+    $("years").textContent = "Nicht erreicht";
+    $("date").textContent = "Innerhalb von 100 Jahren nicht erreicht.";
+  }
+
+  let b5 = c;
+  let b10 = c;
+  for (let i = 0; i < 60; i++) b5 = b5 * (1 + rm) + s;
+  for (let i = 0; i < 120; i++) b10 = b10 * (1 + rm) + s;
+  $("forecast").textContent = "Geschätztes Depot: nach 5 Jahren " + money(b5) + " · nach 10 Jahren " + money(b10) + ".";
 }
 
-let need = g*12/y;
-let monthly = c*y/12;
-let progress = Math.min(100,c/need*100);
-let rm = Math.pow(1+r,1/12)-1;
-let b = c;
-let m = 0;
-
-while(b<need && m<1200){
-b=b*(1+rm)+s;
-m++;
-}
-
-$("gross").textContent=money(monthly);
-$("net").textContent=money(monthly*(1-t));
-$("needed").textContent=money(need);
-$("pct").textContent=progress.toLocaleString("de-DE",{maximumFractionDigits:1})+" %";
-$("bar").style.width=progress+"%";
-
-if(b>=need){
-
-$("years").textContent=m<12
-?m+" Monate"
-:(m/12).toLocaleString("de-DE",{maximumFractionDigits:1})+" Jahre";
-
-let d=new Date();
-d.setMonth(d.getMonth()+m);
-
-$("date").textContent="Voraussichtlich im Jahr "+d.getFullYear()+" – bei gleichbleibenden Annahmen.";
-
-}else{
-
-$("years").textContent="Nicht erreicht";
-$("date").textContent="Innerhalb von 100 Jahren nicht erreicht.";
-
-}
-
-let b5=c,b10=c;
-
-for(let i=0;i<60;i++)b5=b5*(1+rm)+s;
-for(let i=0;i<120;i++)b10=b10*(1+rm)+s;
-
-$("forecast").textContent=
-"Geschätztes Depot: nach 5 Jahren "+money(b5)+
-" · nach 10 Jahren "+money(b10)+".";
-
-}
-
-ids.forEach(id=>$ (id).addEventListener("input",calc));
+ids.forEach(id => $(id).addEventListener("input", calc));
 calc();
 
-
-// =====================================
-// SUPABASE VERBINDUNG
-// =====================================
-
+// Supabase-Projekt: Der Publishable Key ist für die Verwendung im Browser vorgesehen.
 const SUPABASE_URL = "https://wohbjgxoxxgwxffnjraa.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_f0tuhXUOTBl1eZ9iXt379g_CKdsA_Wt";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let supabaseClient = null;
+function formatNumber(value, digits = 2) {
+  if (value === null || value === undefined || value === "") return "–";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "–";
+  return n.toLocaleString("de-DE", { maximumFractionDigits: digits });
+}
 
-if(window.supabase && window.supabase.createClient){
+function formatPercent(value) {
+  if (value === null || value === undefined || value === "") return "–";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "–";
+  return (n > 0 ? "+" : "") + formatNumber(n) + " %";
+}
 
-supabaseClient = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+function formatLargeMoney(value, currency) {
+  if (value === null || value === undefined || value === "") return "–";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "–";
+  const unit = currency || "USD";
+  if (Math.abs(n) >= 1e9) {
+    return formatNumber(n / 1e9) + " Mrd. " + unit;
+  }
+  if (Math.abs(n) >= 1e6) {
+    return formatNumber(n / 1e6) + " Mio. " + unit;
+  }
+  return formatNumber(n) + " " + unit;
+}
 
-}else{
+function formatDate(value) {
+  if (!value) return "–";
+  const date = new Date(value + "T00:00:00Z");
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("de-DE", {
+    day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC"
+  });
+}
 
-console.error("Supabase-Bibliothek wurde nicht geladen.");
+function addTextElement(parent, tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  el.textContent = text == null ? "" : String(text);
+  parent.appendChild(el);
+  return el;
+}
 
+function addMetric(parent, label, value, change) {
+  const box = document.createElement("div");
+  box.className = "analysis-stat";
+  addTextElement(box, "small", "", label);
+  addTextElement(box, "strong", "", value);
+  if (change !== undefined && change !== null && change !== "") {
+    addTextElement(box, "div", "change", change);
+  }
+  parent.appendChild(box);
+}
+
+function buildTable(parent, headers, rows) {
+  const wrap = document.createElement("div");
+  wrap.className = "analysis-table-wrap";
+  const table = document.createElement("table");
+  table.className = "analysis-table";
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  headers.forEach(header => addTextElement(headRow, "th", "", header));
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  rows.forEach(row => {
+    const tr = document.createElement("tr");
+    row.forEach(cell => addTextElement(tr, "td", "", cell));
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  parent.appendChild(wrap);
+}
+
+// Aktien- und Unternehmenssuche
+async function searchSecurities() {
+  const term = $("securitySearch").value.trim();
+  const status = $("searchStatus");
+  const results = $("searchResults");
+  const panel = $("analysisPanel");
+
+  if (!term) {
+    status.textContent = "Bitte einen Suchbegriff eingeben.";
+    results.replaceChildren();
+    panel.hidden = true;
+    return;
+  }
+
+  status.textContent = "Suche läuft ...";
+  results.replaceChildren();
+  panel.hidden = true;
+
+  const { data, error } = await supabaseClient.rpc("search_securities", {
+    search_text: term,
+    result_limit: 20
+  });
+
+  if (error) {
+    status.textContent = "Fehler bei der Suche. Bitte später erneut versuchen.";
+    console.error("search_securities:", error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    status.textContent = "Keine passenden Wertpapiere gefunden.";
+    return;
+  }
+
+  status.textContent = data.length + " Ergebnisse gefunden. Wähle „Analyse anzeigen“, um die SEC-Daten abzurufen.";
+
+  data.forEach(item => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 5px;border-bottom:1px solid #294b39;flex-wrap:wrap";
+
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "result-name";
+    addTextElement(nameWrap, "strong", "", item.company_name || item.security_name || "Unbekannt");
+    addTextElement(nameWrap, "div", "analysis-meta", (item.ticker || "") + " · " + (item.exchange || "Börsenplatz unbekannt"));
+
+    const actions = document.createElement("div");
+    actions.className = "result-actions";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "result-action";
+    button.textContent = "Analyse anzeigen";
+    button.addEventListener("click", () => loadCompanyAnalysis(item));
+    actions.appendChild(button);
+
+    row.appendChild(nameWrap);
+    row.appendChild(actions);
+    results.appendChild(row);
+  });
+}
+
+async function loadCompanyAnalysis(item) {
+  const panel = $("analysisPanel");
+  const ticker = String(item.ticker || "").toUpperCase();
+  const exchange = String(item.exchange || "");
+
+  panel.hidden = false;
+  panel.replaceChildren();
+  addTextElement(panel, "h3", "", "Lade Analyse für " + ticker + " …");
+  addTextElement(panel, "p", "analysis-meta", "Fundamentaldaten und Dividendenhistorie werden aus Supabase geladen.");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/get-company-analysis", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ ticker, exchange })
+    });
+
+    let data;
+    try {
+      data = await response.json();
+    } catch (_) {
+      throw new Error("Die API hat keine gültige JSON-Antwort geliefert.");
+    }
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || ("API-Fehler " + response.status));
+    }
+
+    renderCompanyAnalysis(panel, data);
+  } catch (error) {
+    panel.replaceChildren();
+    addTextElement(panel, "h3", "", "Analyse konnte nicht geladen werden");
+    addTextElement(panel, "p", "analysis-note", error instanceof Error ? error.message : "Unbekannter Fehler");
+    addTextElement(panel, "p", "analysis-note", "Prüfe, ob die Edge Function get-company-analysis deployed ist und von außen aufgerufen werden darf.");
+    console.error("get-company-analysis:", error);
+  }
 }
 
 
-// =====================================
-// AKTIEN SUCHEN
-// =====================================
+function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments) {
+  if (!Array.isArray(metrics) || metrics.length === 0) return;
 
-async function searchSecurities(){
+  const validMetrics = metrics.filter(row => row && typeof row.metric_type === "string" && row.period_end && row.metric_value !== null && row.metric_value !== undefined && Number.isFinite(Number(row.metric_value)));
+  if (!validMetrics.length) return;
 
-const term = $("securitySearch").value.trim();
-const status = $("searchStatus");
-const results = $("searchResults");
+  addTextElement(panel, "h4", "analysis-subhead", "REIT-Kennzahlen – FFO / AFFO");
+  const latestByType = {};
+  validMetrics.forEach(row => {
+    if (!latestByType[row.metric_type] || String(row.period_end) > String(latestByType[row.metric_type].period_end)) latestByType[row.metric_type] = row;
+  });
 
-if(!term){
-status.textContent="Bitte einen Suchbegriff eingeben.";
-results.innerHTML="";
-return;
+  const cards = document.createElement("div");
+  cards.className = "analysis-grid";
+  const latestAffo = latestByType.AFFO;
+  const latestAffoPerShare = latestByType.AFFO_PER_SHARE;
+  const latestFfo = latestByType.FFO;
+  const latestFfoPerShare = latestByType.FFO_PER_SHARE;
+
+  if (latestAffo) addMetric(cards, "AFFO im letzten Quartal", formatLargeMoney(latestAffo.metric_value, latestAffo.currency || "USD"), "Quartal bis " + formatDate(latestAffo.period_end));
+  if (latestAffoPerShare) addMetric(cards, "AFFO je Aktie", formatNumber(latestAffoPerShare.metric_value, 4) + " " + (latestAffoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestAffoPerShare.period_end));
+  if (latestFfo) addMetric(cards, "FFO im letzten Quartal", formatLargeMoney(latestFfo.metric_value, latestFfo.currency || "USD"), "Quartal bis " + formatDate(latestFfo.period_end));
+  if (latestFfoPerShare) addMetric(cards, "FFO je Aktie", formatNumber(latestFfoPerShare.metric_value, 4) + " " + (latestFfoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestFfoPerShare.period_end));
+
+  const priorYearEnd = value => String(value).replace(/^(\d{4})/, year => String(Number(year) - 1));
+  const findPrior = (type, period) => validMetrics.find(row => row.metric_type === type && String(row.period_end) === priorYearEnd(period));
+  let affoTotalGrowth = null;
+  let affoPerShareGrowth = null;
+  if (latestAffo) {
+    const prior = findPrior("AFFO", latestAffo.period_end);
+    if (prior && Number(prior.metric_value) !== 0) {
+      affoTotalGrowth = (Number(latestAffo.metric_value) / Number(prior.metric_value) - 1) * 100;
+      addMetric(cards, "AFFO-Wachstum (gesamt)", formatPercent(affoTotalGrowth), "Gegenüber Vorjahresquartal");
+    }
+  }
+  if (latestAffoPerShare) {
+    const prior = findPrior("AFFO_PER_SHARE", latestAffoPerShare.period_end);
+    if (prior && Number(prior.metric_value) !== 0) {
+      affoPerShareGrowth = (Number(latestAffoPerShare.metric_value) / Number(prior.metric_value) - 1) * 100;
+      addMetric(cards, "AFFO je Aktie – Wachstum", formatPercent(affoPerShareGrowth), "Gegenüber Vorjahresquartal; auf Basis gespeicherter Werte");
+    }
+  }
+
+  let payoutRatio = null;
+  let ttmPayoutRatio = null;
+  let dividendGrowth = null;
+  let dividendFrequency = null;
+  let matchingDividend = null;
+
+  // Dividendenwachstum passend zur Ausschüttungsfrequenz berechnen:
+  // Bei monatlichen Zahlungsdaten wird derselbe Monat des Vorjahres verglichen.
+  // Andernfalls werden erklärte Quartalsdividenden mit demselben Vorjahresquartal verglichen.
+  const monthlyRows = Array.isArray(monthlyDividendPayments)
+    ? monthlyDividendPayments
+        .filter(row => row && row.payment_month && Number.isFinite(Number(row.dividend_per_share)))
+        .slice()
+        .sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)))
+    : [];
+  if (monthlyRows.length) {
+    const latestMonthly = monthlyRows[0];
+    const latestMonth = String(latestMonthly.payment_month).slice(0, 7);
+    const priorYearMonth = String(Number(latestMonth.slice(0, 4)) - 1) + latestMonth.slice(4);
+    const priorMonthly = monthlyRows.find(row => String(row.payment_month).slice(0, 7) === priorYearMonth);
+    if (priorMonthly && Number(priorMonthly.dividend_per_share) > 0) {
+      dividendGrowth = (Number(latestMonthly.dividend_per_share) / Number(priorMonthly.dividend_per_share) - 1) * 100;
+      dividendFrequency = "monthly";
+      addMetric(cards, "Monatliche Dividende – Wachstum", formatPercent(dividendGrowth), "Vergleich mit " + priorYearMonth.slice(5, 7) + "/" + priorYearMonth.slice(0, 4));
+    }
+  } else {
+    const quarterlyRows = Array.isArray(dividends)
+      ? dividends
+          .filter(row => row && row.quarter_end && Number.isFinite(Number(row.declared_dividend_per_share)))
+          .slice()
+          .sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)))
+      : [];
+    if (quarterlyRows.length) {
+      const latestQuarter = quarterlyRows[0];
+      const priorYearQuarterEnd = priorYearEnd(latestQuarter.quarter_end);
+      const priorQuarter = quarterlyRows.find(row => String(row.quarter_end) === priorYearQuarterEnd);
+      if (priorQuarter && Number(priorQuarter.declared_dividend_per_share) > 0) {
+        dividendGrowth = (Number(latestQuarter.declared_dividend_per_share) / Number(priorQuarter.declared_dividend_per_share) - 1) * 100;
+        dividendFrequency = "quarterly";
+        addMetric(cards, "Quartalsdividende – Wachstum", formatPercent(dividendGrowth), "Vergleich mit Vorjahresquartal bis " + formatDate(priorQuarter.quarter_end));
+      }
+    }
+  }
+  if (latestAffoPerShare && Array.isArray(dividends)) {
+    matchingDividend = dividends.find(row => String(row.quarter_end) === String(latestAffoPerShare.period_end));
+    const affoValue = Number(latestAffoPerShare.metric_value);
+    const dividendValue = matchingDividend ? Number(matchingDividend.declared_dividend_per_share) : NaN;
+    if (Number.isFinite(affoValue) && affoValue > 0 && Number.isFinite(dividendValue)) {
+      payoutRatio = dividendValue / affoValue * 100;
+      addMetric(cards, "AFFO-Ausschüttungsquote (Quartal)", formatNumber(payoutRatio, 1) + " %", formatNumber(dividendValue, 4) + " USD Dividende / " + formatNumber(affoValue, 4) + " USD AFFO je Aktie");
+    }
+
+    // TTM-Quote nur berechnen, wenn vier aufeinanderfolgende AFFO-je-Aktie-Quartale vorliegen.
+    const affoPerShareRows = validMetrics
+      .filter(row => row.metric_type === "AFFO_PER_SHARE")
+      .sort((a,b) => String(b.period_end).localeCompare(String(a.period_end)));
+    const latestFour = affoPerShareRows.slice(0,4);
+    const isConsecutiveQuarter = (newer, older) => {
+      const d = new Date(String(newer) + "T00:00:00Z");
+      d.setUTCMonth(d.getUTCMonth() - 3);
+      return Math.abs((new Date(String(older) + "T00:00:00Z") - d) / 86400000) <= 8;
+    };
+    const fourValid = latestFour.length === 4 && latestFour[0].period_end === latestAffoPerShare.period_end && latestFour.every((row, i) => Number(row.metric_value) > 0 && (!i || isConsecutiveQuarter(latestFour[i-1].period_end, row.period_end)));
+    const ttmDividend = matchingDividend ? Number(matchingDividend.dividend_ttm) : NaN;
+    const ttmAffoPerShare = fourValid ? latestFour.reduce((sum,row) => sum + Number(row.metric_value), 0) : NaN;
+    if (fourValid && Number.isFinite(ttmDividend) && ttmDividend > 0 && ttmAffoPerShare > 0) {
+      ttmPayoutRatio = ttmDividend / ttmAffoPerShare * 100;
+      addMetric(cards, "AFFO-Ausschüttungsquote (TTM)", formatNumber(ttmPayoutRatio, 1) + " %", formatNumber(ttmDividend, 4) + " USD Dividende / " + formatNumber(ttmAffoPerShare, 4) + " USD AFFO je Aktie (4 Quartale)");
+    }
+  }
+  if (cards.childElementCount) panel.appendChild(cards);
+
+  // Ampel: bewertet Ausschüttungsquote, AFFO je Aktie und Dividendenwachstum.
+  const checks = [];
+  if (ttmPayoutRatio !== null) checks.push({name:"AFFO-Ausschüttungsquote (TTM)", value:formatNumber(ttmPayoutRatio,1)+" %", level:ttmPayoutRatio <= 80 ? 0 : ttmPayoutRatio <= 90 ? 1 : 2, explanation:ttmPayoutRatio <= 80 ? "über vier Quartale gut durch AFFO gedeckt" : ttmPayoutRatio <= 90 ? "erhöhte Ausschüttung; beobachten" : "sehr hohe Ausschüttung; kritisch prüfen"});
+  if (affoPerShareGrowth !== null) checks.push({name:"AFFO je Aktie", value:formatPercent(affoPerShareGrowth), level:affoPerShareGrowth > 0 ? 0 : affoPerShareGrowth >= -5 ? 1 : 2, explanation:affoPerShareGrowth > 0 ? "Ertragskraft je Aktie wächst" : affoPerShareGrowth >= -5 ? "leicht rückläufig oder stagnierend" : "deutlich rückläufig"});
+  if (dividendGrowth !== null) {
+    const isMonthlyDividend = dividendFrequency === "monthly";
+    checks.push({name:isMonthlyDividend ? "Monatliches Dividendenwachstum" : "Quartalsweises Dividendenwachstum", value:formatPercent(dividendGrowth), level:dividendGrowth > 0 ? 0 : dividendGrowth >= -2 ? 1 : 2, explanation:dividendGrowth > 0 ? (isMonthlyDividend ? "monatliche Ausschüttung liegt über dem Vorjahresmonat" : "Quartalsdividende liegt über dem Vorjahresquartal") : dividendGrowth >= -2 ? "nahezu stabil oder leicht rückläufig; beobachten" : "deutlich rückläufig"});
+  }
+
+  // Datenalter prüfen: Quartalskennzahlen älter als 180 Tage erhalten keine Ampelfarbe.
+  const latestPeriod = latestAffoPerShare ? new Date(String(latestAffoPerShare.period_end) + "T00:00:00Z") : null;
+  const daysSinceReport = latestPeriod && Number.isFinite(latestPeriod.getTime()) ? Math.floor((Date.now() - latestPeriod.getTime()) / 86400000) : null;
+  const dataIsStale = daysSinceReport === null || daysSinceReport > 180;
+
+  const rating = document.createElement("div");
+  rating.className = "reit-rating";
+  const heading = document.createElement("div");
+  heading.className = "reit-rating-head";
+  const dot = document.createElement("span");
+  dot.className = "reit-dot";
+  const title = document.createElement("strong");
+  if (checks.length < 2 || dataIsStale) {
+    dot.classList.add("reit-grey");
+    title.textContent = dataIsStale ? "REIT-Ampel: Datenbestand veraltet" : "REIT-Ampel: Noch keine ausreichenden Daten";
+  } else {
+    const level = Math.max(...checks.map(item => item.level));
+    const provisional = checks.length < 3;
+    dot.classList.add(level === 0 ? "reit-green" : level === 1 ? "reit-yellow" : "reit-red");
+    title.textContent = (level === 0 ? "REIT-Ampel: Grün – " : level === 1 ? "REIT-Ampel: Gelb – " : "REIT-Ampel: Rot – ") + (level === 0 ? "solide Kennzahlen" : level === 1 ? "genauer beobachten" : "erhöhte Risiken") + (provisional ? " (vorläufig)" : "");
+  }
+  heading.append(dot, title);
+  rating.appendChild(heading);
+  const description = document.createElement("p");
+  description.textContent = dataIsStale ? "Die jüngsten AFFO-Daten sind älter als 180 Tage oder ihr Datum fehlt. Deshalb wird keine Ampelfarbe vergeben. Bitte aktuelle Unternehmensberichte abwarten bzw. Daten ergänzen." : checks.length < 2 ? "Für eine vorläufige Ampel müssen mindestens zwei der drei Kriterien berechenbar sein. Fehlende Daten werden separat ausgewiesen und nicht als positiv gewertet." : checks.length < 3 ? "Vorläufige Ampel auf Basis von " + checks.length + " von 3 Kriterien. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Fehlende Daten werden nicht als positiv gewertet." : "Die Gesamtampel übernimmt jeweils die schwächste der drei Einzelbewertungen. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Schwellenwerte sind vereinfachte Orientierungswerte, keine allgemeingültigen REIT-Regeln und keine Kauf- oder Verkaufsempfehlung.";
+  rating.appendChild(description);
+  if (checks.length) {
+    const list = document.createElement("ul");
+    checks.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item.name + ": " + item.value + " – " + item.explanation;
+      list.appendChild(li);
+    });
+    if (checks.length < 3) {
+      const missing = document.createElement("li");
+      const hasDividendGrowth = checks.some(item => item.name.includes("Dividendenwachstum"));
+      missing.textContent = !hasDividendGrowth ? "Dividendenwachstum: Daten fehlen – kein passender Vorjahresvergleich vorhanden" : "Ein weiteres REIT-Kriterium: Daten fehlen";
+      list.appendChild(missing);
+    }
+    rating.appendChild(list);
+  }
+  if (daysSinceReport !== null) {
+    const freshness = document.createElement("p");
+    freshness.className = "analysis-note";
+    freshness.textContent = "Datenstand AFFO-Quartal: " + formatDate(latestAffoPerShare.period_end) + " (" + daysSinceReport + " Tage alt; Ampel-Grenze: 180 Tage).";
+    rating.appendChild(freshness);
+  }
+  panel.appendChild(rating);
+
+  const periods = [...new Set(validMetrics.map(row => row.period_end))].sort((a,b) => String(b).localeCompare(String(a)));
+  const rows = periods.map(period => {
+    const periodRows = validMetrics.filter(row => row.period_end === period);
+    const getValue = type => {
+      const row = periodRows.find(item => item.metric_type === type);
+      if (!row) return "–";
+      return type.endsWith("_PER_SHARE") ? formatNumber(row.metric_value,4)+" "+(row.currency||"USD") : formatLargeMoney(row.metric_value,row.currency||"USD");
+    };
+    return [formatDate(period),getValue("FFO"),getValue("FFO_PER_SHARE"),getValue("AFFO"),getValue("AFFO_PER_SHARE")];
+  });
+  if (rows.length) buildTable(panel,["Quartalsende","FFO","FFO je Aktie","AFFO","AFFO je Aktie"],rows);
+
+  const sources = [...new Set(validMetrics.map(row => row.source).filter(Boolean))];
+  const sourceLine = addTextElement(panel,"p","analysis-note","Quelle: "+(sources.length?sources.join("; "):"Unternehmensberichte")+". Kennzahlen werden nur angezeigt, wenn entsprechende Unternehmensangaben in der Datenbank vorliegen.");
+  const sourceUrl = validMetrics.find(row => typeof row.source_document_url === "string" && /^https:\/\/[^\s]+$/i.test(row.source_document_url))?.source_document_url;
+  if (sourceUrl) {
+    const link=document.createElement("a"); link.href=sourceUrl; link.target="_blank"; link.rel="noopener noreferrer"; link.textContent=" Finanzbericht öffnen"; link.style.cssText="color:#b4f2c5;text-decoration:underline"; sourceLine.appendChild(link);
+  }
+}
+// Vereinheitlicht die beiden möglichen Dividendenquellen für die REIT-Auswertung.
+// SEC-Daten haben Vorrang; falls sie fehlen, werden die REIT-Quartalsdaten verwendet.
+function getAnalysisDividendRows(secDividends, reitDividends) {
+  if (Array.isArray(secDividends) && secDividends.length) return secDividends;
+  if (!Array.isArray(reitDividends) || !reitDividends.length) return [];
+
+  const rows = reitDividends
+    .filter(row => row && row.period_end && Number.isFinite(Number(row.dividend_per_share)))
+    .slice()
+    .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
+
+  const isConsecutiveQuarter = (newer, older) => {
+    const date = new Date(String(newer) + "T00:00:00Z");
+    date.setUTCMonth(date.getUTCMonth() - 3);
+    return Math.abs((new Date(String(older) + "T00:00:00Z") - date) / 86400000) <= 8;
+  };
+
+  return rows.map((row, index) => {
+    const four = rows.slice(index, index + 4);
+    const hasFourQuarters = four.length === 4 && four.every((entry, i) =>
+      Number(entry.dividend_per_share) > 0 && (!i || isConsecutiveQuarter(four[i - 1].period_end, entry.period_end))
+    );
+    return {
+      quarter_start: row.period_start,
+      quarter_end: row.period_end,
+      declared_dividend_per_share: Number(row.dividend_per_share),
+      dividend_ttm: hasFourQuarters
+        ? four.reduce((sum, entry) => sum + Number(entry.dividend_per_share), 0)
+        : null,
+      dividend_ttm_growth_yoy_pct: null,
+      unit: (row.currency || "USD") + "/share",
+      source: row.source || "Unternehmensbericht",
+      source_document_url: row.source_document_url || null,
+      payment_frequency: row.payment_frequency || null
+    };
+  });
 }
 
-if(!supabaseClient){
-status.textContent="Die Verbindung zur Datenbank konnte nicht hergestellt werden.";
-return;
+function renderCompanyAnalysis(panel, data) {
+  panel.replaceChildren();
+  const security = data.security || {};
+  const company = data.company || {};
+  const fundamentals = Array.isArray(data.fundamentals) ? data.fundamentals : [];
+  const secDividends = Array.isArray(data.dividends) ? data.dividends : [];
+  const reitDividendData = Array.isArray(data.reit_dividends) ? data.reit_dividends : [];
+  const dividends = getAnalysisDividendRows(secDividends, reitDividendData);
+  const reitMetrics = Array.isArray(data.reit_metrics) ? data.reit_metrics : [];
+  const monthlyDividendPayments = Array.isArray(data.reit_dividend_payments) ? data.reit_dividend_payments : [];
+  const latest = fundamentals[0] || {};
+  const latestDividend = dividends[0] || {};
+  const currency = latest.currency || security.currency || "USD";
+
+  const top = document.createElement("div");
+  top.className = "analysis-top";
+  const titleWrap = document.createElement("div");
+  addTextElement(titleWrap, "h3", "", (company.name || security.name || security.ticker || "Unternehmen") + " – " + (security.ticker || ""));
+  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · " + currency + " · Fundamentaldaten: " + (fundamentals.length ? "SEC CompanyFacts" : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar"));
+  top.appendChild(titleWrap);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "analysis-close";
+  close.textContent = "Schließen";
+  close.addEventListener("click", () => { panel.hidden = true; });
+  top.appendChild(close);
+  panel.appendChild(top);
+
+  if (latest.quarter_end) {
+    addTextElement(panel, "p", "analysis-meta", "Letzter verfügbarer Finanzbericht: Quartal bis " + formatDate(latest.quarter_end) + (latest.source_filed ? " · eingereicht am " + formatDate(latest.source_filed) : ""));
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "analysis-grid";
+  if (fundamentals.length) {
+    addMetric(grid, "Umsatz im letzten Quartal", formatLargeMoney(latest.revenue_value, currency), "Vorjahresvergleich: " + formatPercent(latest.revenue_growth_yoy_pct));
+    addMetric(grid, "Nettogewinn im letzten Quartal", formatLargeMoney(latest.net_income_value, currency), "Vorjahresvergleich: " + formatPercent(latest.net_income_growth_yoy_pct));
+    addMetric(grid, "Operativer Cashflow", formatLargeMoney(latest.operating_cash_flow_value, currency), "Vorjahresvergleich: " + formatPercent(latest.cash_flow_growth_yoy_pct));
+    addMetric(grid, "Nettogewinnmarge", latest.net_margin_pct != null ? formatNumber(latest.net_margin_pct) + " %" : "–", "Im letzten gemeldeten Quartal");
+    addMetric(grid, "Cashflow-Marge", latest.operating_cash_flow_margin_pct != null ? formatNumber(latest.operating_cash_flow_margin_pct) + " %" : "–", "Operativer Cashflow / Umsatz");
+  }
+  if (dividends.length) {
+    const dividendSource = secDividends.length ? "SEC-Daten" : "Unternehmensberichte";
+    addMetric(grid, "Dividende je Aktie – letzte 4 Quartale", latestDividend.dividend_ttm != null ? formatNumber(latestDividend.dividend_ttm, 4) + " " + currency : "Noch nicht vollständig", latestDividend.dividend_ttm_growth_yoy_pct != null ? "TTM-Wachstum: " + formatPercent(latestDividend.dividend_ttm_growth_yoy_pct) : "Quelle: " + dividendSource);
+  }
+  if (grid.childElementCount) panel.appendChild(grid);
+
+  addTextElement(panel, "h4", "analysis-subhead", "Fundamentaldaten – letzte Quartale");
+  const fundamentalRows = fundamentals.slice(0, 8).map(row => [
+    formatDate(row.quarter_end),
+    formatLargeMoney(row.revenue_value, row.currency || currency),
+    formatLargeMoney(row.net_income_value, row.currency || currency),
+    formatLargeMoney(row.operating_cash_flow_value, row.currency || currency),
+    formatPercent(row.revenue_growth_yoy_pct)
+  ]);
+  if (fundamentalRows.length) {
+    buildTable(panel, ["Quartalsende", "Umsatz", "Nettogewinn", "Operativer Cashflow", "Umsatzwachstum"], fundamentalRows);
+  } else {
+    addTextElement(panel, "p", "analysis-note", "Für dieses Unternehmen sind noch keine SEC-Fundamentaldaten verfügbar. Die REIT-Auswertung kann dennoch anhand veröffentlichter FFO-/AFFO- und Dividendendaten erfolgen.");
+  }
+
+  addTextElement(panel, "h4", "analysis-subhead", "Erklärte Dividenden – letzte Quartale");
+  const dividendRows = dividends.slice(0, 8).map(row => [
+    formatDate(row.quarter_end),
+    row.declared_dividend_per_share != null ? formatNumber(row.declared_dividend_per_share, 4) + " " + currency : "–",
+    row.dividend_ttm != null ? formatNumber(row.dividend_ttm, 4) + " " + currency : "–",
+    row.dividend_ttm_growth_yoy_pct != null ? formatPercent(row.dividend_ttm_growth_yoy_pct) : "–"
+  ]);
+  if (dividendRows.length) {
+    buildTable(panel, ["Quartalsende", "Erklärte Dividende je Aktie", "Dividende letzte 4 Quartale", "TTM-Wachstum"], dividendRows);
+  } else {
+    addTextElement(panel, "p", "analysis-note", "Für dieses Unternehmen sind noch keine Dividendenangaben in den verfügbaren Datenquellen vorhanden.");
+  }
+
+  // Monatliche Einzelzahlungen separat anzeigen; nicht mit Quartalssummen vermischen.
+  if (monthlyDividendPayments.length) {
+    addTextElement(panel, "h4", "analysis-subhead", "Monatliche Ausschüttungen – letzte Zahlungen");
+    const monthlyRows = monthlyDividendPayments
+      .filter(row => row && row.payment_month && Number.isFinite(Number(row.dividend_per_share)))
+      .slice()
+      .sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)))
+      .slice(0, 12)
+      .map(row => {
+        const monthDate = new Date(String(row.payment_month) + "T00:00:00Z");
+        const monthLabel = Number.isNaN(monthDate.getTime())
+          ? formatDate(row.payment_month)
+          : new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate);
+        return [monthLabel, formatNumber(row.dividend_per_share, 4) + " " + (row.currency || currency)];
+      });
+    if (monthlyRows.length) {
+      buildTable(panel, ["Monat", "Dividende je Aktie"], monthlyRows);
+      addTextElement(panel, "p", "analysis-note", "Die Tabelle zeigt die einzelnen monatlichen Ausschüttungsbeträge je Aktie. Sie sind keine Quartalssummen. Die Daten werden angezeigt, soweit monatliche Unternehmensangaben in der Datenbank hinterlegt sind.");
+    }
+  }
+
+  renderReitAnalysis(panel, reitMetrics, dividends, monthlyDividendPayments);
+
+  addTextElement(panel, "p", "analysis-note", "Hinweis: SEC-Fundamentaldaten stammen aus veröffentlichten Unternehmensberichten und können zeitverzögert sein. Dividenden können je nach Unternehmen aus SEC CompanyFacts oder aus veröffentlichten Unternehmensberichten stammen. Bei Realty Income werden die gespeicherten Quartalssummen der drei monatlichen Ausschüttungen verwendet. Die erklärte bzw. berichtete Dividende je Aktie ist nicht gleichbedeutend mit Ex-Tag oder Auszahlungstag. Aktuelle Börsenkurse und Dividendenrenditen sind hier noch nicht enthalten. Bei REITs werden FFO/AFFO, Wachstumsraten und eine vereinfachte REIT-Ampel angezeigt, sofern genügend Unternehmensangaben vorliegen. Die quartalsweise AFFO-Ausschüttungsquote setzt die Quartalsdividende und AFFO je Aktie desselben Quartals ins Verhältnis. Die TTM-Ausschüttungsquote vergleicht die Dividende der letzten vier Quartale mit dem addierten AFFO je Aktie derselben vier Quartale. Fehlende Wachstumsdaten werden nicht geschätzt. Die Ampel ist keine Anlageempfehlung.");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-status.textContent="Suche läuft ...";
-results.innerHTML="";
-
-try{
-
-const {data,error} = await supabaseClient.rpc(
-"search_securities",
-{
-search_text:term,
-result_limit:20
-}
-);
-
-if(error){
-console.error("Supabase-Fehler:",error);
-status.textContent="Fehler bei der Datenbanksuche: "+error.message;
-return;
-}
-
-if(!data || data.length===0){
-status.textContent="Keine passenden Wertpapiere gefunden.";
-return;
-}
-
-status.textContent=data.length+" Ergebnisse gefunden.";
-
-data.forEach(item=>{
-
-const row=document.createElement("div");
-row.className="search-result";
-
-const company=document.createElement("strong");
-
-company.textContent=
-item.company_name ||
-item.security_name ||
-"Unbekannt";
-
-const details=document.createElement("span");
-details.className="search-details";
-
-details.textContent=
-(item.ticker || "")+
-" · "+
-(item.exchange || "Börsenplatz unbekannt");
-
-row.appendChild(company);
-row.appendChild(details);
-
-results.appendChild(row);
-
+$("searchButton").addEventListener("click", searchSecurities);
+$("securitySearch").addEventListener("keydown", event => {
+  if (event.key === "Enter") searchSecurities();
 });
-
-}catch(error){
-
-console.error("Suchfehler:",error);
-status.textContent="Verbindungsfehler. Bitte versuche es erneut.";
-
-}
-
-}
-
-$("searchButton").addEventListener("click",searchSecurities);
-
-$("securitySearch").addEventListener("keydown",event=>{
-if(event.key==="Enter"){
-searchSecurities();
-}
-});
-
 </script>
-
 </body>
 </html>

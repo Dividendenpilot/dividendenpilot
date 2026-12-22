@@ -595,7 +595,7 @@ function renderCompanyAnalysis(panel, data) {
   }
   if (dividends.length) {
     const dividendSource = secDividends.length ? "SEC-Daten" : "Unternehmensberichte";
-    addMetric(grid, "Dividende je Aktie – letzte 4 Quartale", latestDividend.dividend_ttm != null ? formatNumber(latestDividend.dividend_ttm, 4) + " " + currency : "Noch nicht vollständig", latestDividend.dividend_ttm_growth_yoy_pct != null ? "TTM-Wachstum: " + formatPercent(latestDividend.dividend_ttm_growth_yoy_pct) : "Quelle: " + dividendSource);
+    addMetric(grid, "Dividende der letzten 12 Monate (TTM)", latestDividend.dividend_ttm != null ? formatNumber(latestDividend.dividend_ttm, 4) + " " + currency : "Noch nicht vollständig", latestDividend.dividend_ttm_growth_yoy_pct != null ? "TTM-Wachstum: " + formatPercent(latestDividend.dividend_ttm_growth_yoy_pct) : "Quelle: " + dividendSource);
   }
   if (grid.childElementCount) panel.appendChild(grid);
 
@@ -621,7 +621,7 @@ function renderCompanyAnalysis(panel, data) {
     row.dividend_ttm_growth_yoy_pct != null ? formatPercent(row.dividend_ttm_growth_yoy_pct) : "–"
   ]);
   if (dividendRows.length) {
-    buildTable(panel, ["Quartalsende", "Erklärte Dividende je Aktie", "Dividende letzte 4 Quartale", "TTM-Wachstum"], dividendRows);
+    buildTable(panel, ["Quartalsende", "Erklärte Dividende je Aktie", "Dividende der letzten 12 Monate (TTM)", "TTM-Wachstum"], dividendRows);
   } else {
     addTextElement(panel, "p", "analysis-note", "Für dieses Unternehmen sind noch keine Dividendenangaben in den verfügbaren Datenquellen vorhanden.");
   }

@@ -589,7 +589,7 @@ Deno.serve(async (req: Request) => {
 
     const claimedJobs = (jobs ?? []) as MarketDataJob[];
     if (claimedJobs.length === 0) {
-      return json({ success: true, provider, claimed: 0, processed: 0, message: "Keine fälligen Kursaufträge." });
+      return json({ success: true, provider, claimed: 0, processed: 0, quota: quotaSnapshot, message: "Keine fälligen Kursaufträge." });
     }
 
     const results = await mapWithConcurrency(

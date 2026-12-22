@@ -347,7 +347,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { ticker, exchange } = await req.json();
+    const { ticker, exchange, include_iex_daily } = await req.json();
+    const useIexDaily = include_iex_daily === true;
 
     if (
       typeof ticker !== "string" ||
@@ -706,7 +707,7 @@ Deno.serve(async (req) => {
     const dailyCurrency = String(latestDailyPrice?.currency || "").toUpperCase();
     const listingCurrency = String(security.currency || "").toUpperCase();
     const dailyClose = Number(latestDailyPrice?.close_price);
-    const validDailyPrice = latestDailyPrice &&
+    const validDailyPrice = useIexDaily && latestDailyPrice &&
       Number.isFinite(dailyClose) && dailyClose > 0 &&
       /^[A-Z]{3}$/.test(dailyCurrency) &&
       (!listingCurrency || dailyCurrency === listingCurrency);

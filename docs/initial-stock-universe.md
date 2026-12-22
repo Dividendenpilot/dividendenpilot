@@ -11,7 +11,7 @@
 - Börsenplätze: 164 NYSE und 36 Nasdaq.
 - Die Auswahl ist bewusst US-lastig, weil der kostenlose Sparcero-IEX-Feed US-Ticker abdeckt. Sie ist kein repräsentativer Weltmarktindex und keine Anlageempfehlung.
 - Alle 200 Symbole wurden im Sparcero-IEX-Feed für den Testzeitraum 14.–21.12.2026 mit je sechs Tagesdatensätzen gefunden. Es gab 200 erfolgreiche und 0 fehlgeschlagene Abrufe.
-- Alle 200 Provider-Symbole wurden anschließend exakt über Ticker + Listing-Börsenplatz zugeordnet und als verifiziert gespeichert (200 matched, 0 ambiguous, 0 unmatched).
+- Alle 200 Provider-Symbole wurden exakt über Ticker + Listing-Börsenplatz zugeordnet und als verifiziert gespeichert (200 matched, 0 ambiguous, 0 unmatched).
 - Die europäische MiFID-II-Erweiterung wird separat vorbereitet. Im aktuellen Wertpapierbestand sind nur wenige europäische Listings mit belastbaren ISIN-/MIC-Daten vorhanden.
 
 ## Startauswahl
@@ -40,18 +40,23 @@
 - Der Free-IEX-Tarif hat 1.000 Anfragen und 50 MB pro Tag. Die tatsächliche Nutzung wird vor jeder Worker-Charge über die Usage-API geprüft.
 - Die historische Kursreihe ist IEX-Handelsplatzvolumen, nicht der konsolidierte US-Markt. Kurse sind nicht um Splits oder Dividenden bereinigt.
 
-## Datenabdeckung zum Prüfzeitpunkt
+## SEC-Datenabdeckung
 
-Für die 200 Unternehmen lagen im Statusregister zuletzt vor:
-- Fundamentaldaten: 60 current, 1 partial und 139 queued.
-- Dividenden: 58 current, 3 partial und 139 ohne Statusdatensatz.
-- Die SEC-Fundamentaldaten-Aufträge für diese Auswahl wurden auf Priorität 1 gesetzt, damit sie vor der übrigen SEC-Warteschlange verarbeitet werden.
+Letzter Datenbankcheck am 22.12.2026:
+- Fundamentaldaten: 195 von 200 Unternehmen mit Status `current`, 5 mit `partial`.
+- Dividenden: 188 von 200 Unternehmen mit Status `current`, 12 mit `partial`.
+- Bei 10 der 12 partiellen Dividendenfälle wurde im offiziellen SEC-XBRL-Taxonomie-Probe ein per-share-Tag `CommonStockDividendsPerShareCashPaid` gefunden. Der Importer berücksichtigt bisher nur `CommonStockDividendsPerShareDeclared`; eine sichere Fallback-Erweiterung ist noch offen.
+- Bei DHR und IR wurde im Probe kein passender Dividenden-pro-Aktie-Tag gefunden. Gesamtzahlungen werden nicht ohne belastbare Aktienzahl in eine Dividende je Aktie umgerechnet.
+- Bei SJM und VLO wurden alternative Umsatz-Tags gefunden, die in der aktuellen Import-Allowlist noch fehlen. Bei FITB, GS und RF ist kein direkt vergleichbarer Umsatz-Standardtag vorhanden; die Finanzdaten sind importiert, der Status bleibt daher `partial`.
+- Die allgemeine SEC-Datenbank enthält weitere Wertpapiere. Die SEC-Enqueue- und Worker-Jobs sind jetzt jedoch auf die 200 verifizierten `sparcero_iex`-MVP-Zuordnungen begrenzt. Bereits vorhandene Aufträge außerhalb des MVP bleiben für eine spätere Erweiterung erhalten, werden aktuell aber nicht verarbeitet.
 
 ## Noch offen
 
-1. Datenvolumen und Abrufkontingent im Sparcero-Dashboard regelmäßig kontrollieren (maximal 1.000 IEX-Anfragen und 50 MB pro Tag).
-2. Historie bei Bedarf schrittweise weiter zurückfüllen, ohne Tageslimits zu überschreiten.
-3. Europäische Wertpapiere separat über den MiFID-II-Feed mit ISIN + Operating MIC ergänzen.
-4. SEC-Fundamentaldaten- und Dividendenabdeckung der 200 Titel weiter vervollständigen.
+1. SEC-Importer um den geprüften Cash-paid-per-share-Fallback ergänzen und Dividendenauswertung so erweitern, dass deklarierte Werte Vorrang haben und keine Doppelzählung entsteht.
+2. Alternative, belastbare Dividenden-pro-Aktie-Quellen für DHR und IR prüfen.
+3. Umsatz-Tags für SJM und VLO gezielt ergänzen; Bank-/Versicherungswerte separat behandeln statt nicht vergleichbare Umsatzgrößen als Standardumsatz auszugeben.
+4. Vollständigen Browser-End-to-End-Test der Vorschau durchführen.
+5. Europäische Wertpapiere separat über den MiFID-II-Feed mit ISIN + Operating MIC ergänzen.
+6. Historie bei Bedarf schrittweise weiter zurückfüllen, ohne Tageslimits zu überschreiten; IEX-Splits-/Dividendenanpassung vor Renditeberechnungen ergänzen.
 
 **Lizenzrahmen:** Die Nutzung erfolgt über Sparcero Free Personal Plan. Die veröffentlichte Definition erlaubt kleine Projekte, die von einer einzelnen Person und nicht von einer Firma betrieben werden und unter 500 USD monatlichen Einnahmen bleiben. Vor Gründung/Übertragung an eine Gesellschaft oder beim Erreichen der Umsatzgrenze muss auf einen passenden Business-Tarif gewechselt werden. Der API-Schlüssel liegt serverseitig als Supabase Secret `SPARCERO_API_KEY`; er wird nicht im Frontend offengelegt.

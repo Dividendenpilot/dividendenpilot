@@ -367,12 +367,59 @@ Deno.serve(async (req: Request) => {
       ? body.diagnostic_provider.toLowerCase()
       : "";
     if (diagnosticProvider) {
-      if (diagnosticProvider !== "sparcero_iex") {
-        return json({ success: false, error: "Für den Diagnosemodus ist nur sparcero_iex freigegeben." }, 400);
+      if (!["sparcero_iex", "sparcero_usage"].includes(diagnosticProvider)) {
+        return json({ success: false, error: "Für den Diagnosemodus ist nur sparcero_iex oder sparcero_usage freigegeben." }, 400);
       }
       const diagnosticKey = Deno.env.get("SPARCERO_API_KEY");
       if (!diagnosticKey) {
         return json({ success: false, provider: diagnosticProvider, api_key_configured: false }, 503);
+      }
+      if (diagnosticProvider === "sparcero_usage") {
+        const usageUrl = new URL("https://usage.sparcero.com/api/1.0/usage");
+        usageUrl.searchParams.set("api_key", diagnosticKey);
+        const usageResponse = await fetch(usageUrl, {
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(15_000),
+        });
+        const usagePayload: unknown = await usageResponse.json().catch(() => null);
+        if (!usageResponse.ok || !isRecord(usagePayload)) {
+          return json({
+            success: false,
+            diagnostic: true,
+            provider: "sparcero_usage",
+            http_status: usageResponse.status,
+            error: "Sparcero Usage API lieferte keine gültige Antwort.",
+          }, 502);
+        }
+        const apis = Array.isArray(usagePayload.apis) ? usagePayload.apis : [];
+        const iex = apis.find((item) => isRecord(item) && item.api === "us-stocks");
+        if (!isRecord(iex)) {
+          return json({ success: false, diagnostic: true, provider: "sparcero_usage", error: "US-IEX-Verbrauchsdaten fehlen in der Usage-Antwort." }, 502);
+        }
+        const usage = isRecord(iex.usage) ? iex.usage : {};
+        const limits = isRecord(iex.limits) ? iex.limits : {};
+        const remaining = isRecord(iex.remaining) ? iex.remaining : {};
+        return json({
+          success: true,
+          diagnostic: true,
+          provider: "sparcero_usage",
+          plan: isRecord(usagePayload.plan) ? usagePayload.plan : null,
+          day: usagePayload.day ?? null,
+          api_key_configured: true,
+          api: iex.api,
+          usage: {
+            requests_today: usage.requests_today ?? null,
+            bytes_today: usage.bytes_today ?? null,
+          },
+          limits: {
+            requests_per_day: limits.requests_per_day ?? null,
+            bytes_per_day: limits.bytes_per_day ?? null,
+          },
+          remaining: {
+            requests_today: remaining.requests_today ?? null,
+            bytes_today: remaining.bytes_today ?? null,
+          },
+        });
       }
       const rawSymbols = Array.isArray(body.symbols) ? body.symbols : ["AAPL", "MSFT", "VICI", "KO", "PEP"];
       if (rawSymbols.length < 1 || rawSymbols.length > 200) {

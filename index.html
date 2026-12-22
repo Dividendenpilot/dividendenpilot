@@ -329,6 +329,64 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments) 
   if (!validMetrics.length) return;
 
   addTextElement(panel, "h4", "analysis-subhead", "REIT-Kennzahlen – FFO / AFFO");
+
+  // Automatische Struktur- und Plausibilitätsprüfung der gespeicherten REIT-Kennzahlen.
+  // Sie ersetzt keinen Abgleich mit dem Originalbericht und bewertet nicht die Qualität des Geschäftsmodells.
+  const qualityIssues = [];
+  const metricGroups = new Map();
+  const allowedMetricTypes = new Set(["FFO", "FFO_PER_SHARE", "AFFO", "AFFO_PER_SHARE"]);
+  validMetrics.forEach(row => {
+    const period = String(row.period_end);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(period) || Number.isNaN(Date.parse(period + "T00:00:00Z"))) {
+      qualityIssues.push("Ungültiges Quartalsdatum bei " + row.metric_type + ".");
+    }
+    if (!allowedMetricTypes.has(row.metric_type)) return;
+    if (!metricGroups.has(period)) metricGroups.set(period, []);
+    metricGroups.get(period).push(row);
+    if (Number(row.metric_value) <= 0) qualityIssues.push(row.metric_type + " ist für " + period + " nicht positiv.");
+    if (!row.source || !row.source_document_url || !/^https:\/\//i.test(String(row.source_document_url))) {
+      qualityIssues.push("Quellenangabe oder Finanzbericht-Link fehlt bei " + row.metric_type + " für " + period + ".");
+    }
+  });
+  metricGroups.forEach((rows, period) => {
+    const counts = {};
+    rows.forEach(row => { counts[row.metric_type] = (counts[row.metric_type] || 0) + 1; });
+    Object.entries(counts).forEach(([type, count]) => {
+      if (count > 1) qualityIssues.push("Doppelte " + type + "-Einträge für " + period + ".");
+    });
+    [["FFO", "FFO_PER_SHARE"], ["AFFO", "AFFO_PER_SHARE"]].forEach(pair => {
+      const hasTotal = rows.some(row => row.metric_type === pair[0]);
+      const hasPerShare = rows.some(row => row.metric_type === pair[1]);
+      if (hasTotal !== hasPerShare) qualityIssues.push("Unvollständiges " + pair[0] + "-Wertepaar für " + period + ".");
+    });
+  });
+  const newestMetricPeriod = [...metricGroups.keys()].sort().reverse()[0];
+  if (newestMetricPeriod) {
+    const newestRows = metricGroups.get(newestMetricPeriod) || [];
+    if (!newestRows.some(row => row.metric_type === "AFFO") || !newestRows.some(row => row.metric_type === "AFFO_PER_SHARE")) {
+      qualityIssues.push("Für das jüngste Quartal fehlen AFFO oder AFFO je Aktie.");
+    }
+  }
+  const qualityBox = document.createElement("div");
+  qualityBox.className = "reit-rating";
+  const qualityTitle = document.createElement("strong");
+  qualityTitle.textContent = qualityIssues.length ? "Datenprüfung: Hinweise gefunden" : "Datenprüfung: Keine strukturellen Auffälligkeiten";
+  qualityBox.appendChild(qualityTitle);
+  const qualityDescription = document.createElement("p");
+  qualityDescription.textContent = qualityIssues.length
+    ? "Die automatische Prüfung hat folgende Punkte erkannt. Bitte vor einer Bewertung mit dem Originalbericht abgleichen:"
+    : "Quartalsdaten, positive Werte, FFO-/AFFO-Wertepaare, doppelte Einträge und Quellenangaben wurden geprüft. Dies ist eine technische Plausibilitätsprüfung, kein unabhängiger Abgleich mit dem Originalbericht.";
+  qualityBox.appendChild(qualityDescription);
+  if (qualityIssues.length) {
+    const qualityList = document.createElement("ul");
+    [...new Set(qualityIssues)].forEach(issue => {
+      const item = document.createElement("li");
+      item.textContent = issue;
+      qualityList.appendChild(item);
+    });
+    qualityBox.appendChild(qualityList);
+  }
+  panel.appendChild(qualityBox);
   const latestByType = {};
   validMetrics.forEach(row => {
     if (!latestByType[row.metric_type] || String(row.period_end) > String(latestByType[row.metric_type].period_end)) latestByType[row.metric_type] = row;

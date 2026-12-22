@@ -69,4 +69,7 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 5. Historie bei Bedarf schrittweise weiter zurückfüllen, ohne Tageslimits zu überschreiten; IEX-Splits-/Dividendenanpassung vor Renditeberechnungen ergänzen.
 
 
+6. Unternehmenslogos für die 200 MVP-Aktien in Suchtreffern und Analyse-Kopfbereich ergänzen. Logoquelle erst nach Prüfung der Nutzungsrechte auswählen; keine kostenpflichtige Lizenz ohne Zustimmung. Bei fehlendem oder nicht freigegebenem Logo wird ein neutrales Ticker-Kürzel als Fallback angezeigt.
+
+
 **Lizenzrahmen:** Die Nutzung erfolgt über Sparcero Free Personal Plan. Die veröffentlichte Definition erlaubt kleine Projekte, die von einer einzelnen Person und nicht von einer Firma betrieben werden und unter 500 USD monatlichen Einnahmen bleiben. Vor Gründung/Übertragung an eine Gesellschaft oder beim Erreichen der Umsatzgrenze muss auf einen passenden Business-Tarif gewechselt werden. Der API-Schlüssel liegt serverseitig als Supabase Secret `SPARCERO_API_KEY`; er wird nicht im Frontend offengelegt.

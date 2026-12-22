@@ -375,8 +375,8 @@ Deno.serve(async (req: Request) => {
         return json({ success: false, provider: diagnosticProvider, api_key_configured: false }, 503);
       }
       const rawSymbols = Array.isArray(body.symbols) ? body.symbols : ["AAPL", "MSFT", "VICI", "KO", "PEP"];
-      if (rawSymbols.length < 1 || rawSymbols.length > 8) {
-        return json({ success: false, error: "Der Diagnosemodus erlaubt 1 bis 8 Symbole." }, 400);
+      if (rawSymbols.length < 1 || rawSymbols.length > 200) {
+        return json({ success: false, error: "Der Diagnosemodus erlaubt 1 bis 200 Symbole." }, 400);
       }
       const symbols = rawSymbols.map((item) => String(item).trim().toUpperCase());
       if (symbols.some((symbol) => !/^[A-Z0-9.-]{1,12}$/.test(symbol))) {
@@ -401,21 +401,20 @@ Deno.serve(async (req: Request) => {
         attempt_count: 1,
         max_attempts: 1,
       }));
-      const results = await mapWithConcurrency(jobs, 4, async (job) => {
+      const results = await mapWithConcurrency(jobs, 8, async (job) => {
         try {
           const prices = await fetchProviderPrices(job, diagnosticKey);
           return {
             symbol: job.provider_symbol,
             success: true,
             rows: prices.length,
-            first: prices[0] ?? null,
-            latest: prices[prices.length - 1] ?? null,
+            latest_date: prices[prices.length - 1]?.date ?? null,
           };
         } catch (error) {
           return {
             symbol: job.provider_symbol,
             success: false,
-            error: (error instanceof Error ? error.message : String(error)).slice(0, 500),
+            error: (error instanceof Error ? error.message : String(error)).slice(0, 300),
           };
         }
       });

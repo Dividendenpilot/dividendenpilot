@@ -952,7 +952,15 @@ function renderCompanyAnalysis(panel, data) {
   top.className = "analysis-top";
   const titleWrap = document.createElement("div");
   addTextElement(titleWrap, "h3", "", (company.name || security.name || security.ticker || "Unternehmen") + " – " + (security.ticker || ""));
-  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · Finanzberichte: " + (fundamentals.length ? currency : "nicht verfügbar") + " · Profilkurs: " + (marketQuote ? quoteCurrency + " (FMP)" : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : dividendDeclarations.length ? "SEC-Berichtsangaben" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar"));
+  const marketQuoteProviderLabel = marketQuote?.provider === "SPARCERO_IEX_DAILY"
+    ? "Sparcero IEX"
+    : marketQuote?.provider === "FMP_PROFILE"
+      ? "FMP"
+      : (marketQuote?.provider || "nicht verfügbar");
+  const marketQuoteDateLabel = marketQuote?.provider === "SPARCERO_IEX_DAILY" && marketQuote.provider_timestamp
+    ? " · Handelstag " + formatDate(marketQuote.provider_timestamp)
+    : "";
+  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · Finanzberichte: " + (fundamentals.length ? currency : "nicht verfügbar") + " · Kursstand: " + (marketQuote ? quoteCurrency + " (" + marketQuoteProviderLabel + ")" + marketQuoteDateLabel : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : dividendDeclarations.length ? "SEC-Berichtsangaben" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar"));
   top.appendChild(titleWrap);
   const close = document.createElement("button");
   close.type = "button";
@@ -972,15 +980,24 @@ function renderCompanyAnalysis(panel, data) {
 
   if (marketQuote) {
     const fetchedAt = formatDateTime(marketQuote.fetched_at);
-    const quoteSource = marketQuote.provider === "FMP_PROFILE"
-      ? "FMP-Unternehmensprofil"
-      : (marketQuote.provider || "Kursanbieter");
+    const isIexDailyClose = marketQuote.provider === "SPARCERO_IEX_DAILY";
+    const quoteSource = isIexDailyClose
+      ? "Sparcero IEX · IEX-Handelsplatz"
+      : marketQuote.provider === "FMP_PROFILE"
+        ? "FMP-Unternehmensprofil"
+        : (marketQuote.provider || "Kursanbieter");
     const quoteStatus = data.market_data_status === "cached"
       ? "Gespeicherter Kursstand"
       : data.market_data_status === "refreshed"
         ? "Abruf gerade aktualisiert"
         : "Letzter gespeicherter Kursstand";
-    addMetric(grid, "Letzter Profilkurs", formatNumber(marketQuote.price, 2) + " " + quoteCurrency, quoteSource + " · abgerufen " + fetchedAt);
+    const quoteTiming = isIexDailyClose && marketQuote.provider_timestamp
+      ? "Handelstag " + formatDate(marketQuote.provider_timestamp)
+      : "abgerufen " + fetchedAt;
+    const quoteCaveat = isIexDailyClose
+      ? "Nur IEX-Handelsvolumen, kein konsolidierter US-Marktpreis; nicht split- oder dividendenbereinigt."
+      : quoteStatus;
+    addMetric(grid, isIexDailyClose ? "Letzter IEX-Tages-Schlusskurs" : "Letzter Profilkurs", formatNumber(marketQuote.price, 2) + " " + quoteCurrency, quoteSource + " · " + quoteTiming + " · " + quoteCaveat);
     if (marketQuote.change_percentage !== null && marketQuote.change_percentage !== undefined) {
       addMetric(grid, "Kursveränderung laut Profil", formatPercent(marketQuote.change_percentage), marketQuote.change_value !== null && marketQuote.change_value !== undefined
         ? formatNumber(marketQuote.change_value, 2) + " " + quoteCurrency + " · " + quoteStatus

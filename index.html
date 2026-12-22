@@ -322,7 +322,7 @@ async function loadCompanyAnalysis(item) {
 }
 
 
-function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments) {
+function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, fundamentals) {
   if (!Array.isArray(metrics) || metrics.length === 0) return;
 
   const validMetrics = metrics.filter(row => row && typeof row.metric_type === "string" && row.period_end && row.metric_value !== null && row.metric_value !== undefined && Number.isFinite(Number(row.metric_value)));
@@ -387,6 +387,65 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments) 
     qualityBox.appendChild(qualityList);
   }
   panel.appendChild(qualityBox);
+
+  // Zusätzliche Quervergleiche mit SEC-Fundamentaldaten und rechnerisch implizierter Aktienzahl.
+  // Diese Prüfungen erkennen Auffälligkeiten, ersetzen aber keinen manuellen Abgleich der FFO-Überleitung im Original-Supplement.
+  const crossChecks = [];
+  const fundamentalRows = Array.isArray(fundamentals) ? fundamentals : [];
+  const ffoRowsForCheck = validMetrics.filter(row => row.metric_type === "FFO");
+  ffoRowsForCheck.forEach(ffoRow => {
+    const matchingFundamental = fundamentalRows.find(row => String(row.quarter_end || "") === String(ffoRow.period_end));
+    if (!matchingFundamental || matchingFundamental.net_income_value === null || matchingFundamental.net_income_value === undefined) return;
+    const ffoValue = Number(ffoRow.metric_value);
+    const netIncomeValue = Number(matchingFundamental.net_income_value);
+    if (!Number.isFinite(ffoValue) || !Number.isFinite(netIncomeValue) || netIncomeValue === 0) return;
+    const differencePct = Math.abs(ffoValue - netIncomeValue) / Math.abs(netIncomeValue) * 100;
+    if (differencePct <= 0.5) {
+      crossChecks.push("FFO und SEC-Nettogewinn liegen im Quartal " + String(ffoRow.period_end) + " nahezu gleichauf. Das ist nicht automatisch falsch, sollte aber anhand der FFO-Überleitung im verlinkten Unternehmensbericht nachvollzogen werden.");
+    }
+  });
+
+  const periodsForShareCheck = [...new Set(validMetrics.map(row => String(row.period_end)))];
+  periodsForShareCheck.forEach(period => {
+    const rows = validMetrics.filter(row => String(row.period_end) === period);
+    const valueOf = type => rows.find(row => row.metric_type === type);
+    const ffo = valueOf("FFO");
+    const ffoPerShare = valueOf("FFO_PER_SHARE");
+    const affo = valueOf("AFFO");
+    const affoPerShare = valueOf("AFFO_PER_SHARE");
+    if (ffo && ffoPerShare && affo && affoPerShare) {
+      const ffoShares = Number(ffo.metric_value) / Number(ffoPerShare.metric_value);
+      const affoShares = Number(affo.metric_value) / Number(affoPerShare.metric_value);
+      if ([ffoShares, affoShares].every(Number.isFinite) && ffoShares > 0 && affoShares > 0) {
+        const differencePct = Math.abs(ffoShares - affoShares) / Math.max(ffoShares, affoShares) * 100;
+        if (differencePct > 5) {
+          crossChecks.push("Die aus FFO und AFFO je Aktie abgeleitete Aktienzahl weicht für " + period + " um " + formatNumber(differencePct, 1) + " % ab. Bitte Rundungen, gewichtete Aktienzahlen und Berichtswerte prüfen.");
+        }
+      }
+    }
+  });
+
+  const crossCheckBox = document.createElement("div");
+  crossCheckBox.className = "reit-rating";
+  const crossCheckTitle = document.createElement("strong");
+  crossCheckTitle.textContent = crossChecks.length ? "Zusatzprüfung: Abgleichhinweise" : "Zusatzprüfung: Keine rechnerischen Konflikte erkannt";
+  crossCheckBox.appendChild(crossCheckTitle);
+  const crossCheckDescription = document.createElement("p");
+  crossCheckDescription.textContent = crossChecks.length
+    ? "Die folgenden Vergleiche mit verfügbaren SEC-Daten bzw. zwischen Gesamtwerten und Werten je Aktie sind Prüfhinweise, keine Fehlerfeststellung:"
+    : "FFO/AFFO-Gesamtwerte und Werte je Aktie wurden – soweit vollständige Paare vorliegen – rechnerisch auf eine ähnliche implizierte Aktienzahl geprüft. Ein automatischer Abruf und Inhaltsabgleich des verlinkten PDF-Berichts findet nicht statt.";
+  crossCheckBox.appendChild(crossCheckDescription);
+  if (crossChecks.length) {
+    const crossCheckList = document.createElement("ul");
+    [...new Set(crossChecks)].forEach(note => {
+      const item = document.createElement("li");
+      item.textContent = note;
+      crossCheckList.appendChild(item);
+    });
+    crossCheckBox.appendChild(crossCheckList);
+  }
+  panel.appendChild(crossCheckBox);
+
   const latestByType = {};
   validMetrics.forEach(row => {
     if (!latestByType[row.metric_type] || String(row.period_end) > String(latestByType[row.metric_type].period_end)) latestByType[row.metric_type] = row;
@@ -705,7 +764,7 @@ function renderCompanyAnalysis(panel, data) {
     }
   }
 
-  renderReitAnalysis(panel, reitMetrics, dividends, monthlyDividendPayments);
+  renderReitAnalysis(panel, reitMetrics, dividends, monthlyDividendPayments, fundamentals);
 
   addTextElement(panel, "p", "analysis-note", "Hinweis: SEC-Fundamentaldaten stammen aus veröffentlichten Unternehmensberichten und können zeitverzögert sein. Dividenden können je nach Unternehmen aus SEC CompanyFacts oder aus veröffentlichten Unternehmensberichten stammen. Bei Realty Income werden die gespeicherten Quartalssummen der drei monatlichen Ausschüttungen verwendet. Die erklärte bzw. berichtete Dividende je Aktie ist nicht gleichbedeutend mit Ex-Tag oder Auszahlungstag. Aktuelle Börsenkurse und Dividendenrenditen sind hier noch nicht enthalten. Bei REITs werden FFO/AFFO, Wachstumsraten und eine vereinfachte REIT-Ampel angezeigt, sofern genügend Unternehmensangaben vorliegen. Die quartalsweise AFFO-Ausschüttungsquote setzt die Quartalsdividende und AFFO je Aktie desselben Quartals ins Verhältnis. Die TTM-Ausschüttungsquote vergleicht die Dividende der letzten vier Quartale mit dem addierten AFFO je Aktie derselben vier Quartale. Fehlende Wachstumsdaten werden nicht geschätzt. Die Ampel ist keine Anlageempfehlung.");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });

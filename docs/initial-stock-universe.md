@@ -29,8 +29,8 @@
 ## Datenabdeckung zum Prüfzeitpunkt
 
 Für die 200 Unternehmen lagen im Statusregister zuletzt vor:
-- Fundamentaldaten: 45 current, 1 partial und 154 queued.
-- Dividenden: 45 current, 1 partial und 154 ohne Statusdatensatz.
+- Fundamentaldaten: 60 current, 1 partial und 139 queued.
+- Dividenden: 58 current, 3 partial und 139 ohne Statusdatensatz.
 - Die SEC-Fundamentaldaten-Aufträge für diese Auswahl wurden auf Priorität 1 gesetzt, damit sie vor der übrigen SEC-Warteschlange verarbeitet werden.
 
 ## Noch offen

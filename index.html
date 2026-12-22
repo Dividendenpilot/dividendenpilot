@@ -1023,7 +1023,20 @@ function renderCompanyAnalysis(panel, data) {
         ? formatNumber(data.annualized_dividend_per_share, 4) + " " + (data.annualized_dividend_currency || quoteCurrency) + " je Aktie p.a."
         : "";
       const annualizedSource = [data.annualized_dividend_source, data.annualized_dividend_period].filter(Boolean).join(" · ");
-      addMetric(grid, "Annualisierte laufende Dividendenrendite", formatNumber(annualizedDividendYield, 2) + " %", [annualizedAmount, annualizedSource, "bei gleichbleibender Quartalsrate"].filter(Boolean).join(" · "));
+      addMetric(grid, "Annualisierte laufende Dividendenrendite", formatNumber(annualizedDividendYield, 2) + " %", [annualizedAmount, annualizedSource, "bei gleichbleibender zuletzt veröffentlichter Ausschüttungsrate"].filter(Boolean).join(" · "));
+    }
+    if (data.next_dividend_payment) {
+      const nextPayment = data.next_dividend_payment;
+      const nextPaymentValue = formatNumber(nextPayment.dividend_per_share, 4) + " " + nextPayment.currency + " je Aktie · " + formatDate(nextPayment.payment_date);
+      const nextPaymentDetails = [
+        nextPayment.frequency === "monthly" ? "monatlich" :
+          nextPayment.frequency === "quarterly" ? "vierteljährlich" :
+            nextPayment.frequency === "semiannual" ? "halbjährlich" :
+              nextPayment.frequency === "annual" ? "jährlich" : "Sonderdividende",
+        nextPayment.record_date ? "Record Date " + formatDate(nextPayment.record_date) : "",
+        nextPayment.source || ""
+      ].filter(Boolean).join(" · ");
+      addMetric(grid, "Nächste Dividendenzahlung", nextPaymentValue, nextPaymentDetails);
     }
   } else if (data.market_data_message) {
     addTextElement(panel, "p", "analysis-note", "Kursdaten: " + data.market_data_message);

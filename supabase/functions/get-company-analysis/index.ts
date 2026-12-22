@@ -59,6 +59,39 @@ function isPreviousQuarter(newer: unknown, older: unknown): boolean {
   return Math.abs((prior.getTime() - date.getTime()) / 86400000) <= 8;
 }
 
+function calculateAnnualizedDeclaredDividend(
+  secDividends: any[],
+  currency: string
+): { amount: number; currency: string; source: string; period: string } | null {
+  const now = Date.now();
+  const candidates = secDividends
+    .filter(row => {
+      if (!row || !row.quarter_start || !row.quarter_end) return false;
+      const amount = Number(row.annualized_current_rate);
+      if (!Number.isFinite(amount) || amount <= 0 || getCurrencyFromUnit(row.unit) !== currency) return false;
+      const start = new Date(String(row.quarter_start) + "T00:00:00Z");
+      const end = new Date(String(row.quarter_end) + "T00:00:00Z");
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false;
+      const periodDays = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
+      if (periodDays < 70 || periodDays > 110) return false;
+      if (!row.filed) return false;
+      const filedTime = new Date(String(row.filed) + "T00:00:00Z").getTime();
+      const ageDays = (now - filedTime) / 86400000;
+      return Number.isFinite(ageDays) && ageDays >= 0 && ageDays <= 180;
+    })
+    .slice()
+    .sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
+
+  const latest = candidates[0];
+  if (!latest) return null;
+  return {
+    amount: Number(latest.annualized_current_rate),
+    currency,
+    source: latest.source || "SEC CompanyFacts",
+    period: "annualisiert aus der zuletzt gemeldeten Quartalsdividende × 4",
+  };
+}
+
 function calculateReportedTtmDividend(
   secDividends: any[],
   reitDividends: any[],
@@ -81,6 +114,34 @@ function calculateReportedTtmDividend(
       source: secRow.source || "SEC CompanyFacts",
       period: "letzte 12 Monate (SEC-TTM)",
     };
+  }
+
+  // SEC quarterly declarations: accept four sequential fiscal quarters even when
+  // a company's fiscal calendar shifts by a day around leap years.
+  const secQuarterlyRows = secDividends
+    .filter(row =>
+      row &&
+      row.quarter_end &&
+      Number.isFinite(Number(row.declared_dividend_per_share)) &&
+      Number(row.declared_dividend_per_share) > 0 &&
+      getCurrencyFromUnit(row.unit) === currency
+    )
+    .slice()
+    .sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
+
+  if (secQuarterlyRows.length >= 4) {
+    const latestFour = secQuarterlyRows.slice(0, 4);
+    const consecutive = latestFour.every((row, index) =>
+      index === 0 || isPreviousQuarter(latestFour[index - 1].quarter_end, row.quarter_end)
+    );
+    if (consecutive) {
+      return {
+        amount: latestFour.reduce((sum, row) => sum + Number(row.declared_dividend_per_share), 0),
+        currency,
+        source: "SEC CompanyFacts",
+        period: "vier aufeinanderfolgende SEC-Quartale",
+      };
+    }
   }
 
   // Monthly payment history: only accept 12 distinct consecutive calendar months.
@@ -493,6 +554,12 @@ Deno.serve(async (req) => {
     const dividendYieldTtmPct = validReportedDividend && marketQuote
       ? Number((validReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
       : null;
+    const annualizedReportedDividend = marketQuote
+      ? calculateAnnualizedDeclaredDividend(dividends || [], quoteCurrency)
+      : null;
+    const annualizedDividendYieldPct = annualizedReportedDividend && marketQuote
+      ? Number((annualizedReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
+      : null;
 
     return response({
       success: true,
@@ -521,6 +588,11 @@ Deno.serve(async (req) => {
       dividend_ttm_source: validReportedDividend?.source ?? null,
       dividend_ttm_period: validReportedDividend?.period ?? null,
       dividend_yield_ttm_pct: dividendYieldTtmPct,
+      annualized_dividend_per_share: annualizedReportedDividend?.amount ?? null,
+      annualized_dividend_currency: annualizedReportedDividend?.currency ?? null,
+      annualized_dividend_source: annualizedReportedDividend?.source ?? null,
+      annualized_dividend_period: annualizedReportedDividend?.period ?? null,
+      dividend_yield_annualized_pct: annualizedDividendYieldPct,
 
       reit_metrics: reitMetrics || [],
 

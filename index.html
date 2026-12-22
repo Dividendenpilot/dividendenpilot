@@ -390,6 +390,94 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
 
   // Zusätzliche Quervergleiche mit SEC-Fundamentaldaten und rechnerisch implizierter Aktienzahl.
   // Diese Prüfungen erkennen Auffälligkeiten, ersetzen aber keinen manuellen Abgleich der FFO-Überleitung im Original-Supplement.
+  // Expliziter Abgleich mit bekannten Originalberichten. Unbekannte Unternehmen
+  // oder Perioden werden niemals automatisch als "bestätigt" gekennzeichnet.
+  const officialReportProfiles = [{
+    name: "VICI Q3 2026 Financial Supplement",
+    sourceUrlPart: "8c323d8b-8cba-49bc-bc9b-680632632829",
+    reportUrl: "https://investors.viciproperties.com/static-files/8c323d8b-8cba-49bc-bc9b-680632632829",
+    periods: {
+      "2026-09-30": { FFO: 342534000, FFO_PER_SHARE: 0.31, AFFO: 685205000, AFFO_PER_SHARE: 0.62 },
+      "2026-06-30": { FFO: 526521000, FFO_PER_SHARE: 0.48, AFFO: 679636000, AFFO_PER_SHARE: 0.62 },
+      "2026-03-31": { FFO: 872390000, FFO_PER_SHARE: 0.82, AFFO: 650907000, AFFO_PER_SHARE: 0.61 },
+      "2025-12-31": { FFO: 604767000, FFO_PER_SHARE: 0.57, AFFO: 642527000, AFFO_PER_SHARE: 0.60 },
+      "2025-09-30": { FFO: 762040000, FFO_PER_SHARE: 0.71, AFFO: 637569000, AFFO_PER_SHARE: 0.60 }
+    }
+  }];
+  const matchedOfficialProfile = officialReportProfiles.find(profile =>
+    validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))
+  );
+  const confirmedSourcePeriods = new Set();
+  const officialVerificationIssues = [];
+  if (matchedOfficialProfile) {
+    Object.entries(matchedOfficialProfile.periods).forEach(([period, expected]) => {
+      const periodRows = validMetrics.filter(row => String(row.period_end) === period);
+      const missing = [];
+      const mismatches = [];
+      Object.entries(expected).forEach(([type, expectedValue]) => {
+        const matchingRows = periodRows.filter(row => row.metric_type === type);
+        if (!matchingRows.length) {
+          missing.push(type);
+          return;
+        }
+        if (matchingRows.length !== 1) {
+          mismatches.push(type + " (doppelte Einträge)");
+          return;
+        }
+        const actualRow = matchingRows[0];
+        if (!String(actualRow.source_document_url || "").includes(matchedOfficialProfile.sourceUrlPart)) {
+          mismatches.push(type + " (andere Quellenangabe)");
+          return;
+        }
+        const actualValue = Number(actualRow.metric_value);
+        const tolerance = type.endsWith("_PER_SHARE") ? 0.0051 : Math.max(1000, Math.abs(expectedValue) * 0.00001);
+        if (!Number.isFinite(actualValue) || Math.abs(actualValue - expectedValue) > tolerance) {
+          mismatches.push(type);
+        }
+      });
+      if (!missing.length && !mismatches.length) {
+        confirmedSourcePeriods.add(period);
+      } else {
+        let note = period + ": ";
+        if (missing.length) note += "Fehlt: " + missing.join(", ") + ". ";
+        if (mismatches.length) note += "Weicht vom Bericht ab: " + mismatches.join(", ") + ".";
+        officialVerificationIssues.push(note.trim());
+      }
+    });
+  }
+  const officialCheckBox = document.createElement("div");
+  officialCheckBox.className = "reit-rating";
+  const officialCheckTitle = document.createElement("strong");
+  const officialCheckDescription = document.createElement("p");
+  officialCheckBox.append(officialCheckTitle, officialCheckDescription);
+  if (matchedOfficialProfile) {
+    const totalPeriods = Object.keys(matchedOfficialProfile.periods).length;
+    officialCheckTitle.textContent = confirmedSourcePeriods.size === totalPeriods
+      ? "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " Quartale bestätigt"
+      : "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " von " + totalPeriods + " Quartalen bestätigt";
+    officialCheckDescription.textContent = "FFO, FFO je Aktie, AFFO und AFFO je Aktie wurden für die hinterlegten Quartale mit dem offiziellen " + matchedOfficialProfile.name + " verglichen. Als bestätigt gelten nur vollständige Wertepaare innerhalb der dokumentierten Rundungstoleranz.";
+    if (officialVerificationIssues.length) {
+      const issueList = document.createElement("ul");
+      officialVerificationIssues.forEach(note => {
+        const item = document.createElement("li");
+        item.textContent = note;
+        issueList.appendChild(item);
+      });
+      officialCheckBox.appendChild(issueList);
+    }
+    const reportLink = document.createElement("a");
+    reportLink.href = matchedOfficialProfile.reportUrl;
+    reportLink.target = "_blank";
+    reportLink.rel = "noopener noreferrer";
+    reportLink.textContent = "Originalbericht öffnen";
+    reportLink.className = "analysis-note";
+    officialCheckBox.appendChild(reportLink);
+  } else {
+    officialCheckTitle.textContent = "Originalbericht-Abgleich: Noch nicht hinterlegt";
+    officialCheckDescription.textContent = "Für diese Datenquelle ist noch kein automatischer Soll-Ist-Abgleich mit einem Original-Unternehmensbericht hinterlegt. Die Datenprüfung bestätigt deshalb hier nur technische und rechnerische Plausibilität – nicht die Richtigkeit im Geschäftsbericht.";
+  }
+  panel.appendChild(officialCheckBox);
+
   const crossChecks = [];
   const fundamentalRows = Array.isArray(fundamentals) ? fundamentals : [];
   const ffoRowsForCheck = validMetrics.filter(row => row.metric_type === "FFO");
@@ -400,8 +488,8 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     const netIncomeValue = Number(matchingFundamental.net_income_value);
     if (!Number.isFinite(ffoValue) || !Number.isFinite(netIncomeValue) || netIncomeValue === 0) return;
     const differencePct = Math.abs(ffoValue - netIncomeValue) / Math.abs(netIncomeValue) * 100;
-    if (differencePct <= 0.5) {
-      crossChecks.push("FFO und SEC-Nettogewinn liegen im Quartal " + String(ffoRow.period_end) + " nahezu gleichauf. Das ist nicht automatisch falsch, sollte aber anhand der FFO-Überleitung im verlinkten Unternehmensbericht nachvollzogen werden.");
+    if (differencePct <= 0.5 && !confirmedSourcePeriods.has(String(ffoRow.period_end))) {
+      crossChecks.push("FFO und SEC-Nettogewinn liegen im Quartal " + String(ffoRow.period_end) + " nahezu gleichauf. Das ist allein kein Fehlernachweis; für dieses Quartal liegt in Dividendenpilot aber noch kein passender Originalbericht-Abgleich vor.");
     }
   });
 
@@ -433,7 +521,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const crossCheckDescription = document.createElement("p");
   crossCheckDescription.textContent = crossChecks.length
     ? "Die folgenden Vergleiche mit verfügbaren SEC-Daten bzw. zwischen Gesamtwerten und Werten je Aktie sind Prüfhinweise, keine Fehlerfeststellung:"
-    : "FFO/AFFO-Gesamtwerte und Werte je Aktie wurden – soweit vollständige Paare vorliegen – rechnerisch auf eine ähnliche implizierte Aktienzahl geprüft. Ein automatischer Abruf und Inhaltsabgleich des verlinkten PDF-Berichts findet nicht statt.";
+    : "FFO/AFFO-Gesamtwerte und Werte je Aktie wurden – soweit vollständige Paare vorliegen – rechnerisch auf eine ähnliche implizierte Aktienzahl geprüft. Ein Originalbericht gilt nur dann als abgeglichen, wenn für das Unternehmen und die Berichtsperioden konkrete Referenzwerte hinterlegt sind.";
   crossCheckBox.appendChild(crossCheckDescription);
   if (crossChecks.length) {
     const crossCheckList = document.createElement("ul");

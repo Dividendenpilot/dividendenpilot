@@ -57,6 +57,117 @@ function normalizeDate(value: unknown): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
 }
 
+async function fetchSparceroIexPrices(
+  job: MarketDataJob,
+  apiKey: string,
+): Promise<NormalizedPrice[]> {
+  const endpoint = new URL(
+    `https://iex.sparcero.com/api/1.0/files/ticker/ohclv/${encodeURIComponent(job.provider_symbol)}.jsonl`,
+  );
+  endpoint.searchParams.set("from", job.period_start);
+  endpoint.searchParams.set("to", job.period_end);
+  endpoint.searchParams.set("prices", "decimal");
+  endpoint.searchParams.set("api_key", apiKey);
+
+  const response = await fetch(endpoint, {
+    headers: { Accept: "application/json, application/x-ndjson" },
+    signal: AbortSignal.timeout(25_000),
+  });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`Sparcero IEX antwortete mit HTTP ${response.status}.`);
+  }
+
+  return body.split(/\\r?\\n/).filter((line) => line.trim().length > 0).map((line) => {
+    let item: unknown;
+    try {
+      item = JSON.parse(line);
+    } catch {
+      throw new Error("Sparcero IEX lieferte eine ungültige JSON-Lines-Antwort.");
+    }
+    if (!isRecord(item)) throw new Error("Sparcero IEX lieferte einen ungültigen Kursdatensatz.");
+    const date = normalizeDate(item.date);
+    const close = normalizeNumber(item.close);
+    if (!date || close === null) {
+      throw new Error("Sparcero-IEX-Datensatz ohne gültiges Datum oder Schlusskurs.");
+    }
+    const timestampNs = normalizeNumber(item.last_timestamp);
+    return {
+      date,
+      open: normalizeNumber(item.open),
+      high: normalizeNumber(item.high),
+      low: normalizeNumber(item.low),
+      close,
+      volume: normalizeNumber(item.volume),
+      currency: "USD",
+      provider_timestamp: timestampNs !== null && timestampNs > 0
+        ? new Date(timestampNs / 1_000_000).toISOString()
+        : null,
+    };
+  });
+}
+
+async function fetchSparceroMifidPrices(
+  job: MarketDataJob,
+  apiKey: string,
+): Promise<NormalizedPrice[]> {
+  if (!job.exchange) throw new Error("Sparcero MiFID benötigt einen verifizierten MIC-Börsencode.");
+  const endpoint = new URL("https://mifid.sparcero.com/api/1.0/cgi/eod/");
+  endpoint.searchParams.set("isin", job.provider_symbol);
+  endpoint.searchParams.set("operatingVenue", job.exchange);
+  endpoint.searchParams.set("from", job.period_start);
+  endpoint.searchParams.set("to", job.period_end);
+  endpoint.searchParams.set("api_key", apiKey);
+
+  const response = await fetch(endpoint, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(25_000),
+  });
+  const payload: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = isRecord(payload) && typeof payload.error === "string"
+      ? payload.error
+      : `HTTP ${response.status}`;
+    throw new Error(`Sparcero MiFID: ${message.slice(0, 500)}`);
+  }
+  if (!isRecord(payload)) throw new Error("Sparcero MiFID lieferte keine gültige JSON-Antwort.");
+
+  let currency = job.currency ?? "";
+  let rows = currency && isRecord(payload[currency]) ? payload[currency] as Record<string, unknown> : null;
+  if (!rows) {
+    const entries = Object.entries(payload).filter((entry) => isRecord(entry[1]));
+    if (entries.length === 1) {
+      currency = entries[0][0];
+      rows = entries[0][1] as Record<string, unknown>;
+    }
+  }
+  if (!rows) {
+    throw new Error("Sparcero MiFID lieferte keine Kursreihe in der erwarteten Wertpapierwährung.");
+  }
+
+  const prices: NormalizedPrice[] = [];
+  for (const [dateValue, raw] of Object.entries(rows)) {
+    if (!isRecord(raw) || raw.incomplete === true) continue;
+    const date = normalizeDate(dateValue);
+    const close = normalizeNumber(raw.c);
+    if (!date || close === null) continue;
+    const closeTimestamp = normalizeNumber(raw.ct);
+    prices.push({
+      date,
+      open: normalizeNumber(raw.o),
+      high: normalizeNumber(raw.h),
+      low: normalizeNumber(raw.l),
+      close,
+      volume: normalizeNumber(raw.v),
+      currency,
+      provider_timestamp: closeTimestamp !== null && closeTimestamp > 0
+        ? new Date(closeTimestamp * 1000).toISOString()
+        : null,
+    });
+  }
+  return prices;
+}
+
 async function fetchProviderPrices(
   job: MarketDataJob,
   apiKey: string,
@@ -64,7 +175,11 @@ async function fetchProviderPrices(
   const provider = job.provider.toLowerCase();
   let endpoint: URL;
 
-  if (provider === "twelve_data") {
+  if (provider === "sparcero_iex") {
+    return await fetchSparceroIexPrices(job, apiKey);
+  } else if (provider === "sparcero_mifid") {
+    return await fetchSparceroMifidPrices(job, apiKey);
+  } else if (provider === "twelve_data") {
     endpoint = new URL("https://api.twelvedata.com/time_series");
     endpoint.searchParams.set("symbol", job.provider_symbol);
     endpoint.searchParams.set("interval", "1day");
@@ -265,13 +380,15 @@ Deno.serve(async (req: Request) => {
     }
 
     const provider = String(config.provider ?? "").toLowerCase();
-    const apiKey = provider === "twelve_data"
-      ? Deno.env.get("TWELVE_DATA_API_KEY")
-      : provider === "eodhd"
-        ? Deno.env.get("EODHD_API_TOKEN")
-        : null;
+    const apiKey = provider === "sparcero_iex" || provider === "sparcero_mifid"
+      ? Deno.env.get("SPARCERO_API_KEY")
+      : provider === "twelve_data"
+        ? Deno.env.get("TWELVE_DATA_API_KEY")
+        : provider === "eodhd"
+          ? Deno.env.get("EODHD_API_TOKEN")
+          : null;
 
-    if (!["twelve_data", "eodhd"].includes(provider)) {
+    if (!["sparcero_iex", "sparcero_mifid", "twelve_data", "eodhd"].includes(provider)) {
       return json({ success: false, error: "Der freigegebene Kursanbieter besitzt noch keinen Worker-Adapter." }, 503);
     }
     if (!apiKey) {

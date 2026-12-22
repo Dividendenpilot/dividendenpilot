@@ -1,7 +1,7 @@
 # Dividendenpilot – Startuniversum (MVP)
 
 **Stand:** 22. Dezember 2026  
-**Umfang:** 200 ausgewählte, bekannte Aktien für den ersten Website-Test.
+**Umfang:** 200 ausgewählte, bekannte Aktien für den ersten Website-Test; initiale IEX-Kurshistorie erfolgreich importiert.
 
 ## Auswahl und Datenbankabgleich
 
@@ -27,6 +27,17 @@
 9. TXN · UDR · UNH · UNP · UPS · USB · V · VFC · VICI · VLO · VMC · VNO · VZ · WEC · WFC · WM · WMB · WMT · XEL · XOM
 10. ZBH · AIG · AIZ · ALL · AMCR · AME · AMP · ATO · AWK · BBY · BXP · CAG · FRT · GLPI · HII · HPQ · IR · IRM · JCI · KDP
 
+## IEX-Kursdatenimport
+
+- Sparcero Free Personal Plan für das kleine Einzelpersonenprojekt aktiviert; keine kostenpflichtige Buchung.
+- Die Website-Vorschau enthält den sichtbaren Credit „US stock data by Sparcero“ sowie den vorgeschriebenen IEX-Hinweis und Terms-Link.
+- Datenbank-Gate: `provider='sparcero_iex'`, `enabled=true` und `external_display_authorized=true`.
+- Initialer Backfill: 22.12.2025 bis 21.12.2026.
+- Ergebnis: 200/200 Aufträge erfolgreich, 0 Fehler, 50.000 Tageskurs-Datensätze für 200 Wertpapiere.
+- Tägliche Aktualisierung: Cron `dp-market-data-daily-refresh` erzeugt werktags um 18:00 UTC einen gleitenden Sechs-Tage-Auftrag; `dp-market-data-worker-every-minute` verarbeitet fällige Jobs in Batches zu 50.
+- Der Free-IEX-Tarif hat 1.000 Anfragen und 50 MB pro Tag. Der Backfill nutzte 200 Abrufjobs; die tatsächliche übertragene Datenmenge muss weiterhin im Sparcero-Dashboard überwacht werden.
+- Die historische Kursreihe ist IEX-Handelsplatzvolumen, nicht der konsolidierte US-Markt. Kurse sind nicht um Splits oder Dividenden bereinigt.
+
 ## Datenabdeckung zum Prüfzeitpunkt
 
 Für die 200 Unternehmen lagen im Statusregister zuletzt vor:
@@ -36,8 +47,9 @@ Für die 200 Unternehmen lagen im Statusregister zuletzt vor:
 
 ## Noch offen
 
-1. Free-Plan-Bedingung für IEX vor öffentlicher Anzeige bestätigen: Das Free-Angebot ist laut Anbieter auf kleine Projekte einer einzelnen Person (keine Firma) mit unter 500 USD monatlichem Umsatz beschränkt.
-2. Den sichtbaren Sparcero- und IEX-Hinweis samt historischem IEX-Terms-Link ergänzen, bevor historische Kursdaten auf der Website angezeigt werden.
-3. Nach Freigabe den ersten historischen Kursimport über die bestehende Queue starten und mit kleinen Batches verifizieren.
+1. Datenvolumen und Abrufkontingent im Sparcero-Dashboard regelmäßig kontrollieren (maximal 1.000 IEX-Anfragen und 50 MB pro Tag).
+2. Historie bei Bedarf schrittweise weiter zurückfüllen, ohne Tageslimits zu überschreiten.
+3. Europäische Wertpapiere separat über den MiFID-II-Feed mit ISIN + Operating MIC ergänzen.
+4. SEC-Fundamentaldaten- und Dividendenabdeckung der 200 Titel weiter vervollständigen.
 
-**Wichtig:** Der API-Schlüssel wurde als Supabase Secret `SPARCERO_API_KEY` hinterlegt und vom Worker erkannt. Die Testabrufe wurden nur lesend ausgeführt: keine Daten wurden in `daily_prices` gespeichert. `market_data_provider_config.enabled=false` und `external_display_authorized=false`; es gibt noch keine Importjobs. Der Free-IEX-Plan darf laut Sparcero nur in kleinen, persönlich betriebenen Projekten genutzt werden; die Bedingungen für die spätere öffentliche Website-Anzeige müssen wir vor dem Öffnen des Gates bestätigen.
+**Lizenzrahmen:** Die Nutzung erfolgt über Sparcero Free Personal Plan. Die veröffentlichte Definition erlaubt kleine Projekte, die von einer einzelnen Person und nicht von einer Firma betrieben werden und unter 500 USD monatlichen Einnahmen bleiben. Vor Gründung/Übertragung an eine Gesellschaft oder beim Erreichen der Umsatzgrenze muss auf einen passenden Business-Tarif gewechselt werden. Der API-Schlüssel liegt serverseitig als Supabase Secret `SPARCERO_API_KEY`; er wird nicht im Frontend offengelegt.

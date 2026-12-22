@@ -264,6 +264,16 @@ function formatDate(value) {
   });
 }
 
+function formatDateTime(value) {
+  if (!value) return "–";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "–";
+  return new Intl.DateTimeFormat("de-DE", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date);
+}
+
 function formatFinancialPeriod(row) {
   const end = formatDate(row.quarter_end);
   if (row.period_type === "annual") {
@@ -924,13 +934,21 @@ function renderCompanyAnalysis(panel, data) {
   const monthlyDividendPayments = Array.isArray(data.reit_dividend_payments) ? data.reit_dividend_payments : [];
   const latest = fundamentals[0] || {};
   const latestDividend = dividends[0] || {};
+  const marketQuote = data.market_quote && Number.isFinite(Number(data.market_quote.price))
+    ? data.market_quote
+    : null;
+  const quoteCurrency = marketQuote?.currency || security.currency || "USD";
   const currency = latest.currency || security.currency || "USD";
+  const dividendYieldTtm = data.dividend_yield_ttm_pct !== null && data.dividend_yield_ttm_pct !== undefined
+    && Number.isFinite(Number(data.dividend_yield_ttm_pct))
+    ? Number(data.dividend_yield_ttm_pct)
+    : null;
 
   const top = document.createElement("div");
   top.className = "analysis-top";
   const titleWrap = document.createElement("div");
   addTextElement(titleWrap, "h3", "", (company.name || security.name || security.ticker || "Unternehmen") + " – " + (security.ticker || ""));
-  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · " + currency + " · Fundamentaldaten: " + (fundamentals.length ? "SEC CompanyFacts" : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : dividendDeclarations.length ? "SEC-Berichtsangaben" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar"));
+  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · " + currency + " · Fundamentaldaten: " + (fundamentals.length ? "SEC CompanyFacts" : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : dividendDeclarations.length ? "SEC-Berichtsangaben" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar") + (marketQuote ? " · Profilkurs: FMP" : ""));
   top.appendChild(titleWrap);
   const close = document.createElement("button");
   close.type = "button";
@@ -947,6 +965,39 @@ function renderCompanyAnalysis(panel, data) {
 
   const grid = document.createElement("div");
   grid.className = "analysis-grid";
+
+  if (marketQuote) {
+    const fetchedAt = formatDateTime(marketQuote.fetched_at);
+    const quoteSource = marketQuote.provider === "FMP_PROFILE"
+      ? "FMP-Unternehmensprofil"
+      : (marketQuote.provider || "Kursanbieter");
+    const quoteStatus = data.market_data_status === "cached"
+      ? "Gespeicherter Kursstand"
+      : data.market_data_status === "refreshed"
+        ? "Abruf gerade aktualisiert"
+        : "Letzter gespeicherter Kursstand";
+    addMetric(grid, "Letzter Profilkurs", formatNumber(marketQuote.price, 2) + " " + quoteCurrency, quoteSource + " · abgerufen " + fetchedAt);
+    if (marketQuote.change_percentage !== null && marketQuote.change_percentage !== undefined) {
+      addMetric(grid, "Kursveränderung laut Profil", formatPercent(marketQuote.change_percentage), marketQuote.change_value !== null && marketQuote.change_value !== undefined
+        ? formatNumber(marketQuote.change_value, 2) + " " + quoteCurrency + " · " + quoteStatus
+        : quoteStatus);
+    }
+    if (marketQuote.market_cap !== null && marketQuote.market_cap !== undefined) {
+      addMetric(grid, "Börsenwert laut Profil", formatLargeMoney(marketQuote.market_cap, quoteCurrency), "Anbieterangabe · " + fetchedAt);
+    }
+    if (dividendYieldTtm !== null) {
+      const ttmAmount = data.dividend_ttm_per_share !== null && data.dividend_ttm_per_share !== undefined
+        ? formatNumber(data.dividend_ttm_per_share, 4) + " " + (data.dividend_ttm_currency || quoteCurrency) + " je Aktie"
+        : "";
+      const ttmSource = [data.dividend_ttm_source, data.dividend_ttm_period].filter(Boolean).join(" · ");
+      addMetric(grid, "Dividendenrendite (TTM)", formatNumber(dividendYieldTtm, 2) + " %", [ttmAmount, ttmSource].filter(Boolean).join(" · "));
+    } else {
+      addMetric(grid, "Dividendenrendite (TTM)", "Nicht berechenbar", "Keine vollständige, passende 12-Monats- bzw. 4-Quartals-Historie in der Kurswährung.");
+    }
+  } else if (data.market_data_message) {
+    addTextElement(panel, "p", "analysis-note", "Kursdaten: " + data.market_data_message);
+  }
+
   if (fundamentals.length) {
     const periodName = latest.period_type === "annual" ? "im letzten Geschäftsjahr" : "im letzten Quartal";
     addMetric(grid, "Umsatz " + periodName, formatLargeMoney(latest.revenue_value, currency), "Vorjahresvergleich: " + formatPercent(latest.revenue_growth_yoy_pct));
@@ -1037,7 +1088,7 @@ function renderCompanyAnalysis(panel, data) {
 
   renderReitAnalysis(panel, reitMetrics, dividends, monthlyDividendPayments, fundamentals);
 
-  addTextElement(panel, "p", "analysis-note", "Hinweis: SEC-Fundamentaldaten stammen aus veröffentlichten Unternehmensberichten und können zeitverzögert sein. Dividenden können je nach Unternehmen aus SEC CompanyFacts oder aus veröffentlichten Unternehmensberichten stammen. Bei Realty Income werden die gespeicherten Quartalssummen der drei monatlichen Ausschüttungen verwendet. Die erklärte bzw. berichtete Dividende je Aktie ist nicht gleichbedeutend mit Ex-Tag oder Auszahlungstag. Aktuelle Börsenkurse und Dividendenrenditen sind hier noch nicht enthalten. Bei REITs werden FFO/AFFO, Wachstumsraten und eine vereinfachte REIT-Ampel angezeigt, sofern genügend Unternehmensangaben vorliegen. Die quartalsweise AFFO-Ausschüttungsquote setzt die Quartalsdividende und AFFO je Aktie desselben Quartals ins Verhältnis. Die TTM-Ausschüttungsquote vergleicht die Dividende der letzten vier Quartale mit dem addierten AFFO je Aktie derselben vier Quartale. Fehlende Wachstumsdaten werden nicht geschätzt. Die Ampel ist keine Anlageempfehlung.");
+  addTextElement(panel, "p", "analysis-note", "Hinweis: SEC-Fundamentaldaten stammen aus veröffentlichten Unternehmensberichten und können zeitverzögert sein. Der Profilkurs stammt aus dem Unternehmensprofil des Datenanbieters; ein separater Börsenzeitstempel wird dort nicht geliefert. Der angezeigte Abrufzeitpunkt ist der Abruf durch Dividendenpilot und nicht der Zeitpunkt des Börsenhandels. Die Kursangabe ist daher nicht als bestätigter Echtzeit- oder Schlusskurs zu verstehen. Die Dividendenrendite (TTM) wird nur angezeigt, wenn eine vollständige, aufeinanderfolgende Dividendenhistorie in derselben Währung wie der Kurs vorliegt. Eine fehlende Rendite wird nicht aus dem letzten Dividendenfeld des Anbieters hochgerechnet. Dividenden können je nach Unternehmen aus SEC CompanyFacts oder aus veröffentlichten Unternehmensberichten stammen. Bei Realty Income werden die gespeicherten monatlichen Zahlungen beziehungsweise Quartalssummen getrennt betrachtet. Die erklärte bzw. berichtete Dividende je Aktie ist nicht gleichbedeutend mit Ex-Tag oder Auszahlungstag. Bei REITs werden FFO/AFFO, Wachstumsraten und eine vereinfachte REIT-Ampel angezeigt, sofern genügend Unternehmensangaben vorliegen. Die TTM-Ausschüttungsquote vergleicht die Dividende der letzten vier Quartale mit dem addierten AFFO je Aktie derselben vier Quartale. Fehlende Wachstumsdaten werden nicht geschätzt. Die Ampel ist keine Anlageempfehlung.");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 

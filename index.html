@@ -423,7 +423,7 @@ async function loadCompanyAnalysis(item) {
         "apikey": SUPABASE_KEY,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ ticker, exchange })
+      body: JSON.stringify({ ticker, exchange, include_iex_daily: true })
     });
 
     let data;

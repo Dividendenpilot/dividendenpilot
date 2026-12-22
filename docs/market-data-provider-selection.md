@@ -1,0 +1,74 @@
+# Markt-Datenanbieter – Lizenz- und Technikprüfung
+
+**Prüfdatum:** 22. Dezember 2026  
+**Status:** Kein Anbieter beauftragt, kein kostenpflichtiger Tarif aktiviert, keine externen Kursdaten abgerufen.
+
+## Anforderungen von Dividendenpilot
+
+Dividendenpilot ist als Website mit Aktienanalyse und Kursdatenanzeige konzipiert. Deshalb reicht ein Tarif für rein persönliche oder interne Nutzung nicht aus. Vor jeder Aktivierung müssen schriftlich geklärt sein:
+
+- Externe Anzeige von End-of-Day-Kursen in einer eigenen Website/App, auch für nicht angemeldete Besucher.
+- Speicherung und Caching in der eigenen Datenbank, historische Zeitreihen und tägliche Aktualisierung.
+- Nutzung der Daten für abgeleitete Kennzahlen/Charts; Regeln für Downloads/Export und Weitergabe.
+- Abdeckung der tatsächlich vorhandenen Börsenplätze (USA, OTC, Europa/XETRA/Euronext etc.), inklusive der konkreten Börsenlizenzen.
+- Corporate Actions: Splits und Dividenden, plus adjusted close und die Methodik dafür.
+- Referenzdaten und Symbol-/Börsenplatz-Mapping, möglichst ISIN und MIC; genaue Regeln für mehrere Listings mit identischen Kürzeln.
+- Attribution, Datenverzögerung, Aufbewahrung nach Vertragsende, maximale Nutzerzahl/Traffic und zulässige Aktualisierungsfrequenz.
+
+Der aktuelle Wertpapierbestand umfasst rund 10.333 aktive Listings. Die vorhandenen ISIN-Felder sind nur bei sehr wenigen Listings gefüllt; deshalb ist eine belastbare Symbol- und Börsenplatz-Zuordnung entscheidend. Ein Ticker allein darf nicht automatisch als Identität gelten.
+
+## Anbieter
+
+### Twelve Data
+
+**Technik:** Die Business-Tarife bieten je nach Stufe externe Anzeige, globale EOD-Daten, Fundamentaldaten und Batch-Abfragen. Die Batch-API unterstützt mehrere Symbole in einem Request; jedes Symbol verbraucht jedoch weiterhin eigene API-Credits. Für Tageszeitreihen kann der Zeitraum über `start_date` und `end_date` abgefragt werden.
+
+**Lizenz-/Preisrisiko:** Die Business-Preise nennen Venture-Stufen von 149, 299 bzw. 499 USD monatlich (bei jährlicher Zahlung günstiger); Enterprise beginnt bei 1.099 USD monatlich. Diese Zahlen sind keine vollständige Lizenzofferte für Dividendenpilot. Die Preisseite weist die externe Verteilung von EOD-Kursen als individuelle Zusatzlizenz aus. Twelve Data erklärt zudem, dass das Einspeisen von EOD-Daten in das System eines anderen Unternehmens – auch unter dessen Marke – Enterprise+ benötigt. Für Märkte außerhalb der USA ist eine zusätzliche kommerzielle Freigabe erforderlich. Daher muss Twelve Data den konkreten Website-Einsatz einschließlich Deutschland/EU und US schriftlich bestätigen.
+
+**Einschätzung:** Technisch ein guter Kandidat, aber nicht davon ausgehen, dass ein Venture- oder normales Enterprise-Abo die erforderlichen EOD-Anzeigerechte abdeckt.
+
+Quellen:
+- https://twelvedata.com/pricing-business
+- https://support.twelvedata.com/en/articles/12682324-end-of-day-eod-pricing-market-data
+- https://support.twelvedata.com/en/articles/5203360-batch-api-requests
+- https://support.twelvedata.com/en/articles/5214728-getting-historical-data
+
+### EOD Historical Data (EODHD)
+
+**Technik:** EODHD bietet End-of-Day-OHLCV einschließlich adjusted close, globale Börsen- und Symbolverzeichnisse sowie einen Bulk-Endpunkt für ganze Börsen-Tagesbestände. Die Symbolkonvention verwendet Börsensuffixe; die Exchange-API liefert Börsencodes und Operating MICs. Die Dokumentation weist darauf hin, dass adjusted close sowohl Splits als auch Dividenden berücksichtigt und sich rückwirkend ändern kann.
+
+**Lizenz-/Preisrisiko:** Die veröffentlichte kommerzielle Enterprise-Stufe kostet derzeit 2.499 USD monatlich bzw. 24.990 USD jährlich. Sie umfasst laut Preistabelle Bulk-Abruf für Tausende Symbole und einen Data Services Agreement. Der 499-USD-Tarif ist ausschließlich für interne Nutzung; externe Anzeige/Weitergabe ist damit nicht erlaubt. Vor Auswahl muss EODHD schriftlich bestätigen, welche Börsen- und Website-Anzeigerechte für die tatsächliche Nutzung enthalten sind.
+
+**Einschätzung:** Technisch sehr attraktiv für den initialen Datenbestand und die tägliche Aktualisierung großer Märkte; preislich deutlich höher. Externe Anzeige muss im Data Services Agreement ausdrücklich abgedeckt sein.
+
+Quellen:
+- https://eodhd.com/commercial-pricing
+- https://eodhd.com/help/commercial
+- https://eodhd.com/financial-apis/bulk-api-eod-splits-dividends
+- https://eodhd.com/financial-apis/exchanges-api-list-of-tickers-and-trading-hours
+- https://eodhd.com/financial-apis/api-for-historical-data-and-volumes
+
+### Financial Modeling Prep (FMP)
+
+Die aktuellen Nutzungsbedingungen (wirksam seit 17. November 2026) untersagen kommerzielle Nutzung in Individual-Tarifen. Die Nutzung in einem Produkt/einer Website und die Anzeige oder Verteilung von Marktdaten an andere benötigen einen separaten Commercial-/Enterprise-Vertrag. Ein normaler API-Plan genügt für Dividendenpilot nicht.
+
+**Einschätzung:** Nur mit schriftlichem Angebot und klaren Rechten weiterverfolgen.
+
+Quelle:
+- https://site.financialmodelingprep.com/terms-of-service
+
+## Technische Vorbereitung in Dividendenpilot
+
+Die Datenbank enthält jetzt:
+
+- `market_data_provider_config`: Ein einzelner Anbieter kann erst aktiviert werden, wenn `enabled`, `external_display_authorized` und `approved_at` explizit gesetzt sind.
+- `provider_symbol_candidates`, `provider_symbols` und `provider_exchange_aliases`: Staging, exakt verifizierte Symbole und überprüfte Börsenplatz-Aliase.
+- `market_data_import_jobs`: Listingbezogene Aufträge, Lease-Timeouts, paralleles Claiming und Wiederholungen.
+- Erweiterte `daily_prices`: OHLC, adjusted close, Volumen, Währung und optionaler tatsächlicher Provider-Zeitstempel.
+- Edge Function `dp-market-data-worker`: Adapter für `twelve_data` und `eodhd`; speichert nur, wenn Provider, Mapping, Zeitraum, OHLC und Währung validiert sind.
+
+Die Freigabe ist aktuell **deaktiviert**. Ein interner Worker-Test lieferte HTTP 200 mit `provider_enabled=false` und bestätigte, dass keine externen Kursdaten abgerufen wurden.
+
+## Nächster Entscheidungspunkt
+
+Erst eine schriftliche Offerte mit externen Website-Anzeigerechten, den benötigten Börsenlizenzen, historischem EOD-OHLCV, Corporate Actions und Symbol-/MIC-Verzeichnis vergleichen. Bis dahin weder Tarif buchen noch Provider aktivieren.

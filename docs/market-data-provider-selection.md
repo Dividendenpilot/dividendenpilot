@@ -19,6 +19,30 @@ Der aktuelle Wertpapierbestand umfasst rund 10.333 aktive Listings. Die vorhande
 
 ## Anbieter
 
+## Sparcero – bevorzugter kostenloser Startanbieter
+
+**Status:** Für den MVP technisch bevorzugt; API-Schlüssel und abschließender Berechtigungscheck stehen noch aus. Es wurde noch kein Schlüssel hinterlegt und kein externer Kursabruf ausgelöst.
+
+**EU/UK MiFID-II-Feed:** kostenlos auf allen Tarifen, 38 Handelsplätze, etwa 15 Minuten verzögerte Transaktionsdaten sowie tägliche OHLCV-Bars. Instrumente werden über ISIN und Operating MIC identifiziert. Der EOD-Endpunkt liefert die tägliche Historie; der laufende Tag und als unvollständig markierte Tage müssen aus Statistiken ausgeschlossen werden. Historische Daten sind nicht um Splits oder Dividenden bereinigt. Für die Anzeige und kostenlose Weitergabe gilt eine eigene MiFID-II-Lizenz; indirekte Erlöse wie Werbung sind zulässig, ein Verkauf oder eine Bezahlschranke für die Daten nicht. Sichtbarer Quellenhinweis: „Market data by Sparcero“. UK-Handelsplätze können zusätzliche venue-spezifische Bedingungen haben; Cboe verlangt für Redistribution eine Vereinbarung.
+
+**US-IEX-Feed:** kostenloser Tarif mit 1.000 API-Anfragen und 50 MB pro Tag; 15 Minuten verzögerte Quotes, tägliche OHLCV-Historie seit Dezember 2016 und Abfrage von bis zu 200 aktuellen Quotes pro Request. Das ist ausschließlich IEX-Handelsplatzdatenvolumen und kein konsolidierter US-Marktfeed. Volumen und Schlusskurse können deshalb von marktweiten Referenzkursen abweichen. Die freien IEX-Daten sind für kleine persönliche Projekte gedacht; vor dem Einsatz auf einer öffentlichen Website muss die Einordnung des Dividendenpilot-Projekts anhand der aktuellen Tarifdefinition geprüft werden. Attribution ist erforderlich; bei historischen IEX-Daten zusätzlich der von IEX geforderte Terms-of-Use-Hinweis.
+
+**Preis:** 0 USD für die beiden genannten Free-Feeds. Die veröffentlichte Preisseite nennt zusätzlich 49 USD/Monat für Commercial Starter (externe Anzeige in kommerziellen Produkten); das erweitert die US-IEX-Kontingente, ändert aber nicht die MiFID-II-Lizenzbedingungen. Keine Buchung ohne Zustimmung.
+
+**Technik:** Zwei getrennte Provider-IDs sind vorgesehen:
+- `sparcero_mifid`: `provider_symbol` = ISIN, `exchange` = verifizierter Operating MIC (z. B. XETR), `currency` = Listingwährung.
+- `sparcero_iex`: `provider_symbol` = US-Ticker, `currency` = USD.
+
+Der Worker verarbeitet die JSONL-Tagesdateien des IEX-Feeds und die EOD-JSON-Antwort des MiFID-Feeds. Der tatsächliche Börsenzeitpunkt wird nur gespeichert, wenn der Anbieter ihn liefert. Das Datenbank-Gate bleibt geschlossen, bis API-Schlüssel, Mapping und Lizenzfreigabe geprüft sind.
+
+**Einschätzung:** Bester Kandidat für einen kostenfreien MVP. Zuerst 150–200 bekannte Titel auswählen und ihre tatsächliche Feed-Abdeckung verifizieren. Für US-Titel IEX ausdrücklich als Ein-Börsenplatz-Datenquelle kennzeichnen; für europäische Titel nur Listings mit ISIN und verifiziertem MIC verwenden. Die Datenbankarchitektur bleibt für eine spätere Erweiterung auf Tausende Wertpapiere bestehen.
+
+Quellen:
+- https://sparcero.com/pricing/
+- https://sparcero.com/documentation/mifid-ii-api/
+- https://sparcero.com/documentation/us-stocks-iex/
+- https://sparcero.com/apis/eu-uk-exchanges/
+
 ### Twelve Data
 
 **Technik:** Die Business-Tarife bieten je nach Stufe externe Anzeige, globale EOD-Daten, Fundamentaldaten und Batch-Abfragen. Die Batch-API unterstützt mehrere Symbole in einem Request; jedes Symbol verbraucht jedoch weiterhin eigene API-Credits. Für Tageszeitreihen kann der Zeitraum über `start_date` und `end_date` abgefragt werden.
@@ -65,10 +89,10 @@ Die Datenbank enthält jetzt:
 - `provider_symbol_candidates`, `provider_symbols` und `provider_exchange_aliases`: Staging, exakt verifizierte Symbole und überprüfte Börsenplatz-Aliase.
 - `market_data_import_jobs`: Listingbezogene Aufträge, Lease-Timeouts, paralleles Claiming und Wiederholungen.
 - Erweiterte `daily_prices`: OHLC, adjusted close, Volumen, Währung und optionaler tatsächlicher Provider-Zeitstempel.
-- Edge Function `dp-market-data-worker`: Adapter für `twelve_data` und `eodhd`; speichert nur, wenn Provider, Mapping, Zeitraum, OHLC und Währung validiert sind.
+- Edge Function `dp-market-data-worker`: Adapter für `sparcero_mifid`, `sparcero_iex`, `twelve_data` und `eodhd`; speichert nur, wenn Provider, Mapping, Zeitraum, OHLC und Währung validiert sind.
 
 Die Freigabe ist aktuell **deaktiviert**. Ein interner Worker-Test lieferte HTTP 200 mit `provider_enabled=false` und bestätigte, dass keine externen Kursdaten abgerufen wurden.
 
 ## Nächster Entscheidungspunkt
 
-Erst eine schriftliche Offerte mit externen Website-Anzeigerechten, den benötigten Börsenlizenzen, historischem EOD-OHLCV, Corporate Actions und Symbol-/MIC-Verzeichnis vergleichen. Bis dahin weder Tarif buchen noch Provider aktivieren.
+Für den MVP zuerst den kostenlosen Sparcero-Feed technisch und lizenzseitig für den konkreten Website-Betrieb prüfen. Vor Aktivierung den Free-Plan-Status für US-IEX klären, API-Schlüssel sicher als Supabase Secret hinterlegen, verifizierte Listings mappen und die sichtbaren Quellenhinweise ergänzen. Provider-Konfiguration erst danach explizit freigeben. Keine kostenpflichtige Buchung ohne Zustimmung.

@@ -61,6 +61,7 @@ function isPreviousQuarter(newer: unknown, older: unknown): boolean {
 
 function calculateAnnualizedDeclaredDividend(
   secDividends: any[],
+  monthlyPayments: any[],
   currency: string
 ): { amount: number; currency: string; source: string; period: string } | null {
   const now = Date.now();
@@ -83,13 +84,45 @@ function calculateAnnualizedDeclaredDividend(
     .sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
 
   const latest = candidates[0];
-  if (!latest) return null;
-  return {
-    amount: Number(latest.annualized_current_rate),
-    currency,
-    source: latest.source || "SEC CompanyFacts",
-    period: "annualisiert aus der zuletzt gemeldeten Quartalsdividende × 4",
-  };
+  if (latest) {
+    return {
+      amount: Number(latest.annualized_current_rate),
+      currency,
+      source: latest.source || "SEC CompanyFacts",
+      period: "annualisiert aus der zuletzt gemeldeten Quartalsdividende × 4",
+    };
+  }
+
+  // Monthly payers: annualize the latest reported payment only after confirming
+  // a complete sequence of twelve consecutive months in the quote currency.
+  const monthlyRows = monthlyPayments
+    .filter(row =>
+      row &&
+      row.payment_month &&
+      Number.isFinite(Number(row.dividend_per_share)) &&
+      Number(row.dividend_per_share) > 0 &&
+      String(row.currency || "").toUpperCase() === currency
+    )
+    .slice()
+    .sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)));
+
+  if (monthlyRows.length >= 12) {
+    const latestTwelve = monthlyRows.slice(0, 12);
+    const months = latestTwelve.map(row => monthOrdinal(String(row.payment_month)));
+    const datesAreConsecutive = months.every((value, index) =>
+      value !== null && (index === 0 || months[index - 1] !== null && months[index - 1]! - value === 1)
+    );
+    if (datesAreConsecutive) {
+      return {
+        amount: Number(latestTwelve[0].dividend_per_share) * 12,
+        currency,
+        source: latestTwelve[0].source || "Unternehmensberichte",
+        period: "annualisiert aus der zuletzt gemeldeten Monatsdividende × 12",
+      };
+    }
+  }
+
+  return null;
 }
 
 function calculateReportedTtmDividend(
@@ -555,7 +588,7 @@ Deno.serve(async (req) => {
       ? Number((validReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
       : null;
     const annualizedReportedDividend = marketQuote
-      ? calculateAnnualizedDeclaredDividend(dividends || [], quoteCurrency)
+      ? calculateAnnualizedDeclaredDividend(dividends || [], reitDividendPayments || [], quoteCurrency)
       : null;
     const annualizedDividendYieldPct = annualizedReportedDividend && marketQuote
       ? Number((annualizedReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))

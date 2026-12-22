@@ -948,7 +948,7 @@ function renderCompanyAnalysis(panel, data) {
   top.className = "analysis-top";
   const titleWrap = document.createElement("div");
   addTextElement(titleWrap, "h3", "", (company.name || security.name || security.ticker || "Unternehmen") + " – " + (security.ticker || ""));
-  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · " + currency + " · Fundamentaldaten: " + (fundamentals.length ? "SEC CompanyFacts" : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : dividendDeclarations.length ? "SEC-Berichtsangaben" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar") + (marketQuote ? " · Profilkurs: FMP" : ""));
+  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · Finanzberichte: " + (fundamentals.length ? currency : "nicht verfügbar") + " · Profilkurs: " + (marketQuote ? quoteCurrency + " (FMP)" : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : dividendDeclarations.length ? "SEC-Berichtsangaben" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar"));
   top.appendChild(titleWrap);
   const close = document.createElement("button");
   close.type = "button";

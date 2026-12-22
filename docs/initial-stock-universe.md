@@ -35,7 +35,9 @@
 - Initialer Backfill: 22.12.2025 bis 21.12.2026.
 - Ergebnis: 200/200 Aufträge erfolgreich, 0 Fehler, 50.000 Tageskurs-Datensätze für 200 Wertpapiere.
 - Tägliche Aktualisierung: Cron `dp-market-data-daily-refresh` erzeugt werktags um 18:00 UTC einen gleitenden Sechs-Tage-Auftrag; `dp-market-data-worker-every-minute` verarbeitet fällige Jobs in Batches zu 50.
-- Der Free-IEX-Tarif hat 1.000 Anfragen und 50 MB pro Tag. Der Backfill nutzte 200 Abrufjobs; die tatsächliche übertragene Datenmenge muss weiterhin im Sparcero-Dashboard überwacht werden.
+- Usage-API-Messung am 22.12.2026 um 18:16 UTC: 296 Anfragen und 1.467.591 Bytes verbraucht; 704 Anfragen und 50.961.209 Bytes verblieben.
+- Der Worker prüft vor jeder Job-Übernahme das Free-IEX-Kontingent. Er hält eine Reserve von 100 Anfragen und 5 MB und kalkuliert vorsorglich 25 KB je Abruf; bei knappem Kontingent bleiben Jobs in der Warteschlange.
+- Der Free-IEX-Tarif hat 1.000 Anfragen und 50 MB pro Tag. Die tatsächliche Nutzung wird vor jeder Worker-Charge über die Usage-API geprüft.
 - Die historische Kursreihe ist IEX-Handelsplatzvolumen, nicht der konsolidierte US-Markt. Kurse sind nicht um Splits oder Dividenden bereinigt.
 
 ## Datenabdeckung zum Prüfzeitpunkt

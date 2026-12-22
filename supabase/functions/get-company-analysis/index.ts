@@ -1,0 +1,540 @@
+
+
+
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+function response(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+function getCurrencyFromUnit(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const code = value.trim().split("/")[0].toUpperCase();
+  return /^[A-Z]{3}$/.test(code) ? code : null;
+}
+
+function monthOrdinal(value: unknown): number | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}/.test(value)) return null;
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  if (!Number.isInteger(year) || month < 1 || month > 12) return null;
+  return year * 12 + month;
+}
+
+function isPreviousQuarter(newer: unknown, older: unknown): boolean {
+  if (typeof newer !== "string" || typeof older !== "string") return false;
+  const date = new Date(newer + "T00:00:00Z");
+  const prior = new Date(older + "T00:00:00Z");
+  if (Number.isNaN(date.getTime()) || Number.isNaN(prior.getTime())) return false;
+  date.setUTCMonth(date.getUTCMonth() - 3);
+  return Math.abs((prior.getTime() - date.getTime()) / 86400000) <= 8;
+}
+
+function calculateReportedTtmDividend(
+  secDividends: any[],
+  reitDividends: any[],
+  monthlyPayments: any[],
+  currency: string
+): { amount: number; currency: string; source: string; period: string } | null {
+  // Preferred: SEC TTM aggregate, when it is explicitly reported in the quote currency.
+  const secRow = secDividends.find(row =>
+    row &&
+    row.dividend_ttm !== null &&
+    row.dividend_ttm !== undefined &&
+    Number.isFinite(Number(row.dividend_ttm)) &&
+    Number(row.dividend_ttm) > 0 &&
+    getCurrencyFromUnit(row.unit) === currency
+  );
+  if (secRow) {
+    return {
+      amount: Number(secRow.dividend_ttm),
+      currency,
+      source: secRow.source || "SEC CompanyFacts",
+      period: "letzte 12 Monate (SEC-TTM)",
+    };
+  }
+
+  // Monthly payment history: only accept 12 distinct consecutive calendar months.
+  const monthlyRows = monthlyPayments
+    .filter(row => row && row.payment_month && Number.isFinite(Number(row.dividend_per_share)) && Number(row.dividend_per_share) > 0)
+    .slice()
+    .sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)));
+  if (monthlyRows.length >= 12) {
+    const latest12 = monthlyRows.slice(0, 12);
+    const months = latest12.map(row => monthOrdinal(String(row.payment_month)));
+    const currencies = new Set(latest12.map(row => String(row.currency || "").toUpperCase()));
+    const datesAreConsecutive = months.every((value, index) =>
+      value !== null && (index === 0 || months[index - 1] !== null && months[index - 1]! - value === 1)
+    );
+    if (datesAreConsecutive && currencies.size === 1 && currencies.has(currency)) {
+      return {
+        amount: latest12.reduce((sum, row) => sum + Number(row.dividend_per_share), 0),
+        currency,
+        source: latest12[0].source || "Unternehmensberichte",
+        period: "12 aufeinanderfolgende Monatszahlungen",
+      };
+    }
+  }
+
+  // Quarterly REIT history: only accept four consecutive reported quarters.
+  const quarterlyRows = reitDividends
+    .filter(row => row && row.period_start && row.period_end && Number.isFinite(Number(row.dividend_per_share)) && Number(row.dividend_per_share) > 0)
+    .slice()
+    .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
+  if (quarterlyRows.length >= 4) {
+    const latest4 = quarterlyRows.slice(0, 4);
+    const currencies = new Set(latest4.map(row => String(row.currency || "").toUpperCase()));
+    const consecutive = latest4.every((row, index) =>
+      index === 0 || isPreviousQuarter(latest4[index - 1].period_end, row.period_end)
+    );
+    if (consecutive && currencies.size === 1 && currencies.has(currency)) {
+      return {
+        amount: latest4.reduce((sum, row) => sum + Number(row.dividend_per_share), 0),
+        currency,
+        source: latest4[0].source || "Unternehmensberichte",
+        period: "vier aufeinanderfolgende Quartale",
+      };
+    }
+  }
+
+  return null;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", {
+      headers: corsHeaders,
+    });
+  }
+
+  if (req.method !== "POST") {
+    return response(
+      { error: "Nur POST ist erlaubt." },
+      405
+    );
+  }
+
+  try {
+    const { ticker, exchange } = await req.json();
+
+    if (
+      typeof ticker !== "string" ||
+      !/^[A-Za-z0-9.^=-]{1,20}$/.test(ticker)
+    ) {
+      return response(
+        { error: "Ungültiger Aktien-Ticker." },
+        400
+      );
+    }
+
+    if (
+      exchange !== undefined &&
+      (
+        typeof exchange !== "string" ||
+        exchange.length > 64
+      )
+    ) {
+      return response(
+        { error: "Ungültiger Börsenplatz." },
+        400
+      );
+    }
+
+    const url = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    if (!url || !key) {
+      throw new Error(
+        "Supabase Umgebungsvariablen fehlen."
+      );
+    }
+
+    const supabase = createClient(url, key);
+    const symbol = ticker.toUpperCase();
+
+    // Wertpapier suchen
+    let securityQuery = supabase
+      .from("securities")
+      .select(
+        "id, ticker, name, exchange, currency, asset_type, company_id"
+      )
+      .eq("ticker", symbol)
+      .eq("active", true)
+      .limit(2);
+
+    if (exchange) {
+      securityQuery = securityQuery.eq(
+        "exchange",
+        exchange.trim()
+      );
+    }
+
+    const {
+      data: securities,
+      error: securityError,
+    } = await securityQuery;
+
+    if (securityError) {
+      throw new Error(
+        `Wertpapiersuche: ${securityError.message}`
+      );
+    }
+
+    if (!securities || securities.length === 0) {
+      return response(
+        { error: `${symbol} wurde nicht gefunden.` },
+        404
+      );
+    }
+
+    if (securities.length > 1) {
+      return response(
+        {
+          error:
+            "Mehrere Wertpapiere gefunden. Bitte exchange angeben.",
+        },
+        409
+      );
+    }
+
+    const security = securities[0];
+
+    if (!security.company_id) {
+      return response(
+        {
+          error:
+            "Für dieses Wertpapier ist kein Unternehmen hinterlegt.",
+        },
+        404
+      );
+    }
+
+    // Unternehmensdaten abrufen
+    const {
+      data: company,
+      error: companyError,
+    } = await supabase
+      .from("companies")
+      .select("id, name, sec_cik, sector, industry, website")
+      .eq("id", security.company_id)
+      .maybeSingle();
+
+    if (companyError) {
+      throw new Error(
+        `Unternehmensdaten: ${companyError.message}`
+      );
+    }
+
+    // Fundamentaldaten abrufen
+    const {
+      data: fundamentals,
+      error: fundamentalError,
+    } = await supabase.rpc("dp_get_company_fundamentals", {
+      p_company_id: security.company_id,
+      p_limit: 12,
+    });
+
+    if (fundamentalError) {
+      throw new Error(
+        `Fundamentalanalyse: ${fundamentalError.message}`
+      );
+    }
+
+    // SEC-Dividendenanalyse
+    const {
+      data: dividends,
+      error: dividendError,
+    } = await supabase
+      .from("company_dividend_analysis")
+      .select("*")
+      .eq("company_id", security.company_id)
+      .order("quarter_end", {
+        ascending: false,
+      })
+      .limit(20);
+
+    if (dividendError) {
+      throw new Error(
+        `Dividendenanalyse: ${dividendError.message}`
+      );
+    }
+
+    // Erklärte bzw. im Geschäftsbericht ausgewiesene Dividenden je Aktie (US-GAAP / IFRS)
+    const {
+      data: dividendDeclarations,
+      error: dividendDeclarationsError,
+    } = await supabase
+      .from("company_dividend_declarations")
+      .select("taxonomy, fact_tag, declaration_type, unit, period_start, period_end, period_days, dividend_per_share, period_type, fiscal_year, fiscal_period, form, filed, accession_number, source")
+      .eq("company_id", security.company_id)
+      .order("period_end", { ascending: false })
+      .limit(40);
+
+    if (dividendDeclarationsError) {
+      throw new Error(
+        `Dividendenangaben aus Geschäftsberichten: ${dividendDeclarationsError.message}`
+      );
+    }
+
+    // REIT-Kennzahlen
+    const {
+      data: reitMetrics,
+      error: reitError,
+    } = await supabase
+      .from("reit_metrics")
+      .select(
+        "metric_type, period_start, period_end, metric_value, currency, unit, source, source_document_url, reported_at"
+      )
+      .eq("company_id", security.company_id)
+      .order("period_end", {
+        ascending: false,
+      })
+      .limit(60);
+
+    if (reitError) {
+      throw new Error(
+        `REIT-Kennzahlen: ${reitError.message}`
+      );
+    }
+
+    // REIT-Quartalsdividenden
+    const {
+      data: reitDividends,
+      error: reitDividendError,
+    } = await supabase
+      .from("reit_dividends")
+      .select(
+        "period_start, period_end, dividend_per_share, currency, payment_frequency, source, source_document_url, reported_at"
+      )
+      .eq("company_id", security.company_id)
+      .order("period_end", {
+        ascending: false,
+      })
+      .limit(20);
+
+    if (reitDividendError) {
+      throw new Error(
+        `REIT-Dividenden: ${reitDividendError.message}`
+      );
+    }
+
+    // NEU: Monatliche REIT-Dividendenzahlungen
+    const {
+      data: reitDividendPayments,
+      error: reitDividendPaymentsError,
+    } = await supabase
+      .from("reit_dividend_payments")
+      .select(
+        "payment_month, dividend_per_share, currency, source, source_document_url"
+      )
+      .eq("company_id", security.company_id)
+      .order("payment_month", {
+        ascending: false,
+      })
+      .limit(60);
+
+    if (reitDividendPaymentsError) {
+      throw new Error(
+        `Monatliche REIT-Dividenden: ${reitDividendPaymentsError.message}`
+      );
+    }
+
+    // Gecachter letzter Profilkurs von FMP. Dieser Endpunkt liefert einen Preis,
+    // aber keinen separaten Börsenzeitstempel; deshalb bleibt provider_timestamp NULL.
+    let marketQuote: Record<string, unknown> | null = null;
+    let marketDataStatus = "not_configured";
+    let marketDataMessage: string | null = null;
+
+    const {
+      data: cachedMarketQuote,
+      error: marketQuoteReadError,
+    } = await supabase
+      .from("security_market_quotes")
+      .select("provider, provider_symbol, price, currency, change_value, change_percentage, market_cap, volume, year_low, year_high, last_dividend, provider_timestamp, fetched_at")
+      .eq("security_id", security.id)
+      .eq("provider", "FMP_PROFILE")
+      .maybeSingle();
+
+    if (marketQuoteReadError) {
+      throw new Error(`Kurscache: ${marketQuoteReadError.message}`);
+    }
+
+    const fmpApiKey = Deno.env.get("FMP_API_KEY");
+    const cacheAgeMs = cachedMarketQuote?.fetched_at
+      ? Date.now() - new Date(cachedMarketQuote.fetched_at).getTime()
+      : Number.POSITIVE_INFINITY;
+    const cacheIsFresh = Number.isFinite(cacheAgeMs) && cacheAgeMs >= 0 && cacheAgeMs < 60 * 60 * 1000;
+
+    if (cacheIsFresh) {
+      marketQuote = cachedMarketQuote;
+      marketDataStatus = "cached";
+    } else if (fmpApiKey) {
+      try {
+        const profileUrl = new URL("https://financialmodelingprep.com/stable/profile");
+        profileUrl.searchParams.set("symbol", security.ticker);
+        profileUrl.searchParams.set("apikey", fmpApiKey);
+        const profileResponse = await fetch(profileUrl, {
+          signal: AbortSignal.timeout(12000),
+        });
+
+        if (profileResponse.ok) {
+          const profilePayload = await profileResponse.json();
+          const profileRows = Array.isArray(profilePayload) ? profilePayload : [];
+          const profile = profileRows.find((row: any) =>
+            String(row?.symbol || "").toUpperCase() === String(security.ticker).toUpperCase()
+          );
+          const price = Number(profile?.price);
+          const quoteCurrency = String(profile?.currency || security.currency || "").toUpperCase();
+          const validCurrency = /^[A-Z]{3}$/.test(quoteCurrency);
+
+          if (profile && Number.isFinite(price) && price > 0 && validCurrency) {
+            const rangeMatch = typeof profile.range === "string"
+              ? profile.range.match(/^\s*([0-9]+(?:\.[0-9]+)?)\s*-\s*([0-9]+(?:\.[0-9]+)?)\s*$/)
+              : null;
+            const fetchedAt = new Date().toISOString();
+            const quoteToSave = {
+              security_id: security.id,
+              provider: "FMP_PROFILE",
+              provider_symbol: String(profile.symbol),
+              price,
+              currency: quoteCurrency,
+              change_value: Number.isFinite(Number(profile.change)) ? Number(profile.change) : null,
+              change_percentage: Number.isFinite(Number(profile.changePercentage)) ? Number(profile.changePercentage) : null,
+              market_cap: Number.isFinite(Number(profile.marketCap)) ? Number(profile.marketCap) : null,
+              volume: Number.isFinite(Number(profile.volume)) ? Number(profile.volume) : null,
+              year_low: rangeMatch ? Number(rangeMatch[1]) : null,
+              year_high: rangeMatch ? Number(rangeMatch[2]) : null,
+              last_dividend: Number.isFinite(Number(profile.lastDividend)) ? Number(profile.lastDividend) : null,
+              provider_timestamp: null,
+              fetched_at: fetchedAt,
+            };
+
+            const { data: savedQuote, error: quoteSaveError } = await supabase
+              .from("security_market_quotes")
+              .upsert(quoteToSave, { onConflict: "security_id,provider" })
+              .select("provider, provider_symbol, price, currency, change_value, change_percentage, market_cap, volume, year_low, year_high, last_dividend, provider_timestamp, fetched_at")
+              .single();
+
+            if (quoteSaveError) throw new Error(`Kurscache speichern: ${quoteSaveError.message}`);
+            marketQuote = savedQuote;
+            marketDataStatus = "refreshed";
+          } else {
+            marketDataStatus = "unavailable";
+            marketDataMessage = "Der Anbieter hat für dieses Wertpapier keinen gültigen Profilkurs geliefert.";
+            marketQuote = cachedMarketQuote ?? null;
+          }
+        } else {
+          const providerStatus = profileResponse.status;
+          marketDataStatus = providerStatus === 402 ? "plan_restricted" : providerStatus === 429 ? "rate_limited" : "unavailable";
+          marketDataMessage = providerStatus === 402
+            ? "Der aktuelle Datenvertrag erlaubt diesen Kursabruf nicht."
+            : providerStatus === 429
+              ? "Das tägliche Anfragekontingent des Kursanbieters ist vorerst ausgeschöpft."
+              : "Der Kursanbieter ist aktuell nicht erreichbar.";
+          marketQuote = cachedMarketQuote ?? null;
+        }
+      } catch (marketError) {
+        console.error("FMP profile quote:", marketError);
+        marketDataStatus = "unavailable";
+        marketDataMessage = "Der Kurs konnte aktuell nicht aktualisiert werden.";
+        marketQuote = cachedMarketQuote ?? null;
+      }
+    } else {
+      marketDataStatus = "not_configured";
+      marketDataMessage = "Für Kursdaten ist kein Anbieter-Schlüssel hinterlegt.";
+    }
+
+    const quoteCurrency = String(marketQuote?.currency || "").toUpperCase();
+    const validReportedDividend = marketQuote && Number(marketQuote.price) > 0 && /^[A-Z]{3}$/.test(quoteCurrency)
+      ? calculateReportedTtmDividend(
+          dividends || [],
+          reitDividends || [],
+          reitDividendPayments || [],
+          quoteCurrency
+        )
+      : null;
+    const dividendYieldTtmPct = validReportedDividend && marketQuote
+      ? Number((validReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
+      : null;
+
+    return response({
+      success: true,
+
+      security: {
+        ticker: security.ticker,
+        name: security.name,
+        exchange: security.exchange,
+        currency: security.currency,
+        asset_type: security.asset_type,
+      },
+
+      company: company,
+
+      fundamentals: fundamentals || [],
+
+      dividends: dividends || [],
+
+      dividend_declarations: dividendDeclarations || [],
+
+      market_quote: marketQuote,
+      market_data_status: marketDataStatus,
+      market_data_message: marketDataMessage,
+      dividend_ttm_per_share: validReportedDividend?.amount ?? null,
+      dividend_ttm_currency: validReportedDividend?.currency ?? null,
+      dividend_ttm_source: validReportedDividend?.source ?? null,
+      dividend_ttm_period: validReportedDividend?.period ?? null,
+      dividend_yield_ttm_pct: dividendYieldTtmPct,
+
+      reit_metrics: reitMetrics || [],
+
+      reit_dividends: reitDividends || [],
+
+      reit_dividend_payments:
+        reitDividendPayments || [],
+
+      sources: {
+        fundamentals: "SEC CompanyFacts",
+        dividends: "SEC CompanyFacts und Unternehmensberichte",
+        market_quote: "Financial Modeling Prep Company Profile (kein separater Börsenzeitstempel)",
+        reit_metrics:
+          "Unternehmensberichte und Finanz-Supplements",
+        reit_dividends:
+          "Unternehmensberichte und Dividendendaten",
+        reit_dividend_payments:
+          "Monatliche Unternehmensangaben",
+      },
+
+      message:
+        "Fundamentaldaten, Dividendenanalyse, REIT-Kennzahlen und monatliche Dividendenzahlungen erfolgreich abgerufen.",
+    });
+
+  } catch (error) {
+    console.error(
+      "get-company-analysis:",
+      error
+    );
+
+    return response(
+      {
+        success: false,
+        error: error instanceof Error
+          ? error.message
+          : "Unbekannter Fehler",
+      },
+      500
+    );
+  }
+});

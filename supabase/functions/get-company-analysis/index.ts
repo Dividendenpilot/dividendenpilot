@@ -62,10 +62,11 @@ function isPreviousQuarter(newer: unknown, older: unknown): boolean {
 function calculateAnnualizedDeclaredDividend(
   secDividends: any[],
   monthlyPayments: any[],
+  announcements: any[],
   currency: string
 ): { amount: number; currency: string; source: string; period: string } | null {
   const now = Date.now();
-  const candidates = secDividends
+  const secCandidates = secDividends
     .filter(row => {
       if (!row || !row.quarter_start || !row.quarter_end) return false;
       const amount = Number(row.annualized_current_rate);
@@ -74,27 +75,73 @@ function calculateAnnualizedDeclaredDividend(
       const end = new Date(String(row.quarter_end) + "T00:00:00Z");
       if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false;
       const periodDays = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
-      if (periodDays < 70 || periodDays > 110) return false;
-      if (!row.filed) return false;
+      if (periodDays < 70 || periodDays > 110 || !row.filed) return false;
       const filedTime = new Date(String(row.filed) + "T00:00:00Z").getTime();
       const ageDays = (now - filedTime) / 86400000;
       return Number.isFinite(ageDays) && ageDays >= 0 && ageDays <= 180;
     })
     .slice()
-    .sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
+    .sort((a, b) => String(b.filed).localeCompare(String(a.filed)) ||
+      String(b.quarter_end).localeCompare(String(a.quarter_end)));
 
-  const latest = candidates[0];
-  if (latest) {
+  const latestSec = secCandidates[0] ?? null;
+
+  // A company-issued recurring dividend announcement is more current than
+  // a payment already made. Special dividends are deliberately excluded.
+  const frequencyFactors: Record<string, number> = {
+    monthly: 12,
+    quarterly: 4,
+    semiannual: 2,
+    annual: 1,
+  };
+  const announcementCandidates = announcements
+    .filter(row => {
+      if (!row || !row.announcement_date) return false;
+      const factor = frequencyFactors[String(row.frequency || "").toLowerCase()];
+      const amount = Number(row.dividend_per_share);
+      if (!factor || !Number.isFinite(amount) || amount <= 0) return false;
+      if (String(row.currency || "").toUpperCase() !== currency) return false;
+      const announcedAt = new Date(String(row.announcement_date) + "T00:00:00Z").getTime();
+      const ageDays = (now - announcedAt) / 86400000;
+      return Number.isFinite(announcedAt) && ageDays >= 0 && ageDays <= 550;
+    })
+    .slice()
+    .sort((a, b) => String(b.announcement_date).localeCompare(String(a.announcement_date)));
+
+  const latestAnnouncement = announcementCandidates[0] ?? null;
+  const secFiledDate = latestSec?.filed ? String(latestSec.filed) : null;
+
+  if (
+    latestAnnouncement &&
+    (!latestSec || !secFiledDate ||
+      String(latestAnnouncement.announcement_date) >= secFiledDate)
+  ) {
+    const frequency = String(latestAnnouncement.frequency).toLowerCase();
+    const factor = frequencyFactors[frequency];
+    const frequencyLabel: Record<string, string> = {
+      monthly: "Monatsdividende × 12",
+      quarterly: "Quartalsdividende × 4",
+      semiannual: "Halbjahresdividende × 2",
+      annual: "Jahresdividende × 1",
+    };
     return {
-      amount: Number(latest.annualized_current_rate),
+      amount: Number(latestAnnouncement.dividend_per_share) * factor,
       currency,
-      source: latest.source || "SEC CompanyFacts",
+      source: latestAnnouncement.source || "Unternehmensmitteilung",
+      period: "annualisiert aus der zuletzt angekündigten " + frequencyLabel[frequency],
+    };
+  }
+
+  if (latestSec) {
+    return {
+      amount: Number(latestSec.annualized_current_rate),
+      currency,
+      source: latestSec.source || "SEC CompanyFacts",
       period: "annualisiert aus der zuletzt gemeldeten Quartalsdividende × 4",
     };
   }
 
-  // Monthly payers: annualize the latest reported payment only after confirming
-  // a complete sequence of twelve consecutive months in the quote currency.
+  // Fallback for monthly payers: require twelve consecutive paid months.
   const monthlyRows = monthlyPayments
     .filter(row =>
       row &&
@@ -117,7 +164,7 @@ function calculateAnnualizedDeclaredDividend(
         amount: Number(latestTwelve[0].dividend_per_share) * 12,
         currency,
         source: latestTwelve[0].source || "Unternehmensberichte",
-        period: "annualisiert aus der zuletzt gemeldeten Monatsdividende × 12",
+        period: "annualisiert aus der zuletzt gemeldeten Monatszahlung × 12",
       };
     }
   }
@@ -572,6 +619,24 @@ Deno.serve(async (req) => {
       );
     }
 
+
+    // Vom Unternehmen angekündigte Dividenden einschließlich Record- und Zahlungstag.
+    const {
+      data: dividendAnnouncements,
+      error: dividendAnnouncementsError,
+    } = await supabase
+      .from("company_dividend_announcements")
+      .select("announcement_date, record_date, payment_date, dividend_per_share, currency, frequency, source, source_document_url")
+      .eq("company_id", security.company_id)
+      .order("announcement_date", { ascending: false })
+      .limit(30);
+
+    if (dividendAnnouncementsError) {
+      throw new Error(
+        `Dividendenankündigungen: ${dividendAnnouncementsError.message}`
+      );
+    }
+
     // Letzter gespeicherter Sparcero-IEX-Tageskurs als kostenloser Fallback.
     // daily_prices ist nach security_id + price_date indiziert.
     const {
@@ -746,7 +811,7 @@ Deno.serve(async (req) => {
       ? Number((validReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
       : null;
     const annualizedReportedDividend = marketQuote
-      ? calculateAnnualizedDeclaredDividend(dividends || [], reitDividendPayments || [], quoteCurrency)
+      ? calculateAnnualizedDeclaredDividend(dividends || [], reitDividendPayments || [], dividendAnnouncements || [], quoteCurrency)
       : null;
     const annualizedDividendYieldPct = annualizedReportedDividend && marketQuote
       ? Number((annualizedReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
@@ -784,6 +849,31 @@ Deno.serve(async (req) => {
       annualized_dividend_source: annualizedReportedDividend?.source ?? null,
       annualized_dividend_period: annualizedReportedDividend?.period ?? null,
       dividend_yield_annualized_pct: annualizedDividendYieldPct,
+      dividend_announcements: dividendAnnouncements || [],
+      next_dividend_payment: (() => {
+        const today = new Date().toISOString().slice(0, 10);
+        const nextPayment = (dividendAnnouncements || [])
+          .filter(row =>
+            row &&
+            row.payment_date &&
+            String(row.payment_date) >= today &&
+            Number.isFinite(Number(row.dividend_per_share)) &&
+            Number(row.dividend_per_share) > 0 &&
+            String(row.currency || "").toUpperCase() === quoteCurrency &&
+            String(row.frequency || "").toLowerCase() !== "special"
+          )
+          .slice()
+          .sort((a, b) => String(a.payment_date).localeCompare(String(b.payment_date)))[0];
+        return nextPayment ? {
+          payment_date: nextPayment.payment_date,
+          record_date: nextPayment.record_date ?? null,
+          dividend_per_share: Number(nextPayment.dividend_per_share),
+          currency: String(nextPayment.currency).toUpperCase(),
+          frequency: nextPayment.frequency,
+          source: nextPayment.source ?? null,
+          source_document_url: nextPayment.source_document_url ?? null,
+        } : null;
+      })(),
 
       reit_metrics: reitMetrics || [],
 

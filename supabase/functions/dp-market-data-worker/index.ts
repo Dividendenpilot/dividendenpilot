@@ -361,6 +361,78 @@ Deno.serve(async (req: Request) => {
       // An empty request body is allowed.
     }
 
+    // Authenticated, read-only provider smoke test. This intentionally bypasses
+    // the public-display gate but never claims jobs or writes market data.
+    const diagnosticProvider = typeof body.diagnostic_provider === "string"
+      ? body.diagnostic_provider.toLowerCase()
+      : "";
+    if (diagnosticProvider) {
+      if (diagnosticProvider !== "sparcero_iex") {
+        return json({ success: false, error: "Für den Diagnosemodus ist nur sparcero_iex freigegeben." }, 400);
+      }
+      const diagnosticKey = Deno.env.get("SPARCERO_API_KEY");
+      if (!diagnosticKey) {
+        return json({ success: false, provider: diagnosticProvider, api_key_configured: false }, 503);
+      }
+      const rawSymbols = Array.isArray(body.symbols) ? body.symbols : ["AAPL", "MSFT", "VICI", "KO", "PEP"];
+      if (rawSymbols.length < 1 || rawSymbols.length > 8) {
+        return json({ success: false, error: "Der Diagnosemodus erlaubt 1 bis 8 Symbole." }, 400);
+      }
+      const symbols = rawSymbols.map((item) => String(item).trim().toUpperCase());
+      if (symbols.some((symbol) => !/^[A-Z0-9.-]{1,12}$/.test(symbol))) {
+        return json({ success: false, error: "Ungültiges Tickersymbol im Diagnosemodus." }, 400);
+      }
+      const from = typeof body.from === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.from)
+        ? body.from
+        : "2026-12-14";
+      const to = typeof body.to === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.to)
+        ? body.to
+        : "2026-12-21";
+      const jobs: MarketDataJob[] = symbols.map((symbol) => ({
+        job_id: `diagnostic:${symbol}`,
+        provider: "sparcero_iex",
+        provider_symbol_id: 0,
+        security_id: "diagnostic",
+        provider_symbol: symbol,
+        exchange: null,
+        currency: "USD",
+        period_start: from,
+        period_end: to,
+        attempt_count: 1,
+        max_attempts: 1,
+      }));
+      const results = await mapWithConcurrency(jobs, 4, async (job) => {
+        try {
+          const prices = await fetchProviderPrices(job, diagnosticKey);
+          return {
+            symbol: job.provider_symbol,
+            success: true,
+            rows: prices.length,
+            first: prices[0] ?? null,
+            latest: prices[prices.length - 1] ?? null,
+          };
+        } catch (error) {
+          return {
+            symbol: job.provider_symbol,
+            success: false,
+            error: (error instanceof Error ? error.message : String(error)).slice(0, 500),
+          };
+        }
+      });
+      return json({
+        success: results.every((item) => item.success),
+        diagnostic: true,
+        provider: diagnosticProvider,
+        api_key_configured: true,
+        persisted: false,
+        provider_gate_changed: false,
+        requested: symbols.length,
+        succeeded: results.filter((item) => item.success).length,
+        failed: results.filter((item) => !item.success).length,
+        results,
+      });
+    }
+
     const requestedBatch = Number(body.batch_size ?? 50);
     if (!Number.isInteger(requestedBatch) || requestedBatch < 1 || requestedBatch > 100) {
       return json({ success: false, error: "batch_size muss zwischen 1 und 100 liegen." }, 400);

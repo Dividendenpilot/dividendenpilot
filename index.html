@@ -86,6 +86,8 @@ footer{margin-top:20px}
 .footer-inner{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .footer-inner p{margin:0;color:#d4e5da}
 .footer-inner span{font-size:12px;margin-left:auto}
+.footer-inner .data-credit{flex-basis:100%;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.footer-inner .data-credit a{color:var(--mint);text-decoration:underline;text-underline-offset:2px}
 .footer-brand{font-size:18px}
 @media(max-width:800px){
   .nav{height:auto;min-height:64px;flex-wrap:wrap;gap:8px 14px;padding-top:10px;padding-bottom:10px}
@@ -153,7 +155,7 @@ footer{margin-top:20px}
 </div>
 </section>
 <section class="section" id="wissen"><div class="wrap"><div class="head"><h2>So liest du die Analyse</h2><p>Die Daten werden nach Quelle und Zeitraum getrennt dargestellt, damit unterschiedliche Kennzahlen nicht miteinander verwechselt werden.</p></div><div class="features"><div class="feature"><span class="feature-index">01</span><h3>Finanzberichte</h3><p>Umsatz, Nettogewinn und operativer Cashflow stammen aus veröffentlichten SEC-Unternehmensdaten. Je nach Rechnungslegungsstandard können Quartals- oder Jahreswerte vorliegen.</p></div><div class="feature"><span class="feature-index">02</span><h3>Dividenden</h3><p>Erklärte Dividenden, vorgeschlagene Jahreswerte und tatsächlich erfasste monatliche Zahlungen werden als unterschiedliche Datentypen behandelt.</p></div><div class="feature"><span class="feature-index">03</span><h3>REIT-Kennzahlen</h3><p>FFO und AFFO ergänzen die klassische Analyse. Plausibilitätsprüfungen und hinterlegte Originalberichte helfen, Werte einzuordnen.</p></div></div><div class="method-note"><strong>Wichtig zur Datenqualität</strong><p>Ein fehlender Wert ist kein Nullwert. Nicht für jedes Unternehmen liegen alle Kennzahlen vor. Unternehmensberichte werden zeitverzögert veröffentlicht; aktuelle Börsenkurse und tagesaktuelle Dividendenrenditen sind derzeit nicht Teil der Analyse.</p></div></div></section></main>
-<footer><div class="wrap footer-inner"><a class="brand footer-brand" href="#start">↗ Dividenden<b>pilot</b></a><p>Berichtsbasierte Unternehmensanalyse und persönliche Dividendenplanung.</p><span>© 2026 Dividendenpilot · Keine Anlageberatung. Daten können zeitverzögert oder unvollständig sein.</span></div></footer>
+<footer><div class="wrap footer-inner"><a class="brand footer-brand" href="#start">↗ Dividenden<b>pilot</b></a><p>Berichtsbasierte Unternehmensanalyse und persönliche Dividendenplanung.</p><span>© 2026 Dividendenpilot · Keine Anlageberatung. Daten können zeitverzögert oder unvollständig sein.</span><p class="data-credit">US stock data by Sparcero · Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the <a href="https://www.iexexchange.io/legal/hist-data-terms" target="_blank" rel="noopener noreferrer">IEX Historical Data Terms of Use</a>.</p></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $ = id => document.getElementById(id);

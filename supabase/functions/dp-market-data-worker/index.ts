@@ -111,10 +111,15 @@ async function fetchSparceroMifidPrices(
   job: MarketDataJob,
   apiKey: string,
 ): Promise<NormalizedPrice[]> {
-  if (!job.exchange) throw new Error("Sparcero MiFID benötigt einen verifizierten MIC-Börsencode.");
+  // The internal provider symbol is stored as ISIN@MIC because the
+  // queue's exchange field is the canonical Dividendenpilot exchange label.
+  const [isin, operatingVenue, ...extra] = job.provider_symbol.split("@");
+  if (!isin || !operatingVenue || extra.length > 0) {
+    throw new Error("Sparcero MiFID benötigt ein verifiziertes Provider-Symbol im Format ISIN@MIC.");
+  }
   const endpoint = new URL("https://mifid.sparcero.com/api/1.0/cgi/eod/");
-  endpoint.searchParams.set("isin", job.provider_symbol);
-  endpoint.searchParams.set("operatingVenue", job.exchange);
+  endpoint.searchParams.set("isin", isin);
+  endpoint.searchParams.set("operatingVenue", operatingVenue);
   endpoint.searchParams.set("from", job.period_start);
   endpoint.searchParams.set("to", job.period_end);
   endpoint.searchParams.set("api_key", apiKey);

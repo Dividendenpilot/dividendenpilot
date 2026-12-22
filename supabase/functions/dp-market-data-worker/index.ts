@@ -518,9 +518,71 @@ Deno.serve(async (req: Request) => {
       return json({ success: false, error: `API-Schlüssel für ${provider} fehlt in Supabase.` }, 503);
     }
 
+    let effectiveBatchLimit = requestedBatch;
+    let quotaSnapshot: Record<string, number> | null = null;
+    if (provider === "sparcero_iex") {
+      // Check the provider's free-plan quota before claiming any jobs.
+      // Keep reserves for reporting lag and use a conservative byte estimate.
+      const usageUrl = new URL("https://usage.sparcero.com/api/1.0/usage");
+      usageUrl.searchParams.set("api_key", apiKey);
+      const usageResponse = await fetch(usageUrl, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(15_000),
+      });
+      const usagePayload: unknown = await usageResponse.json().catch(() => null);
+      if (!usageResponse.ok || !isRecord(usagePayload) || !Array.isArray(usagePayload.apis)) {
+        return json({
+          success: false,
+          provider,
+          claimed: 0,
+          error: "Sparcero-Kontingent konnte nicht geprüft werden; vorsorglich wurden keine Kursaufträge gestartet.",
+        }, 503);
+      }
+      const iexUsage = usagePayload.apis.find((item) => isRecord(item) && item.api === "us-stocks");
+      if (!isRecord(iexUsage) || !isRecord(iexUsage.remaining)) {
+        return json({
+          success: false,
+          provider,
+          claimed: 0,
+          error: "Sparcero-IEX-Kontingent fehlt in der Usage-Antwort; vorsorglich wurden keine Kursaufträge gestartet.",
+        }, 503);
+      }
+      const remainingRequests = normalizeNumber(iexUsage.remaining.requests_today);
+      const remainingBytes = normalizeNumber(iexUsage.remaining.bytes_today);
+      if (remainingRequests === null || remainingBytes === null) {
+        return json({
+          success: false,
+          provider,
+          claimed: 0,
+          error: "Sparcero meldet kein gültiges Restkontingent; vorsorglich wurden keine Kursaufträge gestartet.",
+        }, 503);
+      }
+      const safeRequests = Math.max(0, Math.floor(remainingRequests) - 100);
+      const safeBytes = Math.max(0, Math.floor(remainingBytes) - 5_000_000);
+      const bytesPerRequestReserve = 25_000;
+      const byteLimitedBatch = Math.floor(safeBytes / bytesPerRequestReserve);
+      effectiveBatchLimit = Math.min(requestedBatch, safeRequests, byteLimitedBatch);
+      quotaSnapshot = {
+        remaining_requests_reported: Math.floor(remainingRequests),
+        remaining_bytes_reported: Math.floor(remainingBytes),
+        conservative_batch_limit: effectiveBatchLimit,
+      };
+      if (effectiveBatchLimit < 1) {
+        return json({
+          success: true,
+          provider,
+          claimed: 0,
+          processed: 0,
+          quota_limited: true,
+          quota: quotaSnapshot,
+          message: "Tageskontingent nähert sich der Grenze; Kursaufträge bleiben in der Warteschlange.",
+        });
+      }
+    }
+
     const { data: jobs, error: claimError } = await supabase.rpc("dp_claim_market_data_jobs", {
       p_provider: provider,
-      p_limit: requestedBatch,
+      p_limit: effectiveBatchLimit,
       p_worker_id: `dp-market-data-worker:${crypto.randomUUID()}`,
     });
     if (claimError) throw new Error(`Kursaufträge konnten nicht reserviert werden: ${claimError.message}`);
@@ -540,6 +602,7 @@ Deno.serve(async (req: Request) => {
       success: true,
       provider,
       claimed: claimedJobs.length,
+      quota: quotaSnapshot,
       processed: results.filter((item: any) => item.status === "succeeded").length,
       retry_scheduled: results.filter((item: any) => item.status === "queued").length,
       failed: results.filter((item: any) => item.status === "failed" || item.status === "worker_error").length,

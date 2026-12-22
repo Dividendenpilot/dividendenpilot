@@ -30,7 +30,7 @@ Der aktuelle Wertpapierbestand umfasst rund 10.333 aktive Listings. Die vorhande
 **Preis:** 0 USD für die beiden genannten Free-Feeds. Die veröffentlichte Preisseite nennt zusätzlich 49 USD/Monat für Commercial Starter (externe Anzeige in kommerziellen Produkten); das erweitert die US-IEX-Kontingente, ändert aber nicht die MiFID-II-Lizenzbedingungen. Keine Buchung ohne Zustimmung.
 
 **Technik:** Zwei getrennte Provider-IDs sind vorgesehen:
-- `sparcero_mifid`: `provider_symbol` = ISIN, `exchange` = verifizierter Operating MIC (z. B. XETR), `currency` = Listingwährung.
+- `sparcero_mifid`: `provider_symbol` = `ISIN@MIC` (z. B. `DE0007164600@XETR`); das MIC wird separat aus dem Schlüssel gelesen, während `exchange` in der bestehenden Mapping-Tabelle die kanonische Dividendenpilot-Börse bleibt; `currency` = Listingwährung.
 - `sparcero_iex`: `provider_symbol` = US-Ticker, `currency` = USD.
 
 Der Worker verarbeitet die JSONL-Tagesdateien des IEX-Feeds und die EOD-JSON-Antwort des MiFID-Feeds. Der tatsächliche Börsenzeitpunkt wird nur gespeichert, wenn der Anbieter ihn liefert. Das Datenbank-Gate bleibt geschlossen, bis API-Schlüssel, Mapping und Lizenzfreigabe geprüft sind.

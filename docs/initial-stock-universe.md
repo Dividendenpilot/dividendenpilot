@@ -101,3 +101,15 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 
 
 **Lizenzrahmen:** Die Nutzung erfolgt über Sparcero Free Personal Plan. Die veröffentlichte Definition erlaubt kleine Projekte, die von einer einzelnen Person und nicht von einer Firma betrieben werden und unter 500 USD monatlichen Einnahmen bleiben. Vor Gründung/Übertragung an eine Gesellschaft oder beim Erreichen der Umsatzgrenze muss auf einen passenden Business-Tarif gewechselt werden. Der API-Schlüssel liegt serverseitig als Supabase Secret `SPARCERO_API_KEY`; er wird nicht im Frontend offengelegt.
+
+
+## Zugriffsschutz der öffentlichen Datenbank-API · 23.12.2026
+
+- Die Browseroberfläche verwendet ausschließlich die Such-RPC und die Edge Function für Aktienanalysen. Es gibt keine direkte Tabellenabfrage aus dem Frontend.
+- Migration `20261223141358_lock_down_public_data_api_access` entzieht `anon` und `authenticated` sämtliche Tabellen-, View- und Sequenzrechte im Schema `public`. Damit sind auch `INSERT`, `UPDATE`, `DELETE` und insbesondere `TRUNCATE` gesperrt. Die serverseitige Rolle `service_role` behält ihre Rechte für Edge Functions und Worker.
+- Default-Rechte für neue Tabellen, Sequenzen und Funktionen, die durch den Projekt-Migrationsnutzer `postgres` angelegt werden, wurden ebenfalls eingeschränkt.
+- Die ältere Such-RPC `search_securities` bleibt für die unveränderte `main`-Oberfläche verfügbar. Sie ist jetzt eine reine, stabile `SECURITY DEFINER`-Leseoperation mit leerem `search_path`, vollständig qualifizierten Tabellen und einer maximalen Ergebniszahl von 50. Suchtexte über 80 Zeichen werden nicht verarbeitet.
+- Die MVP-Suche `search_mvp_securities` bleibt ebenfalls als read-only RPC für die Vorschau verfügbar. Die ungenutzte `search_securities_v2`-RPC ist für öffentliche Rollen gesperrt.
+- Nachweis durch Rollentests: Beide Such-RPCs liefern als Rolle `anon` VICI, obwohl direkte Tabellenrechte fehlen. Für sämtliche öffentlichen Tabellen und Views sind anonyme Lese-, Schreib-, Lösch- und TRUNCATE-Rechte entfernt; `service_role` behält Lese- und Schreibrechte.
+- API-Regression nach der Rechteänderung: AAPL, CAT, LLY, PNW, MSFT und VICI liefern HTTP 200, wenn der exakt gespeicherte Börsenplatz übergeben wird (zum Beispiel `Nasdaq`, nicht `NASDAQ`). Die Website übernimmt diesen Wert direkt aus dem Suchergebnis.
+- Die beiden öffentlichen Such-RPCs erscheinen weiterhin als `SECURITY DEFINER`-Hinweis im Supabase-Advisor. Das ist beabsichtigt: Beide Funktionen sind reine Leseoperationen mit festem Suchpfad und begrenzter Ergebnismenge; die internen Import- und Worker-Funktionen sind nicht für `anon` oder `authenticated` ausführbar.

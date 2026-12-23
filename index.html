@@ -119,8 +119,47 @@ footer{margin-top:20px}
   .footer-inner p{margin:8px 0}
   .footer-inner span{display:block;margin:10px 0 0}
 }
+
+/* Dividendenkalender im Wandkalender-Raster */
+.calendar-shell{background:linear-gradient(145deg,#102f22,#081b14);border:1px solid #315740;border-radius:22px;padding:24px;box-shadow:0 18px 50px #00000020}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid #294b39}
+.calendar-kicker{display:block;color:#9be9b0;font-size:11px;font-weight:850;letter-spacing:1.6px}
+.calendar-toolbar h3{margin:4px 0 2px;font-size:25px;letter-spacing:-.4px}
+.calendar-toolbar p{margin:0;color:#a9c1b2;font-size:13px}
+.calendar-year-control{display:flex;align-items:center;gap:10px;color:#cfe4d5;font-size:13px;font-weight:700}
+.calendar-year-control select{min-width:105px;border:1px solid #456b55;border-radius:10px;background:#071b14;color:#f4fbf6;padding:10px 12px;font:700 15px system-ui}
+.calendar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 10px}
+.calendar-summary>div{background:#071d16;border:1px solid #294b39;border-radius:13px;padding:13px 15px}
+.calendar-summary strong{display:block;color:#b4f2c5;font-size:24px;line-height:1.2}
+.calendar-summary span{display:block;color:#a9c1b2;font-size:12px;margin-top:3px}
+.calendar-status{min-height:22px;margin:14px 0;color:#c5d8cc;font-size:13px}
+.calendar-status.calendar-error{color:#ffb1a7}
+.calendar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:stretch}
+.calendar-month{min-width:0;background:linear-gradient(155deg,#0d281f,#081b14);border:1px solid #294b39;border-radius:16px;padding:15px;display:flex;flex-direction:column}
+.calendar-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.calendar-month-head h4{margin:0;font-size:17px;text-transform:capitalize;color:#e5f5e9}
+.calendar-month-head span{font-size:11px;color:#a9c1b2;background:#143626;border:1px solid #2e5940;border-radius:20px;padding:4px 8px;white-space:nowrap}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calendar-weekdays{margin-bottom:5px}
+.calendar-weekdays span{font-size:10px;font-weight:800;color:#8eac99;padding:4px 0}
+.calendar-day{min-width:0;aspect-ratio:1/1;min-height:31px;border:1px solid transparent;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#dceee2;font-size:12px;position:relative}
+.calendar-day.empty{visibility:hidden}
+.calendar-day.has-event{background:#163d2a;border-color:#65c987;color:#d9ffe3;font-weight:850;box-shadow:inset 0 0 0 1px #65c98726}
+.calendar-day.has-event:after{content:"";width:5px;height:5px;background:#9be9b0;border-radius:50%;display:block}
+.calendar-events{margin-top:13px;padding-top:10px;border-top:1px solid #213f30;display:flex;flex-direction:column;gap:8px;flex:1}
+.calendar-event{background:#071d16;border:1px solid #264a36;border-radius:10px;padding:9px 10px}
+.calendar-event-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.calendar-event-name{font-size:12px;font-weight:800;color:#e5f5e9;line-height:1.35}
+.calendar-event-amount{font-size:12px;font-weight:800;color:#a9efba;white-space:nowrap}
+.calendar-event-detail{font-size:10px;color:#9eb9a8;margin-top:4px;line-height:1.45}
+.calendar-event-source{display:inline-block;font-size:10px;color:#9be9b0;text-decoration:underline;text-underline-offset:2px;margin-top:4px}
+.calendar-event-source:hover{color:#d2f9da}
+.calendar-empty{margin:0;color:#789181;font-size:11px;line-height:1.5}
+.calendar-note{margin:17px 0 0;padding-top:14px;border-top:1px solid #294b39;color:#a9c1b2;font-size:12px;line-height:1.6}
+@media(max-width:900px){.calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.calendar-shell{padding:15px}.calendar-grid{grid-template-columns:1fr;gap:12px}.calendar-month{padding:14px}.calendar-summary{gap:7px}.calendar-summary>div{padding:10px 9px}.calendar-summary strong{font-size:20px}.calendar-summary span{font-size:10px}.calendar-toolbar h3{font-size:22px}.calendar-year-control{width:100%;justify-content:space-between}}
 </style></head><body>
-<header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#dividendenkalender">Kalender</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag"><span aria-hidden="true">✦</span> Analysieren statt raten</span><h1>Dividenden verstehen.<br>Mit <span>Plan</span> investieren.</h1><p class="lead">Prüfe Unternehmen anhand veröffentlichter Finanzberichte, verfolge Dividendenangaben und berechne deine persönlichen Szenarien.</p><div class="checks"><span>✓</span> Unternehmenszahlen aus SEC-Berichten<br><span>✓</span> Quartals- und Jahreswerte getrennt<br><span>✓</span> REIT-Kennzahlen mit Quellenhinweisen</div><a class="btn" href="#aktienfinder">Aktienanalyse starten <span aria-hidden="true">→</span></a><p class="hero-footnote">Keine Kursprognosen. Keine versprochenen Renditen. Fehlende Daten werden nicht erfunden.</p></div><div class="visual"><div class="visual-top"><span class="visual-kicker">LANGFRISTIG DENKEN</span><span class="visual-symbol" aria-hidden="true">↗</span></div><div class="chart-art" aria-hidden="true"><div class="chart-grid"></div><svg viewBox="0 0 480 190" role="presentation" aria-hidden="true"><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14" fill="none" stroke="#9be9b0" stroke-width="5" stroke-linecap="round"/><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14 L472 190 L8 190Z" fill="url(#chartFill)" opacity=".34"/><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be9b0"/><stop offset="1" stop-color="#9be9b0" stop-opacity="0"/></linearGradient></defs></svg></div><div class="visual-bottom"><div><small>Fokus</small><strong>Qualität & Kontinuität</strong></div><div><small>Datenbasis</small><strong>Unternehmensberichte</strong></div></div></div></section>
 <section class="section" id="rechner"><div class="wrap"><div class="head"><h2>Dein persönlicher Dividendenplan</h2><p>Spiele verschiedene Szenarien durch und finde heraus, wie dein Weg zum Ziel aussehen könnte.</p></div><div class="layout"><div class="card"><h3>Dividendenrechner</h3><p class="sub">Beispielwerte zum Start. Passe alle Annahmen an deine eigene Planung an.</p><div class="fields">
 <div class="field"><label>Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" value="25000"></div>
@@ -130,6 +169,35 @@ footer{margin-top:20px}
 <div class="field"><label>Gesamtrendite pro Jahr (%)</label><input id="return" type="number" min="-99" max="50" step=".1" value="6"><span class="unit">Kursentwicklung + reinvestierte Ausschüttungen</span></div>
 <div class="field"><label>Steuerannahme (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="26.375"><span class="unit">Vereinfacht, ohne Kirchensteuer</span></div></div></div>
 <div class="card" aria-live="polite"><div class="mainresult"><small>Geschätzter Weg zum Brutto-Dividendenziel</small><div class="big" id="years">–</div><small id="date">–</small></div><div class="metrics"><div class="metric"><small>Aktuelle Dividende / Monat</small><strong id="gross">–</strong></div><div class="metric"><small>Nach Steuer / Monat</small><strong id="net">–</strong></div><div class="metric"><small>Benötigtes Depotvermögen</small><strong id="needed">–</strong></div><div class="metric"><small>Fortschritt</small><strong id="pct">–</strong></div></div><div class="progress"><span id="bar"></span></div><p class="note" id="forecast">–</p><p class="note">Modellrechnung, keine Renditeprognose. Konstante Sparrate und angenommene jährliche Gesamtrendite, monatlich umgerechnet. Dividendenziel und Zielkapital sind brutto; Steuer wird nur bei der geschätzten aktuellen Netto-Ausschüttung abgezogen. Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt.</p></div></div></div></section>
+<section class="section" id="dividendenkalender">
+  <div class="wrap">
+    <div class="head">
+      <h2>Dein Dividenden-Wandkalender</h2>
+      <p>Alle bestätigten Zahlungstage auf einen Blick – übersichtlich nach Monaten sortiert.</p>
+    </div>
+    <div class="calendar-shell">
+      <div class="calendar-toolbar">
+        <div>
+          <span class="calendar-kicker">ZAHLUNGSTERMINE</span>
+          <h3 id="calendarPeriodHeading">Kalenderjahr 2027</h3>
+          <p>Monatsübersicht · Montag bis Sonntag</p>
+        </div>
+        <label class="calendar-year-control" for="calendarYear">
+          Kalenderjahr
+          <select id="calendarYear" aria-label="Kalenderjahr auswählen"></select>
+        </label>
+      </div>
+      <div class="calendar-summary" aria-live="polite">
+        <div><strong id="calendarCount">–</strong><span>bestätigte Zahlungstage</span></div>
+        <div><strong id="calendarMonths">–</strong><span>Monate mit Terminen</span></div>
+        <div><strong id="calendarCompanies">–</strong><span>Unternehmen</span></div>
+      </div>
+      <p class="calendar-status" id="calendarStatus" role="status" aria-live="polite">Lade bestätigte Zahlungstermine …</p>
+      <div class="calendar-grid" id="calendarGrid" aria-busy="true"></div>
+      <p class="calendar-note" id="calendarNote">Es werden ausschließlich offiziell veröffentlichte Zahlungstermine angezeigt. Leere Kalendertage bedeuten nicht, dass ein Unternehmen keine Dividende zahlt.</p>
+    </div>
+  </div>
+</section>
   <section class="section section-emphasis" id="aktienfinder">
 <div class="wrap">
 <div class="head">
@@ -1214,6 +1282,206 @@ function renderCompanyAnalysis(panel, data) {
       : "Der Profilkurs stammt aus dem Unternehmensprofil des Datenanbieters; ein separater Börsenzeitstempel wird dort nicht geliefert. Der angezeigte Abrufzeitpunkt ist der Abruf durch Dividendenpilot und nicht der Zeitpunkt des Börsenhandels. Die Kursangabe ist daher nicht als bestätigter Echtzeit- oder Schlusskurs zu verstehen. ") + "Die Dividendenrendite (TTM) wird nur angezeigt, wenn eine vollständige Historie in derselben Währung wie der Kurs vorliegt. Sie kann aus zwölf Monatszahlungen, vier zusammenhängenden Quartalen oder einem dokumentierten Jahres-/YTD-Abgleich bei abweichenden Geschäftsjahresenden berechnet werden. Zusätzlich kann eine annualisierte laufende Dividendenrate gezeigt werden, wenn eine aktuelle Quartalsdividende oder eine vollständige Folge von Monatszahlungen aus einem Bericht vorliegt. Dafür wird die gemeldete Quartalsrate mit vier beziehungsweise die jüngste Monatsrate mit zwölf multipliziert. Diese annualisierte Kennzahl ist kein rückblickender TTM-Wert und setzt eine unveränderte Ausschüttungsrate voraus. Eine fehlende Rendite wird nicht aus dem letzten Dividendenfeld des Anbieters hochgerechnet. Dividenden können je nach Unternehmen aus SEC CompanyFacts oder aus veröffentlichten Unternehmensberichten stammen. Bei Realty Income werden die gespeicherten monatlichen Zahlungen beziehungsweise Quartalssummen getrennt betrachtet. Die erklärte bzw. berichtete Dividende je Aktie ist nicht gleichbedeutend mit Ex-Tag oder Auszahlungstag. Bei REITs werden FFO/AFFO, Wachstumsraten und eine vereinfachte REIT-Ampel angezeigt, sofern genügend Unternehmensangaben vorliegen. Die TTM-Ausschüttungsquote vergleicht die Dividende der letzten vier Quartale mit dem addierten AFFO je Aktie derselben vier Quartale. Fehlende Wachstumsdaten werden nicht geschätzt. Die Ampel ist keine Anlageempfehlung.");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+
+
+// Dividenden-Wandkalender: nur offiziell bestätigte Zahlungstage laden.
+let activeCalendarRequest = 0;
+
+function formatDividendPerShare(value, currency) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "–";
+  const code = /^[A-Z]{3}$/.test(String(currency || "")) ? String(currency) : "USD";
+  try {
+    return new Intl.NumberFormat("de-DE", {
+      style: "currency",
+      currency: code,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 4
+    }).format(amount);
+  } catch (_) {
+    return formatNumber(amount, 4) + " " + code;
+  }
+}
+
+function renderDividendCalendar(payload) {
+  const year = Number(payload.year);
+  const events = Array.isArray(payload.events) ? payload.events : [];
+  const grid = $("calendarGrid");
+  grid.replaceChildren();
+  $("calendarPeriodHeading").textContent = "Kalenderjahr " + year;
+  $("calendarCount").textContent = String(events.length);
+  $("calendarMonths").textContent = String(new Set(events.map(event => String(event.payment_date || "").slice(0, 7))).size);
+  $("calendarCompanies").textContent = String(new Set(events.map(event => event.company_id)).size);
+
+  const eventsByDate = new Map();
+  events.forEach(event => {
+    const date = String(event.payment_date || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    if (!eventsByDate.has(date)) eventsByDate.set(date, []);
+    eventsByDate.get(date).push(event);
+  });
+
+  const weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  const monthFormatter = new Intl.DateTimeFormat("de-DE", { month: "long", timeZone: "UTC" });
+
+  for (let monthIndex = 0; monthIndex < 12; monthIndex++) {
+    const monthCard = document.createElement("article");
+    monthCard.className = "calendar-month";
+    const monthPrefix = String(year) + "-" + String(monthIndex + 1).padStart(2, "0");
+    const monthEvents = events.filter(event => String(event.payment_date || "").startsWith(monthPrefix));
+
+    const monthHeader = document.createElement("div");
+    monthHeader.className = "calendar-month-head";
+    addTextElement(monthHeader, "h4", "", monthFormatter.format(new Date(Date.UTC(year, monthIndex, 1))));
+    addTextElement(monthHeader, "span", "", monthEvents.length
+      ? monthEvents.length + (monthEvents.length === 1 ? " Termin" : " Termine")
+      : "Keine Termine");
+    monthCard.appendChild(monthHeader);
+
+    const weekdayRow = document.createElement("div");
+    weekdayRow.className = "calendar-weekdays";
+    weekdays.forEach(day => addTextElement(weekdayRow, "span", "", day));
+    monthCard.appendChild(weekdayRow);
+
+    const dayGrid = document.createElement("div");
+    dayGrid.className = "calendar-days";
+    const firstWeekday = (new Date(Date.UTC(year, monthIndex, 1)).getUTCDay() + 6) % 7;
+    const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+
+    for (let blank = 0; blank < firstWeekday; blank++) {
+      const empty = document.createElement("div");
+      empty.className = "calendar-day empty";
+      empty.setAttribute("aria-hidden", "true");
+      dayGrid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateKey = monthPrefix + "-" + String(day).padStart(2, "0");
+      const dayEvents = eventsByDate.get(dateKey) || [];
+      const cell = document.createElement("div");
+      cell.className = "calendar-day" + (dayEvents.length ? " has-event" : "");
+      cell.title = dayEvents.length
+        ? dayEvents.map(event => (event.ticker || event.company_name) + " · " + formatDividendPerShare(event.dividend_per_share, event.currency) + " je Aktie").join("\n")
+        : dateKey;
+      cell.setAttribute("aria-label", day + ". " + monthFormatter.format(new Date(Date.UTC(year, monthIndex, 1))) +
+        (dayEvents.length ? ": " + dayEvents.map(event => event.ticker || event.company_name).join(", ") : ""));
+      addTextElement(cell, "span", "calendar-day-number", String(day));
+      if (dayEvents.length > 1) addTextElement(cell, "span", "calendar-day-multiple", String(dayEvents.length));
+      dayGrid.appendChild(cell);
+    }
+    monthCard.appendChild(dayGrid);
+
+    const eventList = document.createElement("div");
+    eventList.className = "calendar-events";
+    if (!monthEvents.length) {
+      addTextElement(eventList, "p", "calendar-empty", "Für diesen Monat sind noch keine bestätigten Zahlungstage hinterlegt.");
+    } else {
+      monthEvents.forEach(event => {
+        const card = document.createElement("article");
+        card.className = "calendar-event";
+        const top = document.createElement("div");
+        top.className = "calendar-event-top";
+        const companyLabel = (event.ticker ? event.ticker + " · " : "") + (event.company_name || "Unternehmen");
+        addTextElement(top, "span", "calendar-event-name", companyLabel);
+        addTextElement(top, "span", "calendar-event-amount", formatDividendPerShare(event.dividend_per_share, event.currency));
+        card.appendChild(top);
+
+        const detailParts = ["Zahlung " + formatDate(event.payment_date)];
+        if (event.record_date) detailParts.push("Stichtag " + formatDate(event.record_date));
+        if (event.frequency === "monthly") detailParts.push("monatlich");
+        else if (event.frequency === "quarterly") detailParts.push("quartalsweise");
+        addTextElement(card, "div", "calendar-event-detail", detailParts.join(" · ") + " · je Aktie");
+
+        if (Array.isArray(event.additional_tickers) && event.additional_tickers.length) {
+          addTextElement(card, "div", "calendar-event-detail", "Weitere Kürzel: " + event.additional_tickers.join(", "));
+        }
+
+        const sourceUrl = String(event.source_document_url || "");
+        let validSourceUrl = false;
+        try {
+          const parsed = new URL(sourceUrl);
+          validSourceUrl = parsed.protocol === "https:" || parsed.protocol === "http:";
+        } catch (_) {
+          validSourceUrl = false;
+        }
+        if (validSourceUrl) {
+          const link = document.createElement("a");
+          link.className = "calendar-event-source";
+          link.href = sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Originalmeldung: " + (event.source || "Quelle öffnen");
+          card.appendChild(link);
+        } else if (event.source) {
+          addTextElement(card, "div", "calendar-event-detail", "Quelle: " + event.source);
+        }
+        eventList.appendChild(card);
+      });
+    }
+    monthCard.appendChild(eventList);
+    grid.appendChild(monthCard);
+  }
+
+  $("calendarNote").textContent = (payload.data_note || "Es werden nur offiziell bestätigte Zahlungstage angezeigt.") +
+    " Der Datenbestand wird schrittweise erweitert. Ein leerer Monat ist keine Aussage darüber, ob ein Unternehmen grundsätzlich Dividenden zahlt.";
+  $("calendarStatus").textContent = events.length
+    ? events.length + " offiziell hinterlegte Zahlungstermine für " + year + "."
+    : "Für " + year + " liegen derzeit keine bestätigten Zahlungstermine im verifizierten MVP-Datenbestand vor.";
+}
+
+async function loadDividendCalendar() {
+  const requestId = ++activeCalendarRequest;
+  const year = Number($("calendarYear").value);
+  const status = $("calendarStatus");
+  const grid = $("calendarGrid");
+  status.classList.remove("calendar-error");
+  status.textContent = "Lade offiziell bestätigte Zahlungstermine für " + year + " …";
+  grid.setAttribute("aria-busy", "true");
+
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/get-dividend-calendar", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ year })
+    });
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (_) {
+      throw new Error("Die Kalender-API hat keine gültige Antwort geliefert.");
+    }
+    if (!response.ok || !payload.success) {
+      throw new Error(payload.error || ("API-Fehler " + response.status));
+    }
+    if (requestId !== activeCalendarRequest) return;
+    renderDividendCalendar(payload);
+  } catch (error) {
+    if (requestId !== activeCalendarRequest) return;
+    grid.replaceChildren();
+    status.classList.add("calendar-error");
+    status.textContent = "Der Kalender konnte gerade nicht geladen werden: " +
+      (error instanceof Error ? error.message : String(error));
+    $("calendarNote").textContent = "Bitte später erneut laden. Es werden keine Zahlungstage geschätzt oder ergänzt.";
+  } finally {
+    if (requestId === activeCalendarRequest) grid.setAttribute("aria-busy", "false");
+  }
+}
+
+const calendarYearSelect = $("calendarYear");
+const firstCalendarYear = new Date().getFullYear() - 1;
+const lastCalendarYear = new Date().getFullYear() + 5;
+for (let year = firstCalendarYear; year <= lastCalendarYear; year++) {
+  const option = document.createElement("option");
+  option.value = String(year);
+  option.textContent = String(year);
+  calendarYearSelect.appendChild(option);
+}
+calendarYearSelect.value = String(new Date().getFullYear() + 1);
+calendarYearSelect.addEventListener("change", loadDividendCalendar);
+loadDividendCalendar();
 
 $("searchButton").addEventListener("click", searchSecurities);
 $("securitySearch").addEventListener("keydown", event => {

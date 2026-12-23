@@ -60,6 +60,26 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Die tatsächlichen Zahlungen von Januar bis Dezember 2026 ergeben für O eine TTM-Summe von 3,2515 USD je Aktie. Diese wird nicht durch die für Januar 2027 angekündigte, aber noch nicht gezahlte Dividende erhöht.
 - Die Analysefunktion v18 berücksichtigt die neueste gültige wiederkehrende Unternehmensankündigung für die annualisierte Rate und gibt die nächste angekündigte Zahlung separat zurück. Sonderdividenden werden nicht als laufende Jahresrate annualisiert.
 
+## MVP-Funktionsprüfung und Datenstand (23.12.2026)
+
+### Suche und öffentliche Analyse-API
+- Die Website nutzt jetzt ausschließlich `search_mvp_securities`. Die Suche gibt nur aktive Wertpapiere mit einer aktiven und exakt verifizierten `sparcero_iex`-Zuordnung zurück; das sind exakt 200 Listings (164 NYSE, 36 Nasdaq). Der frühere größere SEC-Stammdatenbestand bleibt für spätere Erweiterungen erhalten, wird aber nicht im MVP angeboten.
+- Die neue RPC ist read-only, auf höchstens 50 Treffer begrenzt, verwendet einen festen SQL-Query ohne dynamisches SQL und einen leeren `search_path`. `SECURITY DEFINER` ist hier bewusst erforderlich, weil `provider_symbols` backend-only bleiben soll. Der Supabase-Linter meldet deshalb erwartungsgemäß einen Hinweis auf die öffentliche Ausführbarkeit; die Funktion darf nur die freigegebenen 200 Listing-Datensätze liefern.
+- Die Analyse-Edge-Function `get-company-analysis` ist Version 19. `verify_jwt=false` ist nötig, weil die MVP-Website ohne Registrierung den neuen Publishable Key verwendet, der kein JWT ist. Der Handler prüft den `apikey`-Header gegen die serverseitig gesetzten Projekt-Publishable-Keys (mit Legacy-Anon-Fallback) und akzeptiert nur ein aktives, exakt verifiziertes MVP-Listing. Die Service-Role bleibt ausschließlich serverseitig.
+- Live-API-Tests am 23.12.2026: AAPL, VICI, O und MSFT jeweils HTTP 200 mit Unternehmensanalyse; ein Aufruf ohne API-Key wird mit HTTP 401 abgewiesen; NFLX außerhalb des MVP wird mit HTTP 404 abgewiesen; die MVP-Suche liefert AAPL/VICI und keine Ergebnisse für ADBE, das nur im größeren Altbestand liegt.
+- Die Vorjahreswachstumsberechnung berücksichtigt jetzt 52-/53-Wochen-Geschäftsjahre: Vorjahresperioden dürfen höchstens acht Tage von den kalenderjährlich verschobenen Start- und Enddaten abweichen und müssen derselben Periodenart (Quartal/Jahr) entsprechen. Apple-Test: zuletzt verfügbares Quartal Umsatz +11,72 %, Nettogewinn +11,81 %, operativer Cashflow −5,47 %.
+- Die Oberfläche erklärt ausdrücklich, wenn SEC-Umsatzdaten (z. B. bei einzelnen Banken) oder belastbare Dividende-je-Aktie-Angaben fehlen. Fehlende Daten werden nicht als Nullwert oder Schätzung dargestellt.
+
+### Datenversorgung und Kapazität
+- Verifiziertes MVP: 200 Provider-Mappings; 50.000 Kursdatensätze für 200 Wertpapiere, jeweils 250 Handelstage vom 22.12.2025 bis 21.12.2026.
+- Datenabdeckung: 195/200 Fundamentaldaten `current`, 5/200 `partial`; Dividenden 198/200 `current`, 2/200 `partial`. Es sind keine offenen MVP-Importjobs vorhanden.
+- Datenbankgröße am 23.12.2026: ca. 292 MB; der Free-Plan-Grenzwert von 500 MB ist noch nicht erreicht.
+- Der SEC-Tagesrefresh ist am 23.12.2026 um 04:00 UTC erfolgreich gelaufen. Der IEX-Kursrefresh ist werktags für 18:00 UTC geplant; der erste automatische Lauf stand zum Prüfzeitpunkt noch aus, da der US-Handelstag noch nicht beendet war.
+
+### Noch nicht Teil des ersten 200-Aktien-Tests
+- Die eigentliche Browser-End-to-End-Prüfung mit sichtbarer Oberfläche (Maus-/Touch-Bedienung, mobile Darstellung und optische Kontrolle) ist noch offen. Das Vercel-Projekt schützt Preview-Deployments mit SSO; die API- und Datenbankpfade wurden stattdessen bereits direkt geprüft.
+- Unternehmenslogos, persönlicher Wandkalender mit Monats- und Jahresübersicht sowie ein allgemeines Ampelsystem für Nicht-REITs sind als nächste Ausbaustufen vorgemerkt und noch nicht programmiert. Sie blockieren den ersten Funktionstest der 200 Aktien nicht; vor dem öffentlichen Produktivstart müssen sie je nach gewünschtem MVP-Umfang noch gebaut werden.
+
 ## Noch offen
 
 1. Umsatz-Tags für SJM und VLO gezielt ergänzen, sobald die konkreten CompanyFacts-Tags und Einheiten belastbar verifiziert sind; Bank- und Versicherungswerte getrennt behandeln.

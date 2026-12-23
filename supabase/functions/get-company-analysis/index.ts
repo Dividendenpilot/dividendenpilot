@@ -425,8 +425,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { ticker, exchange, include_iex_daily } = await req.json();
+    const { ticker, exchange, include_iex_daily, mvp_only } = await req.json();
     const useIexDaily = include_iex_daily === true;
+    const mvpOnly = mvp_only === true;
 
     if (
       typeof ticker !== "string" ||
@@ -510,30 +511,32 @@ Deno.serve(async (req) => {
 
     const security = securities[0];
 
-    // Public analysis is intentionally limited to the exact, active MVP
-    // universe. Provider mappings remain backend-only and are checked with
-    // the service-role client before any company facts are returned.
-    const {
-      data: verifiedMvpMapping,
-      error: mappingError,
-    } = await supabase
-      .from("provider_symbols")
-      .select("id")
-      .eq("provider", "sparcero_iex")
-      .eq("security_id", security.id)
-      .eq("active", true)
-      .eq("mapping_status", "verified")
-      .maybeSingle();
+    // The branch preview opts into the 200-stock MVP explicitly.
+    // The unchanged main frontend does not send mvp_only and retains its
+    // previous broader SEC search behavior. Provider mappings remain private.
+    if (mvpOnly) {
+      const {
+        data: verifiedMvpMapping,
+        error: mappingError,
+      } = await supabase
+        .from("provider_symbols")
+        .select("id")
+        .eq("provider", "sparcero_iex")
+        .eq("security_id", security.id)
+        .eq("active", true)
+        .eq("mapping_status", "verified")
+        .maybeSingle();
 
-    if (mappingError) {
-      throw new Error(`MVP-Zuordnung: ${mappingError.message}`);
-    }
+      if (mappingError) {
+        throw new Error(`MVP-Zuordnung: ${mappingError.message}`);
+      }
 
-    if (!verifiedMvpMapping) {
-      return response(
-        { success: false, error: `${symbol} gehört nicht zum freigegebenen 200-Aktien-MVP.` },
-        404
-      );
+      if (!verifiedMvpMapping) {
+        return response(
+          { success: false, error: `${symbol} gehört nicht zum freigegebenen 200-Aktien-MVP.` },
+          404
+        );
+      }
     }
 
     if (!security.company_id) {

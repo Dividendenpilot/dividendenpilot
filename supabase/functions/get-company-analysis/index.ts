@@ -415,15 +415,30 @@ function calculateReportedTtmDividend(
   dividendDeclarations: any[],
   currency: string
 ): { amount: number; currency: string; source: string; period: string } | null {
-  // Preferred: SEC TTM aggregate, when it is explicitly reported in the quote currency.
-  const secRow = secDividends.find(row =>
-    row &&
-    row.dividend_ttm !== null &&
-    row.dividend_ttm !== undefined &&
-    Number.isFinite(Number(row.dividend_ttm)) &&
-    Number(row.dividend_ttm) > 0 &&
-    getCurrencyFromUnit(row.unit) === currency
-  );
+  // Preferred: a recent SEC TTM aggregate in the quote currency.
+  // Old rows must not be reused after newer periods become unavailable or are
+  // deliberately rejected by the data-quality checks.
+  const now = Date.now();
+  const secRow = secDividends
+    .filter(row => {
+      if (
+        !row ||
+        row.dividend_ttm === null ||
+        row.dividend_ttm === undefined ||
+        !Number.isFinite(Number(row.dividend_ttm)) ||
+        Number(row.dividend_ttm) <= 0 ||
+        getCurrencyFromUnit(row.unit) !== currency
+      ) return false;
+
+      const freshnessDate = row.filed || row.quarter_end;
+      const freshnessTime = new Date(String(freshnessDate) + "T00:00:00Z").getTime();
+      const ageDays = (now - freshnessTime) / 86400000;
+      return Number.isFinite(freshnessTime) && ageDays >= 0 && ageDays <= 210;
+    })
+    .slice()
+    .sort((a, b) =>
+      String(b.filed || b.quarter_end).localeCompare(String(a.filed || a.quarter_end))
+    )[0] ?? null;
   if (secRow) {
     return {
       amount: Number(secRow.dividend_ttm),

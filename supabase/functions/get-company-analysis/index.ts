@@ -84,6 +84,115 @@ function isPreviousQuarter(newer: unknown, older: unknown): boolean {
   return Math.abs((prior.getTime() - date.getTime()) / 86400000) <= 8;
 }
 
+function getUnreliableQuarterDividendKeys(
+  secDividends: any[],
+  declarations: any[]
+): Set<string> {
+  const rejected = new Set<string>();
+  const safeDividends = Array.isArray(secDividends) ? secDividends : [];
+  const safeDeclarations = Array.isArray(declarations) ? declarations : [];
+
+  const sameAmount = (left: unknown, right: unknown): boolean => {
+    const a = Number(left);
+    const b = Number(right);
+    return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 0.000001;
+  };
+
+  const rowKey = (row: any): string => [
+    String(row.quarter_start || ""),
+    String(row.quarter_end || ""),
+    String(row.unit || ""),
+    Number(row.declared_dividend_per_share).toFixed(6)
+  ].join("|");
+
+  for (const secRow of safeDividends) {
+    if (
+      !secRow ||
+      !secRow.quarter_start ||
+      !secRow.quarter_end ||
+      !Number.isFinite(Number(secRow.declared_dividend_per_share)) ||
+      Number(secRow.declared_dividend_per_share) <= 0
+    ) continue;
+
+    const quarterFacts = safeDeclarations.filter(row =>
+      row &&
+      row.declaration_type === "declared" &&
+      row.period_type === "quarterly_period" &&
+      String(row.period_start) === String(secRow.quarter_start) &&
+      String(row.period_end) === String(secRow.quarter_end) &&
+      String(row.unit || "") === String(secRow.unit || "") &&
+      sameAmount(row.dividend_per_share, secRow.declared_dividend_per_share)
+    );
+
+    for (const quarterFact of quarterFacts) {
+      const matchingYtd = safeDeclarations.some(row =>
+        row &&
+        row.declaration_type === "declared" &&
+        row.period_type === "other_period" &&
+        row.taxonomy === quarterFact.taxonomy &&
+        row.fact_tag === quarterFact.fact_tag &&
+        String(row.unit || "") === String(quarterFact.unit || "") &&
+        String(row.period_end) === String(quarterFact.period_end) &&
+        String(row.period_start) < String(quarterFact.period_start) &&
+        sameAmount(row.dividend_per_share, quarterFact.dividend_per_share)
+      );
+      if (!matchingYtd) continue;
+
+      const priorAnnual = safeDeclarations
+        .filter(row =>
+          row &&
+          row.declaration_type === "declared" &&
+          row.period_type === "annual_period" &&
+          row.taxonomy === quarterFact.taxonomy &&
+          row.fact_tag === quarterFact.fact_tag &&
+          String(row.unit || "") === String(quarterFact.unit || "") &&
+          Number(row.period_days) >= 350 &&
+          Number(row.period_days) <= 380 &&
+          String(row.period_end) < String(quarterFact.period_start)
+        )
+        .slice()
+        .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)))[0];
+
+      if (!priorAnnual) continue;
+
+      const annualEnd = new Date(String(priorAnnual.period_end) + "T00:00:00Z");
+      const quarterEnd = new Date(String(quarterFact.period_end) + "T00:00:00Z");
+      if (Number.isNaN(annualEnd.getTime()) || Number.isNaN(quarterEnd.getTime())) continue;
+
+      const annualAgeDays = (quarterEnd.getTime() - annualEnd.getTime()) / 86400000;
+      if (annualAgeDays < 0 || annualAgeDays > 550) continue;
+
+      const annualAmount = Number(priorAnnual.dividend_per_share);
+      const quarterlyAmount = Number(quarterFact.dividend_per_share);
+      if (!Number.isFinite(annualAmount) || annualAmount <= 0) continue;
+
+      const shareOfAnnual = quarterlyAmount / annualAmount;
+
+      // A repeated YTD value around half of the latest annual total is a
+      // cumulative report value, not a defensible single-quarter dividend.
+      // Keep the YTD report row, but suppress the misleading quarter row.
+      if (shareOfAnnual >= 0.40 && shareOfAnnual <= 0.60) {
+        rejected.add(rowKey(secRow));
+      }
+    }
+  }
+
+  return rejected;
+}
+
+function filterRejectedQuarterDividendRows(rows: any[], rejectedKeys: Set<string>): any[] {
+  return (Array.isArray(rows) ? rows : []).filter(row => {
+    if (!row || row.period_type !== "quarterly_period") return true;
+    const key = [
+      String(row.period_start || ""),
+      String(row.period_end || ""),
+      String(row.unit || ""),
+      Number(row.dividend_per_share).toFixed(6)
+    ].join("|");
+    return !rejectedKeys.has(key);
+  });
+}
+
 function calculateAnnualizedDeclaredDividend(
   secDividends: any[],
   monthlyPayments: any[],
@@ -858,12 +967,31 @@ Deno.serve(async (req) => {
     }
 
     const quoteCurrency = String(marketQuote?.currency || "").toUpperCase();
+    const rejectedQuarterDividendKeys = mvpOnly
+      ? getUnreliableQuarterDividendKeys(dividends || [], dividendDeclarations || [])
+      : new Set<string>();
+    const analysisDividends = (dividends || []).filter(row => {
+      const key = [
+        String(row?.quarter_start || ""),
+        String(row?.quarter_end || ""),
+        String(row?.unit || ""),
+        Number(row?.declared_dividend_per_share).toFixed(6)
+      ].join("|");
+      return !rejectedQuarterDividendKeys.has(key);
+    });
+    const analysisDividendDeclarations = filterRejectedQuarterDividendRows(
+      dividendDeclarations || [],
+      rejectedQuarterDividendKeys
+    );
+    const dividendDataWarning = rejectedQuarterDividendKeys.size
+      ? "SEC-Berichtsdaten enthalten für einzelne Quartale einen Wert, der zugleich als kumulierter Jahres-/YTD-Wert ausgewiesen wird. Der Einzelquartalswert wird deshalb nicht als Dividende je Quartal dargestellt. Vorhandene Jahres-/YTD-Angaben bleiben getrennt sichtbar."
+      : null;
     const validReportedDividend = marketQuote && Number(marketQuote.price) > 0 && /^[A-Z]{3}$/.test(quoteCurrency)
       ? calculateReportedTtmDividend(
-          dividends || [],
+          analysisDividends,
           reitDividends || [],
           reitDividendPayments || [],
-          dividendDeclarations || [],
+          analysisDividendDeclarations,
           quoteCurrency
         )
       : null;
@@ -871,7 +999,7 @@ Deno.serve(async (req) => {
       ? Number((validReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
       : null;
     const annualizedReportedDividend = marketQuote
-      ? calculateAnnualizedDeclaredDividend(dividends || [], reitDividendPayments || [], dividendAnnouncements || [], quoteCurrency)
+      ? calculateAnnualizedDeclaredDividend(analysisDividends, reitDividendPayments || [], dividendAnnouncements || [], quoteCurrency)
       : null;
     const annualizedDividendYieldPct = annualizedReportedDividend && marketQuote
       ? Number((annualizedReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
@@ -892,9 +1020,10 @@ Deno.serve(async (req) => {
 
       fundamentals: fundamentals || [],
 
-      dividends: dividends || [],
+      dividends: analysisDividends,
 
-      dividend_declarations: dividendDeclarations || [],
+      dividend_declarations: analysisDividendDeclarations,
+      dividend_data_warning: dividendDataWarning,
 
       market_quote: marketQuote,
       market_data_status: marketDataStatus,

@@ -1,6 +1,6 @@
 -- Public, read-only directory for the verified 200-security MVP.
--- Exposes only the identifiers already represented in the public MVP search,
--- so broker CSV files can be matched locally by ISIN without uploading holdings.
+-- Exposes only identifiers already represented in the public MVP search.
+-- Portfolio CSV files and holdings stay in the user's browser; no holdings are sent.
 create or replace function public.list_mvp_securities()
 returns table (
   security_id uuid,
@@ -35,7 +35,6 @@ as $function$
   left join public.companies as c
     on c.id = s.company_id
   where s.active is true
-    and coalesce(nullif(trim(ps.isin), ''), nullif(trim(s.isin), '')) is not null
   order by s.id, ps.verified_at desc nulls last, ps.imported_at desc nulls last
   limit 250;
 $function$;

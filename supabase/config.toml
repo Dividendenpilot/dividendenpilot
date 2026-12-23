@@ -1,0 +1,4 @@
+project_id = "wohbjgxoxxgwxffnjraa"
+
+[functions.get-company-analysis]
+verify_jwt = false

@@ -123,3 +123,14 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Ein einzelner offener EMF-Auftrag wurde ebenfalls zurückgestellt: keine aktive verifizierte IEX-Zuordnung, SEC-CIK lieferte HTTP 404, keine CompanyFacts vorhanden.
 - Der alte Gesamtimport-Lauf ist nun `completed`: 2.767 erfolgreiche Jobs, 5.166 übersprungene Jobs (davon 4.582 außerhalb des MVP und 584 ohne unterstützte Standardfakten), 0 fehlgeschlagene, 0 offene Jobs. Die tägliche Cron-Einreihung bleibt auf verifizierte MVP-Listings beschränkt.
 - Die 200-MVP-Regression für die Analyse-API ist nach der Datenbankrechte-Änderung weiterhin erfolgreich: AAPL, CAT, LLY, PNW, MSFT und VICI liefern mit dem kanonischen Börsenplatz jeweils HTTP 200.
+
+
+## Offiziell bestätigter Dividenden-Wandkalender · 23.12.2026
+
+- Neue Edge Function `get-dividend-calendar` (Version 1, aktiv) liefert Kalendertermine für ein ausgewähltes Jahr. Sie akzeptiert ausschließlich den Projekt-Publishable-Key; der Aufruf ohne API-Key wurde mit HTTP 401 getestet.
+- Die Funktion liest ausschließlich `company_dividend_announcements` und beschränkt die Ergebnisse zusätzlich auf aktive, verifizierte Sparcero-IEX-Wertpapiere des MVP. Sie liefert Unternehmensname, Ticker, Zahlungsdatum, Record Date, Betrag je Aktie, Frequenz und Quellenlink.
+- Es werden keine zukünftigen Daten aus Dividendenrenditen, historischen Monaten, Quartalsbeträgen oder typischen Ausschüttungsmustern errechnet. Jeder Kalendertermin trägt `date_status = confirmed`; der Quellenlink verweist auf die hinterlegte Unternehmensmeldung.
+- Regression der Kalender-API: 2027 → 4 bestätigte Termine (O am 15.01.2027, CAT am 19.02.2027, PNW am 01.03.2027, LLY am 10.03.2027); 2026 → 0 bestätigte Termine; fehlender API-Key → HTTP 401.
+- Das Frontend enthält einen responsiven 12-Monats-Wandkalender mit Monatsraster, Montag-bis-Sonntag-Wochentagen, markierten Zahlungstagen, Zahlungsbetrag je Aktie und Quellenlink. Desktop: 3 Spalten, Tablet: 2, Mobil: 1.
+- JavaScript-Syntaxprüfung der vollständigen Inline-Skripte erfolgreich. Die neue Vercel-Preview wurde mit HTTP 200 abgerufen und enthält Navigation, Kalendersektion, API-Aufruf und responsives Monatsraster.
+- Datenabdeckung bleibt derzeit bewusst klein: Es gibt vier offiziell hinterlegte Zahlungstermine für 2027. Die 24 Realty-Income-Monatsdatensätze von 2025–2026 sind historische Monatsangaben ohne exakten zukünftigen Zahlungstag und werden deshalb nicht als Tagesereignisse in den Kalender projiziert. Die allgemeine Tabelle `dividends` ist aktuell leer.

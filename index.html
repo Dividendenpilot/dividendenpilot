@@ -1098,14 +1098,26 @@ function renderCompanyAnalysis(panel, data) {
     addTextElement(panel, "p", "analysis-note", data.dividend_data_warning);
   }
     addTextElement(panel, "h4", "analysis-subhead", "Erklärte Dividenden – letzte Quartale");
-  const hasQuarterlyTtmFields = dividends.some(row =>
+  // Only show recent, positive individual-quarter entries here. Old zero rows
+  // and cumulative YTD values are not useful as current quarterly history.
+  const dividendHistoryCutoff = new Date();
+  dividendHistoryCutoff.setUTCFullYear(dividendHistoryCutoff.getUTCFullYear() - 5);
+  const recentQuarterDividends = dividends.filter(row => {
+    const periodEnd = row?.quarter_end ? new Date(String(row.quarter_end) + "T00:00:00Z") : null;
+    return periodEnd &&
+      !Number.isNaN(periodEnd.getTime()) &&
+      periodEnd >= dividendHistoryCutoff &&
+      Number.isFinite(Number(row.declared_dividend_per_share)) &&
+      Number(row.declared_dividend_per_share) > 0;
+  });
+  const hasQuarterlyTtmFields = recentQuarterDividends.some(row =>
     row.dividend_ttm !== null && row.dividend_ttm !== undefined ||
     row.dividend_ttm_growth_yoy_pct !== null && row.dividend_ttm_growth_yoy_pct !== undefined
   );
-  const dividendRows = dividends.slice(0, 8).map(row => {
+  const dividendRows = recentQuarterDividends.slice(0, 8).map(row => {
     const values = [
       formatDate(row.quarter_end),
-      row.declared_dividend_per_share != null ? formatNumber(row.declared_dividend_per_share, 4) + " " + currency : "–"
+      formatNumber(row.declared_dividend_per_share, 4) + " " + currency
     ];
     if (hasQuarterlyTtmFields) {
       values.push(
@@ -1127,12 +1139,17 @@ function renderCompanyAnalysis(panel, data) {
         "p",
         "analysis-note",
         reportedTtmAmount !== null
-          ? "Die TTM-Gesamtsumme oben ist über einen Geschäftsjahres-/YTD-Abgleich verfügbar. In der Quartalstabelle wird TTM je Zeile nur gezeigt, wenn vier aufeinanderfolgende Quartalsangaben vorliegen; fehlende Quartale werden nicht geschätzt."
-          : "TTM-Werte je Quartal werden nur ausgewiesen, wenn vier aufeinanderfolgende Quartalsangaben vorliegen. Fehlende Quartale werden nicht geschätzt."
+          ? "Die TTM-Gesamtsumme oben ist über einen Geschäftsjahres-/YTD-Abgleich verfügbar. TTM je Einzelquartal wird nur gezeigt, wenn vier aufeinanderfolgende Quartalsangaben vorliegen."
+          : "TTM-Werte je Quartal werden nur ausgewiesen, wenn vier aufeinanderfolgende Quartalsangaben vorliegen."
       );
     }
   } else {
-    addTextElement(panel, "p", "analysis-note", "Für dieses Unternehmen liegen aktuell keine belastbaren Angaben zur Dividende je Aktie aus den verfügbaren SEC-Daten vor. Das bedeutet nicht zwangsläufig, dass keine Dividende gezahlt wird.");
+    addTextElement(
+      panel,
+      "p",
+      "analysis-note",
+      "Für die letzten fünf Jahre liegen keine belastbaren positiven Einzelquartalsdividenden aus den verfügbaren SEC-Daten vor. Jahres- und kumulierte Berichtsangaben werden getrennt unter „Weitere Dividendenangaben aus Geschäftsberichten“ gezeigt. Fehlende Quartale werden nicht aus YTD-Werten abgeleitet."
+    );
   }
 
   if (dividendDeclarations.length) {
@@ -1148,9 +1165,17 @@ function renderCompanyAnalysis(panel, data) {
         : row.period_type === "quarterly_period"
           ? "Quartal"
           : "Berichtszeitraum";
+      const periodStartLabel = row.period_start ? formatDate(row.period_start) : null;
+      const periodEndLabel = row.period_end ? formatDate(row.period_end) : null;
+      const periodRange = periodStartLabel && periodEndLabel
+        ? periodStartLabel + " – " + periodEndLabel
+        : periodEndLabel || "";
+      const periodDisplay = row.period_type === "annual_period"
+        ? "Geschäftsjahr " + (row.period_end ? String(row.period_end).slice(0, 4) : "")
+        : periodLabel + (periodRange ? " (" + periodRange + ")" : "");
       const currencyCode = String(row.unit || "").split("/")[0] || currency;
       return [
-        periodLabel + " " + (row.period_end ? String(row.period_end).slice(0, 4) : ""),
+        periodDisplay,
         typeLabel,
         formatNumber(row.dividend_per_share, 4) + " " + currencyCode,
         row.filed ? formatDate(row.filed) : "–",

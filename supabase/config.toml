@@ -2,3 +2,6 @@ project_id = "wohbjgxoxxgwxffnjraa"
 
 [functions.get-company-analysis]
 verify_jwt = false
+
+[functions.get-dividend-calendar]
+verify_jwt = false

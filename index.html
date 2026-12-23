@@ -1799,9 +1799,11 @@ function parseTradeRepublicCsv(parsed) {
   const trades = [];
   let ignored = 0;
   let unsupported = 0;
+  let corporateActions = 0;
   parsed.records.forEach(record => {
     const category = String(record.category || "").toUpperCase();
     const type = String(record.type || "").toUpperCase().replace(/\s+/g, "_");
+    if (category === "CORPORATE_ACTION") corporateActions++;
     if (category !== "TRADING") {
       ignored++;
       return;
@@ -1830,7 +1832,7 @@ function parseTradeRepublicCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, rowCount: parsed.records.length };
 }
 
 function parseScalableCapitalCsv(parsed) {
@@ -2045,6 +2047,7 @@ function renderPortfolioImportPreview() {
   const notes = [];
   if (state.parsed.ignored) notes.push(state.parsed.ignored + " andere Buchungen (z. B. Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert.");
   if (state.parsed.unsupported) notes.push(state.parsed.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
+  if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
   if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen.");
   notes.push("Bei Verkäufen ohne passende Kaufhistorie kann die Stückzahl falsch sein. Bitte möglichst den vollständigen Export seit Kontoeröffnung verwenden.");

@@ -113,3 +113,13 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Nachweis durch Rollentests: Beide Such-RPCs liefern als Rolle `anon` VICI, obwohl direkte Tabellenrechte fehlen. Für sämtliche öffentlichen Tabellen und Views sind anonyme Lese-, Schreib-, Lösch- und TRUNCATE-Rechte entfernt; `service_role` behält Lese- und Schreibrechte.
 - API-Regression nach der Rechteänderung: AAPL, CAT, LLY, PNW, MSFT und VICI liefern HTTP 200, wenn der exakt gespeicherte Börsenplatz übergeben wird (zum Beispiel `Nasdaq`, nicht `NASDAQ`). Die Website übernimmt diesen Wert direkt aus dem Suchergebnis.
 - Die beiden öffentlichen Such-RPCs erscheinen weiterhin als `SECURITY DEFINER`-Hinweis im Supabase-Advisor. Das ist beabsichtigt: Beide Funktionen sind reine Leseoperationen mit festem Suchpfad und begrenzter Ergebnismenge; die internen Import- und Worker-Funktionen sind nicht für `anon` oder `authenticated` ausführbar.
+
+
+## Bereinigung des initialen SEC-Gesamtimports · 23.12.2026
+
+- Der initiale SEC-Lauf hatte 7.933 Unternehmen außerhalb des später festgelegten MVP-Scope eingeplant. Der aktive SEC-Worker verarbeitet inzwischen bewusst nur Unternehmen mit aktiver, verifizierter Sparcero-IEX-Zuordnung.
+- Deshalb konnten 4.582 nie gestartete Jobs aus dem alten Gesamtimport nicht mehr abgeholt werden; sie hatten keine Queue-Nachricht und waren nicht Teil des 200-Listing-MVP. Diese Jobs wurden als `skipped` mit einem expliziten Zurückstellungsgrund markiert. Es wurden keine vorhandenen CompanyFacts gelöscht oder verändert.
+- Die zugehörigen Fundamentaldaten-Statuszeilen wurden auf `unknown` zurückgesetzt (bei vorhandenen Datensätzen bleibt der Zustand stattdessen `stale`), damit ein später in das verifizierte MVP aufgenommenes Unternehmen erneut importiert werden kann.
+- Ein einzelner offener EMF-Auftrag wurde ebenfalls zurückgestellt: keine aktive verifizierte IEX-Zuordnung, SEC-CIK lieferte HTTP 404, keine CompanyFacts vorhanden.
+- Der alte Gesamtimport-Lauf ist nun `completed`: 2.767 erfolgreiche Jobs, 5.166 übersprungene Jobs (davon 4.582 außerhalb des MVP und 584 ohne unterstützte Standardfakten), 0 fehlgeschlagene, 0 offene Jobs. Die tägliche Cron-Einreihung bleibt auf verifizierte MVP-Listings beschränkt.
+- Die 200-MVP-Regression für die Analyse-API ist nach der Datenbankrechte-Änderung weiterhin erfolgreich: AAPL, CAT, LLY, PNW, MSFT und VICI liefern mit dem kanonischen Börsenplatz jeweils HTTP 200.

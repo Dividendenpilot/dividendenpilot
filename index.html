@@ -354,7 +354,7 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_securities", {
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities", {
       search_text: term,
       result_limit: 20
     });

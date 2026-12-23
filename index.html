@@ -1050,9 +1050,33 @@ function renderCompanyAnalysis(panel, data) {
     addMetric(grid, "Nettogewinnmarge", latest.net_margin_pct != null ? formatNumber(latest.net_margin_pct) + " %" : "–", "Auf Basis des letzten gemeldeten Zeitraums");
     addMetric(grid, "Cashflow-Marge", latest.operating_cash_flow_margin_pct != null ? formatNumber(latest.operating_cash_flow_margin_pct) + " %" : "–", "Operativer Cashflow / Umsatz");
   }
-  if (dividends.length) {
+  const reportedTtmAmount = data.dividend_ttm_per_share !== null
+    && data.dividend_ttm_per_share !== undefined
+    && Number.isFinite(Number(data.dividend_ttm_per_share))
+    && Number(data.dividend_ttm_per_share) > 0
+    ? Number(data.dividend_ttm_per_share)
+    : null;
+  const rowTtmAmount = latestDividend.dividend_ttm !== null
+    && latestDividend.dividend_ttm !== undefined
+    && Number.isFinite(Number(latestDividend.dividend_ttm))
+    && Number(latestDividend.dividend_ttm) > 0
+    ? Number(latestDividend.dividend_ttm)
+    : null;
+  if (dividends.length || reportedTtmAmount !== null || rowTtmAmount !== null) {
     const dividendSource = secDividends.length ? "SEC-Daten" : "Unternehmensberichte";
-    addMetric(grid, "Dividende der letzten 12 Monate (TTM)", latestDividend.dividend_ttm != null ? formatNumber(latestDividend.dividend_ttm, 4) + " " + currency : "Noch nicht vollständig", latestDividend.dividend_ttm_growth_yoy_pct != null ? "TTM-Wachstum: " + formatPercent(latestDividend.dividend_ttm_growth_yoy_pct) : "Quelle: " + dividendSource);
+    const displayedTtmAmount = reportedTtmAmount ?? rowTtmAmount;
+    const displayedTtmCurrency = (reportedTtmAmount !== null ? data.dividend_ttm_currency : null) || currency;
+    const ttmDescription = reportedTtmAmount !== null
+      ? [data.dividend_ttm_source, data.dividend_ttm_period].filter(Boolean).join(" · ")
+      : latestDividend.dividend_ttm_growth_yoy_pct != null
+        ? "TTM-Wachstum: " + formatPercent(latestDividend.dividend_ttm_growth_yoy_pct)
+        : "Quelle: " + dividendSource;
+    addMetric(
+      grid,
+      "Dividende der letzten 12 Monate (TTM)",
+      displayedTtmAmount !== null ? formatNumber(displayedTtmAmount, 4) + " " + displayedTtmCurrency : "Noch nicht vollständig",
+      ttmDescription
+    );
   }
   if (grid.childElementCount) panel.appendChild(grid);
 
@@ -1071,14 +1095,39 @@ function renderCompanyAnalysis(panel, data) {
   }
 
   addTextElement(panel, "h4", "analysis-subhead", "Erklärte Dividenden – letzte Quartale");
-  const dividendRows = dividends.slice(0, 8).map(row => [
-    formatDate(row.quarter_end),
-    row.declared_dividend_per_share != null ? formatNumber(row.declared_dividend_per_share, 4) + " " + currency : "–",
-    row.dividend_ttm != null ? formatNumber(row.dividend_ttm, 4) + " " + currency : "–",
-    row.dividend_ttm_growth_yoy_pct != null ? formatPercent(row.dividend_ttm_growth_yoy_pct) : "–"
-  ]);
+  const hasQuarterlyTtmFields = dividends.some(row =>
+    row.dividend_ttm !== null && row.dividend_ttm !== undefined ||
+    row.dividend_ttm_growth_yoy_pct !== null && row.dividend_ttm_growth_yoy_pct !== undefined
+  );
+  const dividendRows = dividends.slice(0, 8).map(row => {
+    const values = [
+      formatDate(row.quarter_end),
+      row.declared_dividend_per_share != null ? formatNumber(row.declared_dividend_per_share, 4) + " " + currency : "–"
+    ];
+    if (hasQuarterlyTtmFields) {
+      values.push(
+        row.dividend_ttm != null ? formatNumber(row.dividend_ttm, 4) + " " + currency : "–",
+        row.dividend_ttm_growth_yoy_pct != null ? formatPercent(row.dividend_ttm_growth_yoy_pct) : "–"
+      );
+    }
+    return values;
+  });
   if (dividendRows.length) {
-    buildTable(panel, ["Quartalsende", "Erklärte Dividende je Aktie", "Dividende der letzten 12 Monate (TTM)", "TTM-Wachstum"], dividendRows);
+    const dividendHeaders = ["Quartalsende", "Erklärte Dividende je Aktie"];
+    if (hasQuarterlyTtmFields) {
+      dividendHeaders.push("Dividende der letzten 12 Monate (TTM)", "TTM-Wachstum");
+    }
+    buildTable(panel, dividendHeaders, dividendRows);
+    if (!hasQuarterlyTtmFields) {
+      addTextElement(
+        panel,
+        "p",
+        "analysis-note",
+        reportedTtmAmount !== null
+          ? "Die TTM-Gesamtsumme oben ist über einen Geschäftsjahres-/YTD-Abgleich verfügbar. In der Quartalstabelle wird TTM je Zeile nur gezeigt, wenn vier aufeinanderfolgende Quartalsangaben vorliegen; fehlende Quartale werden nicht geschätzt."
+          : "TTM-Werte je Quartal werden nur ausgewiesen, wenn vier aufeinanderfolgende Quartalsangaben vorliegen. Fehlende Quartale werden nicht geschätzt."
+      );
+    }
   } else {
     addTextElement(panel, "p", "analysis-note", "Für dieses Unternehmen liegen aktuell keine belastbaren Angaben zur Dividende je Aktie aus den verfügbaren SEC-Daten vor. Das bedeutet nicht zwangsläufig, dass keine Dividende gezahlt wird.");
   }

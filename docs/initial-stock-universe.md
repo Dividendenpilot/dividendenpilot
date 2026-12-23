@@ -112,7 +112,7 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Die MVP-Suche `search_mvp_securities` bleibt ebenfalls als read-only RPC für die Vorschau verfügbar. Die ungenutzte `search_securities_v2`-RPC ist für öffentliche Rollen gesperrt.
 - Nachweis durch Rollentests: Beide Such-RPCs liefern als Rolle `anon` VICI, obwohl direkte Tabellenrechte fehlen. Für sämtliche öffentlichen Tabellen und Views sind anonyme Lese-, Schreib-, Lösch- und TRUNCATE-Rechte entfernt; `service_role` behält Lese- und Schreibrechte.
 - API-Regression nach der Rechteänderung: AAPL, CAT, LLY, PNW, MSFT und VICI liefern HTTP 200, wenn der exakt gespeicherte Börsenplatz übergeben wird (zum Beispiel `Nasdaq`, nicht `NASDAQ`). Die Website übernimmt diesen Wert direkt aus dem Suchergebnis.
-- Die beiden öffentlichen Such-RPCs erscheinen weiterhin als `SECURITY DEFINER`-Hinweis im Supabase-Advisor. Das ist beabsichtigt: Beide Funktionen sind reine Leseoperationen mit festem Suchpfad und begrenzter Ergebnismenge; die internen Import- und Worker-Funktionen sind nicht für `anon` oder `authenticated` ausführbar.
+- Die zwei öffentlichen Such-RPCs erschienen zunächst als `SECURITY DEFINER`-Hinweis im Supabase-Advisor. Das ist beabsichtigt: Beide Funktionen sind reine Leseoperationen mit festem Suchpfad und begrenzter Ergebnismenge; die internen Import- und Worker-Funktionen sind nicht für `anon` oder `authenticated` ausführbar.
 
 
 ## Bereinigung des initialen SEC-Gesamtimports · 23.12.2026
@@ -153,3 +153,9 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Parser-Smoke-Tests mit synthetischen Beispielen: Trade Republic erkennt Kauf +0,5 und Verkauf −0,1 Stück, ignoriert eine Dividendencashbuchung; Scalable Capital erkennt Kauf +1,5, Sparplan +0,25 und Verkauf −0,5 Stück und überspringt eine nicht ausgeführte Buchung.
 - Vollständige Inline-JavaScript-Syntaxprüfung nach dem Importer-Update erfolgreich. Eine echte Datei aus einem Nutzerdepot sowie ein visueller Klick-/Touch-Test wurden mangels autorisierter Brokerdatei bzw. SSO-Browserzugang noch nicht ausgeführt.
 - Der Import ist eine erste Formatversion. Bei Änderungen der Broker-Exportheader oder weiteren CSV-Varianten muss der jeweilige Parser ergänzt werden.
+
+
+### Ergänzende Security-Advisor-Prüfung nach dem Portfolioverzeichnis · 23.12.2026
+- Die neue read-only RPC `list_mvp_securities()` ist als öffentliche, begrenzte Verzeichnisabfrage zusätzlich `SECURITY DEFINER` mit leerem `search_path`. Das ist erforderlich, weil `anon` keine direkten Tabellenrechte auf die internen Stammdaten besitzt.
+- Supabase Security Advisor meldet nun erwartungsgemäß drei öffentliche und drei angemeldete ausführbare SECURITY-DEFINER-Funktionen: `list_mvp_securities()`, `search_mvp_securities(...)` und `search_securities(...)`. Die zwei bestehenden Erweiterungshinweise zu `pg_net` und `pg_trgm` bleiben davon unabhängig bestehen. Es wird nicht behauptet, dass der Security Advisor warnungsfrei ist.
+- Die neue Verzeichnis-RPC wurde unter `SET ROLE anon` geprüft; sie gibt ausschließlich die 200 aktiven/verifizierten MVP-Wertpapiere mit öffentlichen Identifikationsdaten zurück. Kein Zugriff auf persönliche Portfoliodaten oder Schreiboperationen ist enthalten.

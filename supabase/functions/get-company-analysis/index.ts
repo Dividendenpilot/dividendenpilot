@@ -8,7 +8,32 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+// This public read-only endpoint accepts only the project's public API key.
+// The key is not a user credential; it scopes requests to this Supabase project.
+// Sensitive database access remains server-side and is further restricted to
+// the 200 active, exactly verified MVP listings below.
+function getAllowedClientApiKeys(): Set<string> {
+  const allowed = new Set<string>();
+  const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  if (publishableKeysRaw) {
+    try {
+      const parsed: unknown = JSON.parse(publishableKeysRaw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        for (const value of Object.values(parsed as Record<string, unknown>)) {
+          if (typeof value === "string" && value.trim()) allowed.add(value.trim());
+        }
+      }
+    } catch {
+      // Fail closed for malformed key configuration.
+    }
+  }
+  const legacyAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (legacyAnonKey) allowed.add(legacyAnonKey);
+  return allowed;
+}
 
 function response(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -393,6 +418,12 @@ Deno.serve(async (req) => {
     );
   }
 
+  const suppliedApiKey = req.headers.get("apikey") || "";
+  const allowedApiKeys = getAllowedClientApiKeys();
+  if (!suppliedApiKey || !allowedApiKeys.has(suppliedApiKey)) {
+    return response({ success: false, error: "Nicht autorisiert." }, 401);
+  }
+
   try {
     const { ticker, exchange, include_iex_daily } = await req.json();
     const useIexDaily = include_iex_daily === true;
@@ -478,6 +509,32 @@ Deno.serve(async (req) => {
     }
 
     const security = securities[0];
+
+    // Public analysis is intentionally limited to the exact, active MVP
+    // universe. Provider mappings remain backend-only and are checked with
+    // the service-role client before any company facts are returned.
+    const {
+      data: verifiedMvpMapping,
+      error: mappingError,
+    } = await supabase
+      .from("provider_symbols")
+      .select("id")
+      .eq("provider", "sparcero_iex")
+      .eq("security_id", security.id)
+      .eq("active", true)
+      .eq("mapping_status", "verified")
+      .maybeSingle();
+
+    if (mappingError) {
+      throw new Error(`MVP-Zuordnung: ${mappingError.message}`);
+    }
+
+    if (!verifiedMvpMapping) {
+      return response(
+        { success: false, error: `${symbol} gehört nicht zum freigegebenen 200-Aktien-MVP.` },
+        404
+      );
+    }
 
     if (!security.company_id) {
       return response(

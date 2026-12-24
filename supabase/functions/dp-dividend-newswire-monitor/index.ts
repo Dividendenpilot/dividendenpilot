@@ -99,13 +99,16 @@ function parseFeed(xml: string): FeedItem[] {
     const title = readTag(item, "title");
     const description = readTag(item, "description");
     const pubDate = readTag(item, "pubDate");
+    const published = pubDate ? new Date(pubDate) : null;
 
     return {
       id: releaseId || guid || url,
       title,
       url,
       description,
-      publishedAt: pubDate ? new Date(pubDate).toISOString() : null,
+      publishedAt: published && Number.isFinite(published.getTime())
+        ? published.toISOString()
+        : null,
       categories,
     };
   }).filter((item) =>

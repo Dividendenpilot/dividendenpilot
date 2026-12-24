@@ -18,7 +18,7 @@
 
 ## Dividendenhistorie und angekündigte Zahlungstermine
 
-- 198 Gesellschaften sind beim Datentyp `dividends` als `current` markiert; 2 Gesellschaften bleiben `partial`.
+- 192 Gesellschaften sind beim Datentyp `dividends` als `current` markiert; 8 Gesellschaften sind `partial` (davon 6 mit mehr als 18 Monate alten SEC-Zeiträumen und 2 ohne geeignete standardisierte SEC-Historie).
 - Die SEC-Fakten werden über `company_dividend_declarations`, `company_dividend_quarters` und `company_dividend_analysis` verwendet. `company_dividend_quarters` enthält 10.524 Quartalszeilen von 198 Unternehmen, die Analyseansicht 3.302 Zeilen mit berechnetem TTM-Wert.
 - Die separate Tabelle `dividends` ist derzeit leer; sie wird nicht als Quelle der SEC-Dividendenanalyse verwendet. SEC CompanyFacts liefern häufig Dividenden je Aktie über Berichtsperioden, aber keine verlässlichen Ex- und Zahlungstage für jede historische Ausschüttung.
 - Die zentrale Ankündigungstabelle `company_dividend_announcements` enthält nach dem Audit 32 bestätigte Zahlungstermine aus 32 Unternehmen für 2027 sowie 2 bestätigte Zahlungstermine für 2026.
@@ -61,6 +61,28 @@ Am 24.12.2026 wurden die beiden Datensätze zusätzlich über die bestehende `ge
 - Bei beiden bleibt `dividend_ttm_per_share` bewusst `NULL`, weil keine geeignete SEC-Dividendenreihe für eine belastbare TTM-Berechnung vorhanden ist. Die annualisierte aktuelle Rate und der TTM-Wert werden nicht miteinander verwechselt.
 
 
+## Aktualitätsprüfung der SEC-Dividendenhistorie · 24.12.2026
+
+Der SEC-Fakten-Worker prüfte den Dividendenstatus zuvor nur darauf, ob mindestens ein geeigneter Dividenden-je-Aktie-Fakt existierte. Ein sehr alter Datensatz konnte dadurch fälschlich als `current` erscheinen.
+
+Die Regel ist jetzt korrigiert:
+- `dp-sec-facts-worker` Version 8 setzt den SEC-Dividendenstatus nur dann auf `current`, wenn der letzte geeignete SEC-Berichtszeitraum höchstens 548 Tage (18 Monate) zurückliegt.
+- Fehlen geeignete Fakten, fehlt ein auswertbarer Zeitraum oder ist der letzte Zeitraum älter als 18 Monate, lautet der Status `partial`.
+- Die 18-Monats-Grenze lässt jährliche und halbjährliche Meldezyklen zu, verhindert aber, dass jahrelang unveränderte Reihen als aktuell gelten.
+- Die historischen Fakten werden nicht gelöscht oder überschrieben. Der Status weist lediglich auf fehlende Aktualität bzw. Abdeckung hin.
+
+Bei der Prüfung der 200 verifizierten MVP-Titel wurden sechs zuvor fälschlich aktuelle Reihen auf `partial` gesetzt:
+- HSY: letzter geeigneter Zeitraum 04.04.2010.
+- SLB: 30.06.2012.
+- LEN: 31.05.2023.
+- AMP: 31.12.2023.
+- INTC: 28.12.2024.
+- BXP: 31.12.2024.
+
+DHR und IR bleiben die zwei bereits bekannten `partial`-Fälle ohne geeignete standardisierte SEC-Historie. Gesamtstand: 192/200 `current`, 8/200 `partial`.
+
+Zusätzliche Schutzmechanismen der Analyse-API bleiben bestehen: Ein SEC-TTM-Wert wird nur aus Berichts-/Einreichungsdaten der letzten 210 Tage übernommen; eine annualisierte aktuelle SEC-Rate benötigt eine Einreichung innerhalb der letzten 180 Tage. Alte historische Werte werden damit nicht als aktuelle TTM- oder annualisierte Rate wiederverwendet.
+
 ## Anzeige in der Aktienanalyse
 
 - Die Analyse-API liefert je Unternehmen zusätzlich den Status für `fundamentals` und `dividends` aus `company_data_status`.
@@ -99,7 +121,7 @@ Nach Taxonomieprüfung und gezieltem SEC-Nachimport sind zwei der fünf früher 
 - **Keine globale Freigabe:** Die neue Tabelle `company_revenue_tag_approvals` verwaltet die Freigabe je Unternehmen und Faktentag. Der Tag wird ausschließlich für SJM und VLO als Umsatz anerkannt. Das schützt insbesondere FITB und RF vor Fehlklassifikation älterer, engerer Gebühren-/Dienstleistungserlöse als Gesamtumsatz.
 - **Banken bleiben partiell:** FITB, GS und RF besitzen zwar zusätzliche Zins- und Dividendeneinnahme-Fakten. Diese sind fachlich keine unmittelbar vergleichbare Industrie-Umsatzkennzahl. Sie werden daher nicht in `company_revenue_quarters` als Umsatz ausgegeben. Die branchenspezifischen Kennzahlen werden inzwischen separat über `company_bank_metric_quarters` mit eindeutigen Labels und eigener Quartalslogik dargestellt; sie bleiben bewusst außerhalb der allgemeinen Umsatz-View. Details siehe `docs/bank-metric-history.md`.
 - **Gezielter Nachimport:** Für SJM und VLO wurden zwei reguläre SEC-Fakten-Aufträge angelegt und erfolgreich abgeschlossen. `import-sec-facts` Version 8 und `dp-sec-facts-worker` Version 7 sind aktiv. Beide Unternehmen sind in `company_data_status` nun `current`; SJM aktuell bis 31.10.2026, VLO bis 30.09.2026.
-- **MVP-Abdeckung nach Import:** 197/200 Fundamentaldatenstatus `current`, 3/200 `partial` (FITB, GS, RF). Die Dividendenabdeckung wurde durch diese Umsatzänderung nicht verändert.
+- **MVP-Abdeckung nach Import:** 197/200 Fundamentaldatenstatus `current`, 3/200 `partial` (FITB, GS, RF); 192/200 Dividendenstatus `current`, 8/200 `partial` (DHR, IR, HSY, SLB, LEN, AMP, INTC, BXP).
 - Primärdatenquelle: SEC CompanyFacts für [SJM, CIK 0000091419](https://data.sec.gov/api/xbrl/companyfacts/CIK0000091419.json) und [VLO, CIK 0001035002](https://data.sec.gov/api/xbrl/companyfacts/CIK0001035002.json).
 
 

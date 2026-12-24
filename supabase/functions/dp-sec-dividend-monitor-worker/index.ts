@@ -225,7 +225,20 @@ async function processCompany(
 
   for (const filing of filings) {
     try {
-      const docs = await getFilingDocuments(job.sec_cik, filing);
+      let docs: Array<{ name: string; url: string; filingUrl: string }> = [];
+      try {
+        docs = await getFilingDocuments(job.sec_cik, filing);
+      } catch (error) {
+        const urls = secFilingUrls(job.sec_cik, filing);
+        docs = [{
+          name: filing.primaryDocument,
+          url: urls.filingUrl,
+          filingUrl: urls.filingUrl,
+        }];
+        filingErrors.push(
+          `${filing.accessionNumber}: Exhibit-Index nicht abrufbar; Hauptdokument als Fallback geprüft: ${error instanceof Error ? error.message : String(error)}`
+        );
+      }
       for (const doc of docs) {
         try {
           const response = await secGet(doc.url, "text/html, text/plain, */*");

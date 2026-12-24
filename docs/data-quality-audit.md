@@ -59,3 +59,14 @@ Am 24.12.2026 wurden die beiden Datensätze zusätzlich über die bestehende `ge
 - DHR: HTTP 200; die jüngste offizielle IR-Erklärung wird als Quelle der annualisierten Rate mit 0,40 USD × 4 = 1,60 USD je Aktie verwendet. Der nächste angekündigte Zahlungstermin wird mit 29.01.2027 erkannt.
 - IR: HTTP 200; die jüngste offizielle IR-Erklärung wird als Quelle der annualisierten Rate mit 0,02 USD × 4 = 0,08 USD je Aktie verwendet. Der Zahlungstermin 03.12.2026 liegt bereits zurück, daher wird kein nächster Zahlungstermin ausgegeben.
 - Bei beiden bleibt `dividend_ttm_per_share` bewusst `NULL`, weil keine geeignete SEC-Dividendenreihe für eine belastbare TTM-Berechnung vorhanden ist. Die annualisierte aktuelle Rate und der TTM-Wert werden nicht miteinander verwechselt.
+
+
+## Anzeige in der Aktienanalyse
+
+- Die Analyse-API liefert je Unternehmen zusätzlich den Status für `fundamentals` und `dividends` aus `company_data_status`.
+- Die Aktienanalyse zeigt beide Datenbereiche unter „Datenqualität“ getrennt an.
+- `current` wird mit dem letzten erfassten Berichtszeitraum erklärt.
+- `partial` bei Fundamentaldaten weist darauf hin, dass ein vergleichbarer standardisierter Umsatzwert fehlen kann; fehlende Werte werden nicht geschätzt.
+- `partial` bei Dividenden weist auf eine unvollständige SEC-Historie hin. Separat bestätigte Unternehmensmeldungen können dennoch angezeigt werden; eine TTM-Rendite wird nur mit vollständiger Historie berechnet.
+- Live-API-Tests für DHR, VLO und AAPL am 24.12.2026: jeweils HTTP 200; Statusdaten wurden korrekt geliefert.
+- Die Vercel-Vorschau für Commit `a225d5c3681f18317c2c1aa0cb7f71c4739aff9c` ist `READY`. Der ausgelieferte HTML-Inhalt wurde auf die neue Datenqualitätsanzeige und ihre Hinweistexte geprüft.

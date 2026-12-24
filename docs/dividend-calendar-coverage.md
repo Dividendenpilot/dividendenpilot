@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 24.12.2026 · 30 Zahlungstermine aus 30 Unternehmen**
+**Datenstand: 24.12.2026 · 31 Zahlungstermine aus 31 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -21,6 +21,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 20.01. | CSCO | 0,42 USD | 04.01.2027 | – |
 | 20.01. | XEL | 0,5925 USD | 28.12.2026 | – |
 | 20.01. | PM | 1,60 USD | 24.12.2026 | 24.12.2026 |
+| 25.01. | ORCL | 0,50 USD | 08.01.2027 | – |
 | 31.01. | JPM | 1,65 USD | 06.01.2027 | – |
 | 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
 | 01.02. | T | 0,2775 USD | 11.01.2027 | – |
@@ -47,6 +48,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 
 - [Amgen](https://investors.amgen.com/news-releases/news-release-details/amgen-announces-2027-first-quarter-dividend)
 - [HP Inc. – SEC-Exhibit](https://www.sec.gov/Archives/edgar/data/47217/000004721726000054/hp103126exhibit991q426.htm)
+- [Oracle – SEC-Exhibit](https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm)
 - [ADP](https://investors.adp.com/news/news-details/2026/ADP-Increases-Cash-Dividend-Marks-52nd-Consecutive-Year-of-Dividend-Increases/default.aspx)
 - [Walmart](https://corporate.walmart.com/news/2026/02/19/walmart-raises-annual-dividend-to-0-99-per-share-marking-53rd-consecutive-year-of-dividend-increases)
 - [PepsiCo](https://www.pepsico.com/newsroom/press-releases/2026/pepsico-declares-quarterly-dividend-1126)

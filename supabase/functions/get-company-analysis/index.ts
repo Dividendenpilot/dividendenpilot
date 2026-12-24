@@ -310,7 +310,7 @@ function calculateAnnualizedDeclaredDividend(
 function isWithinFreshnessWindow(value: unknown, maxAgeDays: number): boolean {
   if (typeof value !== "string" || !value.trim()) return false;
   const raw = value.trim();
-  const normalized = /^\\d{4}-\\d{2}$/.test(raw) ? raw + "-01" : raw.slice(0, 10);
+  const normalized = /^\d{4}-\d{2}$/.test(raw) ? raw + "-01" : raw.slice(0, 10);
   const timestamp = Date.parse(normalized + "T00:00:00Z");
   const ageDays = (Date.now() - timestamp) / 86400000;
   return Number.isFinite(timestamp) && ageDays >= 0 && ageDays <= maxAgeDays;

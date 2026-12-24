@@ -1610,23 +1610,25 @@ async function loadDividendCalendar() {
 
 const PORTFOLIO_STORAGE_KEY = "dividendenpilot.portfolio.v1";
 let portfolioDirectory = [];
-let portfolioData = { version: 1, transactions: [], manualMappings: {} };
+let portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
+let portfolioManualSelectedSecurityId = null;
 let portfolioPreviewState = null;
 let currentDividendCalendarPayload = null;
 
 function readLocalPortfolio() {
   try {
     const raw = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
-    if (!raw) return { version: 1, transactions: [], manualMappings: {} };
+    if (!raw) return { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
     const parsed = JSON.parse(raw);
     return {
       version: 1,
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      manualMappings: parsed.manualMappings && typeof parsed.manualMappings === "object" ? parsed.manualMappings : {},
+      manualMappings: parsed.manualMappings && typeof parsed.manualMappings === "object" && !Array.isArray(parsed.manualMappings) ? parsed.manualMappings : {},
+      manualOverrides: parsed.manualOverrides && typeof parsed.manualOverrides === "object" && !Array.isArray(parsed.manualOverrides) ? parsed.manualOverrides : {},
       updatedAt: parsed.updatedAt || null
     };
   } catch (_) {
-    return { version: 1, transactions: [], manualMappings: {} };
+    return { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
   }
 }
 
@@ -1921,7 +1923,7 @@ function parseBrokerCsv(rawText, provider) {
     : parseScalableCapitalCsv(parsed);
 }
 
-function buildPortfolioPositions(transactions, manualMappings) {
+function buildPortfolioPositions(transactions, manualMappings, manualOverrides = {}) {
   const indexes = buildDirectoryIndexes();
   const positions = new Map();
   transactions.forEach(trade => {
@@ -1946,6 +1948,28 @@ function buildPortfolioPositions(transactions, manualMappings) {
     if (trade.securityName && (!position.name || position.name === position.isin)) position.name = trade.securityName;
     position.providers.add(trade.provider);
   });
+  Object.entries(manualOverrides && typeof manualOverrides === "object" ? manualOverrides : {}).forEach(([securityId, rawQuantity]) => {
+    const security = portfolioDirectory.find(item => String(item.security_id) === String(securityId));
+    const quantity = Number(rawQuantity);
+    if (!security || !Number.isFinite(quantity) || quantity < 0) return;
+    const groupKey = "security:" + security.security_id;
+    const existing = positions.get(groupKey);
+    if (existing) {
+      existing.quantity = quantity;
+      existing.providers.add("manuell festgelegt");
+    } else {
+      positions.set(groupKey, {
+        groupKey,
+        mappingKey: "manual:" + security.security_id,
+        security,
+        name: security.company_name || security.security_name || security.ticker,
+        isin: security.isin || "",
+        quantity,
+        providers: new Set(["manuell festgelegt"])
+      });
+    }
+  });
+
   return [...positions.values()]
     .filter(position => Math.abs(position.quantity) > 0.00000001)
     .map(position => ({
@@ -2012,13 +2036,13 @@ function renderPortfolioPositionsTable(parent, positions) {
 
 function renderPortfolioCurrent() {
   const container = $("portfolioCurrent");
-  const hasTransactions = portfolioData.transactions.length > 0;
-  container.hidden = !hasTransactions;
-  if (!hasTransactions) {
+  const hasPortfolio = portfolioData.transactions.length > 0 || Object.keys(portfolioData.manualOverrides || {}).length > 0;
+  container.hidden = !hasPortfolio;
+  if (!hasPortfolio) {
     if (currentDividendCalendarPayload) renderPersonalDividendCalendar(currentDividendCalendarPayload);
     return;
   }
-  const positions = buildPortfolioPositions(portfolioData.transactions, portfolioData.manualMappings);
+  const positions = buildPortfolioPositions(portfolioData.transactions, portfolioData.manualMappings, portfolioData.manualOverrides);
   const positivePositions = positions.filter(position => position.quantity > 0);
   const unmapped = positions.filter(position => !position.security || position.quantity < 0);
   $("portfolioCurrentPositions").textContent = String(positivePositions.length);
@@ -2031,7 +2055,7 @@ function renderPortfolioCurrent() {
 function renderPortfolioImportPreview() {
   if (!portfolioPreviewState) return;
   const state = portfolioPreviewState;
-  const positions = buildPortfolioPositions(state.combinedTransactions, state.manualMappings);
+  const positions = buildPortfolioPositions(state.combinedTransactions, state.manualMappings, state.manualOverrides);
   const unmapped = positions.filter(position => !position.security && position.quantity > 0);
   const matched = positions.filter(position => position.security && position.quantity > 0);
   $("portfolioPreviewNew").textContent = String(state.newTrades.length);
@@ -2136,7 +2160,8 @@ async function analyzePortfolioCsv() {
       newTrades,
       duplicates,
       combinedTransactions,
-      manualMappings: { ...portfolioData.manualMappings }
+      manualMappings: { ...portfolioData.manualMappings },
+      manualOverrides: { ...portfolioData.manualOverrides }
     };
     $("portfolioPreview").hidden = false;
     renderPortfolioImportPreview();
@@ -2157,6 +2182,7 @@ function confirmPortfolioImport() {
     version: 1,
     transactions: portfolioPreviewState.combinedTransactions,
     manualMappings: portfolioPreviewState.manualMappings,
+    manualOverrides: portfolioPreviewState.manualOverrides,
     updatedAt: new Date().toISOString()
   };
   try {
@@ -2184,15 +2210,15 @@ function renderPersonalDividendCalendar(payload) {
   grid.replaceChildren();
   const year = Number(payload && payload.year) || Number($("calendarYear").value);
   $("portfolioCalendarYearLabel").textContent = "Kalenderjahr " + year + " · synchron mit dem Unternehmenskalender";
-  const positions = buildPortfolioPositions(portfolioData.transactions, portfolioData.manualMappings)
+  const positions = buildPortfolioPositions(portfolioData.transactions, portfolioData.manualMappings, portfolioData.manualOverrides)
     .filter(position => position.security && position.security.company_id && position.quantity > 0);
-  if (!portfolioData.transactions.length || !positions.length) {
+  if (!positions.length) {
     $("portfolioDividendCount").textContent = "0";
     $("portfolioDividendCompanies").textContent = "0";
     $("portfolioDividendTotal").textContent = "–";
     $("portfolioCalendarStatus").textContent = portfolioData.transactions.length
       ? "Für deine importierten Positionen ist noch kein Wertpapier aus dem verifizierten MVP eindeutig zugeordnet."
-      : "Importiere oben deine CSV-Datei, damit wir die Zahlungen deiner eigenen Positionen anzeigen können.";
+      : "Importiere eine CSV-Datei oder füge oben manuell Positionen hinzu, damit wir deine persönlichen Zahlungen anzeigen können.";
     grid.innerHTML = "";
     return;
   }
@@ -2340,7 +2366,7 @@ $("portfolioClearButton").addEventListener("click", () => {
   if (!window.confirm("Möchtest du alle lokal gespeicherten Depotbuchungen und Zuordnungen dieses Browsers löschen?")) return;
   try {
     localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
-    portfolioData = { version: 1, transactions: [], manualMappings: {} };
+    portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
     portfolioPreviewState = null;
     $("portfolioPreview").hidden = true;
     $("portfolioImportStatus").textContent = "Das lokale Portfolio wurde gelöscht.";

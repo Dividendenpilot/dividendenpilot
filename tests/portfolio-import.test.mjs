@@ -201,6 +201,18 @@ test("unbekannte oder mehrdeutige stärkere Kennungen verhindern unsichere Ticke
   );
   assert.equal(unknownIsin, null);
 
+  const visibleButUnmapped = plain(api.buildPortfolioPositions([{
+    id: "unknown-isin-buy",
+    provider: "trade_republic",
+    isin: "US9999999999",
+    ticker: "VICI",
+    securityName: "VICI Properties Inc.",
+    sharesDelta: 3
+  }], {}, {}));
+  assert.equal(visibleButUnmapped.length, 1);
+  assert.equal(visibleButUnmapped[0].security, null);
+  assert.equal(visibleButUnmapped[0].quantity, 3);
+
   api.setPortfolioDirectory([
     vici,
     { ...aapl, isin: "US9256521090", ticker: "AAPL" }

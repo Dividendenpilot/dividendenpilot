@@ -78,36 +78,42 @@ test("das vollständige Inline-JavaScript ist syntaktisch gültig", () => {
   });
 });
 
-test("SEC-API-Geschäftsjahre und Quartale bleiben strikt getrennt und chronologisch", () => {
+test("SEC-API-Periodentypen und Währungen werden getrennt", () => {
   const rows = [
-    { quarter_end: "2025-12-31", period_type: "annual", revenue_value: 400 },
-    { quarter_end: "2026-03-31", period_type: "quarterly", revenue_value: 100 },
-    { quarter_end: "2026-06-30", period_type: "quarterly", revenue_value: 110 },
-    { quarter_end: "2026-09-30", period_type: "quarterly", revenue_value: 120 },
-    { quarter_end: "2026-12-31", period_type: "ytd", revenue_value: 330 },
-    { quarter_end: "2026-12-31", period_type: "quarter", revenue_value: 999 },
-    { quarter_end: "2026-12-31", period_type: "quarterly", revenue_value: 130 }
+    { quarter_end: "2025-12-31", period_type: "annual", currency: "USD", revenue_value: 400 },
+    { quarter_end: "2026-03-31", period_type: "quarterly", currency: "USD", revenue_value: 100 },
+    { quarter_end: "2026-06-30", period_type: "quarterly", currency: "USD", revenue_value: 110 },
+    { quarter_end: "2026-09-30", period_type: "quarterly", currency: "USD", revenue_value: 120 },
+    { quarter_end: "2026-12-31", period_type: "ytd", currency: "USD", revenue_value: 330 },
+    { quarter_end: "2026-12-31", period_type: "quarter", currency: "USD", revenue_value: 999 },
+    { quarter_end: "2026-12-31", period_type: "quarterly", currency: "USD", revenue_value: 130 },
+    { quarter_end: "2026-12-31", period_type: "quarterly", currency: "EUR", revenue_value: 131 }
   ];
   assert.deepEqual(
-    api.selectTrendFundamentals(rows, "quarterly").map(row => row.revenue_value),
+    api.selectTrendFundamentals(rows, "quarterly", "usd").map(row => row.revenue_value),
     [100, 110, 120, 130]
   );
   assert.deepEqual(
-    api.selectTrendFundamentals(rows, "annual").map(row => row.revenue_value),
+    api.selectTrendFundamentals(rows, "annual", "USD").map(row => row.revenue_value),
     [400]
   );
-  assert.deepEqual(api.selectTrendFundamentals(rows, "unknown"), []);
-  assert.deepEqual(api.selectTrendFundamentals(rows, null), []);
+  assert.deepEqual(
+    api.selectTrendFundamentals(rows, "quarterly", "EUR").map(row => row.revenue_value),
+    [131]
+  );
+  assert.deepEqual(api.selectTrendFundamentals(rows, "unknown", "USD"), []);
+  assert.deepEqual(api.selectTrendFundamentals(rows, null, "USD"), []);
 });
 
 test("die Finanzhistorie begrenzt sich auf die letzten zwölf Zeitpunkte", () => {
   const rows = Array.from({ length: 15 }, (_, index) => ({
     quarter_end: `2023-${String(index + 1).padStart(2, "0")}-01`,
     period_type: "quarterly",
+    currency: "USD",
     value: index
   }));
   assert.deepEqual(
-    api.selectTrendFundamentals(rows, "quarter").map(row => row.value),
+    api.selectTrendFundamentals(rows, "quarterly", "USD").map(row => row.value),
     [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
   );
 });

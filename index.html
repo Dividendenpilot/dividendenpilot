@@ -1489,10 +1489,13 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
   });
 }
 
-function selectTrendFundamentals(rows, expectedPeriodType) {
+function selectTrendFundamentals(rows, expectedPeriodType, expectedCurrency) {
   if (expectedPeriodType !== "annual" && expectedPeriodType !== "quarterly") return [];
+  const currency = String(expectedCurrency || "").trim().toUpperCase();
   return (Array.isArray(rows) ? rows : [])
-    .filter(row => row && row.quarter_end && row.period_type === expectedPeriodType)
+    .filter(row => row && row.quarter_end &&
+      row.period_type === expectedPeriodType &&
+      (!currency || String(row.currency || "").trim().toUpperCase() === currency))
     .slice()
     .sort((a, b) => String(a.quarter_end).localeCompare(String(b.quarter_end)))
     .slice(-12);
@@ -1904,7 +1907,7 @@ function renderCompanyAnalysis(panel, data) {
   const expectedPeriodType = latest.period_type === "annual" || latest.period_type === "quarterly"
     ? latest.period_type
     : null;
-  const trendFundamentals = selectTrendFundamentals(fundamentals, expectedPeriodType);
+  const trendFundamentals = selectTrendFundamentals(fundamentals, expectedPeriodType, currency);
 
   const financialTrendDefinitions = [
     {

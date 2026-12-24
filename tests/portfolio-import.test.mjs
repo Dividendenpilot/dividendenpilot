@@ -461,7 +461,7 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
   vm.createContext(sandbox);
   vm.runInContext(
     html.slice(start, end) +
-      "\\nglobalThis.manualApi = { saveManualPortfolioPosition, resetManualPortfolioPosition };",
+      "\nglobalThis.manualApi = { saveManualPortfolioPosition, resetManualPortfolioPosition };",
     sandbox,
     { filename: "index.html:manual-portfolio-positions" }
   );

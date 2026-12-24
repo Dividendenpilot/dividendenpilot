@@ -3805,6 +3805,9 @@ function saveManualPortfolioPosition() {
   try {
     persistLocalPortfolio(next);
     portfolioData = next;
+    if (portfolioPreviewState) {
+      portfolioPreviewState.manualOverrides = { ...manualOverrides };
+    }
     status.textContent = quantity === 0
       ? "Bestand für " + security.ticker + " wurde auf 0 gesetzt. Das Wertpapier wird nicht mehr in deinen persönlichen Dividendenkalender eingerechnet."
       : "Bestand für " + security.ticker + " wurde lokal gespeichert. Die manuelle Stückzahl ersetzt hier eine gegebenenfalls importierte CSV-Berechnung.";
@@ -3845,6 +3848,9 @@ function resetManualPortfolioPosition() {
   try {
     persistLocalPortfolio(next);
     portfolioData = next;
+    if (portfolioPreviewState) {
+      portfolioPreviewState.manualOverrides = { ...manualOverrides };
+    }
     $("portfolioManualResetButton").disabled = true;
     const csvPosition = buildPortfolioPositions(
       portfolioData.transactions,

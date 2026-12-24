@@ -3546,7 +3546,7 @@ function renderPersonalDividendCalendar(payload) {
     $("portfolioDividendCompanies").textContent = "0";
     $("portfolioDividendTotal").textContent = "–";
     $("portfolioCalendarStatus").textContent = portfolioData.transactions.length
-      ? "Für deine importierten Positionen ist noch kein Wertpapier aus dem verifizierten MVP eindeutig zugeordnet."
+      ? "Für deine aktuell gespeicherten Bestände wurde keine positive, eindeutig zugeordnete Position gefunden. Prüfe deine CSV-Historie, Wertpapierzuordnungen oder manuellen Bestandskorrekturen."
       : "Importiere eine CSV-Datei oder füge oben manuell Positionen hinzu, damit wir deine persönlichen Zahlungen anzeigen können.";
     grid.innerHTML = "";
     return;

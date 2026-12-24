@@ -689,6 +689,20 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Data quality status for the two core research domains.
+    const {
+      data: companyDataQuality,
+      error: companyDataQualityError,
+    } = await supabase
+      .from("company_data_status")
+      .select("data_type,status,source,latest_period_end,records_count,last_success_at")
+      .eq("company_id", security.company_id)
+      .in("data_type", ["fundamentals", "dividends"]);
+
+    if (companyDataQualityError) {
+      throw new Error(`Datenqualitätsstatus: ${companyDataQualityError.message}`);
+    }
+
     // Fundamentaldaten abrufen
     const {
       data: fundamentals,
@@ -1032,6 +1046,8 @@ Deno.serve(async (req) => {
       },
 
       company: company,
+
+      data_quality: companyDataQuality || [],
 
       fundamentals: fundamentals || [],
 

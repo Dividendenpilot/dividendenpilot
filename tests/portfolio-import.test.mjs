@@ -434,7 +434,7 @@ test("manuelle Bestandskorrektur kann einen CSV-Bestand auf 0 setzen und später
   assert.match(html, /id="portfolioManualQuantity" type="number" min="0" max="1000000000000"/);
   assert.match(html, /Für deine aktuell gespeicherten Bestände wurde keine positive, eindeutig zugeordnete Position gefunden/);
   assert.match(html, /hasSavedPortfolioData = portfolioData\.transactions\.length > 0/);
-  assert.match(html, /portfolioManualResetButton").disabled = true/);
+  assert.ok(html.includes('$("portfolioManualResetButton").disabled = true;'));
 });
 
 

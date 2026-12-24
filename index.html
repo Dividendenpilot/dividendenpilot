@@ -895,12 +895,18 @@ function toggleWatchlistItem(item) {
   const normalized = normalizeWatchlistItem(item);
   if (!normalized) throw new Error("Dieses Unternehmen kann nicht gespeichert werden, weil die Wertpapierkennung fehlt.");
   const exists = isWatchlisted(normalized.security_id);
+  const previous = watchlistItems;
   if (exists) watchlistItems = watchlistItems.filter(saved => saved.security_id !== normalized.security_id);
   else {
     if (watchlistItems.length >= 200) throw new Error("Die Merkliste ist auf 200 Unternehmen begrenzt.");
     watchlistItems = [...watchlistItems, normalized];
   }
-  watchlistItems = persistWatchlist(watchlistItems);
+  try {
+    watchlistItems = persistWatchlist(watchlistItems);
+  } catch (error) {
+    watchlistItems = previous;
+    throw error;
+  }
   return !exists;
 }
 

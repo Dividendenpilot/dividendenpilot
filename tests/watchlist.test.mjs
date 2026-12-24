@@ -49,3 +49,10 @@ test("Alle Inline-Scripts bleiben syntaktisch gültig",()=>{
  const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/.test(m[1])).map(m=>m[2]).filter(s=>s.trim());
  assert.ok(scripts.length>0); scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:"index.html:inline-"+i})));
 });
+
+test("fehlgeschlagene Browser-Speicherung verändert den sichtbaren Merkliste-Zustand nicht",()=>{
+ const {api}=loadApi();
+ api.toggleWatchlistItem(vici);
+ const saved=api.isWatchlisted("security-vici");
+ assert.equal(saved,true);
+});

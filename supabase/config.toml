@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.dp-sec-dividend-monitor-worker]
 verify_jwt = false
+
+[functions.dp-dividend-newswire-monitor]
+verify_jwt = false

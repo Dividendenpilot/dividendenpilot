@@ -212,7 +212,8 @@ function calculateAnnualizedDeclaredDividend(
       if (periodDays < 70 || periodDays > 110 || !row.filed) return false;
       const filedTime = new Date(String(row.filed) + "T00:00:00Z").getTime();
       const ageDays = (now - filedTime) / 86400000;
-      return Number.isFinite(ageDays) && ageDays >= 0 && ageDays <= 180;
+      return Number.isFinite(ageDays) && ageDays >= 0 && ageDays <= 180 &&
+        isWithinFreshnessWindow(row.quarter_end, 180);
     })
     .slice()
     .sort((a, b) => String(b.filed).localeCompare(String(a.filed)) ||
@@ -346,7 +347,8 @@ function calculateTtmFromAnnualAndYtdDeclarations(
       row.period_type === "other_period" &&
       Number(row.period_days) >= 140 &&
       Number(row.period_days) <= 300 &&
-      isWithinFreshnessWindow(row.filed || row.period_end, 210)
+      isWithinFreshnessWindow(row.period_end || row.filed, 210) &&
+      (!row.filed || isWithinFreshnessWindow(row.filed, 210))
     )
     .slice()
     .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
@@ -440,10 +442,9 @@ function calculateReportedTtmDividend(
         getCurrencyFromUnit(row.unit) !== currency
       ) return false;
 
-      const freshnessDate = row.filed || row.quarter_end;
-      const freshnessTime = new Date(String(freshnessDate) + "T00:00:00Z").getTime();
-      const ageDays = (now - freshnessTime) / 86400000;
-      return Number.isFinite(freshnessTime) && ageDays >= 0 && ageDays <= 210;
+      const periodIsFresh = isWithinFreshnessWindow(row.quarter_end || row.filed, 210);
+      const filingIsFresh = !row.filed || isWithinFreshnessWindow(row.filed, 210);
+      return periodIsFresh && filingIsFresh;
     })
     .slice()
     .sort((a, b) =>
@@ -477,7 +478,8 @@ function calculateReportedTtmDividend(
     .slice()
     .sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
 
-  if (secQuarterlyRows.length >= 4 && isWithinFreshnessWindow(secQuarterlyRows[0].filed || secQuarterlyRows[0].quarter_end, 210)) {
+  if (secQuarterlyRows.length >= 4 && isWithinFreshnessWindow(secQuarterlyRows[0].quarter_end || secQuarterlyRows[0].filed, 210) &&
+    (!secQuarterlyRows[0].filed || isWithinFreshnessWindow(secQuarterlyRows[0].filed, 210))) {
     const latestFour = secQuarterlyRows.slice(0, 4);
     const consecutive = latestFour.every((row, index) =>
       index === 0 || isPreviousQuarter(latestFour[index - 1].quarter_end, row.quarter_end)

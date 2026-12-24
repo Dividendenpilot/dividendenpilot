@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.get-dividend-calendar]
 verify_jwt = false
+
+[functions.dp-sec-dividend-monitor-worker]
+verify_jwt = false

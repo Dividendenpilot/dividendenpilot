@@ -280,6 +280,7 @@ function calculateAnnualizedDeclaredDividend(
     .filter(row =>
       row &&
       row.payment_month &&
+      isWithinFreshnessWindow(row.payment_month, 180) &&
       Number.isFinite(Number(row.dividend_per_share)) &&
       Number(row.dividend_per_share) > 0 &&
       String(row.currency || "").toUpperCase() === currency
@@ -287,7 +288,7 @@ function calculateAnnualizedDeclaredDividend(
     .slice()
     .sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)));
 
-  if (monthlyRows.length >= 12) {
+  if (monthlyRows.length >= 12 && isWithinFreshnessWindow(monthlyRows[0].payment_month, 210)) {
     const latestTwelve = monthlyRows.slice(0, 12);
     const months = latestTwelve.map(row => monthOrdinal(String(row.payment_month)));
     const datesAreConsecutive = months.every((value, index) =>
@@ -306,6 +307,14 @@ function calculateAnnualizedDeclaredDividend(
   return null;
 }
 
+function isWithinFreshnessWindow(value: unknown, maxAgeDays: number): boolean {
+  if (typeof value !== "string" || !value.trim()) return false;
+  const raw = value.trim();
+  const normalized = /^\\d{4}-\\d{2}$/.test(raw) ? raw + "-01" : raw.slice(0, 10);
+  const timestamp = Date.parse(normalized + "T00:00:00Z");
+  const ageDays = (Date.now() - timestamp) / 86400000;
+  return Number.isFinite(timestamp) && ageDays >= 0 && ageDays <= maxAgeDays;
+}
 function getDateOnly(value: unknown): Date | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + "T00:00:00Z");
@@ -336,7 +345,8 @@ function calculateTtmFromAnnualAndYtdDeclarations(
     .filter(row =>
       row.period_type === "other_period" &&
       Number(row.period_days) >= 140 &&
-      Number(row.period_days) <= 300
+      Number(row.period_days) <= 300 &&
+      isWithinFreshnessWindow(row.filed || row.period_end, 210)
     )
     .slice()
     .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
@@ -448,7 +458,7 @@ function calculateReportedTtmDividend(
     };
   }
 
-  // Fiscal-year reporters sometimes disclose only the cumulative YTD amount,
+  // Fiscal-year reporters sometimes disclose only the cumulative YTD amount; current YTD data must be recent.
   // not a discrete Q4 value. Reconstruct the rolling 12-month figure from
   // current YTD + prior annual total - prior-year comparable YTD.
   const ytdTtm = calculateTtmFromAnnualAndYtdDeclarations(dividendDeclarations, currency);
@@ -467,7 +477,7 @@ function calculateReportedTtmDividend(
     .slice()
     .sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
 
-  if (secQuarterlyRows.length >= 4) {
+  if (secQuarterlyRows.length >= 4 && isWithinFreshnessWindow(secQuarterlyRows[0].filed || secQuarterlyRows[0].quarter_end, 210)) {
     const latestFour = secQuarterlyRows.slice(0, 4);
     const consecutive = latestFour.every((row, index) =>
       index === 0 || isPreviousQuarter(latestFour[index - 1].quarter_end, row.quarter_end)
@@ -509,7 +519,7 @@ function calculateReportedTtmDividend(
     .filter(row => row && row.period_start && row.period_end && Number.isFinite(Number(row.dividend_per_share)) && Number(row.dividend_per_share) > 0)
     .slice()
     .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
-  if (quarterlyRows.length >= 4) {
+  if (quarterlyRows.length >= 4 && isWithinFreshnessWindow(quarterlyRows[0].period_end, 210)) {
     const latest4 = quarterlyRows.slice(0, 4);
     const currencies = new Set(latest4.map(row => String(row.currency || "").toUpperCase()));
     const consecutive = latest4.every((row, index) =>

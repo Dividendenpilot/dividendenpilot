@@ -82,7 +82,6 @@ function findDividendSignal(text: string): {
   terms: string[];
   snippet: string;
 } | null {
-  const modifier = "(?:(?:a|an|the|its|their|company['’]s|of|quarterly|monthly|annual|regular|special|cash|common stock)\\s+){0,4}";
   const eventPatterns: Array<{
     eventType: "declared" | "increased" | "cut" | "suspended" | "reinstated";
     label: string;
@@ -91,42 +90,27 @@ function findDividendSignal(text: string): {
     {
       eventType: "suspended",
       label: "dividend_suspended",
-      pattern: new RegExp(
-        `\\\\b(?:suspends?|suspended|suspension|pauses?|paused|discontinues?|discontinued)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,80}\\\\b(?:was|has been|is)\\\\s+(?:suspended|paused|discontinued)\\\\b`,
-        "i",
-      ),
+      pattern: /\b(?:suspends?|suspended|suspension|pauses?|paused|discontinues?|discontinued)\s+(?:(?:a|an|the|its|their|company['’]s|of|quarterly|monthly|annual|regular|special|cash|common stock)\s+){0,4}dividend\b|\bdividend\b[\s\S]{0,80}\b(?:was|has been|is)\s+(?:suspended|paused|discontinued)\b/i,
     },
     {
       eventType: "reinstated",
       label: "dividend_reinstated",
-      pattern: new RegExp(
-        `\\\\b(?:reinstates?|reinstated|resumes?|resumed|restores?|restored)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,80}\\\\b(?:was|has been|is)\\\\s+(?:reinstated|restored|resumed)\\\\b`,
-        "i",
-      ),
+      pattern: /\b(?:reinstates?|reinstated|resumes?|resumed|restores?|restored)\s+(?:(?:a|an|the|its|their|company['’]s|of|quarterly|monthly|cash)\s+){0,4}dividend\b|\bdividend\b[\s\S]{0,80}\b(?:was|has been|is)\s+(?:reinstated|restored|resumed)\b/i,
     },
     {
       eventType: "cut",
       label: "dividend_cut",
-      pattern: new RegExp(
-        `\\\\b(?:cuts?|reduces?|lowers?|eliminates?)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,60}\\\\b(?:was|has been|is)\\\\s+(?:cut|reduced|lowered|eliminated)\\\\b`,
-        "i",
-      ),
+      pattern: /\b(?:cuts?|reduces?|lowers?|eliminates?)\s+(?:(?:a|an|the|its|their|company['’]s|quarterly|monthly|annual|cash|common stock)\s+){0,3}dividend\b|\bdividend\b[\s\S]{0,60}\b(?:was|has been|is)\s+(?:cut|reduced|lowered|eliminated)\b/i,
     },
     {
       eventType: "increased",
       label: "dividend_increased",
-      pattern: new RegExp(
-        `\\\\b(?:raises?|increases?)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,60}\\\\b(?:was|has been|is)\\\\s+(?:raised|increased)\\\\b`,
-        "i",
-      ),
+      pattern: /\b(?:raises?|increases?)\s+(?:(?:a|an|the|its|their|company['’]s|quarterly|monthly|annual|regular|cash|common stock)\s+){0,3}dividend\b|\bdividend\b[\s\S]{0,60}\b(?:was|has been|is)\s+(?:raised|increased)\b/i,
     },
     {
       eventType: "declared",
       label: "dividend_declared",
-      pattern: new RegExp(
-        `\\\\b(?:has\\\\s+)?(?:declares?|declared|announces?|announced|approves?|approved)\\\\s+${modifier}dividend\\\\b`,
-        "i",
-      ),
+      pattern: /\b(?:has\s+)?(?:declares?|declared|announces?|announced|approves?|approved)\s+(?:(?:a|an|the|its|their|company['’]s|quarterly|monthly|annual|regular|special|cash|common stock)\s+){0,3}dividend\b/i,
     },
   ];
 
@@ -136,11 +120,11 @@ function findDividendSignal(text: string): {
     .sort((a, b) => (a.match?.index ?? Number.MAX_SAFE_INTEGER) - (b.match?.index ?? Number.MAX_SAFE_INTEGER));
 
   const amountAfterPattern =
-    /\\bdividend\\b[\\s\\S]{0,180}(?:\\$\\s?\\d+(?:\\.\\d+)?|\\b\\d+(?:\\.\\d+)?\\s*(?:cents?|dollars?)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:USD|EUR|GBP)\\b)/i;
+    /\bdividend\b[\s\S]{0,180}(?:\$\s?\d+(?:\.\d+)?|\b\d+(?:\.\d+)?\s*(?:cents?|dollars?)\b|\b\d+(?:\.\d+)?\s*(?:USD|EUR|GBP)\b)/i;
   const amountBeforePattern =
-    /(?:\\$\\s?\\d+(?:\\.\\d+)?|\\b\\d+(?:\\.\\d+)?\\s*(?:cents?|dollars?)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:USD|EUR|GBP)\\b)[\\s\\S]{0,80}\\bdividend\\b/i;
+    /(?:\$\s?\d+(?:\.\d+)?|\b\d+(?:\.\d+)?\s*(?:cents?|dollars?)\b|\b\d+(?:\.\d+)?\s*(?:USD|EUR|GBP)\b)[\s\S]{0,80}\bdividend\b/i;
   const datePattern =
-    /\\bdividend\\b[\\s\\S]{0,650}\\b(?:record date|ex[- ]dividend|payable on|payment date|payable date)\\b/i;
+    /\bdividend\b[\s\S]{0,650}\b(?:record date|ex[- ]dividend|payable on|payment date|payable date)\b/i;
   const amountMatch = amountAfterPattern.exec(text) ?? amountBeforePattern.exec(text);
   const dateMatch = datePattern.exec(text);
   const primaryEvent = eventMatches[0] ?? null;

@@ -2747,8 +2747,8 @@ function createPortfolioBackup(snapshot) {
 
 function parsePortfolioBackup(rawText) {
   const text = String(rawText || "");
-  if (!text.trim()) throw new Error("Die Backup-Datei ist leer.");
   if (text.length > 5 * 1024 * 1024) throw new Error("Die Backup-Datei ist größer als 5 MB.");
+  if (!text.trim()) throw new Error("Die Backup-Datei ist leer.");
   let parsed;
   try {
     parsed = JSON.parse(text);
@@ -3534,7 +3534,7 @@ function cancelPortfolioBackupRestore() {
   $("portfolioBackupStatus").textContent = "Wiederherstellung abgebrochen. Dein bisheriges Portfolio wurde nicht verändert.";
 }
 
-function initializePortfolio() {
+async function initializePortfolio() {
   portfolioData = readLocalPortfolio();
   const status = $("portfolioImportStatus");
   try {

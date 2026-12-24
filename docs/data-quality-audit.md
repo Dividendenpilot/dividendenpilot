@@ -251,3 +251,12 @@ Primärquellen:
 - Jeder Diagrammpunkt besitzt einen Tooltip; die Grafik enthält zugängliche Beschriftungen und Beschreibungen. Die bisherigen Tabellen bleiben als exakte Zahlenansicht erhalten.
 - Reproduzierbare Node.js-Tests prüfen die vollständige Inline-JavaScript-Syntax, Perioden- und Währungstrennung, chronologische Sortierung, Zwölf-Punkte-Grenze, Datumslabels, SVG-Barrierefreiheit, Tooltips sowie Null- und Negativwerte.
 - Ein GitHub-Actions-Workflow führt die Tests bei Pull Requests nach `main`, direkten Pushes auf `main` und manuell aus. Keine zusätzlichen Abhängigkeiten, Secrets, API-Änderungen, kostenpflichtigen Dienste oder Vercel-Deployments.
+
+
+### Lokale Depot-Datensicherung und verbesserte CSV-Prüfung · 24.12.2026
+- Versioniertes JSON-Backup für vollständige Brokerbuchungen, manuelle Wertpapierzuordnungen und manuelle Stückzahlkorrekturen. Export und Prüfung laufen ausschließlich im Browser; es werden keine persönlichen Depotdaten an den Server übertragen.
+- Wiederherstellung validiert zuerst Dateiformat und Version, Transaktions-IDs, Broker, ISIN, Datum, Stückzahl, Zuordnungsschlüssel und manuelle Bestände. Das lokale Depot wird erst nach sichtbarer Vorschau und expliziter Bestätigung ersetzt.
+- CSV-Dateien mit nicht geschlossenen Anführungszeichen, leeren oder doppelt vorhandenen Spaltenüberschriften werden vor dem Import abgewiesen. Unmögliche Kalenderdaten wie der 31. Februar werden nicht als gültige Transaktionsdaten übernommen.
+- Die Depotübersicht trennt nicht zugeordnete Wertpapiere von negativen Stückzahlen. Negative Salden werden gezählt und ausdrücklich als möglicher Hinweis auf fehlende historische Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen markiert.
+- Regressionstests decken CSV-Parsing, deutsches und englisches Zahlenformat, Trade-Republic- und Scalable-Capital-Buchungen, automatische Zuordnung, manuelle Bestandskorrekturen, negative Salden sowie Backup-Export und -Validierung ab.
+- Die Wiederherstellung benötigt keine neue Datenbank, API, Benutzerregistrierung, Abhängigkeit oder kostenpflichtige Funktion.

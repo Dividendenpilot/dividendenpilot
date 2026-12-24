@@ -56,18 +56,18 @@ test("fehlgeschlagene Browser-Speicherung verändert den Merkliste-Zustand nicht
  assert.equal(api.isWatchlisted("security-vici"),false);
 });
 
-test("Aktienfinder nutzt renditebewusste RPC-Filter und zeigt fehlende KGV-Daten transparent",()=>{
- assert.match(html,/search_mvp_securities_with_valuation_filters/);
- assert.match(html,/min_dividend_yield/);
+test("Aktienfinder bietet Dividendenrendite und KGV-Bereich mit transparenter Datenbasis",()=>{
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v2/);
  assert.match(html,/id="minDividendYield"/);
- assert.match(html,/id="peFilter"[^>]*disabled/);
- assert.match(html,/EPS-Daten fehlen/);
+ assert.match(html,/id="minPeRatio"/);
+ assert.match(html,/id="maxPeRatio"/);
+ assert.match(html,/letzten veröffentlichten Geschäftsjahres-EPS/);
 });
-test("Unternehmensvergleich ist auf drei Titel begrenzt und kennzeichnet Währungen und fehlende Werte",()=>{
+test("Unternehmensvergleich ist auf drei Titel begrenzt und kennzeichnet Währungen und EPS-Basis",()=>{
  assert.match(html,/selectedComparisonItems.length < 3/);
  assert.match(html,/Unternehmen vergleichen/);
  assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
- assert.match(html,/Noch nicht verfügbar – EPS-Daten fehlen/);
+ assert.match(html,/e\.item\.pe_ratio/);
 });
 test("Suchergebnisse zeigen nur belastbar berechnete annualisierte Renditen",()=>{
  assert.match(html,/dividend_yield_annualized_pct/);

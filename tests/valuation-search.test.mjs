@@ -27,7 +27,7 @@ test("Yield calculation requires current status, fresh filing and fresh matching
 });
 test("Minimum yield filter excludes unknown or stale yield values",()=>{
  assert.match(migration,/min_dividend_yield is null or/);
- assert.match(migration,/(100\*dividend\.annualized_current_rate\/price\.close_price)>=min_dividend_yield/);
+ assert.match(peMigration,/candidate_rows\.dividend_yield_annualized_pct>=min_dividend_yield/);
  assert.match(migration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
 });
 test("Public execution is revoked and intended read roles are granted",()=>{

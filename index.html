@@ -1489,6 +1489,19 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
   });
 }
 
+function selectTrendFundamentals(rows, expectedPeriodType) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter(row => row && row.quarter_end && row.period_type === expectedPeriodType)
+    .slice()
+    .sort((a, b) => String(a.quarter_end).localeCompare(String(b.quarter_end)))
+    .slice(-12);
+}
+
+function normalizeTrendCurrency(row, fallbackCurrency) {
+  const rawCurrency = row && (row.currency || row.unit) || fallbackCurrency || "";
+  return String(rawCurrency).split("/")[0].trim().toUpperCase();
+}
+
 function formatTrendPeriod(row) {
   const rawDate = row && (row.quarter_end || row.period_end);
   if (!rawDate) return "Zeitraum unbekannt";
@@ -1888,12 +1901,7 @@ function renderCompanyAnalysis(panel, data) {
   let renderedTrendCount = 0;
 
   const expectedPeriodType = latest.period_type === "annual" ? "annual" : "quarter";
-  const trendFundamentals = fundamentals
-    .filter(row => row && row.quarter_end &&
-      (expectedPeriodType === "annual" ? row.period_type === "annual" : row.period_type !== "annual"))
-    .slice()
-    .sort((a, b) => String(a.quarter_end).localeCompare(String(b.quarter_end)))
-    .slice(-12);
+  const trendFundamentals = selectTrendFundamentals(fundamentals, expectedPeriodType);
 
   const financialTrendDefinitions = [
     {
@@ -1959,9 +1967,8 @@ function renderCompanyAnalysis(panel, data) {
   const dividendTrendRows = recentQuarterDividends
     .slice()
     .filter(row => {
-      const rowCurrency = String(row.unit || "").split("/")[0] ||
-        String(row.currency || currency);
-      return rowCurrency === currency;
+      const rowCurrency = normalizeTrendCurrency(row, currency);
+      return rowCurrency === String(currency || "").trim().toUpperCase();
     })
     .sort((a, b) => String(a.quarter_end).localeCompare(String(b.quarter_end)))
     .slice(-12);

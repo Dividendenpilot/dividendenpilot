@@ -249,3 +249,12 @@ Primärquellen:
 - Fehlende Werte werden ausgelassen, negative Gewinne und Cashflows bleiben mit einer sichtbaren Nulllinie korrekt darstellbar. Dividendengrafiken verwenden ausschließlich positive erklärte Einzelquartalsbeträge in derselben Währung; YTD-Summen und Prognosen werden nicht als Einzelzahlungen interpretiert.
 - Jeder Diagrammpunkt hat einen Tooltip; die Grafik besitzt eine zugängliche Beschriftung. Die bisherigen Tabellen bleiben als exakte Zahlenansicht erhalten.
 - Umsetzung mit nativen SVG-Elementen und CSS; keine Chart-Bibliothek, externe Datenquelle, API-Änderung oder kostenpflichtige Abhängigkeit.
+
+
+### Unternehmensanalyse – Zeitverlaufsdiagramme und Prüfautomatisierung · 24.12.2026
+- Die Detailanalyse ergänzt native SVG-Verläufe für Umsatz, Nettogewinn, operativen Cashflow und erklärte Dividenden je Aktie, soweit mindestens zwei gültige Datenpunkte derselben Währung vorhanden sind.
+- Finanzwerte werden strikt nach dem Periodentyp der jüngsten Meldung getrennt (Geschäftsjahr oder Quartal); unbekannte oder anders klassifizierte Perioden werden nicht mit Quartalswerten vermischt. Es werden höchstens zwölf chronologisch sortierte Zeitpunkte angezeigt.
+- Dividendenwährungen werden vor dem Vergleich normalisiert (Groß-/Kleinschreibung und Leerzeichen); unterschiedliche Währungen werden nicht in einer gemeinsamen Reihe dargestellt. Einzelquartalsbeträge bleiben von YTD-Summen und Zukunftsankündigungen getrennt.
+- Die SVG-Grafiken sind ohne zusätzliche Bibliothek erstellt und enthalten zugängliche Beschriftungen, Beschreibungen und Punkt-Tooltips. Negative Werte bleiben sichtbar; bei weniger als zwei Datenpunkten erscheint kein Diagramm.
+- Neu: reproduzierbare Node.js-Tests für Periodenauswahl, Währungsnormalisierung, Quartalslabels, SVG-Barrierefreiheit, Null-/Negativwerte und zu wenige Datenpunkte. Ein GitHub-Actions-Workflow prüft außerdem die Syntax des vollständigen Inline-JavaScripts bei Pull Requests und Branch-Pushes.
+- Die Prüfungen benötigen keine kostenpflichtigen Dienste und lösen keinen Vercel-Build aus.

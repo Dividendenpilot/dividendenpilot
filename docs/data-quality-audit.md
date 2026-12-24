@@ -279,26 +279,26 @@ Primärquellen:
 - Die Suche bietet Mindest-Dividendenrendite von 3 %, 4 % oder 5 %, KGV-Unter- und Obergrenzen sowie Sortierung nach Relevanz, Name, Ticker, höchster Rendite und niedrigstem KGV.
 - Die annualisierte Dividendenrendite verwendet die zuletzt gemeldete positive SEC-Dividendenrate, einen als `current` klassifizierten Dividendenstatus und einen höchstens sieben Tage alten Schlusskurs in derselben Währung. Es handelt sich um eine annualisierte Momentaufnahme, nicht um TTM-Rendite oder eine garantierte künftige Zahlung.
 - Die Datenbank enthält derzeit nur 34 offizielle Dividendenankündigungen aus 34 Unternehmen; alle 34 sind als quarterly oder monthly klassifiziert. Ein flächendeckendes, belastbares Kennzeichen für Sonderdividenden liegt nicht vor. Sonderzahlungen können daher nicht bei allen Emittenten sicher automatisch ausgeschlossen werden. Die Suchoberfläche weist auf diese Grenze hin; vor einer Anlageentscheidung ist die Dividendenhistorie zu prüfen.
-- Der KGV-Filter basiert auf dem zuletzt veröffentlichten positiven Jahres-EPS (verwässert bevorzugt, Basic als Fallback), einer 350–380 Tage langen Berichtsperiode, einem höchstens 548 Tage alten Filing/Periodenende und einem höchstens sieben Tage alten Schlusskurs in derselben Währung. Es ist kein prognostiziertes oder automatisch berechnetes TTM-KGV.
+- Der KGV-Filter prüft zuerst das zuletzt veröffentlichte Jahres-EPS (verwässert bevorzugt, Basic als Fallback), auch wenn es null oder negativ ist. Nur bei positivem EPS wird ein KGV berechnet. Berichtsperiode: 350–380 Tage; Filing und Periodenende: höchstens 548 Tage alt; Schlusskurs: höchstens sieben Tage alt und in derselben Währung. Es ist kein prognostiziertes oder automatisch berechnetes TTM-KGV.
 - Fehlende oder veraltete Kennzahlen bleiben leer; ein aktiver Mindest-/Höchstfilter schließt Unternehmen ohne belastbare Werte aus. Suchergebnisse zeigen jetzt auch den letzten Schlusskurs mit Kursdatum.
 - Der Unternehmensvergleich lädt zwei bis drei Einzelanalysen, zeigt Finanzkennzahlen in der jeweiligen Berichtswährung und trennt Quartals- von Geschäftsjahreswerten. Bei REITs wird auf die höhere Aussagekraft von FFO/AFFO hingewiesen.
 
 ### EPS-basierter KGV-Filter · 24.12.2026
 - Die SEC-Faktenbank enthält EPS-Angaben (US-GAAP `EarningsPerShareDiluted` und IFRS `DilutedEarningsLossPerShare`); diese wurden bislang nicht für die Suche aufbereitet.
-- KGV = letzter täglicher Schlusskurs / zuletzt gemeldetes positives Jahres-EPS je Aktie. Bevorzugt wird verwässertes EPS; Basic EPS dient nur als Fallback.
+- KGV = letzter täglicher Schlusskurs / zuletzt gemeldetes Jahres-EPS je Aktie. Bevorzugt wird verwässertes EPS; Basic EPS dient nur als Fallback. Das zuletzt gemeldete EPS wird auch bei null oder negativ berücksichtigt; nur bei positivem EPS wird ein KGV ausgewiesen. Dadurch kann ein aktuelles Verlustjahr nicht durch ein älteres positives EPS verdeckt werden.
 - Es werden nur Jahresperioden von 350–380 Tagen, SEC-Einreichungen und Periodenenden innerhalb der letzten 548 Tage sowie ein höchstens 7 Tage alter Kurs in derselben Währung berücksichtigt.
 - Die Anzeige benennt den EPS-Berichtszeitraum ausdrücklich. Es ist kein prognostiziertes KGV und nicht als TTM-Wert zu verstehen.
 - Für REITs wird auf die eingeschränkte Aussagekraft des GAAP-KGV gegenüber FFO/AFFO hingewiesen.
 
 ### Sicherheitsbewertung der Such-RPCs · 24.12.2026
-- Die beiden Bewertungs-Suchfunktionen sind bewusst öffentlich ausführbare, read-only `SECURITY DEFINER`-RPCs, da die zugrunde liegenden Finanz-/Faktentabellen nicht direkt für `anon` freigegeben sind.
-- Beide Funktionen verwenden `search_path = ''`, begrenzen Treffer serverseitig auf maximal 50, lesen nur aktive Wertpapiere mit exakt verifizierter Sparcero-IEX-Zuordnung und geben ausschließlich öffentliche Unternehmens-/Finanzkennzahlen aus.
+- Die Bewertungs-Suchfunktionen sind bewusst öffentlich ausführbare, read-only `SECURITY DEFINER`-RPCs, da die zugrunde liegenden Finanz-/Faktentabellen nicht direkt für `anon` freigegeben sind.
+- Die Funktionen verwenden `search_path = ''`, begrenzen Treffer serverseitig auf maximal 50, lesen nur aktive Wertpapiere mit exakt verifizierter Sparcero-IEX-Zuordnung und geben ausschließlich öffentliche Unternehmens-/Finanzkennzahlen aus.
 - `PUBLIC` hat keine EXECUTE-Berechtigung; nur `anon`, `authenticated` und `service_role` erhalten EXECUTE. Die Supabase-Security-Advisor-Hinweise für öffentlich ausführbare SECURITY-DEFINER-Suchfunktionen sind daher beabsichtigt und dokumentiert.
 
 ### Serverseitige Suchsortierung · 24.12.2026
 - Die Sortierung (Relevanz, Unternehmen A–Z, Ticker A–Z, höchste annualisierte Rendite, niedrigstes KGV) erfolgt in RPC v3 vor dem Ergebnislimit von maximal 50 Treffern. Dadurch bezieht sich die Sortierung auf alle zur jeweiligen Suche passenden aktiven Wertpapiere, nicht nur auf einen zuvor beliebig begrenzten Teil.
 - Bei Rendite- und KGV-Sortierung stehen fehlende Werte zuletzt; Gleichstände werden stabil über den Ticker aufgelöst.
-- Die bisherige RPC v2 bleibt aus Kompatibilitätsgründen bestehen; das Frontend nutzt v3.
+- Die bisherigen RPC-Versionen bleiben aus Kompatibilitätsgründen bestehen; das Frontend nutzt v4.
 
 ## Ergänzung: Statusdarstellung in der Unternehmensanalyse
 
@@ -307,3 +307,11 @@ Die Detailanalyse unterscheidet nun ausdrücklich zwischen einem fehlenden Quali
 Soweit vorhanden, zeigt die Oberfläche neben dem letzten erfassten Berichtszeitraum auch den Zeitpunkt des letzten erfolgreichen Datenabrufs. Diese beiden Zeitangaben sind bewusst getrennt: Der Abrufzeitpunkt sagt aus, wann der Import erfolgreich war; der Berichtszeitraum beschreibt, auf welchen Zeitraum sich die Unternehmensangaben beziehen. Fehlende Daten werden nicht als Nullwerte interpretiert und aus `unsupported` wird keine wirtschaftliche Aussage über das Unternehmen abgeleitet.
 
 Die Regressionstests prüfen die sichtbaren Erklärungen für fehlende, unbekannte und nicht unterstützte Datenstatus sowie die Anzeige des erfolgreichen Abrufzeitpunkts.
+
+
+### Nicht positives EPS in der KGV-Suche · 24.12.2026
+- Neue RPC v4 wählt zuerst den letzten geeigneten Jahres-EPS-Datensatz, ohne positive Werte vorab herauszufiltern. EPS mit Wert null oder darunter verhindert deshalb ein KGV aus einem älteren Geschäftsjahr.
+- Bei nicht positivem EPS liefert die Suche pe_ratio = NULL und pe_data_status = 'non_positive_eps'; die Oberfläche erklärt den Status in Suchkarte, Detailanalyse und Vergleich. Ein aktiver KGV-Mindest-/Höchstfilter schließt diese Unternehmen aus.
+- Live-SQL-Stichproben: CAG, DOW, F, FMC, GIS und KHC zeigen jeweils non_positive_eps mit dem passenden letzten Geschäftsjahresende und ohne KGV. VICI bleibt bei KGV 9,10 und Status current; ein KGV-Mindestfilter schließt KHC wie erwartet aus.
+- Die neue RPC ist zusätzlich zu v3 angelegt; v3 bleibt für Kompatibilität bestehen. Die Migration 20261224142633_handle_non_positive_annual_eps.sql stimmt exakt mit der im Supabase-Projekt registrierten Versionsnummer überein.
+- GitHub Actions auf dem aktuellen Branch-HEAD: 62 Tests bestanden, 0 fehlgeschlagen.

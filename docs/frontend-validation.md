@@ -26,18 +26,18 @@ Die Merkliste enthält ausschließlich öffentliche Unternehmens-/Wertpapier-Met
 
 ## Bewertungsfilter und Unternehmensvergleich
 
-Der Aktienfinder verwendet `search_mvp_securities_with_valuation_filters_v3`. Die Mindest-Dividendenrendite basiert auf aktuellem Dividendenstatus, frischer SEC-/Unternehmensmeldung, aktuellem Tages-Schlusskurs und identischer Währung. Angezeigt wird die annualisierte zuletzt gemeldete Rate, nicht die TTM-Rendite oder eine Prognose. Die Suche bietet zusätzlich KGV-Minimum/-Maximum, Sortierung nach höchster Rendite bzw. niedrigstem KGV sowie ein Schnellpreset für KGV 8–12.
+Der Aktienfinder verwendet `search_mvp_securities_with_valuation_filters_v4`. Die Mindest-Dividendenrendite basiert auf aktuellem Dividendenstatus, frischer SEC-/Unternehmensmeldung, aktuellem Tages-Schlusskurs und identischer Währung. Angezeigt wird die annualisierte zuletzt gemeldete Rate, nicht die TTM-Rendite oder eine Prognose. Die Suche bietet zusätzlich KGV-Minimum/-Maximum, Sortierung nach höchster Rendite bzw. niedrigstem KGV sowie ein Schnellpreset für KGV 8–12.
 
 Sonderdividenden können mangels einheitlicher Kennzeichnung nicht bei allen Unternehmen sicher automatisch herausgerechnet werden. In der Ankündigungstabelle liegen aktuell 34 offizielle Datensätze aus 34 Unternehmen vor; alle sind als quarterly oder monthly klassifiziert. Die Suchoberfläche weist auf diese Einschränkung hin. Der Vergleich lädt maximal drei Unternehmensanalysen parallel und weist Währungen sowie Berichtszeiträume ausdrücklich aus.
 
 ## KGV-Berechnung
 
-Die Suche verwendet `search_mvp_securities_with_valuation_filters_v3`. Das KGV wird aus dem letzten veröffentlichten positiven Jahres-EPS (350–380 Tage) und einem frischen Tages-Schlusskurs in derselben Währung berechnet. Verwässertes EPS wird bevorzugt; Basic EPS ist ein Fallback. EPS-Berichtszeitraum und Filing müssen höchstens 548 Tage alt sein, der Kurs höchstens 7 Tage. Das KGV ist ausdrücklich kein Prognose- oder automatisch berechneter TTM-Wert. Bei REITs sind FFO/AFFO meist aussagekräftiger.
+Die Suche verwendet `search_mvp_securities_with_valuation_filters_v4`. Das KGV wird aus dem letzten veröffentlichten positiven Jahres-EPS (350–380 Tage) und einem frischen Tages-Schlusskurs in derselben Währung berechnet. Verwässertes EPS wird bevorzugt; Basic EPS ist ein Fallback. EPS-Berichtszeitraum und Filing müssen höchstens 548 Tage alt sein, der Kurs höchstens 7 Tage. Das KGV ist ausdrücklich kein Prognose- oder automatisch berechneter TTM-Wert. Bei REITs sind FFO/AFFO meist aussagekräftiger. Bei einem nicht positiven EPS im letzten Geschäftsjahr wird bewusst kein KGV berechnet; die Oberfläche unterscheidet diesen Fall von einer fehlenden oder veralteten EPS-Datenbasis. Die Such-RPC v4 wählt zuerst den letzten geeigneten Jahres-EPS-Wert – auch wenn er null oder negativ ist – und verhindert dadurch, dass ein älteres positives Geschäftsjahr ein aktuelles Verlustjahr verdeckt.
 
 Die Suchkarten zeigen den letzten Schlusskurs samt Datum und kennzeichnen die annualisierte Rendite ausdrücklich. Sortierungen nach Rendite und KGV platzieren fehlende Kennzahlen am Ende. Die Regressionstests decken EPS-basierte KGV-Berechnung, Frischefenster, Währungsabgleich, KGV-Minimum/-Maximum, Schnellpreset, Sortierung und Sonderdividenden-Hinweis ab.
 
 ### Serverseitige Sortierung
-- Die Sortierauswahl wird an `search_mvp_securities_with_valuation_filters_v3` übergeben. SQL sortiert vor `LIMIT 50`; Sortierungen nach Rendite, KGV, Unternehmen und Ticker sind damit nicht auf die zufällig zuerst gelieferten 50 Treffer beschränkt.
+- Die Sortierauswahl wird an `search_mvp_securities_with_valuation_filters_v4` übergeben. SQL sortiert vor `LIMIT 50`; Sortierungen nach Rendite, KGV, Unternehmen und Ticker sind damit nicht auf die zufällig zuerst gelieferten 50 Treffer beschränkt.
 - Die Auswahl einer anderen Sortierung löst eine neue RPC-Abfrage aus; die bisherige clientseitige Sortierung bleibt als Darstellungssicherung erhalten.
 
 

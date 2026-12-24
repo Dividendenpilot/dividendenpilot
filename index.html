@@ -3190,7 +3190,7 @@ function parseScalableCapitalCsv(parsed) {
       return;
     }
     const type = String(record.type || "").trim().toUpperCase().replace(/\s+/g, " ");
-    if (/\\b(SPLIT|STOCK SPLIT|CORPORATE ACTION|KAPITALMASSNAHME|EINBUCHUNG|AUSBUCHUNG|UMTAUSCH|SPIN.?OFF|FUSION|MERGER|ABSPALTUNG|BONUSAKTIE)\\b/.test(type)) {
+    if (/\b(SPLIT|STOCK SPLIT|CORPORATE ACTION|KAPITALMASSNAHME|EINBUCHUNG|AUSBUCHUNG|UMTAUSCH|SPIN.?OFF|FUSION|MERGER|ABSPALTUNG|BONUSAKTIE)\b/.test(type)) {
       corporateActions++;
       unsupported++;
       return;

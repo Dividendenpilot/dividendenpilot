@@ -396,3 +396,36 @@ test("Scalable-Capital-Transaktionsexport mit assetType und ausgeführtem englis
   assert.equal(parsed.trades[1].sharesDelta, -0.25);
   assert.equal(parsed.trades[0].id, "scalable_capital:SCALHGJwmX8Bo9W");
 });
+
+
+test("Bestandskorrektur auf exakt 0 bleibt im Backup erhalten und blendet den Bestand aus", () => {
+  const snapshot = api.validatePortfolioSnapshot({
+    version: 1,
+    transactions: [{
+      id: "trade_republic:zero-override",
+      provider: "trade_republic",
+      date: "2026-03-10",
+      isin: "US9256521090",
+      ticker: "VICI",
+      securityName: "VICI Properties",
+      type: "BUY",
+      sharesDelta: 5
+    }],
+    manualMappings: {},
+    manualOverrides: { "000d156b-9c1d-4b53-bdca-d165511a3941": 0 }
+  });
+  assert.equal(snapshot.manualOverrides["000d156b-9c1d-4b53-bdca-d165511a3941"], 0);
+  api.setPortfolioDirectory([vici]);
+  const positions = plain(api.buildPortfolioPositions(snapshot.transactions, {}, {
+    "security-vici": 0
+  }));
+  assert.deepEqual(positions, []);
+});
+
+test("manuelle Bestandskorrektur kann einen CSV-Bestand auf 0 setzen und später zurücksetzen", () => {
+  assert.match(html, /id="portfolioManualResetButton"/);
+  assert.match(html, /portfolioManualResetButton").addEventListener\("click", resetManualPortfolioPosition\)/);
+  assert.match(html, /manualOverrides\[securityId\] = Math\.round\(quantity \* 100000000\) \/ 100000000/);
+  assert.match(html, /existingOverride === undefined/);
+  assert.match(html, /Auch Bestand 0 ist eine gültige Korrektur/);
+});

@@ -241,3 +241,11 @@ Primärquellen:
 - Ein optional aufklappbarer Leitfaden erläutert TTM, annualisierte Ausschüttungsraten, Quartals-/Geschäftsjahreswerte und den Umgang mit fehlenden Angaben.
 - Häufige Kennzahlen haben direkt an der jeweiligen Kennzahlenkarte eine aufklappbare Erklärung (u. a. Dividendenrendite TTM, annualisierte Rate, Umsatz, Nettogewinn, operativer Cashflow und Margen).
 - Bestehende Datenqualitätsanzeigen, Bankkennzahlen, REIT-FFO/AFFO-Prüfungen, Quellenhinweise und die Regel „keine Schätzwerte“ bleiben erhalten. Es wurden keine API- oder Datenbankfelder verändert.
+
+
+### Visuelle Verlaufsdiagramme in der Unternehmensanalyse · 24.12.2026
+- Die Detailansicht enthält native SVG-Verläufe für Umsatz, Nettogewinn, operativen Cashflow und erklärte Dividenden je Aktie, soweit jeweils mindestens zwei gültige Datenpunkte verfügbar sind.
+- Finanzdiagramme verwenden nur denselben Berichtszeitraum-Typ wie der jüngste Finanzbericht: Quartale werden nicht mit Geschäftsjahren verbunden. Angezeigt werden maximal die letzten zwölf Zeitpunkte.
+- Fehlende Werte werden ausgelassen, negative Gewinne und Cashflows bleiben mit einer sichtbaren Nulllinie korrekt darstellbar. Dividendengrafiken verwenden ausschließlich positive erklärte Einzelquartalsbeträge in derselben Währung; YTD-Summen und Prognosen werden nicht als Einzelzahlungen interpretiert.
+- Jeder Diagrammpunkt hat einen Tooltip; die Grafik besitzt eine zugängliche Beschriftung. Die bisherigen Tabellen bleiben als exakte Zahlenansicht erhalten.
+- Umsetzung mit nativen SVG-Elementen und CSS; keine Chart-Bibliothek, externe Datenquelle, API-Änderung oder kostenpflichtige Abhängigkeit.

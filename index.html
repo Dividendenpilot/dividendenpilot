@@ -358,6 +358,32 @@ footer{margin-top:20px}
 .analysis-table-wrap{margin-top:10px}
 @media(max-width:700px){.analysis-overview{padding:14px;margin:15px 0 20px}.analysis-overview-title{font-size:18px}.analysis-metric-group{margin-top:16px}}
 
+
+/* Verlaufsgrafiken für fundamentale und erklärte Dividendendaten */
+.analysis-trends{margin:22px 0}
+.analysis-trend-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+  margin-top:12px;
+}
+.analysis-trend-card{
+  min-width:0;
+  padding:15px 15px 12px;
+  background:linear-gradient(150deg,#102f22,#091e16);
+  border:1px solid #315740;
+  border-radius:15px;
+}
+.analysis-trend-title{margin:0;color:#e5f5e9;font-size:15px;font-weight:800}
+.analysis-trend-description{min-height:34px;margin:5px 0 2px;color:#9eb9a8;font-size:11px;line-height:1.45}
+.analysis-trend-card svg{display:block;width:100%;height:auto;overflow:visible}
+.analysis-trend-latest{margin:0;color:#b4f2c5;font-size:11px;font-weight:750}
+@media(max-width:700px){
+  .analysis-trend-grid{grid-template-columns:1fr;gap:10px}
+  .analysis-trend-card{padding:13px}
+  .analysis-trend-description{min-height:0}
+}
+
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#dividendenkalender">Kalender</a><a href="#meinportfolio">Mein Depot</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag"><span aria-hidden="true">✦</span> Analysieren statt raten</span><h1>Dividenden verstehen.<br>Mit <span>Plan</span> investieren.</h1><p class="lead">Prüfe Unternehmen anhand veröffentlichter Finanzberichte, verfolge Dividendenangaben und berechne deine persönlichen Szenarien.</p><div class="checks"><span>✓</span> Unternehmenszahlen aus SEC-Berichten<br><span>✓</span> Quartals- und Jahreswerte getrennt<br><span>✓</span> REIT-Kennzahlen mit Quellenhinweisen</div><a class="btn" href="#aktienfinder">Aktienanalyse starten <span aria-hidden="true">→</span></a><p class="hero-footnote">Keine Kursprognosen. Keine versprochenen Renditen. Fehlende Daten werden nicht erfunden.</p></div><div class="visual"><div class="visual-top"><span class="visual-kicker">LANGFRISTIG DENKEN</span><span class="visual-symbol" aria-hidden="true">↗</span></div><div class="chart-art" aria-hidden="true"><div class="chart-grid"></div><svg viewBox="0 0 480 190" role="presentation" aria-hidden="true"><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14" fill="none" stroke="#9be9b0" stroke-width="5" stroke-linecap="round"/><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14 L472 190 L8 190Z" fill="url(#chartFill)" opacity=".34"/><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be9b0"/><stop offset="1" stop-color="#9be9b0" stop-opacity="0"/></linearGradient></defs></svg></div><div class="visual-bottom"><div><small>Fokus</small><strong>Qualität & Kontinuität</strong></div><div><small>Datenbasis</small><strong>Unternehmensberichte</strong></div></div></div></section>
@@ -1463,6 +1489,149 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
   });
 }
 
+function formatTrendPeriod(row) {
+  const rawDate = row && (row.quarter_end || row.period_end);
+  if (!rawDate) return "Zeitraum unbekannt";
+  const date = new Date(String(rawDate) + "T00:00:00Z");
+  if (Number.isNaN(date.getTime())) return String(rawDate);
+  const year = date.getUTCFullYear();
+  if (row.period_type === "annual") return String(year);
+  const quarter = Math.floor(date.getUTCMonth() / 3) + 1;
+  return "Q" + quarter + " " + year;
+}
+
+function renderTrendChart(parent, title, description, points, formatValue, formatAxisValue) {
+  const validPoints = (Array.isArray(points) ? points : [])
+    .filter(point => point && point.label && point.value !== null &&
+      point.value !== undefined && point.value !== "" &&
+      Number.isFinite(Number(point.value)))
+    .map(point => ({ ...point, value: Number(point.value) }));
+
+  if (validPoints.length < 2) return false;
+
+  const values = validPoints.map(point => point.value);
+  const rawMin = Math.min(...values);
+  const rawMax = Math.max(...values);
+  const rawRange = rawMax - rawMin;
+  const padding = rawRange === 0
+    ? Math.max(Math.abs(rawMax) * 0.12, 0.01)
+    : rawRange * 0.12;
+  const minValue = rawMin - padding;
+  const maxValue = rawMax + padding;
+  const width = 640;
+  const height = 224;
+  const left = 78;
+  const right = 618;
+  const top = 20;
+  const bottom = 164;
+  const x = index => left + index * (right - left) / (validPoints.length - 1);
+  const y = value => bottom - ((value - minValue) / (maxValue - minValue)) * (bottom - top);
+
+  const card = document.createElement("article");
+  card.className = "analysis-trend-card";
+  addTextElement(card, "h5", "analysis-trend-title", title);
+  addTextElement(card, "p", "analysis-trend-description", description);
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", title + ". Verlauf von " +
+    validPoints[0].label + " bis " + validPoints[validPoints.length - 1].label +
+    ". Letzter Wert: " + formatValue(validPoints[validPoints.length - 1].value) + ".");
+  svg.setAttribute("focusable", "false");
+
+  const svgTitle = document.createElementNS("http://www.w3.org/2000/svg", "title");
+  svgTitle.textContent = title;
+  svg.appendChild(svgTitle);
+  const svgDescription = document.createElementNS("http://www.w3.org/2000/svg", "desc");
+  svgDescription.textContent = description;
+  svg.appendChild(svgDescription);
+
+  [0, 0.5, 1].forEach(fraction => {
+    const value = maxValue - fraction * (maxValue - minValue);
+    const lineY = top + fraction * (bottom - top);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", String(left));
+    line.setAttribute("x2", String(right));
+    line.setAttribute("y1", String(lineY));
+    line.setAttribute("y2", String(lineY));
+    line.setAttribute("stroke", "#315440");
+    line.setAttribute("stroke-width", "1");
+    line.setAttribute("stroke-dasharray", "4 5");
+    svg.appendChild(line);
+
+    const tick = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    tick.setAttribute("x", "4");
+    tick.setAttribute("y", String(lineY + 4));
+    tick.setAttribute("fill", "#91ac9c");
+    tick.setAttribute("font-size", "11");
+    tick.textContent = formatAxisValue(value);
+    svg.appendChild(tick);
+  });
+
+  if (minValue < 0 && maxValue > 0) {
+    const zero = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    zero.setAttribute("x1", String(left));
+    zero.setAttribute("x2", String(right));
+    zero.setAttribute("y1", String(y(0)));
+    zero.setAttribute("y2", String(y(0)));
+    zero.setAttribute("stroke", "#8ba994");
+    zero.setAttribute("stroke-width", "1.5");
+    zero.setAttribute("stroke-dasharray", "3 4");
+    svg.appendChild(zero);
+  }
+
+  const polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  polyline.setAttribute("points", validPoints.map((point, index) =>
+    x(index) + "," + y(point.value)
+  ).join(" "));
+  polyline.setAttribute("fill", "none");
+  polyline.setAttribute("stroke", "#79dfa0");
+  polyline.setAttribute("stroke-width", "3.5");
+  polyline.setAttribute("stroke-linecap", "round");
+  polyline.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(polyline);
+
+  validPoints.forEach((point, index) => {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", String(x(index)));
+    circle.setAttribute("cy", String(y(point.value)));
+    circle.setAttribute("r", index === validPoints.length - 1 ? "5.5" : "4");
+    circle.setAttribute("fill", "#b4f2c5");
+    circle.setAttribute("stroke", "#0b2419");
+    circle.setAttribute("stroke-width", "2");
+    const pointTitle = document.createElementNS("http://www.w3.org/2000/svg", "title");
+    pointTitle.textContent = point.label + ": " + formatValue(point.value);
+    circle.appendChild(pointTitle);
+    svg.appendChild(circle);
+  });
+
+  const firstLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  firstLabel.setAttribute("x", String(left));
+  firstLabel.setAttribute("y", "198");
+  firstLabel.setAttribute("text-anchor", "start");
+  firstLabel.setAttribute("fill", "#a9c1b2");
+  firstLabel.setAttribute("font-size", "11");
+  firstLabel.textContent = validPoints[0].label;
+  svg.appendChild(firstLabel);
+
+  const lastLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  lastLabel.setAttribute("x", String(right));
+  lastLabel.setAttribute("y", "198");
+  lastLabel.setAttribute("text-anchor", "end");
+  lastLabel.setAttribute("fill", "#a9c1b2");
+  lastLabel.setAttribute("font-size", "11");
+  lastLabel.textContent = validPoints[validPoints.length - 1].label;
+  svg.appendChild(lastLabel);
+
+  card.appendChild(svg);
+  addTextElement(card, "p", "analysis-trend-latest",
+    "Letzter Wert · " + validPoints[validPoints.length - 1].label + ": " +
+    formatValue(validPoints[validPoints.length - 1].value));
+  parent.appendChild(card);
+  return true;
+}
+
 function renderCompanyAnalysis(panel, data) {
   panel.replaceChildren();
   const security = data.security || {};
@@ -1707,6 +1876,117 @@ function renderCompanyAnalysis(panel, data) {
       Number.isFinite(Number(row.declared_dividend_per_share)) &&
       Number(row.declared_dividend_per_share) > 0;
   });
+
+  const trendSection = document.createElement("section");
+  trendSection.className = "analysis-trends";
+  addTextElement(trendSection, "h4", "analysis-subhead", "Entwicklung im Zeitverlauf");
+  addTextElement(trendSection, "p", "analysis-section-intro",
+    "Die Grafiken zeigen veröffentlichte Berichts- und Dividendendaten. Sie helfen, Trends zu erkennen, ersetzen aber keine Prüfung der Originalberichte.");
+
+  const trendGrid = document.createElement("div");
+  trendGrid.className = "analysis-trend-grid";
+  let renderedTrendCount = 0;
+
+  const expectedPeriodType = latest.period_type === "annual" ? "annual" : "quarter";
+  const trendFundamentals = fundamentals
+    .filter(row => row && row.quarter_end &&
+      (expectedPeriodType === "annual" ? row.period_type === "annual" : row.period_type !== "annual"))
+    .slice()
+    .sort((a, b) => String(a.quarter_end).localeCompare(String(b.quarter_end)))
+    .slice(-12);
+
+  const financialTrendDefinitions = [
+    {
+      key: "revenue_value",
+      title: "Umsatz",
+      explanation: "Gemeldeter Umsatz je " +
+        (expectedPeriodType === "annual" ? "Geschäftsjahr" : "Quartal") +
+        " · alle Werte in " + currency + ".",
+      format: value => formatLargeMoney(value, currency),
+      axis: value => new Intl.NumberFormat("de-DE", {
+        notation: "compact",
+        maximumFractionDigits: 1
+      }).format(value)
+    },
+    {
+      key: "net_income_value",
+      title: "Nettogewinn",
+      explanation: "Gemeldeter Nettogewinn je " +
+        (expectedPeriodType === "annual" ? "Geschäftsjahr" : "Quartal") +
+        " · alle Werte in " + currency + ". Negative Werte liegen unterhalb der Nulllinie.",
+      format: value => formatLargeMoney(value, currency),
+      axis: value => new Intl.NumberFormat("de-DE", {
+        notation: "compact",
+        maximumFractionDigits: 1
+      }).format(value)
+    },
+    {
+      key: "operating_cash_flow_value",
+      title: "Operativer Cashflow",
+      explanation: "Geldfluss aus dem laufenden Geschäft je " +
+        (expectedPeriodType === "annual" ? "Geschäftsjahr" : "Quartal") +
+        " · alle Werte in " + currency + ".",
+      format: value => formatLargeMoney(value, currency),
+      axis: value => new Intl.NumberFormat("de-DE", {
+        notation: "compact",
+        maximumFractionDigits: 1
+      }).format(value)
+    }
+  ];
+
+  financialTrendDefinitions.forEach(definition => {
+    const points = trendFundamentals
+      .filter(row => row[definition.key] !== null &&
+        row[definition.key] !== undefined &&
+        row[definition.key] !== "" &&
+        Number.isFinite(Number(row[definition.key])))
+      .map(row => ({
+        label: formatTrendPeriod(row),
+        value: Number(row[definition.key])
+      }));
+    if (renderTrendChart(
+      trendGrid,
+      definition.title,
+      definition.explanation,
+      points,
+      definition.format,
+      definition.axis
+    )) {
+      renderedTrendCount++;
+    }
+  });
+
+  const dividendTrendRows = recentQuarterDividends
+    .slice()
+    .filter(row => {
+      const rowCurrency = String(row.unit || "").split("/")[0] ||
+        String(row.currency || currency);
+      return rowCurrency === currency;
+    })
+    .sort((a, b) => String(a.quarter_end).localeCompare(String(b.quarter_end)))
+    .slice(-12);
+  const dividendTrendPoints = dividendTrendRows.map(row => ({
+    label: formatTrendPeriod(row),
+    value: Number(row.declared_dividend_per_share)
+  }));
+
+  if (renderTrendChart(
+    trendGrid,
+    "Erklärte Dividende je Aktie",
+    "Einzelne erklärte Quartalsbeträge je Aktie in " + currency +
+      ". Es werden keine YTD-Summen oder künftigen Ausschüttungen ergänzt.",
+    dividendTrendPoints,
+    value => formatNumber(value, 4) + " " + currency,
+    value => formatNumber(value, 3)
+  )) {
+    renderedTrendCount++;
+  }
+
+  if (renderedTrendCount) {
+    trendSection.appendChild(trendGrid);
+    panel.appendChild(trendSection);
+  }
+
   const hasQuarterlyTtmFields = recentQuarterDividends.some(row =>
     row.dividend_ttm !== null && row.dividend_ttm !== undefined ||
     row.dividend_ttm_growth_yoy_pct !== null && row.dividend_ttm_growth_yoy_pct !== undefined

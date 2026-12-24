@@ -70,3 +70,21 @@ Am 24.12.2026 wurden die beiden Datensätze zusätzlich über die bestehende `ge
 - `partial` bei Dividenden weist auf eine unvollständige SEC-Historie hin. Separat bestätigte Unternehmensmeldungen können dennoch angezeigt werden; eine TTM-Rendite wird nur mit vollständiger Historie berechnet.
 - Live-API-Tests für DHR, VLO und AAPL am 24.12.2026: jeweils HTTP 200; Statusdaten wurden korrekt geliefert.
 - Die Vercel-Vorschau für Commit `a225d5c3681f18317c2c1aa0cb7f71c4739aff9c` ist `READY`. Der ausgelieferte HTML-Inhalt wurde auf die neue Datenqualitätsanzeige und ihre Hinweistexte geprüft.
+
+
+## Verifizierte Aktiensplits und splitbereinigte Kursreihe
+
+Am 24.12.2026 wurden zwei auffällige Kurswechsel mit Primärquellen abgeglichen:
+
+- **Amphenol (APH):** 2:1-Aktiensplit. Die zusätzlichen Aktien wurden am 02.09.2026 verteilt; die Aktie handelte ab 03.09.2026 auf der neuen Basis. Der IEX-Schlusskurs vom 02.09.2026 beträgt 160,085 USD und wird in der separaten Split-Ansicht mit 0,5 auf 80,0425 USD umgerechnet. Der Kurs vom 03.09.2026 (82,065 USD) bleibt unverändert. Quelle: [Amphenol Investor Relations](https://investor.amphenol.com/news-and-events/news-details/2026/Amphenol-Announces-Two-for-One-Stock-Split-and-Third-Quarter-2026-Dividend/default.aspx).
+- **Amcor (AMCR):** 1:5-Reverse-Split, rechtlich wirksam am 14.01.2026. Der erste IEX-Tageskurs auf der neuen Preisbasis liegt am 15.01.2026. Daher wird der Schlusskurs vom 14.01.2026 (8,825 USD) in der separaten Split-Ansicht mit 5 auf 44,125 USD umgerechnet; der Kurs vom 15.01.2026 (44,13 USD) bleibt unverändert. Quelle: [Amcor SEC Form 10-K](https://www.sec.gov/Archives/edgar/data/1748790/000174879026000022/amcr-20260630.htm).
+
+Technische Umsetzung:
+- Neue private Tabelle `security_corporate_actions` speichert Split-Verhältnis, wirksamen ersten Handelstag auf neuer Preisbasis, Verifikationsstatus und Primärquellen-URL.
+- Neue private View `daily_prices_split_adjusted` berechnet einen **splitbereinigten Schlusskurs** aus den bestätigten Split-Ereignissen. Die Originaldaten in `daily_prices` werden nicht verändert.
+- Test mit 50.200 Kurseinträgen: 191 historische Tageszeilen aus zwei Wertpapieren werden angepasst; alle aktuellen Kurse und alle übrigen Wertpapiere behalten Faktor 1.
+- Der Split-Faktor ist getrennt von Dividendenanpassungen. Es ist **keine Total-Return-Reihe** und darf nicht als solche bezeichnet werden.
+- Ein privater Kandidaten-View `daily_price_split_candidates` markiert zusätzliche Kurswechsel nahe typischen Split-Verhältnissen für manuelle Prüfung. Er erzeugt keine Kapitalmaßnahmen und verändert keine Kurse. Die engere 3-%-Toleranz lässt weiterhin neun ungeklärte historische Kandidaten; diese sind nicht als Splits bestätigt.
+- Die kostenlose EODHD- und Twelve-Data-Nutzung ist nach den Anbieterbedingungen nicht für öffentliche Website-/Produktanzeige lizenziert. Ein solcher Free-Tarif wird deshalb nicht für Dividendenpilot genutzt. Vor einem späteren öffentlichen Adjusted-Close-/Total-Return-Datenfeed ist eine passende Lizenz erforderlich.
+- Sparcero IEX bleibt die vorhandene lizenzgeprüfte MVP-Quelle für Tages-OHLCV. Ihre rohe historische Reihe wird nicht künstlich durch rückwirkende Preisfaktoren überschrieben.
+

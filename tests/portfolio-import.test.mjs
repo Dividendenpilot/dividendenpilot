@@ -20,7 +20,7 @@ vm.createContext(sandbox);
 vm.runInContext(
   helperSource + "\nglobalThis.portfolioTestApi = {" +
     "normalizeIsin, normalizeTicker, normalizeSecurityName, makePortfolioMappingKey, " +
-    "buildDirectoryIndexes, resolvePortfolioSecurity, parseCsvRecords, csvNumber, csvDate, " +
+    "buildDirectoryIndexes, resolvePortfolioSecurity, samePortfolioMap, hasPortfolioImportChanges, parseCsvRecords, csvNumber, csvDate, " +
     "nextFallbackTradeOccurrence, makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
     "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup" +
   "};",
@@ -167,6 +167,38 @@ test("Scalable-Capital-Import erkennt deutsche Buchungstypen und Dezimalkommas",
   assert.equal(parsed.trades[1].sharesDelta, -0.25);
   assert.equal(parsed.ignored, 1);
   assert.equal(parsed.trades[0].isin, "US9256521090");
+});
+
+test("Importvorschau erkennt Änderungen an Zuordnungen auch ohne neue Buchungen", () => {
+  const current = {
+    manualMappings: { "isin:US9256521090": "security-vici" },
+    manualOverrides: { "security-vici": 4 }
+  };
+  assert.equal(api.hasPortfolioImportChanges({
+    newTrades: [],
+    manualMappings: { "isin:US9256521090": "security-vici" },
+    manualOverrides: { "security-vici": 4 }
+  }, current), false);
+
+  assert.equal(api.hasPortfolioImportChanges({
+    newTrades: [],
+    manualMappings: { "isin:US9256521090": "security-aapl" },
+    manualOverrides: { "security-vici": 4 }
+  }, current), true);
+
+  assert.equal(api.hasPortfolioImportChanges({
+    newTrades: [],
+    manualMappings: { "isin:US9256521090": "security-vici" },
+    manualOverrides: { "security-vici": 0 }
+  }, current), true);
+
+  assert.equal(api.hasPortfolioImportChanges({
+    newTrades: [{ id: "new-trade" }],
+    manualMappings: current.manualMappings,
+    manualOverrides: current.manualOverrides
+  }, current), true);
+  assert.match(html, /disabled = !hasPendingChanges/);
+  assert.match(html, /Zuordnungen übernehmen/);
 });
 
 test("Depotzuordnung bevorzugt eindeutige ISIN und behandelt mehrdeutige Ticker vorsichtig", () => {
@@ -368,6 +400,71 @@ test("Portfolio-Backup akzeptiert nur echte UUIDs für manuelle Wertpapier-IDs",
     }),
     /gültige Wertpapier-ID/
   );
+});
+
+test("CSV-Vorschau kann manuelle Zuordnungen auch ohne neue Buchungen speichern", () => {
+  const start = html.indexOf("function confirmPortfolioImport()");
+  const end = html.indexOf("function renderPersonalDividendCalendar", start);
+  assert.ok(start >= 0 && end > start);
+  const oldTrade = {
+    id: "trade_republic:old-vici",
+    provider: "trade_republic",
+    date: "2026-03-10",
+    isin: "US9256521090",
+    ticker: "VICI",
+    securityName: "VICI Properties",
+    type: "BUY",
+    sharesDelta: 1
+  };
+  const existing = { version: 1, transactions: [oldTrade], manualMappings: {}, manualOverrides: {} };
+  const staged = {
+    combinedTransactions: [oldTrade],
+    newTrades: [],
+    duplicates: 3,
+    manualMappings: { "isin:US9256521090": "security-vici" },
+    manualOverrides: {}
+  };
+  const elements = {
+    portfolioPreview: { hidden: false },
+    portfolioCsvFile: { value: "already-imported.csv" },
+    portfolioConfirmButton: { disabled: false },
+    portfolioImportStatus: {
+      textContent: "",
+      classList: { remove() {}, add() {} }
+    }
+  };
+  const persisted = [];
+  let renders = 0;
+  const sandbox = {
+    portfolioPreviewState: staged,
+    portfolioData: existing,
+    hasPortfolioImportChanges: api.hasPortfolioImportChanges,
+    samePortfolioMap: api.samePortfolioMap,
+    $(key) { return elements[key]; },
+    persistLocalPortfolio(next) { persisted.push(plain(next)); },
+    renderPortfolioCurrent() { renders++; }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    html.slice(start, end) + String.fromCharCode(10) +
+      "globalThis.confirmApi = { confirmPortfolioImport };",
+    sandbox,
+    { filename: "index.html:confirm-portfolio-import" }
+  );
+
+  sandbox.confirmApi.confirmPortfolioImport();
+  assert.equal(persisted.length, 1);
+  assert.equal(persisted[0].transactions.length, 1);
+  assert.equal(persisted[0].manualMappings["isin:US9256521090"], "security-vici");
+  assert.deepEqual(plain(sandbox.portfolioData.manualMappings), { "isin:US9256521090": "security-vici" });
+  assert.equal(sandbox.portfolioPreviewState, null);
+  assert.equal(elements.portfolioPreview.hidden, true);
+  assert.equal(elements.portfolioCsvFile.value, "");
+  assert.equal(elements.portfolioConfirmButton.disabled, true);
+  assert.match(elements.portfolioImportStatus.textContent, /Keine neuen Buchungen/);
+  assert.match(elements.portfolioImportStatus.textContent, /Wertpapierzuordnungen gespeichert/);
+  assert.match(elements.portfolioImportStatus.textContent, /3 Duplikate übersprungen/);
+  assert.equal(renders, 1);
 });
 
 test("Portfolio-Backup begrenzt die Dateigröße und weist unbekannte Versionen zurück", () => {

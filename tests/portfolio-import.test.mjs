@@ -21,7 +21,7 @@ vm.runInContext(
   helperSource + "\nglobalThis.portfolioTestApi = {" +
     "normalizeIsin, normalizeTicker, normalizeSecurityName, makePortfolioMappingKey, " +
     "buildDirectoryIndexes, resolvePortfolioSecurity, parseCsvRecords, csvNumber, csvDate, " +
-    "makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
+    "nextFallbackTradeOccurrence, makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
     "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup" +
   "};",
   sandbox,
@@ -495,12 +495,24 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
 
 
 test("identische Käufe unterschiedlicher Aktiengattungen behalten ohne ISIN getrennte Kennungen", () => {
-  const csvFor = symbol => [
-    "date,category,type,symbol,name,shares,price,amount",
-    "2026-03-10,TRADING,BUY," + symbol + ",Berkshire Hathaway,1,500.00,500.00"
-  ].join("\n");
-  const classA = api.parseBrokerCsv(csvFor("BRK.A"), "trade_republic").trades[0];
-  const classB = api.parseBrokerCsv(csvFor("BRK.B"), "trade_republic").trades[0];
+  const makeTrade = ticker => {
+    const details = {
+      date: "2026-03-10",
+      isin: "",
+      ticker,
+      securityName: "Berkshire Hathaway",
+      type: "BUY",
+      sharesDelta: 1,
+      price: "500.00",
+      amount: "500.00"
+    };
+    return api.makeImportedTrade("trade_republic", {}, {
+      ...details,
+      fallbackOccurrence: api.nextFallbackTradeOccurrence(new Map(), details)
+    });
+  };
+  const classA = makeTrade("BRK.A");
+  const classB = makeTrade("BRK.B");
   assert.equal(classA.isin, "");
   assert.equal(classB.isin, "");
   assert.equal(classA.ticker, "BRK.A");

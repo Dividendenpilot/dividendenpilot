@@ -81,7 +81,12 @@ Bei der Prüfung der 200 verifizierten MVP-Titel wurden sechs zuvor fälschlich 
 
 DHR und IR bleiben die zwei bereits bekannten `partial`-Fälle ohne geeignete standardisierte SEC-Historie. Gesamtstand: 192/200 `current`, 8/200 `partial`.
 
-Zusätzliche Schutzmechanismen der Analyse-API bleiben bestehen: Ein SEC-TTM-Wert wird nur aus Berichts-/Einreichungsdaten der letzten 210 Tage übernommen; eine annualisierte aktuelle SEC-Rate benötigt eine Einreichung innerhalb der letzten 180 Tage. Alte historische Werte werden damit nicht als aktuelle TTM- oder annualisierte Rate wiederverwendet.
+Zusätzliche Schutzmechanismen der Analyse-API (Version 26): Ein SEC-TTM-Wert wird nur aus Berichts-/Einreichungsdaten der letzten 210 Tage übernommen. Dieselbe Frischeprüfung gilt jetzt auch für alle alternativen TTM-Wege: aktuelle YTD-Meldungen, SEC-Quartalsreihen, Monatszahlungen und REIT-Quartalszahlungen. Eine annualisierte aktuelle SEC-Rate benötigt eine Einreichung innerhalb der letzten 180 Tage; auch der Monatszahlungs-Fallback muss aktuell sein. Eine aktuelle Unternehmens-IR-Ankündigung bleibt als eigenständige Primärquelle nutzbar.
+
+
+Live-API-Smoke-Tests nach der Aktualisierung der TTM-Frischeprüfung:
+- HSY und AMP: jeweils HTTP 200; Dividendenstatus `partial`; SEC-TTM und annualisierte Rate `null`, obwohl historische SEC-Dividendenwerte vorhanden sind.
+- DHR: HTTP 200; Dividendenstatus `partial`; TTM `null`, aber annualisierte aktuelle Rate 1,60 USD je Aktie aus der offiziellen IR-Erklärung vom 08.12.2026. Eine frische Unternehmensmeldung bleibt somit nutzbar, ohne eine nicht vorhandene SEC-TTM-Historie vorzutäuschen.
 
 ## Anzeige in der Aktienanalyse
 
@@ -177,7 +182,7 @@ Primärquellen:
 - Neue private View `company_bank_metric_quarters` liefert die sechs Kennzahlen als getrennte Quartalsreihen.
 - Einzelquartale werden direkt aus SEC-Berichtsperioden übernommen oder – wenn ein Bericht nur kumulierte YTD-Werte meldet – durch Differenz zweier aufeinanderfolgender YTD-Werte abgeleitet. Die View gibt keine Jahreswerte als Quartale aus; der Jahresbericht kann aber zur Herleitung eines Q4 dienen.
 - Der Gesamtertrag wird als separate abgeleitete Zeile aus Nettozinsertrag und zinsunabhängigen Erträgen gebildet. Bei Kreditvorsorge können negative Werte eine Auflösung bzw. Gutschrift darstellen und werden mit ihrem SEC-Vorzeichen übernommen.
-- Nachimport für FITB, GS und RF erfolgreich: jeweils Status `succeeded`, Importer `import-sec-facts` Version 9 aktiv. Die Analyse-API ist Version 25 aktiv.
+- Nachimport für FITB, GS und RF erfolgreich: jeweils Status `succeeded`, Importer `import-sec-facts` Version 9 aktiv. Die Analyse-API ist Version 26 aktiv.
 - Live-API-Tests für FITB, GS und RF am 24.12.2026: jeweils HTTP 200 und 72 Bankkennzahlen-Zeilen in der API-Antwort; die letzten Quartalswerte reichen bis 30.09.2026. Der globale Fundamentaldatenstatus bleibt bei allen drei Unternehmen korrekt `partial`.
 - Sicherheit: Die Freigabetabelle hat RLS aktiviert. Anon- und Authenticated-Rollen besitzen keine Leserechte; nur `service_role` kann die Freigaben und die Bankkennzahlen-View lesen.
 - Die Aktienanalyse zeigt einen separaten Abschnitt „Bankkennzahlen“. Die Daten bleiben sichtbar von der allgemeinen Umsatzhistorie getrennt. Quelle und USD-Einheit werden erläutert.

@@ -111,18 +111,27 @@ Deno.serve(async (req: Request) => {
           .limit(1);
         if (factsError) throw factsError;
 
+        const { data: approvedRevenueTags, error: approvedRevenueTagsError } = await supabase
+          .from("company_revenue_tag_approvals")
+          .select("fact_tag")
+          .eq("company_id", job.company_id);
+        if (approvedRevenueTagsError) throw approvedRevenueTagsError;
+
+        const acceptedRevenueTags = new Set([
+          "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "Revenues",
+          "SalesRevenueNet",
+          "Revenue",
+          "RevenueFromContractsWithCustomers",
+          "RevenueFromSaleOfGoods",
+          ...(approvedRevenueTags ?? []).map((row: { fact_tag: string }) => row.fact_tag),
+        ]);
+
         const { count: revenueCount, error: revenueError } = await supabase
           .from("company_facts")
           .select("id", { count: "exact", head: true })
           .eq("company_id", job.company_id)
-          .in("fact_tag", [
-            "RevenueFromContractWithCustomerExcludingAssessedTax",
-            "Revenues",
-            "SalesRevenueNet",
-            "Revenue",
-            "RevenueFromContractsWithCustomers",
-            "RevenueFromSaleOfGoods",
-          ]);
+          .in("fact_tag", [...acceptedRevenueTags]);
         if (revenueError) throw revenueError;
         const fundamentalsStatus = (revenueCount ?? 0) > 0 ? "current" : "partial";
 

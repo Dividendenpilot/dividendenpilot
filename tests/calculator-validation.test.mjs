@@ -69,6 +69,6 @@ test("Bereits erreichtes Ziel benötigt null Monate; negative Rendite kann Ziel 
   const reached = run({...defaults,capital:"300000"});
   assert.equal(reached.years.textContent, "0 Monate");
   assert.equal(reached.pct.textContent, "100 %");
-  const falling = run({...defaults,capital:"10000",saving:"0",return:"-50"});
+  const falling = run({...defaults,capital:"10000",saving:"0",return:"-99"});
   assert.equal(falling.years.textContent, "Nicht erreicht");
 });

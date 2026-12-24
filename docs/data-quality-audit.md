@@ -282,3 +282,10 @@ Primärquellen:
 - Bei unzureichenden Daten bleibt die Rendite leer und ein Filter mit Mindestgrenze schließt solche Unternehmen aus. Es werden keine Nullrenditen oder Schätzwerte erfunden.
 - Ein KGV-Filter ist bewusst deaktiviert: Die aktuelle EPS-Faktengrundlage in `company_fundamental_quarters` enthält keine bestätigten EPS-Daten. Ein KGV aus Nettogewinn ohne verlässliche gewichtete Aktienanzahl wäre irreführend.
 - Der Unternehmensvergleich lädt zwei bis drei Einzelanalysen, zeigt Finanzkennzahlen in der jeweiligen Berichtswährung und trennt Quartals- von Geschäftsjahreswerten. Fehlende Werte bleiben als nicht verfügbar gekennzeichnet.
+
+### EPS-basierter KGV-Filter · 24.12.2026
+- Die SEC-Faktenbank enthält EPS-Angaben (US-GAAP `EarningsPerShareDiluted` und IFRS `DilutedEarningsLossPerShare`); diese wurden bislang nicht für die Suche aufbereitet.
+- KGV = letzter täglicher Schlusskurs / zuletzt gemeldetes positives Jahres-EPS je Aktie. Bevorzugt wird verwässertes EPS; Basic EPS dient nur als Fallback.
+- Es werden nur Jahresperioden von 350–380 Tagen, SEC-Einreichungen und Periodenenden innerhalb der letzten 548 Tage sowie ein höchstens 7 Tage alter Kurs in derselben Währung berücksichtigt.
+- Die Anzeige benennt den EPS-Berichtszeitraum ausdrücklich. Es ist kein prognostiziertes KGV und nicht als TTM-Wert zu verstehen.
+- Für REITs wird auf die eingeschränkte Aussagekraft des GAAP-KGV gegenüber FFO/AFFO hingewiesen.

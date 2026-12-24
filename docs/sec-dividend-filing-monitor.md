@@ -53,13 +53,14 @@ Bekannte Testfälle vom 24.12.2026:
 - Der SEC-Monitor erfasst nur entsprechende SEC-Einreichungen. Dividendenmeldungen, die ein Unternehmen ausschließlich auf seiner Investor-Relations-Website veröffentlicht und nicht als 8-K/6-K einreicht, können fehlen. Für vollständige Abdeckung bleibt eine ergänzende Prüfung von Unternehmens-IR-Kanälen notwendig.
 - SEC-Meldungstexte und Präsentationen können Dividendenaussagen in Strategie- oder Kontextfolien enthalten. Heuristische Treffer sind daher nicht automatisch wahr; falsche Treffer müssen verworfen werden.
 - Ein fehlender Kandidat beweist nicht, dass keine Dividende erklärt wurde. Die Prüfung umfasst die jüngsten SEC-Einreichungen und maximal acht passende 8-K-/6-K-Einreichungen je Lauf.
+- Bei teilweise fehlgeschlagenen Dokumentabrufen wird nach einer Stunde erneut geprüft; vollständige Scans laufen im 24-Stunden-Rhythmus.
 - Die SEC-Submissions-Datei ist ein Dokumentenindex. Betrag und Datum eines individuellen Dividendenanspruchs müssen immer aus der Primärmeldung geprüft werden.
 
 ## Aktueller technischer Stand
 
 - Migration: `20261224090748_add_sec_dividend_filing_monitor`.
 - Ereignistypen-Migration: `20261224091306_classify_dividend_filing_candidate_event_types`.
-- Edge Function: `dp-sec-dividend-monitor-worker`, Version 3 deployed.
+- Edge Function: `dp-sec-dividend-monitor-worker`, Version 4 deployed.
 - Cron: `dp-sec-dividend-filing-monitor-every-minute`, aktiv.
 - Erster Test der Worker-Authentifizierung: gültiges Geheimnis → HTTP 200; fehlendes Geheimnis → HTTP 401.
 - Live-Test FMC: 8-K vom 22.12.2026 gefunden und als Aussetzung abgelegt.

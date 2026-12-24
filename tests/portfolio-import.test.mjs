@@ -362,10 +362,11 @@ test("Scalable-Capital-Kapitalmaßnahmen werden als nicht verrechnete Stückzahl
   const csv = [
     "date;type;isin;description;shares;reference;status;assettype",
     "2026-03-10;KAUF;US9256521090;VICI Properties;1;sc-buy-action;EXECUTED;SECURITY",
-    "2026-03-11;EINBUCHUNG;US9256521090;VICI Properties;1;sc-action;EXECUTED;SECURITY"
+    "2026-03-11;EINBUCHUNG;US9256521090;VICI Properties;1;sc-action;EXECUTED;SECURITY",
+    "2026-03-12;AKTIENSPLIT;US9256521090;VICI Properties;1;sc-split;EXECUTED;SECURITY"
   ].join("\n");
   const parsed = api.parseBrokerCsv(csv, "scalable_capital");
   assert.equal(parsed.trades.length, 1);
-  assert.equal(parsed.unsupported, 1);
-  assert.equal(parsed.corporateActions, 1);
+  assert.equal(parsed.unsupported, 2);
+  assert.equal(parsed.corporateActions, 2);
 });

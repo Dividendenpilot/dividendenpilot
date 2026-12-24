@@ -237,6 +237,9 @@ footer{margin-top:20px}
 @media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-backup-controls{grid-template-columns:1fr}.portfolio-backup-controls .portfolio-button{width:100%;min-width:0}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
 
 
+/* Aktienfilter und Unternehmensvergleich */
+.search-filter select:disabled{opacity:.62;cursor:not-allowed}.comparison-panel{margin-top:18px;padding:18px;border:1px solid #41684e;border-radius:16px;background:linear-gradient(145deg,#102d20,#0a1e15)}.comparison-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.comparison-head h3{margin:0;color:#effaf2;font-size:18px}.comparison-head p{margin:5px 0 0;color:#a8c1b1;font-size:12px}.comparison-run{border:1px solid #47745a;border-radius:10px;padding:10px 13px;background:#1a4b30;color:#e3f7e8;font:700 12px system-ui;cursor:pointer}.comparison-run:disabled{opacity:.45;cursor:not-allowed}.comparison-toggle{margin-top:8px;width:100%;border:1px solid #42634d;border-radius:9px;padding:8px 10px;background:#10291d;color:#c5e8ce;font:700 12px system-ui;cursor:pointer}.comparison-toggle[aria-pressed="true"]{border-color:#75b886;background:#1c4b2d;color:#e1f7e5}.comparison-table-wrap{overflow-x:auto;margin-top:14px}.comparison-table{width:100%;border-collapse:collapse;min-width:540px;font-size:12px}.comparison-table th,.comparison-table td{padding:10px 12px;border-bottom:1px solid #294b39;text-align:left;vertical-align:top}.comparison-table th{color:#dff3e4;background:#0b2117}.comparison-table td{color:#c1d5c7}.comparison-table th:first-child,.comparison-table td:first-child{position:sticky;left:0;background:#0b2117;font-weight:750;color:#e7f4eb}.comparison-note{margin:12px 0 0;color:#a8c1b1;font-size:11px;line-height:1.5}.search-result-yield{margin:10px 0 0;color:#b9edc6;font-size:12px;font-weight:750}.search-result-yield.muted{color:#9db0a3;font-weight:500}
+
 /* Lokale Merkliste: bewusst ohne Konto und ohne Serverübertragung */
 .watchlist-panel{margin-top:24px;padding:20px;border:1px solid #315740;border-radius:18px;background:linear-gradient(145deg,#0d281d,#091b14)}
 .watchlist-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}.watchlist-heading h3{margin:0;color:#effaf2;font-size:19px}.watchlist-heading p{margin:5px 0 0;color:#a8c1b1;font-size:13px;line-height:1.5}.watchlist-count{flex:0 0 auto;padding:6px 10px;border:1px solid #41684e;border-radius:999px;color:#c6efd0;background:#143522;font-size:12px;font-weight:750}.watchlist-empty{margin:12px 0;color:#a8c1b1;font-size:13px}.watchlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.watchlist-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px;border:1px solid #294b37;border-radius:12px;background:#0d2419}.watchlist-item-main{min-width:0}.watchlist-item-title{margin:0;color:#f0fbf3;font-size:14px;overflow-wrap:anywhere}.watchlist-item-meta{margin:4px 0 0;color:#a3bbaa;font-size:11px;line-height:1.4}.watchlist-item-actions{display:flex;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px}.watchlist-action,.watchlist-toggle{border:1px solid #47745a;border-radius:9px;padding:8px 10px;background:#143b27;color:#d9f4e0;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.watchlist-action:hover,.watchlist-toggle:hover{border-color:#7bb58a;background:#1a4b30}.watchlist-action.remove{border-color:#57453b;background:#2c211b;color:#f0d7c6}.watchlist-toggle[aria-pressed="true"]{border-color:#6a9c74;background:#1d4b2d;color:#d9f7df}.watchlist-footnote{margin:12px 0 0;color:#839b8b;font-size:11px;line-height:1.5}
@@ -605,6 +608,8 @@ footer{margin-top:20px}
 <span>Branche</span>
 <select id="industryFilter" aria-label="Branche auswählen" disabled><option value="">Alle Branchen</option></select>
 </label>
+<label class="search-filter" for="minDividendYield"><span>Mindest-Dividendenrendite</span><select id="minDividendYield" aria-label="Mindest-Dividendenrendite auswählen"><option value="">Keine Mindestgrenze</option><option value="3">Ab 3 %</option><option value="4">Ab 4 %</option><option value="5">Ab 5 %</option></select></label>
+<label class="search-filter" for="peFilter"><span>KGV (Kurs-Gewinn-Verhältnis)</span><select id="peFilter" aria-label="KGV-Filter" disabled><option>Derzeit nicht verfügbar</option></select></label>
 <label class="search-filter" for="searchSort">
 <span>Sortierung</span>
 <select id="searchSort" aria-label="Suchergebnisse sortieren">
@@ -615,11 +620,12 @@ footer{margin-top:20px}
 </label>
 <button class="search-filter-clear" id="resetSearchFilters" type="button">Filter zurücksetzen</button>
 </div>
-<p class="search-filter-help" id="searchFilterHelp">Du kannst einen Suchbegriff, einen Sektor und eine Branche miteinander kombinieren.</p>
+<p class="search-filter-help" id="searchFilterHelp">Kombiniere Suche, Sektor, Branche und Mindest-Dividendenrendite. Renditewerte werden nur bei frischen, passenden Kurs- und Dividendenangaben berechnet. Das KGV bleibt deaktiviert, bis verlässliche EPS-Daten verfügbar sind.</p>
 
 <p id="searchStatus" class="search-status" role="status" aria-live="polite">Gib einen Namen oder Ticker ein oder wähle einen Filter.</p>
 
 <div id="searchResults"></div>
+<section class="comparison-panel" id="comparisonPanel" hidden aria-labelledby="comparisonHeading"><div class="comparison-head"><div><h3 id="comparisonHeading">Unternehmen vergleichen</h3><p id="comparisonHelp">Wähle zwei oder drei Unternehmen aus den Suchergebnissen.</p></div><button class="comparison-run" id="compareCompaniesButton" type="button" disabled>Vergleich starten</button></div><div id="comparisonResults" aria-live="polite"></div></section>
 <section class="watchlist-panel" aria-labelledby="watchlistHeading">
 <div class="watchlist-heading"><div><h3 id="watchlistHeading">Deine Merkliste</h3><p>Speichere interessante Unternehmen und rufe ihre Analyse später wieder auf.</p></div><span class="watchlist-count" id="watchlistCount" aria-live="polite">0 gespeichert</span></div>
 <p class="watchlist-empty" id="watchlistEmpty">Noch keine Unternehmen gespeichert. Nutze „Zur Merkliste“, um Aktien hier abzulegen.</p>
@@ -997,6 +1003,84 @@ async function loadSearchFilterOptions() {
   }
 }
 
+
+let selectedComparisonItems = [];
+let activeComparisonRequest = 0;
+
+function renderComparisonPanel() {
+  const panel = $("comparisonPanel"), help = $("comparisonHelp"), button = $("compareCompaniesButton");
+  if (!panel || !help || !button) return;
+  panel.hidden = selectedComparisonItems.length === 0;
+  help.textContent = selectedComparisonItems.length + " von 3 Unternehmen ausgewählt. Mindestens zwei werden benötigt.";
+  button.disabled = selectedComparisonItems.length < 2;
+  button.textContent = selectedComparisonItems.length < 2 ? "Mindestens 2 auswählen" : "Unternehmen vergleichen";
+}
+
+function toggleComparisonItem(item) {
+  const id = String(item.security_id || "");
+  if (!id) return;
+  if (selectedComparisonItems.some(saved => String(saved.security_id) === id)) {
+    selectedComparisonItems = selectedComparisonItems.filter(saved => String(saved.security_id) !== id);
+  } else if (selectedComparisonItems.length < 3) {
+    selectedComparisonItems = [...selectedComparisonItems, item];
+  } else {
+    const status = $("searchStatus");
+    if (status) status.textContent = "Du kannst maximal drei Unternehmen gleichzeitig vergleichen.";
+    return;
+  }
+  renderComparisonPanel();
+  renderSearchResults();
+}
+
+function comparisonValue(value, currency = "") {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "Nicht verfügbar";
+  const formatted = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(Number(value));
+  return currency ? formatted + " " + currency : formatted;
+}
+
+async function runCompanyComparison() {
+  const requestId = ++activeComparisonRequest, target = $("comparisonResults");
+  if (selectedComparisonItems.length < 2 || !target) return;
+  target.replaceChildren();
+  addTextElement(target, "p", "comparison-note", "Lade aktuelle Unternehmensanalysen …");
+  try {
+    const analyses = await Promise.all(selectedComparisonItems.map(async item => {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/get-company-analysis", {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ ticker: String(item.ticker || "").toUpperCase(), exchange: item.exchange || "", include_iex_daily: true, mvp_only: true })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || ("Analyse für " + item.ticker + " nicht verfügbar"));
+      return { item, data };
+    }));
+    if (requestId !== activeComparisonRequest) return;
+    target.replaceChildren();
+    const wrap=document.createElement("div");wrap.className="comparison-table-wrap";
+    const table=document.createElement("table");table.className="comparison-table";
+    const thead=document.createElement("thead"),headRow=document.createElement("tr");
+    const firstHead=document.createElement("th");firstHead.scope="col";firstHead.textContent="Kennzahl";headRow.appendChild(firstHead);
+    analyses.forEach(({item})=>{const th=document.createElement("th");th.scope="col";th.textContent=(item.company_name||item.security_name||item.ticker)+" ("+item.ticker+")";headRow.appendChild(th);});
+    thead.appendChild(headRow);table.appendChild(thead);
+    const rows=[
+      ["Letzter Kurs",e=>e.data.market_quote?comparisonValue(e.data.market_quote.price,e.data.market_quote.currency)+(e.data.market_quote.provider==="SPARCERO_IEX_DAILY"?" · IEX-Schlusskurs":""):"Nicht verfügbar"],
+      ["Dividendenrendite TTM",e=>e.data.dividend_yield_ttm_pct==null?"Nicht verfügbar":comparisonValue(e.data.dividend_yield_ttm_pct)+" %"],
+      ["Annualisierte Dividendenrendite",e=>e.data.dividend_yield_annualized_pct==null?"Nicht verfügbar":comparisonValue(e.data.dividend_yield_annualized_pct)+" %"],
+      ["Umsatz letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.revenue_value,f.currency)+" · "+(f.period_type==="annual"?"Geschäftsjahr":"Quartal")+" "+(f.quarter_end||""):"Nicht verfügbar";}],
+      ["Nettogewinn letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.net_income_value,f.currency)+" · "+(f.quarter_end||""):"Nicht verfügbar";}],
+      ["Operativer Cashflow letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.operating_cash_flow_value,f.currency)+" · "+(f.quarter_end||""):"Nicht verfügbar";}],
+      ["KGV",()=>"Noch nicht verfügbar – EPS-Daten fehlen"]
+    ];
+    const tbody=document.createElement("tbody");
+    rows.forEach(([label,getter])=>{const tr=document.createElement("tr"),th=document.createElement("th");th.scope="row";th.textContent=label;tr.appendChild(th);analyses.forEach(entry=>{const td=document.createElement("td");td.textContent=getter(entry);tr.appendChild(td);});tbody.appendChild(tr);});
+    table.appendChild(tbody);wrap.appendChild(table);target.appendChild(wrap);
+    addTextElement(target,"p","comparison-note","Vergleichswerte bleiben in der jeweiligen Berichtswährung. Quartals- und Geschäftsjahreswerte werden nicht vermischt. Fehlende Werte werden nicht geschätzt. Die annualisierte Dividendenrendite ist eine Hochrechnung der zuletzt gemeldeten laufenden Rate, keine garantierte Ausschüttung.");
+  } catch(error) {
+    if(requestId!==activeComparisonRequest)return;
+    target.replaceChildren();addTextElement(target,"p","comparison-note","Der Vergleich konnte nicht vollständig geladen werden: "+(error instanceof Error?error.message:String(error)));
+  }
+}
+
 function getSortedSearchResults(items) {
   const sorted = items.slice();
   if (currentSearchSort === "name") {
@@ -1068,6 +1152,12 @@ function renderSearchResults() {
         "Noch keine Sektor- oder Branchenzuordnung hinterlegt.");
     }
     card.appendChild(classification);
+    if (item.dividend_yield_annualized_pct !== null && item.dividend_yield_annualized_pct !== undefined && Number.isFinite(Number(item.dividend_yield_annualized_pct))) addTextElement(card, "p", "search-result-yield", "Annualisierte Dividendenrendite: " + comparisonValue(item.dividend_yield_annualized_pct) + " %");
+    else addTextElement(card, "p", "search-result-yield muted", "Dividendenrendite derzeit nicht belastbar berechenbar");
+    const compareButton=document.createElement("button");compareButton.type="button";compareButton.className="comparison-toggle";
+    const isSelected=selectedComparisonItems.some(saved=>String(saved.security_id)===String(item.security_id));
+    compareButton.setAttribute("aria-pressed",isSelected?"true":"false");compareButton.textContent=isSelected?"✓ Für Vergleich ausgewählt":"Für Vergleich auswählen";
+    compareButton.addEventListener("click",()=>toggleComparisonItem(item));card.appendChild(compareButton);
 
     const watchButton = document.createElement("button");
     watchButton.type = "button";
@@ -1105,13 +1195,14 @@ async function searchSecurities() {
   const term = $("securitySearch").value.trim();
   const sector = $("sectorFilter").value;
   const industry = $("industryFilter").value;
+  const minDividendYield = $("minDividendYield").value;
   const status = $("searchStatus");
   const results = $("searchResults");
   const panel = $("analysisPanel");
   const searchButton = $("searchButton");
   currentSearchResults = [];
 
-  if (!term && !sector && !industry) {
+  if (!term && !sector && !industry && !minDividendYield) {
     status.textContent = "Gib einen Namen oder Ticker ein oder wähle einen Filter.";
     results.replaceChildren();
     panel.hidden = true;
@@ -1125,10 +1216,11 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_filters", {
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters", {
       search_text: term || null,
       sector_filter: sector || null,
       industry_filter: industry || null,
+      min_dividend_yield: minDividendYield ? Number(minDividendYield) : null,
       result_limit: 50
     });
     if (requestId !== activeSearchRequest) return;
@@ -3768,10 +3860,15 @@ $("sectorFilter").addEventListener("change", () => {
   searchSecurities();
 });
 $("industryFilter").addEventListener("change", searchSecurities);
+$("minDividendYield").addEventListener("change", searchSecurities);
+$("compareCompaniesButton").addEventListener("click", runCompanyComparison);
 $("resetSearchFilters").addEventListener("click", () => {
   $("sectorFilter").value = "";
   updateIndustryFilterOptions();
   $("industryFilter").value = "";
+  $("minDividendYield").value = "";
+  selectedComparisonItems = [];
+  renderComparisonPanel();
   searchSecurities();
 });
 $("searchSort").addEventListener("change", () => {

@@ -55,3 +55,21 @@ test("fehlgeschlagene Browser-Speicherung verändert den Merkliste-Zustand nicht
  assert.throws(()=>api.toggleWatchlistItem(vici),/nicht gespeichert/);
  assert.equal(api.isWatchlisted("security-vici"),false);
 });
+
+test("Aktienfinder nutzt renditebewusste RPC-Filter und zeigt fehlende KGV-Daten transparent",()=>{
+ assert.match(html,/search_mvp_securities_with_valuation_filters/);
+ assert.match(html,/min_dividend_yield/);
+ assert.match(html,/id="minDividendYield"/);
+ assert.match(html,/id="peFilter"[^>]*disabled/);
+ assert.match(html,/EPS-Daten fehlen/);
+});
+test("Unternehmensvergleich ist auf drei Titel begrenzt und kennzeichnet Währungen und fehlende Werte",()=>{
+ assert.match(html,/selectedComparisonItems.length < 3/);
+ assert.match(html,/Unternehmen vergleichen/);
+ assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
+ assert.match(html,/Noch nicht verfügbar – EPS-Daten fehlen/);
+});
+test("Suchergebnisse zeigen nur belastbar berechnete annualisierte Renditen",()=>{
+ assert.match(html,/dividend_yield_annualized_pct/);
+ assert.match(html,/Dividendenrendite derzeit nicht belastbar berechenbar/);
+});

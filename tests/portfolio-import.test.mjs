@@ -543,7 +543,7 @@ test("Auswahl einer gespeicherten Nullkorrektur zeigt 0 und aktiviert CSV-Wieder
   };
   vm.createContext(sandbox);
   vm.runInContext(
-    html.slice(start, end) + "\\nglobalThis.selectionApi = { selectPortfolioManualSecurity };",
+    html.slice(start, end) + "\nglobalThis.selectionApi = { selectPortfolioManualSecurity };",
     sandbox,
     { filename: "index.html:manual-portfolio-selection" }
   );

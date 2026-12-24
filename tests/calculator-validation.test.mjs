@@ -32,7 +32,8 @@ test("Leere Felder und Werte außerhalb der Grenzen werden nicht als gültige Za
     {capital:""}, {saving:""}, {tax:""}, {return:""},
     {capital:"-1"}, {saving:"-1"}, {yield:"0"}, {yield:"0.09"},
     {goal:"0"}, {return:"-100"}, {return:"51"}, {tax:"101"}, {tax:"-1"},
-    {capital:"abc"}, {yield:"Infinity"}
+    {capital:"abc"}, {yield:"Infinity"}, {capital:"1e308"}, {saving:"1e308"},
+    {yield:"101"}, {goal:"1e10"}
   ];
   for (const change of invalid) {
     const e = run({...defaults,...change});
@@ -46,4 +47,9 @@ test("Nullwerte sind dort zulässig, wo sie fachlich sinnvoll sind", () => {
   const e = run({...defaults,capital:"0",saving:"0",return:"0",tax:"0"});
   assert.equal(e.years.textContent, "Nicht erreicht");
   assert.equal(e.gross.textContent, "0 €");
+});
+
+test("Maximalwerte bleiben endlich und erzeugen keine ungültige Ausgabe", () => {
+  const e = run({...defaults,capital:"1000000000000",saving:"1000000000000",goal:"1000000000",yield:"100",return:"50"});
+  for (const id of ["gross","net","needed","pct","forecast"]) assert.doesNotMatch(e[id].textContent, /NaN|Infinity|∞/);
 });

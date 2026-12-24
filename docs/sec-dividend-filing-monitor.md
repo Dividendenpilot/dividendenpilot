@@ -43,9 +43,9 @@ Bekannte Testfälle vom 24.12.2026:
 - **Broadcom (AVGO)**: SEC-Exhibit vom 09.12.2026 bestätigt die um 11 % erhöhte Quartalsdividende von 0,72 USD je Aktie, Record Date 21.12.2026 und Zahlung 31.12.2026. Manuell geprüft und importiert; der Ex-Tag ist nicht ausdrücklich genannt.
 - **Eli Lilly (LLY)**: SEC-8-K vom 07.12.2026 bestätigt eine Erhöhung um 15 % auf 1,99 USD je Aktie, Record Date 12.02.2027 und Zahlung 10.03.2027. Der Datensatz war bereits im Kalender vorhanden; der Kandidat wurde als `imported` abgeglichen.
 - **Philip Morris (PM)**: SEC-8-K vom 10.12.2026 bestätigt 1,60 USD je Aktie. Der Zahlungstermin 20.01.2027 und Record Date 24.12.2026 waren bereits im Kalender vorhanden; der Kandidat wurde als `imported` abgeglichen.
-- Zwei **GPC**-Investor-Day-Treffer waren allgemeine Strategie-/Kapitalallokationstexte, keine konkrete Erklärung oder Änderung einer laufenden Dividende. Sie sind als Fehlalarme `dismissed` markiert. Ein weiterer GPC-Treffer beschreibt eine erwartete jährliche Dividendenpolitik von etwa 60 Mio. USD, jedoch ohne konkrete Einzelerklärung oder Zahlungstermin; er bleibt als `other` zur Prüfung markiert. Ein ORCL-Treffer vom 14.12.2026 bleibt bis zur vollständigen Sichtung der Originalmeldung ebenfalls mit `review_required` offen.
+- Zwei **GPC**-Investor-Day-Treffer waren allgemeine Strategie-/Kapitalallokationstexte, keine konkrete Erklärung oder Änderung einer laufenden Dividende. Sie sind als Fehlalarme `dismissed` markiert. Ein weiterer GPC-Treffer beschreibt eine erwartete jährliche Dividendenpolitik von etwa 60 Mio. USD, jedoch ohne konkrete Einzelerklärung oder Zahlungstermin; er bleibt als `other` zur Prüfung markiert. **Oracle (ORCL)**: SEC-Exhibit vom 14.12.2026 bestätigt 0,50 USD je Aktie, Record Date 08.01.2027 und Zahlung 25.01.2027. Manuell geprüft und importiert; der Ex-Tag ist nicht ausdrücklich genannt.
 
-Zum letzten Prüfstand umfasst die Kandidatentabelle 11 Treffer: 6 `imported`, 1 `confirmed`, 2 `dismissed` und 2 `review_required`.
+Zum letzten Prüfstand umfasst die Kandidatentabelle 11 Treffer: 7 `imported`, 1 `confirmed`, 3 `dismissed` und 0 `review_required`. Die offene Erstprüfung ist damit vollständig abgearbeitet; neue Funde starten weiterhin als `review_required`.
 
 ## Sicherheit und Datenschutz
 

@@ -42,9 +42,13 @@ Die elf Gruppen sind eine eigene, vereinfachte Produktklassifikation. Sie sind *
 
 Die Sektorzuordnung erfolgt regelbasiert aus SIC-Code und SIC-Beschreibung. Für breit gefasste oder nicht trennscharfe SEC-Kategorien gibt es gezielte Unternehmenszuordnungen, beispielsweise für Zahlungsnetzwerke, Gesundheitsgeräte, Daten-/Softwareanbieter, Telekommunikation und Energie-Pipelines. Die Branchenbezeichnung bleibt inhaltlich an die SEC-SIC-Beschreibung gebunden. Die deutsche Fassung ist eine verständliche Übersetzung, keine zusätzliche oder präzisere Branchenanalyse.
 
-## Öffentliche Suchanzeige
+## Öffentliche Suche und Filter
 
-Die Suchtreffer nutzen `public.search_mvp_securities_with_sector_v2(search_text, result_limit)`. Die Funktion ist `SECURITY DEFINER` mit leerem `search_path`, liest ausschließlich aktive und exakt verifizierte MVP-Zuordnungen und begrenzt `result_limit` serverseitig auf maximal 50. Die zurückgegebenen Sektor-/Branchenfelder einschließlich der deutschen Anzeigeübersetzung sind öffentliche Unternehmensmetadaten. Die Original-SEC-SIC-Tabelle bleibt für anon/authenticated vollständig gesperrt; ihre Daten werden nicht über eine generische Tabellenabfrage exponiert.
+Die Suchtreffer nutzen `public.search_mvp_securities_with_filters(search_text, sector_filter, industry_filter, result_limit)`. Freitext, Dividendenpilot-Sektor und deutsche SEC-SIC-Branche können einzeln oder kombiniert gefiltert werden. Die Funktion ist `SECURITY DEFINER` mit leerem `search_path`, liest ausschließlich aktive und exakt verifizierte MVP-Zuordnungen und begrenzt `result_limit` serverseitig auf maximal 50.
+
+Die Filteroptionen liefert `public.get_mvp_search_filter_options()`. Sie gibt nur die tatsächlich im verifizierten MVP vorhandenen Kombinationen aus Sektor und deutscher Branchenbezeichnung zurück (derzeit 11 Sektoren und 108 Sektor-Branchen-Kombinationen aus 103 unterschiedlichen Branchen). Beide Funktionen sind read-only und auf öffentliche Unternehmensmetadaten beschränkt. Die Original-SEC-SIC-Tabelle bleibt für anon/authenticated vollständig gesperrt; ihre Daten werden nicht über eine generische Tabellenabfrage exponiert.
+
+Die ältere `search_mvp_securities_with_sector` und `search_mvp_securities_with_sector_v2` bleiben aus Kompatibilitätsgründen erhalten.
 
 ## Grenzen und Interpretation
 

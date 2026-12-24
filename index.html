@@ -72,6 +72,16 @@ button:disabled{opacity:.55;cursor:wait;transform:none}
 .field input,.search-input{transition:border-color .18s ease,box-shadow .18s ease}
 .field input:focus,.search-input:focus{border-color:var(--mint);outline:none;box-shadow:0 0 0 3px #79dfa033}
 .searchbar{display:flex;gap:12px;flex-wrap:wrap}
+.search-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:12px}
+.search-filter{display:block;min-width:0}
+.search-filter span{display:block;color:#d6e7dc;font-size:12px;font-weight:750;margin:0 0 6px}
+.search-filter select{display:block;width:100%;min-height:48px;padding:11px 36px 11px 13px;background:#071b14;border:1px solid #365745;border-radius:12px;color:#f4fbf6;font:600 14px system-ui}
+.search-filter select:focus{border-color:var(--mint);outline:none;box-shadow:0 0 0 3px #79dfa033}
+.search-filter select:disabled{opacity:.55;cursor:wait}
+.search-filter-clear{min-height:48px;align-self:end;padding:11px 14px;border:1px solid #456b55;border-radius:12px;background:#143b27;color:#c9f3d4;font:700 13px system-ui;cursor:pointer;white-space:nowrap;transition:background .16s ease}
+.search-filter-clear:hover{background:#1b5134}
+.search-filter-clear:focus-visible{outline:3px solid #a3efb1;outline-offset:3px}
+.search-filter-help{margin:9px 0 0;color:#91ac9c;font-size:11px;line-height:1.5}
 .search-input{flex:1;min-width:220px;padding:14px 15px;background:#071b14;border:1px solid #365745;border-radius:12px;color:#fff;font:600 16px system-ui}
 .search-input::placeholder{color:#8fa89a}
 .search-button{white-space:nowrap;min-width:126px}
@@ -118,6 +128,8 @@ footer{margin-top:20px}
   .visual{height:270px;padding:19px}
   .visual-bottom strong{font-size:12px}
   .searchbar{display:grid;grid-template-columns:1fr}
+  .search-filters{grid-template-columns:1fr 1fr}
+  .search-filter-clear{grid-column:1 / -1}
   .search-input,.search-button{width:100%;min-width:0}
   .card{padding:17px}
   .analysis-grid{grid-template-columns:1fr 1fr}
@@ -372,7 +384,7 @@ footer{margin-top:20px}
 
 <div class="card">
 <h3>Aktien- und Unternehmenssuche</h3>
-<p class="sub">Suche nach Firmenname oder Ticker. Börsenplätze werden getrennt angezeigt, wenn ein Kürzel mehrfach vorkommt.</p>
+<p class="sub">Suche nach Firmenname oder Ticker und kombiniere die Suche mit Sektor- und Branchenfiltern.</p>
 
 <div class="searchbar">
 <input id="securitySearch" class="search-input" type="search" aria-label="Unternehmen oder Ticker suchen" autocomplete="off" placeholder="z. B. Microsoft, VICI oder Coca-Cola">
@@ -380,7 +392,20 @@ footer{margin-top:20px}
 <button class="btn search-button" id="searchButton" type="button"><span class="button-label">Suchen</span><span aria-hidden="true"> →</span></button>
 </div>
 
-<p id="searchStatus" class="search-status" role="status" aria-live="polite">Gib einen Namen oder ein Börsenkürzel ein.</p>
+<div class="search-filters" aria-label="Aktien nach Sektor und Branche filtern">
+<label class="search-filter" for="sectorFilter">
+<span>Sektor</span>
+<select id="sectorFilter" aria-label="Sektor auswählen" disabled><option value="">Alle Sektoren</option></select>
+</label>
+<label class="search-filter" for="industryFilter">
+<span>Branche</span>
+<select id="industryFilter" aria-label="Branche auswählen" disabled><option value="">Alle Branchen</option></select>
+</label>
+<button class="search-filter-clear" id="resetSearchFilters" type="button">Filter zurücksetzen</button>
+</div>
+<p class="search-filter-help" id="searchFilterHelp">Du kannst einen Suchbegriff, einen Sektor und eine Branche miteinander kombinieren.</p>
+
+<p id="searchStatus" class="search-status" role="status" aria-live="polite">Gib einen Namen oder Ticker ein oder wähle einen Filter.</p>
 
 <div id="searchResults"></div>
 <div id="analysisPanel" class="card analysis-panel" hidden aria-live="polite"></div>
@@ -565,16 +590,69 @@ function buildTable(parent, headers, rows) {
 let activeSearchRequest = 0;
 let activeAnalysisRequest = 0;
 
+let searchFilterOptions = [];
+let searchFilterOptionsReady = false;
+
+function fillSearchSelect(select, placeholder, values, selectedValue = "") {
+  select.replaceChildren();
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = placeholder;
+  select.appendChild(defaultOption);
+  values.forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+  select.value = values.includes(selectedValue) ? selectedValue : "";
+}
+
+function updateIndustryFilterOptions() {
+  const sector = $("sectorFilter").value;
+  const industrySelect = $("industryFilter");
+  const currentIndustry = industrySelect.value;
+  const availableIndustries = [...new Set(searchFilterOptions
+    .filter(option => !sector || option.sector === sector)
+    .map(option => option.industry_de)
+    .filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+  fillSearchSelect(industrySelect, "Alle Branchen", availableIndustries, currentIndustry);
+  industrySelect.disabled = !searchFilterOptionsReady || availableIndustries.length === 0;
+}
+
+async function loadSearchFilterOptions() {
+  const sectorSelect = $("sectorFilter");
+  const industrySelect = $("industryFilter");
+  try {
+    const { data, error } = await supabaseClient.rpc("get_mvp_search_filter_options");
+    if (error) throw error;
+    searchFilterOptions = Array.isArray(data) ? data.filter(row => row && row.sector && row.industry_de) : [];
+    const sectors = [...new Set(searchFilterOptions.map(row => row.sector))]
+      .sort((a, b) => a.localeCompare(b, "de"));
+    searchFilterOptionsReady = true;
+    fillSearchSelect(sectorSelect, "Alle Sektoren", sectors, sectorSelect.value);
+    sectorSelect.disabled = sectors.length === 0;
+    updateIndustryFilterOptions();
+  } catch (error) {
+    console.error("get_mvp_search_filter_options:", error);
+    sectorSelect.disabled = true;
+    industrySelect.disabled = true;
+    $("searchFilterHelp").textContent = "Die Filteroptionen sind aktuell nicht verfügbar. Die Freitextsuche funktioniert weiterhin.";
+  }
+}
+
 async function searchSecurities() {
   const requestId = ++activeSearchRequest;
   const term = $("securitySearch").value.trim();
+  const sector = $("sectorFilter").value;
+  const industry = $("industryFilter").value;
   const status = $("searchStatus");
   const results = $("searchResults");
   const panel = $("analysisPanel");
   const searchButton = $("searchButton");
 
-  if (!term) {
-    status.textContent = "Bitte einen Suchbegriff eingeben.";
+  if (!term && !sector && !industry) {
+    status.textContent = "Gib einen Namen oder Ticker ein oder wähle einen Filter.";
     results.replaceChildren();
     panel.hidden = true;
     return;
@@ -587,25 +665,25 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_sector_v2", {
-      search_text: term,
-      result_limit: 20
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_filters", {
+      search_text: term || null,
+      sector_filter: sector || null,
+      industry_filter: industry || null,
+      result_limit: 50
     });
-
     if (requestId !== activeSearchRequest) return;
     if (error) throw error;
-
     if (!data || data.length === 0) {
-      status.textContent = "Keine passenden Wertpapiere gefunden. Prüfe die Schreibweise oder versuche den Ticker.";
+      status.textContent = "Keine passenden Wertpapiere gefunden. Ändere den Suchbegriff oder die Filter.";
       return;
     }
-
-    status.textContent = data.length + " Treffer. Wähle ein Unternehmen für die Detailanalyse aus.";
+    status.textContent = data.length === 50
+      ? "50 Treffer angezeigt. Verfeinere die Suche oder die Filter für eine kleinere Auswahl."
+      : data.length + " Treffer gefunden. Wähle ein Unternehmen für die Detailanalyse aus.";
 
     data.forEach(item => {
       const row = document.createElement("div");
       row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 5px;border-bottom:1px solid #294b39;flex-wrap:wrap";
-
       const nameWrap = document.createElement("div");
       nameWrap.className = "result-name";
       addTextElement(nameWrap, "strong", "", item.company_name || item.security_name || "Unbekannt");
@@ -615,7 +693,6 @@ async function searchSecurities() {
         item.industry_de ? "Branche: " + item.industry_de : (item.industry ? "Branche: " + item.industry : "")
       ].filter(Boolean).join(" · ");
       if (searchClassification) addTextElement(nameWrap, "div", "analysis-meta", searchClassification);
-
       const actions = document.createElement("div");
       actions.className = "result-actions";
       const button = document.createElement("button");
@@ -624,7 +701,6 @@ async function searchSecurities() {
       button.textContent = "Analyse anzeigen";
       button.addEventListener("click", () => loadCompanyAnalysis(item));
       actions.appendChild(button);
-
       row.appendChild(nameWrap);
       row.appendChild(actions);
       results.appendChild(row);
@@ -632,7 +708,7 @@ async function searchSecurities() {
   } catch (error) {
     if (requestId === activeSearchRequest) {
       status.textContent = "Die Suche ist gerade nicht verfügbar. Bitte versuche es erneut.";
-      console.error("search_securities:", error);
+      console.error("search_mvp_securities_with_filters:", error);
     }
   } finally {
     if (requestId === activeSearchRequest) {
@@ -2658,6 +2734,18 @@ $("searchButton").addEventListener("click", searchSecurities);
 $("securitySearch").addEventListener("keydown", event => {
   if (event.key === "Enter") searchSecurities();
 });
+$("sectorFilter").addEventListener("change", () => {
+  updateIndustryFilterOptions();
+  searchSecurities();
+});
+$("industryFilter").addEventListener("change", searchSecurities);
+$("resetSearchFilters").addEventListener("click", () => {
+  $("sectorFilter").value = "";
+  updateIndustryFilterOptions();
+  $("industryFilter").value = "";
+  searchSecurities();
+});
+loadSearchFilterOptions();
 </script>
 </body>
 </html>

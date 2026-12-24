@@ -209,3 +209,13 @@ Primärquellen:
 - `get-company-analysis` Version 28 liefert zusätzlich `company.industry_de`.
 - Die Oberfläche zeigt die deutsche Branchenbezeichnung; die Detailanalyse führt die originale SEC-Bezeichnung zusätzlich als Quellenangabe.
 - Die deutsche Bezeichnung ist eine redaktionelle Übersetzung der SEC-SIC-Beschreibung, keine neue GICS-Klassifikation oder manuelle Geschäftsmodellanalyse.
+
+
+## Sektor- und Branchenfilter in der Aktiensuche · 24.12.2026
+
+- Die Suchoberfläche kombiniert Freitextsuche mit exaktem Dividendenpilot-Sektor und deutscher Branchenbezeichnung. Eine Sektorwahl begrenzt die angebotenen Branchen im Dropdown auf die zugehörigen Kombinationen; Filter lassen sich miteinander kombinieren und zurücksetzen.
+- Neue read-only RPCs: `get_mvp_search_filter_options()` (108 vorhandene Sektor-Branchen-Kombinationen aus 11 Sektoren und 103 Branchen) und `search_mvp_securities_with_filters(search_text, sector_filter, industry_filter, result_limit)`.
+- Die Such-RPC liefert ausschließlich aktive, exakt verifizierte Sparcero-IEX-MVP-Zuordnungen. Alle Filter werden serverseitig angewendet; die Trefferzahl ist auf maximal 50 begrenzt.
+- SQL-Smoke-Tests: Finanzsektor liefert 36 Titel; die kombinierte Suche GOOG + Kommunikationsdienste + passende deutsche Branche liefert exakt GOOG; Options-RPC meldet 11 Sektoren, 103 Branchen und 108 Sektor-Branchen-Kombinationen.
+- Beide Funktionen sind read-only, `SECURITY DEFINER` mit leerem `search_path`, und `EXECUTE` ist explizit nur für anon, authenticated und service_role freigegeben; `PUBLIC` ist widerrufen.
+- Die Implementierung wird in einem gebündelten Branch-Commit bereitgestellt. Ein neuer Vercel-Preview-Build kann wegen der aktuell erreichten Hobby-Deployment-Grenze erst nach Wiederfreigabe durch Vercel erfolgreich erstellt werden.

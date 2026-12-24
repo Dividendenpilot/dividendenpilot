@@ -424,7 +424,7 @@ test("Bestandskorrektur auf exakt 0 bleibt im Backup erhalten und blendet den Be
 
 test("manuelle Bestandskorrektur kann einen CSV-Bestand auf 0 setzen und später zurücksetzen", () => {
   assert.match(html, /id="portfolioManualResetButton"/);
-  assert.match(html, /portfolioManualResetButton").addEventListener\("click", resetManualPortfolioPosition\)/);
+  assert.ok(html.includes('$("portfolioManualResetButton").addEventListener("click", resetManualPortfolioPosition)'));
   assert.match(html, /manualOverrides\[securityId\] = Math\.round\(quantity \* 100000000\) \/ 100000000/);
   assert.match(html, /existingOverride === undefined/);
   assert.match(html, /Auch Bestand 0 ist eine gültige Korrektur/);

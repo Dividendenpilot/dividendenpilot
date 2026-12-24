@@ -2715,18 +2715,17 @@ function validatePortfolioSnapshot(candidate) {
       !mappingKey ||
       mappingKey.length > 300 ||
       !/^(isin:|ticker:|name:).+/.test(mappingKey) ||
-      !securityId ||
-      securityId.length > 128
-    ) throw new Error("Eine manuelle Wertpapierzuordnung im Backup ist ungültig.");
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(securityId)
+    ) throw new Error("Eine manuelle Wertpapierzuordnung im Backup enthält keine gültige Wertpapier-ID.");
     manualMappings[mappingKey] = securityId;
   });
   const manualOverrides = {};
   Object.entries(rawOverrides).forEach(([key, value]) => {
     const securityId = String(key || "").trim();
     const quantity = Number(value);
-    if (!securityId || securityId.length > 128 ||
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(securityId) ||
         !Number.isFinite(quantity) || quantity < 0 || quantity > 1000000000000) {
-      throw new Error("Ein manueller Bestand im Backup ist ungültig.");
+      throw new Error("Ein manueller Bestand im Backup enthält keine gültige Wertpapier-ID oder Stückzahl.");
     }
     if (quantity > 0) manualOverrides[securityId] = Math.round(quantity * 100000000) / 100000000;
   });
@@ -3006,7 +3005,7 @@ function renderPortfolioCurrent() {
     return;
   }
   const positions = buildPortfolioPositions(portfolioData.transactions, portfolioData.manualMappings, portfolioData.manualOverrides);
-  const positivePositions = positions.filter(position => position.quantity > 0);
+  const positivePositions = positions.filter(position => position.security && position.quantity > 0);
   const unmapped = positions.filter(position => !position.security);
   const negativePositions = positions.filter(position => position.quantity < -0.00000001);
   $("portfolioCurrentPositions").textContent = String(positivePositions.length);
@@ -3072,6 +3071,11 @@ function renderPortfolioImportPreview() {
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
   if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen.");
   if (negativePositions.length) notes.push(negativePositions.length + " Bestände haben eine negative Stückzahl. Das deutet häufig auf fehlende frühere Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen hin. Bitte den vollständigen Export und die Historie prüfen.");
+  const importedDates = state.parsed.trades.map(trade => trade.date).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))).sort();
+  if (importedDates.length) {
+    notes.push("Erkannte Transaktionshistorie: " + formatDate(importedDates[0]) + " bis " +
+      formatDate(importedDates[importedDates.length - 1]) + ". Prüfe, ob dieser Zeitraum seit Kontoeröffnung vollständig ist.");
+  }
   notes.push("Bei Verkäufen ohne passende Kaufhistorie kann die Stückzahl falsch sein. Bitte möglichst den vollständigen Export seit Kontoeröffnung verwenden.");
   $("portfolioPreviewNote").textContent = notes.join(" ");
   $("portfolioConfirmButton").disabled = state.newTrades.length === 0;
@@ -3514,12 +3518,15 @@ function confirmPortfolioBackupRestore() {
     persistLocalPortfolio(next);
     portfolioData = next;
     portfolioBackupPreviewState = null;
+    portfolioPreviewState = null;
     $("portfolioBackupPreview").hidden = true;
     $("portfolioBackupFile").value = "";
     $("portfolioBackupAnalyzeButton").disabled = true;
+    $("portfolioPreview").hidden = true;
+    $("portfolioCsvFile").value = "";
+    $("portfolioConfirmButton").disabled = true;
     status.textContent = "Portfolio aus dem Backup wiederhergestellt. Deine Daten bleiben lokal in diesem Browser gespeichert.";
     renderPortfolioCurrent();
-    renderPortfolioImportPreview();
   } catch (error) {
     status.classList.add("error");
     status.textContent = error instanceof Error ? error.message : String(error);

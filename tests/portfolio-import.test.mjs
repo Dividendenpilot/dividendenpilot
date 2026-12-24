@@ -199,16 +199,16 @@ test("Portfolio-Backup exportiert alle lokalen Daten in einem versionierten Form
       type:"BUY",
       sharesDelta:2
     }],
-    manualMappings:{"ticker:VICI":"security-vici"},
-    manualOverrides:{"security-aapl":3.5},
+    manualMappings:{"ticker:VICI":"000d156b-9c1d-4b53-bdca-d165511a3941"},
+    manualOverrides:{"00104415-3c79-415e-af4a-cce3b899afe6":3.5},
     updatedAt:"2026-01-03T10:00:00.000Z"
   };
   const backup = plain(api.createPortfolioBackup(snapshot));
   assert.equal(backup.format, "dividendenpilot-portfolio");
   assert.equal(backup.formatVersion, 1);
   assert.equal(backup.portfolio.transactions.length, 1);
-  assert.equal(backup.portfolio.manualMappings["ticker:VICI"], "security-vici");
-  assert.equal(backup.portfolio.manualOverrides["security-aapl"], 3.5);
+  assert.equal(backup.portfolio.manualMappings["ticker:VICI"], "000d156b-9c1d-4b53-bdca-d165511a3941");
+  assert.equal(backup.portfolio.manualOverrides["00104415-3c79-415e-af4a-cce3b899afe6"], 3.5);
 });
 
 test("Portfolio-Backup stellt gültige Daten vollständig wieder her", () => {
@@ -230,13 +230,13 @@ test("Portfolio-Backup stellt gültige Daten vollständig wieder her", () => {
         sharesDelta:1.75
       }],
       manualMappings:{},
-      manualOverrides:{"security-vici":4},
+      manualOverrides:{"000d156b-9c1d-4b53-bdca-d165511a3941":4},
       updatedAt:"2026-01-03T10:00:00.000Z"
     }
   };
   const restored = plain(api.parsePortfolioBackup(JSON.stringify(envelope)));
   assert.equal(restored.transactions[0].sharesDelta, 1.75);
-  assert.equal(restored.manualOverrides["security-vici"], 4);
+  assert.equal(restored.manualOverrides["000d156b-9c1d-4b53-bdca-d165511a3941"], 4);
   assert.equal(restored.updatedAt, "2026-01-03T10:00:00.000Z");
 });
 
@@ -270,7 +270,24 @@ test("Portfolio-Backup lehnt falsche Formate, doppelte Buchungen und fehlerhafte
   assert.throws(() => api.parsePortfolioBackup(JSON.stringify(invalid)), /doppelte Kennung/);
 });
 
+test("Portfolio-Backup akzeptiert nur echte UUIDs für manuelle Wertpapier-IDs", () => {
+  const valid = {
+    version:1,
+    transactions:[],
+    manualMappings:{"ticker:VICI":"000d156b-9c1d-4b53-bdca-d165511a3941"},
+    manualOverrides:{"00104415-3c79-415e-af4a-cce3b899afe6":1}
+  };
+  assert.equal(api.validatePortfolioSnapshot(valid).manualOverrides["00104415-3c79-415e-af4a-cce3b899afe6"], 1);
+  assert.throws(
+    () => api.validatePortfolioSnapshot({
+      ...valid,
+      manualOverrides:JSON.parse('{"__proto__":3}')
+    }),
+    /gültige Wertpapier-ID/
+  );
+});
+
 test("Portfolio-Backup begrenzt die Dateigröße und weist unbekannte Versionen zurück", () => {
-  assert.throws(() => api.parsePortfolioBackup(" ".repeat(5 * 1024 * 1024 + 1)), /größer als 5 MB/);
+  assert.throws(() => api.parsePortfolioBackup("x".repeat(5 * 1024 * 1024 + 1)), /größer als 5 MB/);
   assert.throws(() => api.validatePortfolioSnapshot({version:2,transactions:[],manualMappings:{},manualOverrides:{}}), /Version wird nicht unterstützt/);
 });

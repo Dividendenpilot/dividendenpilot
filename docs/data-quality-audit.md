@@ -260,3 +260,10 @@ Primärquellen:
 - Die Depotübersicht trennt nicht zugeordnete Wertpapiere von negativen Stückzahlen. Negative Salden werden gezählt und ausdrücklich als möglicher Hinweis auf fehlende historische Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen markiert.
 - Regressionstests decken CSV-Parsing, deutsches und englisches Zahlenformat, Trade-Republic- und Scalable-Capital-Buchungen, automatische Zuordnung, manuelle Bestandskorrekturen, negative Salden sowie Backup-Export und -Validierung ab.
 - Die Wiederherstellung benötigt keine neue Datenbank, API, Benutzerregistrierung, Abhängigkeit oder kostenpflichtige Funktion.
+
+
+### Depotimport – Zeitraum und Bestandsprüfung · 24.12.2026
+- In der CSV-Vorschau wird nun der früheste und letzte erkannte Transaktionstag angezeigt. So kann vor der Übernahme geprüft werden, ob die exportierte Historie den Zeitraum seit Kontoeröffnung abdeckt.
+- Die Zählung „aktuelle Positionen“ umfasst nur eindeutig zugeordnete positive Bestände. Nicht zugeordnete Titel und negative Stückzahlen werden separat gezählt.
+- Backup-Validierung prüft manuelle Wertpapier-IDs als UUIDs, passend zum Datenbanktyp der Sicherheits-IDs; ungültige oder prototyprelevante Schlüssel werden abgewiesen.
+- Nach einer erfolgreichen Wiederherstellung werden gegebenenfalls offene CSV-Vorschauen verworfen, damit keine zuvor berechnete Importvorschau versehentlich das frisch wiederhergestellte Depot überschreibt.

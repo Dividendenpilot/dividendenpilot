@@ -507,12 +507,14 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
   };
   const id = "security-vici";
   const portfolio = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
+  const stagedPreview = { manualMappings: {}, manualOverrides: {}, combinedTransactions: [] };
   const persisted = [];
   let renders = 0;
   const sandbox = {
     portfolioDirectory: [vici],
     portfolioManualSelectedSecurityId: id,
     portfolioData: portfolio,
+    portfolioPreviewState: stagedPreview,
     $(key) { return elements[key]; },
     persistLocalPortfolio(next) { persisted.push(plain(next)); },
     renderPortfolioCurrent() { renders++; },
@@ -533,9 +535,13 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
   assert.equal(elements.portfolioManualResetButton.disabled, false);
   assert.match(elements.portfolioManualStatus.textContent, /auf 0 gesetzt/);
   assert.equal(persisted[0].manualOverrides[id], 0);
+  assert.equal(stagedPreview.manualOverrides[id], 0,
+    "Eine während der Importvorschau gespeicherte Nullkorrektur muss in den späteren Import übernommen werden.");
 
   sandbox.manualApi.resetManualPortfolioPosition();
   assert.equal(Object.hasOwn(sandbox.portfolioData.manualOverrides, id), false);
+  assert.equal(Object.hasOwn(stagedPreview.manualOverrides, id), false,
+    "Auch das Zurücksetzen muss in der offenen Importvorschau berücksichtigt werden.");
   assert.equal(elements.portfolioManualResetButton.disabled, true);
   assert.equal(elements.portfolioManualQuantity.value, "2.5");
   assert.match(elements.portfolioManualStatus.textContent, /CSV-Buchungen berechnete Stückzahl/);

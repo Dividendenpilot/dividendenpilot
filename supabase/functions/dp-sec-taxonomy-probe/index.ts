@@ -7,7 +7,7 @@ const headers = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const allowedForms = new Set(["10-K","10-Q","8-K","10-K/A","10-Q/A","8-K/A","20-F","40-F","6-K","6-K/A"]);
-const focusPattern = /^(RevenueFromContractWithCustomerIncludingAssessedTax|RevenueFromContractWithCustomerExcludingAssessedTax|SalesRevenueGoodsNet|SalesRevenueNet|Revenues|RefiningAndMarketingRevenue|InterestAndDividendIncomeOperating|InterestAndDividendIncomeSecurities|InterestIncomeExpenseAfterProvisionForLoanLoss|InterestRevenueExpense|InterestRevenueExpenseNet|OtherInterestAndDividendIncome)$/i;
+const focusPattern = /(interest|provision|non.?interest|loan.?loss|credit.?loss|charge.?off|net.?income|revenue|asset)/i;
 
 function json(body: unknown, status=200) {
   return new Response(JSON.stringify(body), {
@@ -15,7 +15,6 @@ function json(body: unknown, status=200) {
     headers: { ...headers, "Content-Type": "application/json" },
   });
 }
-
 function normalizeCik(value: unknown): string {
   return String(value ?? "").replace(/\D/g,"").padStart(10,"0");
 }
@@ -71,49 +70,41 @@ Deno.serve(async (req: Request) => {
           continue;
         }
         const data=await response.json();
-        const usgaap=data?.facts?.["us-gaap"]??{};
-        const taxonomyCounts=Object.fromEntries(
-          Object.entries(data?.facts??{}).map(([name,facts]:any)=>[name,Object.keys(facts??{}).length])
-        );
-        const facts=[];
-        for(const [tag,fact] of Object.entries(usgaap) as [string,any][]) {
-          if(!focusPattern.test(tag) && !/^(Noninterest|NonInterest|NetInterest)/.test(tag)) continue;
-          const units=[];
-          for(const [unit,observations] of Object.entries(fact?.units??{}) as [string,any[]][]) {
-            const filtered=(observations??[])
-              .filter((o:any)=>o?.end&&o?.form&&allowedForms.has(o.form))
-              .filter((o:any)=>!mapping.valid_from||String(o.end)>=mapping.valid_from)
-              .filter((o:any)=>!mapping.valid_to||String(o.end)<=mapping.valid_to)
-              .sort((a:any,b:any)=>String(b.filed??"").localeCompare(String(a.filed??""))||String(b.end).localeCompare(String(a.end)));
-            units.push({
-              unit,
-              observation_count:filtered.length,
-              observations:filtered.slice(0,24).map((o:any)=>({
-                start:o.start??null,
-                end:o.end,
-                value:o.val,
-                form:o.form,
-                filed:o.filed??null,
-                fiscal_year:o.fy??null,
-                fiscal_period:o.fp??null,
-                frame:o.frame??null,
-              })),
+        const taxonomies=data?.facts??{};
+        const taxonomyCounts:Record<string,number>={};
+        const focusFacts=[];
+        for(const [taxonomy,factsValue] of Object.entries(taxonomies)) {
+          const facts=factsValue as Record<string,any>;
+          taxonomyCounts[taxonomy]=Object.keys(facts??{}).length;
+          for(const [tag,fact] of Object.entries(facts??{}) as [string,any][]) {
+            if(!focusPattern.test(tag)) continue;
+            const units=[];
+            for(const [unit,observations] of Object.entries(fact?.units??{}) as [string,any[]][]) {
+              const filtered=(observations??[])
+                .filter((o:any)=>o?.end&&o?.form&&allowedForms.has(o.form))
+                .filter((o:any)=>!mapping.valid_from||String(o.end)>=mapping.valid_from)
+                .filter((o:any)=>!mapping.valid_to||String(o.end)<=mapping.valid_to)
+                .sort((a:any,b:any)=>String(b.filed??"").localeCompare(String(a.filed??""))||String(b.end).localeCompare(String(a.end)));
+              units.push({
+                unit,
+                observation_count:filtered.length,
+                observations:filtered.slice(0,12).map((o:any)=>({
+                  start:o.start??null,end:o.end,value:o.val,form:o.form,
+                  filed:o.filed??null,fiscal_year:o.fy??null,
+                  fiscal_period:o.fp??null,frame:o.frame??null,
+                })),
+              });
+            }
+            focusFacts.push({
+              taxonomy,tag,label:fact?.label??tag,
+              description:fact?.description??null,
+              units,
             });
+            if(focusFacts.length>=900) break;
           }
-          facts.push({
-            taxonomy:"us-gaap",
-            tag,
-            label:fact?.label??tag,
-            description:fact?.description??null,
-            units,
-          });
+          if(focusFacts.length>=900) break;
         }
-        cikResults.push({
-          cik,
-          is_primary:mapping.is_primary,
-          taxonomy_counts:taxonomyCounts,
-          focus_facts:facts,
-        });
+        cikResults.push({cik,is_primary:mapping.is_primary,taxonomy_counts:taxonomyCounts,focus_facts:focusFacts});
       }
       output.push({ticker:target.ticker,results:cikResults});
     }

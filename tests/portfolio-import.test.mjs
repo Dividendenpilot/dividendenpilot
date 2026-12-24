@@ -431,6 +431,7 @@ test("manuelle Bestandskorrektur kann einen CSV-Bestand auf 0 setzen und später
   assert.match(html, /manualOverrides\[securityId\] = Math\.round\(quantity \* 100000000\) \/ 100000000/);
   assert.match(html, /existingOverride === undefined/);
   assert.match(html, /Auch Bestand 0 ist eine gültige Korrektur/);
+  assert.match(html, /id="portfolioManualQuantity" type="number" min="0" max="1000000000000"/);
   assert.match(html, /Für deine aktuell gespeicherten Bestände wurde keine positive, eindeutig zugeordnete Position gefunden/);
 });
 
@@ -483,4 +484,9 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
   assert.match(elements.portfolioManualStatus.textContent, /CSV-Buchungen berechnete Stückzahl/);
   assert.equal(persisted.length, 2);
   assert.equal(renders, 2);
+
+  elements.portfolioManualQuantity.value = "1000000000001";
+  sandbox.manualApi.saveManualPortfolioPosition();
+  assert.equal(persisted.length, 2);
+  assert.match(elements.portfolioManualStatus.textContent, /zwischen 0 und 1\.000\.000\.000\.000/);
 });

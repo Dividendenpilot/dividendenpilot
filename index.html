@@ -1649,7 +1649,7 @@ function renderCompanyAnalysis(panel, data) {
         ? "TTM-Wachstum: " + formatPercent(latestDividend.dividend_ttm_growth_yoy_pct)
         : "Quelle: " + dividendSource;
     addMetric(
-      grid,
+      dividendGrid,
       "Dividende der letzten 12 Monate (TTM)",
       displayedTtmAmount !== null ? formatNumber(displayedTtmAmount, 4) + " " + displayedTtmCurrency : "Noch nicht vollständig",
       ttmDescription

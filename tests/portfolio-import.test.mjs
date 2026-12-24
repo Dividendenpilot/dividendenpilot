@@ -428,6 +428,7 @@ test("manuelle Bestandskorrektur kann einen CSV-Bestand auf 0 setzen und später
   assert.match(html, /manualOverrides\[securityId\] = Math\.round\(quantity \* 100000000\) \/ 100000000/);
   assert.match(html, /existingOverride === undefined/);
   assert.match(html, /Auch Bestand 0 ist eine gültige Korrektur/);
+  assert.match(html, /Für deine aktuell gespeicherten Bestände wurde keine positive, eindeutig zugeordnete Position gefunden/);
 });
 
 

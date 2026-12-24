@@ -6,12 +6,17 @@ import { fileURLToPath } from "node:url";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261224140000_add_valuation_aware_search_filters.sql"),"utf8");
+const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224141000_add_sec_eps_based_pe_filters.sql"),"utf8");
 
 test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
- assert.match(migration,/search_mvp_securities_with_valuation_filters_v2/);
- assert.match(migration,/EarningsPerShareDiluted/);
- assert.match(migration,/DilutedEarningsLossPerShare/);
- assert.match(migration,/pe_ratio numeric/);
+ assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);
+ assert.match(peMigration,/EarningsPerShareDiluted/);
+ assert.match(peMigration,/DilutedEarningsLossPerShare/);
+ assert.match(peMigration,/pe_ratio numeric/);
+ assert.match(peMigration,/\(f\.period_end-f\.period_start\+1\) between 350 and 380/);
+ assert.match(peMigration,/f\.filed>=current_date-548/);
+ assert.match(peMigration,/f\.period_end>=current_date-548/);
+ assert.match(peMigration,/price\.price_date>=current_date-7/);
 });
 test("Yield calculation requires current status, fresh filing and fresh matching-currency price",()=>{
  assert.match(migration,/dividend_status\.status='current'/);
@@ -37,6 +42,8 @@ test("UI offers dividend yield and KGV range filters",()=>{
  assert.match(html,/id="minPeRatio"/);
  assert.match(html,/id="maxPeRatio"/);
  assert.match(html,/search_mvp_securities_with_valuation_filters_v2/);
+ assert.match(html,/min_pe_ratio: minPeRatio \? Number\(minPeRatio\) : null/);
+ assert.match(html,/max_pe_ratio: maxPeRatio \? Number\(maxPeRatio\) : null/);
 });
 test("Comparison limits selections to three and handles 2-3 separate currency analyses",()=>{
  assert.match(html,/selectedComparisonItems\.length < 3/);
@@ -45,9 +52,20 @@ test("Comparison limits selections to three and handles 2-3 separate currency an
  assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
 });
 test("Search clears and applies the yield filter through the valuation RPC",()=>{
- assert.match(html,/search_mvp_securities_with_valuation_filters/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v2/);
  assert.match(html,/min_dividend_yield: minDividendYield \? Number\(minDividendYield\) : null/);
  assert.match(html,/\$\("minDividendYield"\)\.value = ""/);
  assert.match(html,/\$\("minPeRatio"\)\.value = ""/);
  assert.match(html,/\$\("maxPeRatio"\)\.value = ""/);
+});
+
+test("KGV filter excludes missing EPS and supports an inclusive numeric range",()=>{
+ assert.match(peMigration,/min_pe_ratio is null or \(candidate_rows\.pe_ratio is not null and candidate_rows\.pe_ratio>=min_pe_ratio\)/);
+ assert.match(peMigration,/max_pe_ratio is null or \(candidate_rows\.pe_ratio is not null and candidate_rows\.pe_ratio<=max_pe_ratio\)/);
+ assert.match(html,/Der KGV-Mindestwert darf nicht über dem Höchstwert liegen/);
+});
+test("KGV output discloses the annual EPS period and REIT limitation",()=>{
+ assert.match(html,/pe_eps_period_end/);
+ assert.match(html,/letzten veröffentlichten Geschäftsjahres-EPS/);
+ assert.match(html,/Bei REITs sind FFO\/AFFO meist aussagekräftiger/);
 });

@@ -498,7 +498,7 @@ test("identische Käufe unterschiedlicher Aktiengattungen behalten ohne ISIN get
   const csvFor = symbol => [
     "date,category,type,symbol,name,shares,price,amount",
     "2026-03-10,TRADING,BUY," + symbol + ",Berkshire Hathaway,1,500.00,500.00"
-  ].join("\\n");
+  ].join("\n");
   const classA = api.parseBrokerCsv(csvFor("BRK.A"), "trade_republic").trades[0];
   const classB = api.parseBrokerCsv(csvFor("BRK.B"), "trade_republic").trades[0];
   assert.equal(classA.isin, "");

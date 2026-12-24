@@ -587,7 +587,7 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_sector", {
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_sector_v2", {
       search_text: term,
       result_limit: 20
     });
@@ -612,7 +612,7 @@ async function searchSecurities() {
       addTextElement(nameWrap, "div", "analysis-meta", (item.ticker || "") + " · " + (item.exchange || "Börsenplatz unbekannt"));
       const searchClassification = [
         item.sector ? "Sektor: " + item.sector : "",
-        item.industry ? "Branche (SEC-SIC): " + item.industry : ""
+        item.industry_de ? "Branche: " + item.industry_de : (item.industry ? "Branche: " + item.industry : "")
       ].filter(Boolean).join(" · ");
       if (searchClassification) addTextElement(nameWrap, "div", "analysis-meta", searchClassification);
 
@@ -1205,11 +1205,12 @@ function renderCompanyAnalysis(panel, data) {
   addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · Finanzberichte: " + (fundamentals.length ? currency : "nicht verfügbar") + " · Kursstand: " + (marketQuote ? quoteCurrency + " (" + marketQuoteProviderLabel + ")" + marketQuoteDateLabel : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : dividendDeclarations.length ? "SEC-Berichtsangaben" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar"));
   const classificationLabel = [
     company.sector ? "Sektor: " + company.sector : "",
-    company.industry ? "Branche (SEC-SIC): " + company.industry : ""
+    company.industry_de ? "Branche: " + company.industry_de : (company.industry ? "Branche: " + company.industry : ""),
+    company.industry ? "SEC-Original: " + company.industry : ""
   ].filter(Boolean).join(" · ");
   if (classificationLabel) {
     addTextElement(titleWrap, "div", "analysis-meta", classificationLabel);
-    addTextElement(titleWrap, "div", "analysis-note", "Die Sektorgruppe ist eine eigene Dividendenpilot-Zuordnung auf Basis der SEC-SIC-Klassifikation; die Branchenbezeichnung folgt der originalen SEC-SIC-Beschreibung und ist keine GICS-Einstufung.");
+    addTextElement(titleWrap, "div", "analysis-note", "Die Sektorgruppe ist eine eigene Dividendenpilot-Zuordnung auf Basis der SEC-SIC-Klassifikation. Die Branchenanzeige ist eine deutsche Übersetzung der SEC-SIC-Beschreibung; die originale SEC-Bezeichnung bleibt als Quellenangabe erhalten. Die Einordnung ist keine GICS-Einstufung.");
   }
   top.appendChild(titleWrap);
   const close = document.createElement("button");

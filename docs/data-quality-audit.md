@@ -13,8 +13,8 @@
 - SEC CompanyFacts enthält insgesamt 484.394 Fact-Zeilen für die 200 MVP-Gesellschaften nach dem gezielten SJM-/VLO-Nachimport am 24.12.2026.
 - Im verifizierten 200er-MVP sind nach gezieltem SEC-Nachimport 197 Gesellschaften beim Datentyp `fundamentals` als `current` markiert; 3 bleiben `partial`.
 - Die drei weiterhin partiellen Fälle sind FITB, GS und RF. SJM und VLO wurden über einen unternehmensbezogen freigegebenen standardisierten SEC-Umsatz-Tag ergänzt.
-- Die fünf Fälle besitzen aktuelle SEC-Fakten, unter anderem Gewinn je Aktie, Nettogewinn, Bilanzdaten und/oder Cashflow-Kennzahlen. Bei FITB, GS und RF fehlt weiterhin ein fachlich vergleichbarer, konsolidierter Bank-Umsatz-Tag. Bei SJM und VLO wurde `RevenueFromContractWithCustomerIncludingAssessedTax` nach Prüfung der aktuellen SEC-Belege gezielt für genau diese Unternehmen freigegeben und importiert.
-- Es wird kein Ersatzwert aus Nettogewinn, Bilanzsumme oder operativem Cashflow als Umsatz ausgegeben. Die drei Banken bleiben deshalb `partial`, bis geeignete Bankkennzahlen separat und eindeutig beschriftet integriert werden.
+- Die drei partiellen Fälle besitzen aktuelle SEC-Fakten, unter anderem Gewinn je Aktie, Nettogewinn, Bilanzdaten und/oder Cashflow-Kennzahlen. Bei FITB, GS und RF fehlt weiterhin ein fachlich vergleichbarer, konsolidierter Bank-Umsatz-Tag. Bei SJM und VLO wurde `RevenueFromContractWithCustomerIncludingAssessedTax` nach Prüfung der aktuellen SEC-Belege gezielt für genau diese Unternehmen freigegeben und importiert.
+- Es wird kein Ersatzwert aus Nettogewinn, Bilanzsumme oder operativem Cashflow als Umsatz ausgegeben. Die drei Banken bleiben deshalb `partial`, obwohl ihre branchenspezifischen Kennzahlen separat verfügbar sind; diese ersetzen keinen Industrie-Umsatz.
 
 ## Dividendenhistorie und angekündigte Zahlungstermine
 
@@ -39,7 +39,7 @@
 
 ## Datenqualität und nächste Verbesserungen
 
-1. **Revenue-Abdeckung der drei partiellen Banken:** Eine fachlich geeignete Bankkennzahl wie Nettozinsertrag separat ergänzen und ausdrücklich nicht mit dem Industrie-Umsatz vermischen.
+1. **Revenue-Abdeckung der drei partiellen Banken:** Der generische Industrie-Umsatz bleibt bewusst `partial`; Bankkennzahlen werden als eigener Datentyp angezeigt und nicht in die Umsatzreihe gemischt.
 2. **Historische Dividendendaten:** Unternehmensmitteilungen mit Ex- und Zahlungstagen ergänzen, wo Primärquellen die Termine liefern. SEC-Berichtsperioden nicht als echte Ausschüttungstage umdeuten.
 3. **Kursbereinigung:** Bestätigte Aktiensplits in der separaten Split-View pflegen. Ein öffentlicher Adjusted-Close-/Total-Return-Datenfeed bleibt offen, bis eine dafür passende öffentliche Datenlizenz vorliegt. Bis dahin keine Total-Return-Performance ausgeben.
 4. **IR-Quellenabdeckung:** Der GlobeNewswire-RSS-Feed ist nur ein zusätzlicher Hinweis-Kanal mit einem rollierenden 20-Meldungs-Fenster. Er ersetzt keine gezielte Prüfung offizieller Unternehmens-IR-Kanäle.
@@ -113,3 +113,49 @@ Die neun Kandidaten aus der engen 3-%-Split-Musterprüfung wurden mit Markt- und
 - Der interne View `daily_price_split_candidates` blendet dokumentierte Entscheidungen aus. Verifikation: 9 überprüfte Ereignisse, 8 als Nicht-Split, 1 als andere Kapitalmaßnahme, **0 ungeklärte Split-Kandidaten**.
 - Die Entscheidungen verändern keine einzige Rohkurszeile und keinen Split-Faktor. Nur die beiden bestätigten Splits APH und AMCR bleiben in `security_corporate_actions` als Kursanpassungen erfasst.
 - Quellenbeispiele: [NVIDIA-Kursrally](https://www.marketwatch.com/story/short-sellers-get-smoked-as-nvidia-tallies-biggest-one-day-gain-in-stock-market-history-e9dc6e9c), [FMC Q3-Mitteilung](https://investors.fmc.com/news/news-details/2026/FMC-Corporation-Reports-Third-Quarter-2026-Results-and-Revised-Fourth-Quarter-Outlook/default.aspx), [Edison-Kursrückgang](https://www.fool.com/investing/2026/08/31/why-edison-international-stock-just-crashed/), [IBM-Ausblick](https://www.investing.com/news/stock-market-news/ibm-expects-secondquarter-revenue-below-estimates-4790496), [Accenture-Ausblick](https://www.reuters.com/legal/transactional/accenture-take-majority-stake-acquire-cybersecurity-firms-418-billion-deal-2026-06-18/), [FedEx Freight Spin-off](https://www.investing.com/news/stock-market-news/fedex-freight-set-for-market-debut-as-spinoff-nears-completion-4718393), [Intel-Quartalszahlen](https://finance.yahoo.com/markets/stocks/articles/intel-corp-intc-soars-time-013844036.html), [FMC strategische Überprüfung](https://www.fool.com/investing/2026/02/05/why-fmc-corporation-plunged-today/) und [UnitedHealth-Ausblick](https://www.nasdaq.com/articles/stock-market-today-jan-27-unitedhealth-group-plunges-almost-20-after-weak-earnings).
+
+
+## Separate Bankkennzahlen · FITB, GS und RF · 24.12.2026
+
+Die drei weiterhin partiellen Umsatzfälle sind jetzt mit einer eigenen, getrennten SEC-Bankkennzahlen-Historie ausgestattet. Die allgemeine Umsatz-View und der allgemeine Status `fundamentals=partial` bleiben unverändert.
+
+### Freigegebene Kennzahlen
+
+Für genau FITB (Fifth Third Bancorp), GS (Goldman Sachs) und RF (Regions Financial) sind diese fünf US-GAAP-Fakten unternehmensbezogen freigegeben:
+
+- `InterestIncomeExpenseNet`: Nettozinsertrag.
+- `NoninterestIncome`: zinsunabhängige Erträge.
+- `NoninterestExpense`: zinsunabhängige Aufwendungen.
+- `ProvisionForLoanLeaseAndOtherLosses`: Kredit- und sonstige Risikovorsorge.
+- `NetIncomeLoss`: Nettogewinn.
+
+Aus den zwei gemeldeten Ertragskomponenten wird eine sechste Anzeigegröße gebildet: **Gesamtertrag = Nettozinsertrag + zinsunabhängige Erträge**. Sie ist eine klar gekennzeichnete abgeleitete Kennzahl, wird nicht als Industrie-Umsatz ausgegeben und enthält keine zusätzliche FTE-Korrektur.
+
+### Q3 2026 – Quartal bis 30.09.2026
+
+Alle folgenden Werte stammen aus den jeweiligen SEC-10-Q-Einreichungen, nicht aus Schätzungen:
+
+| Kennzahl | FITB | GS | RF |
+|---|---:|---:|---:|
+| Nettozinsertrag | 2,271 Mrd. USD | 3,770 Mrd. USD | 1,298 Mrd. USD |
+| Zinsunabhängige Erträge | 1,008 Mrd. USD | 14,909 Mrd. USD | 0,675 Mrd. USD |
+| Gesamtertrag (Summe der zwei Komponenten) | 3,279 Mrd. USD | 18,679 Mrd. USD | 1,973 Mrd. USD |
+| Kredit- und sonstige Risikovorsorge | 0,122 Mrd. USD | 0,368 Mrd. USD | 0,068 Mrd. USD |
+| Zinsunabhängige Aufwendungen | 2,049 Mrd. USD | 11,308 Mrd. USD | 1,118 Mrd. USD |
+| Nettogewinn | 0,866 Mrd. USD | 5,294 Mrd. USD | 0,631 Mrd. USD |
+
+Primärquellen:
+- FITB: [Fifth Third – Q3 2026 Results](https://ir.53.com/news/news-details/2026/Fifth-Third-Bancorp-Reports-Third-Quarter-2026-Earnings/default.aspx), SEC 10-Q vom 03.11.2026.
+- GS: [Goldman Sachs – Q3 2026 Form 10-Q](https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/gs-20260930.htm), eingereicht am 02.11.2026.
+- RF: [Regions – Q3 2026 Results](https://ir.regions.com/news-events/press-releases/news-details/2026/Regions-Reports-Earnings-of-611-Million-and-EPS-of-0-71-in-3Q-2026/default.aspx), SEC 10-Q vom 09.11.2026.
+
+### Technische Umsetzung und Verifikation
+
+- Neue private Freigabetabelle `company_bank_metric_approvals` mit 15 Zuordnungen (5 Kennzahlen × 3 Unternehmen). Die Freigaben sind auf genau FITB, GS und RF begrenzt.
+- Neue private View `company_bank_metric_quarters` liefert die sechs Kennzahlen als getrennte Quartalsreihen.
+- Einzelquartale werden direkt aus SEC-Berichtsperioden übernommen oder – wenn ein Bericht nur kumulierte YTD-Werte meldet – durch Differenz zweier aufeinanderfolgender YTD-Werte abgeleitet. Die View gibt keine Jahreswerte als Quartale aus; der Jahresbericht kann aber zur Herleitung eines Q4 dienen.
+- Der Gesamtertrag wird als separate abgeleitete Zeile aus Nettozinsertrag und zinsunabhängigen Erträgen gebildet. Bei Kreditvorsorge können negative Werte eine Auflösung bzw. Gutschrift darstellen und werden mit ihrem SEC-Vorzeichen übernommen.
+- Nachimport für FITB, GS und RF erfolgreich: jeweils Status `succeeded`, Importer `import-sec-facts` Version 9 aktiv. Die Analyse-API ist Version 25 aktiv.
+- Live-API-Tests für FITB, GS und RF am 24.12.2026: jeweils HTTP 200 und 72 Bankkennzahlen-Zeilen in der API-Antwort; die letzten Quartalswerte reichen bis 30.09.2026. Der globale Fundamentaldatenstatus bleibt bei allen drei Unternehmen korrekt `partial`.
+- Sicherheit: Die Freigabetabelle hat RLS aktiviert. Anon- und Authenticated-Rollen besitzen keine Leserechte; nur `service_role` kann die Freigaben und die Bankkennzahlen-View lesen.
+- Die Aktienanalyse zeigt einen separaten Abschnitt „Bankkennzahlen“. Die Daten bleiben sichtbar von der allgemeinen Umsatzhistorie getrennt. Quelle und USD-Einheit werden erläutert.

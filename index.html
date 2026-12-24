@@ -1521,7 +1521,8 @@ function renderDividendCalendar(payload) {
         card.appendChild(top);
 
         const detailParts = ["Zahlung " + formatDate(event.payment_date)];
-        if (event.record_date) detailParts.push("Stichtag " + formatDate(event.record_date));
+        if (event.ex_date) detailParts.push("Ex-Tag " + formatDate(event.ex_date));
+        if (event.record_date) detailParts.push("Record Date " + formatDate(event.record_date));
         if (event.frequency === "monthly") detailParts.push("monatlich");
         else if (event.frequency === "quarterly") detailParts.push("quartalsweise");
         addTextElement(card, "div", "calendar-event-detail", detailParts.join(" · ") + " · je Aktie");
@@ -2287,6 +2288,7 @@ function renderPersonalDividendCalendar(payload) {
         const detail = formatPortfolioQuantity(event.portfolio_quantity) + " Stück × " + perShare + " = " +
           formatPortfolioCurrency(event.portfolio_total, event.currency) + " brutto";
         addTextElement(card, "div", "calendar-event-detail", "Zahlung " + formatDate(event.payment_date) + " · " + detail);
+        if (event.ex_date) addTextElement(card, "div", "calendar-event-detail", "Ex-Tag " + formatDate(event.ex_date));
         if (event.record_date) addTextElement(card, "div", "calendar-event-detail", "Record Date " + formatDate(event.record_date));
         addTextElement(card, "div", "calendar-event-detail", "Zahlungstermin vom Unternehmen bestätigt · Betrag auf Basis des aktuellen Bestands");
         const sourceUrl = String(event.source_document_url || "");

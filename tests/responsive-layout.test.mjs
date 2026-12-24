@@ -33,3 +33,27 @@ test("Keyboard focus remains visible and reduced-motion preferences are respecte
   assert.match(css, /animation-duration:\\.01ms!important/);
   assert.match(css, /transition-duration:\\.01ms!important/);
 });
+
+test("Interactive form controls expose an accessible name", () => {
+  const controls = [...html.matchAll(/<(input|select|textarea)\\b([^>]*)>/gi)];
+  assert.ok(controls.length >= 15, "expected the core calculator, search and portfolio controls");
+  for (const match of controls) {
+    const attrs = match[2];
+    const id = attrs.match(/\\bid="([^"]+)"/)?.[1];
+    const hasAriaName = /\\baria-label="[^"]+"/.test(attrs);
+    const hasExplicitLabel = id && html.includes('for="' + id + '"');
+    const before = html.slice(0, match.index);
+    const openLabel = before.lastIndexOf("<label");
+    const closeLabel = before.lastIndexOf("</label>");
+    const hasWrappingLabel = openLabel > closeLabel;
+    assert.ok(hasAriaName || hasExplicitLabel || hasWrappingLabel,
+      "missing accessible name for " + (id || match[1]));
+  }
+
+  const buttons = [...html.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button>/gi)];
+  for (const button of buttons) {
+    const text = button[2].replace(/<[^>]+>/g, " ").trim();
+    assert.ok(text || /\\baria-label=|\\btitle=/.test(button[1]),
+      "button has no accessible name: " + button[1]);
+  }
+});

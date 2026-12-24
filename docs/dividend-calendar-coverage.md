@@ -1,0 +1,69 @@
+# Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
+
+**Datenstand: 24.12.2026 · 25 Zahlungstermine aus 25 Unternehmen**
+
+Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
+
+| Zahlungstag 2027 | Ticker | Dividende je Aktie | Record Date | Ex-Tag |
+|---|---:|---:|---|---|
+| 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
+| 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
+| 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
+| 14.01. | STT | 0,92 USD | 04.01.2027 | – |
+| 15.01. | ECL | 0,83 USD | 15.12.2026 | – |
+| 15.01. | O | 0,2745 USD | 31.12.2026 | – |
+| 15.01. | OXY | 0,28 USD | 10.12.2026 | – |
+| 15.01. | SRE | 0,6575 USD | 10.12.2026 | – |
+| 15.01. | USB | 0,54 USD | 31.12.2026 | – |
+| 20.01. | CSCO | 0,42 USD | 04.01.2027 | – |
+| 20.01. | PM | 1,60 USD | 24.12.2026 | 24.12.2026 |
+| 31.01. | JPM | 1,65 USD | 06.01.2027 | – |
+| 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
+| 01.02. | T | 0,2775 USD | 11.01.2027 | – |
+| 01.02. | VZ | 0,7075 USD | 08.01.2027 | 08.01.2027 |
+| 08.02. | DE | 1,70 USD | 31.12.2026 | – |
+| 09.02. | MA | 1,00 USD | 08.01.2027 | – |
+| 10.02. | AXP | 0,95 USD | 08.01.2027 | – |
+| 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
+| 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
+| 19.02. | CAT | 1,63 USD | 22.01.2027 | – |
+| 01.03. | FE | 0,465 USD | 05.02.2027 | – |
+| 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
+| 10.03. | LLY | 1,99 USD | 12.02.2027 | – |
+| 11.03. | MSFT | 0,98 USD | 18.02.2027 | 18.02.2027 |
+
+## Primärquellen
+
+- [Walmart](https://corporate.walmart.com/news/2026/02/19/walmart-raises-annual-dividend-to-0-99-per-share-marking-53rd-consecutive-year-of-dividend-increases)
+- [PepsiCo](https://www.pepsico.com/newsroom/press-releases/2026/pepsico-declares-quarterly-dividend-1126)
+- [Merck](https://www.merck.com/news/merck-announces-first-quarter-2027-dividend/)
+- [State Street](https://investors.statestreet.com/investor-news-events/press-releases/news-details/2026/State-Street-Corporation-Declares-Common-Stock-Dividend/default.aspx)
+- [Ecolab](https://www.investor.ecolab.com/news/news-details/2026/Ecolab-Increases-Cash-Dividend-14/default.aspx)
+- [Realty Income](https://www.realtyincome.com/sites/realty-income/files/realty-income/press-releases/12%2008%2026%20138th%20Common%20Stock%20Monthly%20Dividend%20Increase%20Declared%20by%20Realty%20Income.pdf)
+- [Occidental](https://www.oxy.com/siteassets/documents/news-releases/pr-102626_occidental-announces-dividend.pdf?v=1794231355)
+- [Sempra](https://www.sempra.com/newsroom/press-releases/sempra-declares-common-dividend-7?page=3)
+- [U.S. Bancorp](https://ir.usbank.com/news-events/news/news-details/2026/U-S--Bancorp-Announces-Quarterly-Dividends-46e1cb7af/default.aspx)
+- [Cisco – SEC filing](https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/csco-20261024.htm)
+- [Philip Morris – SEC filing](https://www.sec.gov/Archives/edgar/data/1413329/000162828026078322/december2026dividend.htm)
+- [JPMorganChase](https://www.jpmorganchase.com/ir/news/2026/jpmc-declares-common-stock-dividend-12-08)
+- [Bristol Myers Squibb](https://investors.bms.com/iframes/press-releases/press-release-details/2026/Bristol-Myers-Squibb-Announces-Dividend-Increase/default.aspx)
+- [AT&T](https://about.att.com/story/2026/february-stock-dividend-2027.html)
+- [Verizon](https://www.verizon.com/about/news/verizon-declares-quarterly-dividend-december-3-2026)
+- [Deere – SEC filing](https://www.sec.gov/Archives/edgar/data/315189/000110465926133683/de-ex99d1.htm)
+- [Mastercard](https://investor.mastercard.com/investor-news/investor-news-details/2026/Mastercard-Board-of-Directors-Announces-Quarterly-Dividend-and-16-Billion-Share-Repurchase-Program/default.aspx)
+- [American Express](https://www.americanexpress.com/en-us/newsroom/company-financial-news/regular-quarterly-dividend-q1-2027/)
+- [Accenture – Q1 FY2027 Form 10-Q](https://investor.accenture.com/~/media/Files/A/accenture-v4/investors/earnings-reports/2027/accenture-form10-q-12172026.pdf)
+- [AbbVie](https://investors.abbvie.com/stock-dividends)
+- [Caterpillar](https://investors.caterpillar.com/news/news-details/2026/Caterpillar-Inc--Maintains-Dividend/default.aspx)
+- [FirstEnergy](https://investors.firstenergycorp.com/investor-materials/news-releases/news-details/2026/FIRSTENERGY-CORP--DECLARES-COMMON-STOCK-DIVIDEND-OF-46-5-CENTS-PER-SHARE-377dd004c/default.aspx)
+- [Pinnacle West](https://www.pinnaclewest.com/newsroom/company-news/news-release-details/2026/Pinnacle-West-Declares-Quarterly-Dividend-a16841ed5/default.aspx)
+- [Eli Lilly](https://investor.lilly.com/stock-information/dividends-splits)
+- [Microsoft](https://news.microsoft.com/source/2026/12/02/microsoft-announces-quarterly-dividend-30/)
+
+## Datenregeln und Grenzen
+
+- Ein Ex-Tag wird nur gespeichert, wenn er in der überprüften Unternehmens- oder SEC-Quelle ausdrücklich genannt wird. Ein fehlender Ex-Tag bleibt `NULL`; er wird nicht automatisch aus dem Record Date abgeleitet.
+- Die Tabelle zeigt den je Aktie erklärten Bruttobetrag in der Ausschüttungswährung USD. Steuern, Quellensteuer, Brokergebühren und Währungsumrechnung sind nicht enthalten.
+- Ein angekündigter Zahlungstermin ist keine Aussage darüber, ob ein individueller Depotinhaber anspruchsberechtigt ist. Dafür sind unter anderem Ex-Tag, Record Date und die tatsächlichen Käufe/Verkäufe entscheidend.
+- Die Liste ist die aktuell recherchierte Teilabdeckung des 200er-MVP-Universums, kein vollständiger Dividendenkalender aller 200 Unternehmen. Fehlende Einträge bedeuten nicht, dass ein Unternehmen keine Dividende zahlt.
+- Die Datenbank enthält die Ankündigungen unter einer aktiven, verifizierten Sparcero-IEX-Wertpapierzuordnung. Die IEX-Preisdatenquelle und die Dividendenerklärungen sind fachlich getrennte Datenquellen.

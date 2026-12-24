@@ -18,7 +18,7 @@ Offizielle SEC-Dokumentation: [EDGAR Application Programming Interfaces](https:/
 - Die Tabelle hat RLS aktiviert. Anon- und Authenticated-Rollen besitzen keine Tabellenrechte; der Zugriff ist auf `service_role` beschränkt.
 - `companies.industry` enthält die originale SEC-Feldbeschreibung `sicDescription`.
 - `companies.sector` und `securities.sector` enthalten die daraus abgeleitete grobe Dividendenpilot-Sektorgruppe.
-- Die Analyse-API liefert `company.sector` und `company.industry` bereits aus `companies`; die Analyseoberfläche zeigt jetzt beide Angaben mit einer Erklärung der Klassifikationsgrundlage.
+- Die Analyse-API liefert `company.sector` und `company.industry` bereits aus `companies`. Die read-only RPC `search_mvp_securities_with_sector` gibt beide Felder zusätzlich für verifizierte MVP-Suchtreffer zurück; Suchtreffer und Detailanalyse zeigen Sektor/Branche mit Hinweis auf SEC-SIC und die eigene Taxonomie.
 
 ## Dividendenpilot-Sektorsystematik
 

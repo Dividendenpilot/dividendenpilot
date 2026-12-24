@@ -1,11 +1,12 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 24.12.2026 · 25 Zahlungstermine aus 25 Unternehmen**
+**Datenstand: 24.12.2026 · 27 Zahlungstermine aus 27 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
 | Zahlungstag 2027 | Ticker | Dividende je Aktie | Record Date | Ex-Tag |
 |---|---:|---:|---|---|
+| 01.01. | ADP | 1,90 USD | 11.12.2026 | – |
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
@@ -16,6 +17,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 15.01. | SRE | 0,6575 USD | 10.12.2026 | – |
 | 15.01. | USB | 0,54 USD | 31.12.2026 | – |
 | 20.01. | CSCO | 0,42 USD | 04.01.2027 | – |
+| 20.01. | XEL | 0,5925 USD | 28.12.2026 | – |
 | 20.01. | PM | 1,60 USD | 24.12.2026 | 24.12.2026 |
 | 31.01. | JPM | 1,65 USD | 06.01.2027 | – |
 | 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
@@ -34,8 +36,10 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 
 ## Primärquellen
 
+- [ADP](https://investors.adp.com/news/news-details/2026/ADP-Increases-Cash-Dividend-Marks-52nd-Consecutive-Year-of-Dividend-Increases/default.aspx)
 - [Walmart](https://corporate.walmart.com/news/2026/02/19/walmart-raises-annual-dividend-to-0-99-per-share-marking-53rd-consecutive-year-of-dividend-increases)
 - [PepsiCo](https://www.pepsico.com/newsroom/press-releases/2026/pepsico-declares-quarterly-dividend-1126)
+- [Xcel Energy](https://investors.xcelenergy.com/news-events/news-releases/news-details/2026/Xcel-Energy-Inc--Board-Declares-Dividend-on-Common-Stock-fc40dfd90/default.aspx)
 - [Merck](https://www.merck.com/news/merck-announces-first-quarter-2027-dividend/)
 - [State Street](https://investors.statestreet.com/investor-news-events/press-releases/news-details/2026/State-Street-Corporation-Declares-Common-Stock-Dividend/default.aspx)
 - [Ecolab](https://www.investor.ecolab.com/news/news-details/2026/Ecolab-Increases-Cash-Dividend-14/default.aspx)

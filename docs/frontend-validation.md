@@ -26,12 +26,12 @@ Die Merkliste enthält ausschließlich öffentliche Unternehmens-/Wertpapier-Met
 
 ## Bewertungsfilter und Unternehmensvergleich
 
-Der Aktienfinder verwendet `search_mvp_securities_with_valuation_filters`. Die Mindest-Dividendenrendite basiert ausschließlich auf aktuellen Dividendenstatus, frischer SEC-/Unternehmensmeldung, aktuellem Tages-Schlusskurs und identischer Währung. Es handelt sich um die annualisierte zuletzt gemeldete laufende Ausschüttung, nicht um eine Prognose oder automatisch um die TTM-Rendite.
+Der Aktienfinder verwendet `search_mvp_securities_with_valuation_filters_v2`. Die Mindest-Dividendenrendite basiert auf aktuellem Dividendenstatus, frischer SEC-/Unternehmensmeldung, aktuellem Tages-Schlusskurs und identischer Währung. Angezeigt wird die annualisierte zuletzt gemeldete Rate, nicht die TTM-Rendite oder eine Prognose. Die Suche bietet zusätzlich KGV-Minimum/-Maximum, Sortierung nach höchster Rendite bzw. niedrigstem KGV sowie ein Schnellpreset für KGV 8–12.
 
-Das KGV bleibt deaktiviert, solange keine belastbaren EPS-Fakten mit nachvollziehbarer Aktienzahl vorliegen. Der Vergleich lädt maximal drei Unternehmensanalysen parallel und weist Währungen sowie Berichtszeiträume ausdrücklich aus.
+Sonderdividenden können mangels einheitlicher Kennzeichnung nicht bei allen Unternehmen sicher automatisch herausgerechnet werden. In der Ankündigungstabelle liegen aktuell 34 offizielle Datensätze aus 34 Unternehmen vor; alle sind als quarterly oder monthly klassifiziert. Die Suchoberfläche weist auf diese Einschränkung hin. Der Vergleich lädt maximal drei Unternehmensanalysen parallel und weist Währungen sowie Berichtszeiträume ausdrücklich aus.
 
 ## KGV-Berechnung
 
 Die Suche verwendet `search_mvp_securities_with_valuation_filters_v2`. Das KGV wird aus dem letzten veröffentlichten positiven Jahres-EPS (350–380 Tage) und einem frischen Tages-Schlusskurs in derselben Währung berechnet. Verwässertes EPS wird bevorzugt; Basic EPS ist ein Fallback. EPS-Berichtszeitraum und Filing müssen höchstens 548 Tage alt sein, der Kurs höchstens 7 Tage. Das KGV ist ausdrücklich kein Prognose- oder automatisch berechneter TTM-Wert. Bei REITs sind FFO/AFFO meist aussagekräftiger.
 
-Die Regressionstests decken zusätzlich EPS-basierte KGV-Berechnung, Frischefenster, Währungsabgleich, KGV-Minimum/-Maximum und die sichtbare Datenbasis in Suchkarten und Unternehmensvergleich ab.
+Die Suchkarten zeigen den letzten Schlusskurs samt Datum und kennzeichnen die annualisierte Rendite ausdrücklich. Sortierungen nach Rendite und KGV platzieren fehlende Kennzahlen am Ende. Die Regressionstests decken EPS-basierte KGV-Berechnung, Frischefenster, Währungsabgleich, KGV-Minimum/-Maximum, Schnellpreset, Sortierung und Sonderdividenden-Hinweis ab.

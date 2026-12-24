@@ -238,7 +238,7 @@ footer{margin-top:20px}
 
 
 /* Aktienfilter und Unternehmensvergleich */
-.search-filter select:disabled{opacity:.62;cursor:not-allowed}.comparison-panel{margin-top:18px;padding:18px;border:1px solid #41684e;border-radius:16px;background:linear-gradient(145deg,#102d20,#0a1e15)}.comparison-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.comparison-head h3{margin:0;color:#effaf2;font-size:18px}.comparison-head p{margin:5px 0 0;color:#a8c1b1;font-size:12px}.comparison-run{border:1px solid #47745a;border-radius:10px;padding:10px 13px;background:#1a4b30;color:#e3f7e8;font:700 12px system-ui;cursor:pointer}.comparison-run:disabled{opacity:.45;cursor:not-allowed}.comparison-toggle{margin-top:8px;width:100%;border:1px solid #42634d;border-radius:9px;padding:8px 10px;background:#10291d;color:#c5e8ce;font:700 12px system-ui;cursor:pointer}.comparison-toggle[aria-pressed="true"]{border-color:#75b886;background:#1c4b2d;color:#e1f7e5}.comparison-table-wrap{overflow-x:auto;margin-top:14px}.comparison-table{width:100%;border-collapse:collapse;min-width:540px;font-size:12px}.comparison-table th,.comparison-table td{padding:10px 12px;border-bottom:1px solid #294b39;text-align:left;vertical-align:top}.comparison-table th{color:#dff3e4;background:#0b2117}.comparison-table td{color:#c1d5c7}.comparison-table th:first-child,.comparison-table td:first-child{position:sticky;left:0;background:#0b2117;font-weight:750;color:#e7f4eb}.comparison-note{margin:12px 0 0;color:#a8c1b1;font-size:11px;line-height:1.5}.search-result-yield{margin:10px 0 0;color:#b9edc6;font-size:12px;font-weight:750}.search-result-yield.muted{color:#9db0a3;font-weight:500}
+.search-filter select:disabled{opacity:.62;cursor:not-allowed}.comparison-panel{margin-top:18px;padding:18px;border:1px solid #41684e;border-radius:16px;background:linear-gradient(145deg,#102d20,#0a1e15)}.comparison-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.comparison-head h3{margin:0;color:#effaf2;font-size:18px}.comparison-head p{margin:5px 0 0;color:#a8c1b1;font-size:12px}.comparison-run{border:1px solid #47745a;border-radius:10px;padding:10px 13px;background:#1a4b30;color:#e3f7e8;font:700 12px system-ui;cursor:pointer}.comparison-run:disabled{opacity:.45;cursor:not-allowed}.comparison-toggle{margin-top:8px;width:100%;border:1px solid #42634d;border-radius:9px;padding:8px 10px;background:#10291d;color:#c5e8ce;font:700 12px system-ui;cursor:pointer}.comparison-toggle[aria-pressed="true"]{border-color:#75b886;background:#1c4b2d;color:#e1f7e5}.comparison-table-wrap{overflow-x:auto;margin-top:14px}.comparison-table{width:100%;border-collapse:collapse;min-width:540px;font-size:12px}.comparison-table th,.comparison-table td{padding:10px 12px;border-bottom:1px solid #294b39;text-align:left;vertical-align:top}.comparison-table th{color:#dff3e4;background:#0b2117}.comparison-table td{color:#c1d5c7}.comparison-table th:first-child,.comparison-table td:first-child{position:sticky;left:0;background:#0b2117;font-weight:750;color:#e7f4eb}.comparison-note{margin:12px 0 0;color:#a8c1b1;font-size:11px;line-height:1.5}.search-result-yield{margin:10px 0 0;color:#b9edc6;font-size:12px;font-weight:750}.search-result-yield.muted{color:#9db0a3;font-weight:500}.search-result-price{margin:8px 0 0;color:#9fb7a8;font-size:11px;line-height:1.45}
 
 /* Lokale Merkliste: bewusst ohne Konto und ohne Serverübertragung */
 .watchlist-panel{margin-top:24px;padding:20px;border:1px solid #315740;border-radius:18px;background:linear-gradient(145deg,#0d281d,#091b14)}
@@ -618,11 +618,14 @@ footer{margin-top:20px}
 <option value="relevance">Relevanz</option>
 <option value="name">Unternehmen A–Z</option>
 <option value="ticker">Ticker A–Z</option>
+<option value="yield">Höchste Dividendenrendite</option>
+<option value="pe">Niedrigstes KGV</option>
 </select>
 </label>
+<button class="search-filter-clear" id="applyPeValuePreset" type="button">KGV 8–12</button>
 <button class="search-filter-clear" id="resetSearchFilters" type="button">Filter zurücksetzen</button>
 </div>
-<p class="search-filter-help" id="searchFilterHelp">Kombiniere Suche, Sektor, Branche, Mindest-Dividendenrendite und KGV-Bereich. Die Rendite basiert auf der annualisierten zuletzt gemeldeten laufenden Dividende. Das KGV nutzt das letzte veröffentlichte Geschäftsjahres-EPS und wird nur bei frischen, passenden Kurs- und EPS-Daten berechnet.</p>
+<p class="search-filter-help" id="searchFilterHelp">Kombiniere Suche, Sektor, Branche, Mindest-Dividendenrendite und KGV-Bereich. Die Rendite ist die annualisierte zuletzt gemeldete Rate, keine garantierte Zahlung. Sonderdividenden lassen sich mangels einheitlicher Kennzeichnung nicht bei allen Unternehmen sicher herausrechnen. Das KGV nutzt das letzte veröffentlichte Geschäftsjahres-EPS und wird nur bei frischen, passenden Kurs- und EPS-Daten berechnet.</p>
 
 <p id="searchStatus" class="search-status" role="status" aria-live="polite">Gib einen Namen oder Ticker ein oder wähle einen Filter.</p>
 
@@ -1076,7 +1079,7 @@ async function runCompanyComparison() {
     const tbody=document.createElement("tbody");
     rows.forEach(([label,getter])=>{const tr=document.createElement("tr"),th=document.createElement("th");th.scope="row";th.textContent=label;tr.appendChild(th);analyses.forEach(entry=>{const td=document.createElement("td");td.textContent=getter(entry);tr.appendChild(td);});tbody.appendChild(tr);});
     table.appendChild(tbody);wrap.appendChild(table);target.appendChild(wrap);
-    addTextElement(target,"p","comparison-note","Vergleichswerte bleiben in der jeweiligen Berichtswährung. Quartals- und Geschäftsjahreswerte werden nicht vermischt. Das KGV basiert auf dem zuletzt veröffentlichten Geschäftsjahres-EPS (verwässert, sofern verfügbar), nicht auf einer Prognose. Bei REITs sind FFO/AFFO meist aussagekräftiger als das KGV. Die annualisierte Dividendenrendite ist eine Hochrechnung der zuletzt gemeldeten laufenden Rate, keine garantierte Ausschüttung.");
+    addTextElement(target,"p","comparison-note","Vergleichswerte bleiben in der jeweiligen Berichtswährung. Quartals- und Geschäftsjahreswerte werden nicht vermischt. Das KGV basiert auf dem zuletzt veröffentlichten Geschäftsjahres-EPS (verwässert, sofern verfügbar), nicht auf einer Prognose. Bei REITs sind FFO/AFFO meist aussagekräftiger als das KGV. Die annualisierte Dividendenrendite ist eine Hochrechnung der zuletzt gemeldeten Rate, keine garantierte Ausschüttung. Sonderdividenden können mangels einheitlicher Kennzeichnung nicht bei allen Unternehmen sicher herausgerechnet werden.");
   } catch(error) {
     if(requestId!==activeComparisonRequest)return;
     target.replaceChildren();addTextElement(target,"p","comparison-note","Der Vergleich konnte nicht vollständig geladen werden: "+(error instanceof Error?error.message:String(error)));
@@ -1102,6 +1105,19 @@ function getSortedSearchResults(items) {
         { sensitivity: "base", numeric: true }
       )
     );
+  }
+  if (currentSearchSort === "yield" || currentSearchSort === "pe") {
+    const key = currentSearchSort === "yield" ? "dividend_yield_annualized_pct" : "pe_ratio";
+    const direction = currentSearchSort === "yield" ? -1 : 1;
+    return sorted.sort((a, b) => {
+      const aValue = a[key] === null || a[key] === undefined ? NaN : Number(a[key]);
+      const bValue = b[key] === null || b[key] === undefined ? NaN : Number(b[key]);
+      const aValid = Number.isFinite(aValue), bValid = Number.isFinite(bValue);
+      if (!aValid && !bValid) return String(a.ticker || "").localeCompare(String(b.ticker || ""));
+      if (!aValid) return 1;
+      if (!bValid) return -1;
+      return direction * (aValue - bValue) || String(a.ticker || "").localeCompare(String(b.ticker || ""));
+    });
   }
   // Relevanz: Die vom Datenbank-RPC gelieferte Reihenfolge bleibt unverändert.
   return sorted;
@@ -1154,7 +1170,13 @@ function renderSearchResults() {
         "Noch keine Sektor- oder Branchenzuordnung hinterlegt.");
     }
     card.appendChild(classification);
-    if (item.dividend_yield_annualized_pct !== null && item.dividend_yield_annualized_pct !== undefined && Number.isFinite(Number(item.dividend_yield_annualized_pct))) addTextElement(card, "p", "search-result-yield", "Annualisierte Dividendenrendite: " + comparisonValue(item.dividend_yield_annualized_pct) + " %");
+    if (item.market_price !== null && item.market_price !== undefined && Number.isFinite(Number(item.market_price))) {
+      const priceDate = item.market_price_date
+        ? new Date(item.market_price_date + "T00:00:00Z").toLocaleDateString("de-DE", { timeZone: "UTC" })
+        : "Datum nicht verfügbar";
+      addTextElement(card, "p", "search-result-price", "Letzter Schlusskurs: " + comparisonValue(item.market_price, item.market_price_currency || item.currency) + " · Stand " + priceDate);
+    } else addTextElement(card, "p", "search-result-price", "Schlusskurs derzeit nicht verfügbar");
+    if (item.dividend_yield_annualized_pct !== null && item.dividend_yield_annualized_pct !== undefined && Number.isFinite(Number(item.dividend_yield_annualized_pct))) addTextElement(card, "p", "search-result-yield", "Dividendenrendite (annualisiert): " + comparisonValue(item.dividend_yield_annualized_pct) + " %");
     else addTextElement(card, "p", "search-result-yield muted", "Dividendenrendite derzeit nicht belastbar berechenbar");
     if (item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
     else addTextElement(card, "p", "search-result-yield muted", "KGV derzeit nicht belastbar berechenbar");
@@ -3882,6 +3904,11 @@ $("industryFilter").addEventListener("change", searchSecurities);
 $("minDividendYield").addEventListener("change", searchSecurities);
 $("minPeRatio").addEventListener("change", searchSecurities);
 $("maxPeRatio").addEventListener("change", searchSecurities);
+$("applyPeValuePreset").addEventListener("click", () => {
+  $("minPeRatio").value = "8";
+  $("maxPeRatio").value = "12";
+  searchSecurities();
+});
 $("compareCompaniesButton").addEventListener("click", runCompanyComparison);
 $("resetSearchFilters").addEventListener("click", () => {
   $("sectorFilter").value = "";

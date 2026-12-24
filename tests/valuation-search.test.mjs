@@ -69,3 +69,23 @@ test("KGV output discloses the annual EPS period and REIT limitation",()=>{
  assert.match(html,/letzte veröffentlichte Geschäftsjahres-EPS/);
  assert.match(html,/Bei REITs sind FFO\/AFFO meist aussagekräftiger/);
 });
+
+test("Search sorting supports yield descending and KGV ascending with missing metrics last",()=>{
+ assert.match(html,/currentSearchSort === "yield" \|\| currentSearchSort === "pe"/);
+ assert.match(html,/currentSearchSort === "yield" \? -1 : 1/);
+ assert.match(html,/if \(!aValid\) return 1/);
+ assert.match(html,/if \(!bValid\) return -1/);
+ assert.match(html,/option value="yield">Höchste Dividendenrendite/);
+ assert.match(html,/option value="pe">Niedrigstes KGV/);
+});
+test("KGV 8–12 preset applies both bounds without changing other filters",()=>{
+ assert.match(html,/id="applyPeValuePreset"/);
+ assert.match(html,/\$\("minPeRatio"\)\.value = "8"/);
+ assert.match(html,/\$\("maxPeRatio"\)\.value = "12"/);
+});
+test("Search cards disclose closing-price date and dividend-rate caveat",()=>{
+ assert.match(html,/Letzter Schlusskurs:/);
+ assert.match(html,/market_price_date/);
+ assert.match(html,/Sonderdividenden können mangels einheitlicher Kennzeichnung/);
+ assert.match(html,/Dividendenrendite \(annualisiert\):/);
+});

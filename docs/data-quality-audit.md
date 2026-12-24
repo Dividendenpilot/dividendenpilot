@@ -276,12 +276,12 @@ Primärquellen:
 - Regressionstests prüfen Normalisierung, Laden, Speichern, Entfernen, Duplikate, Größenlimit und beschädigte Speicherformate.
 
 ### Bewertungsfilter und Unternehmensvergleich · 24.12.2026
-- Der Aktienfinder bietet eine Mindest-Dividendenrendite von 3 %, 4 % oder 5 %.
-- Die annualisierte laufende Dividendenrendite wird nur berechnet, wenn eine aktuelle Unternehmensmeldung/SEC-Angabe (höchstens 548 Tage), ein als `current` klassifizierter Dividenden-Datenstatus und ein passender täglicher Schlusskurs (höchstens 7 Tage alt) in derselben Währung vorliegen.
-- Die angezeigte annualisierte Rate ist eine Hochrechnung der zuletzt gemeldeten laufenden Dividende und keine garantierte künftige Zahlung. Sie ist nicht mit der TTM-Rendite gleichzusetzen.
-- Bei unzureichenden Daten bleibt die Rendite leer und ein Filter mit Mindestgrenze schließt solche Unternehmen aus. Es werden keine Nullrenditen oder Schätzwerte erfunden.
-- Ein KGV-Filter ist bewusst deaktiviert: Die aktuelle EPS-Faktengrundlage in `company_fundamental_quarters` enthält keine bestätigten EPS-Daten. Ein KGV aus Nettogewinn ohne verlässliche gewichtete Aktienanzahl wäre irreführend.
-- Der Unternehmensvergleich lädt zwei bis drei Einzelanalysen, zeigt Finanzkennzahlen in der jeweiligen Berichtswährung und trennt Quartals- von Geschäftsjahreswerten. Fehlende Werte bleiben als nicht verfügbar gekennzeichnet.
+- Die Suche bietet Mindest-Dividendenrendite von 3 %, 4 % oder 5 %, KGV-Unter- und Obergrenzen sowie Sortierung nach Relevanz, Name, Ticker, höchster Rendite und niedrigstem KGV.
+- Die annualisierte Dividendenrendite verwendet die zuletzt gemeldete positive SEC-Dividendenrate, einen als `current` klassifizierten Dividendenstatus und einen höchstens sieben Tage alten Schlusskurs in derselben Währung. Es handelt sich um eine annualisierte Momentaufnahme, nicht um TTM-Rendite oder eine garantierte künftige Zahlung.
+- Die Datenbank enthält derzeit nur 34 offizielle Dividendenankündigungen aus 34 Unternehmen; alle 34 sind als quarterly oder monthly klassifiziert. Ein flächendeckendes, belastbares Kennzeichen für Sonderdividenden liegt nicht vor. Sonderzahlungen können daher nicht bei allen Emittenten sicher automatisch ausgeschlossen werden. Die Suchoberfläche weist auf diese Grenze hin; vor einer Anlageentscheidung ist die Dividendenhistorie zu prüfen.
+- Der KGV-Filter basiert auf dem zuletzt veröffentlichten positiven Jahres-EPS (verwässert bevorzugt, Basic als Fallback), einer 350–380 Tage langen Berichtsperiode, einem höchstens 548 Tage alten Filing/Periodenende und einem höchstens sieben Tage alten Schlusskurs in derselben Währung. Es ist kein prognostiziertes oder automatisch berechnetes TTM-KGV.
+- Fehlende oder veraltete Kennzahlen bleiben leer; ein aktiver Mindest-/Höchstfilter schließt Unternehmen ohne belastbare Werte aus. Suchergebnisse zeigen jetzt auch den letzten Schlusskurs mit Kursdatum.
+- Der Unternehmensvergleich lädt zwei bis drei Einzelanalysen, zeigt Finanzkennzahlen in der jeweiligen Berichtswährung und trennt Quartals- von Geschäftsjahreswerten. Bei REITs wird auf die höhere Aussagekraft von FFO/AFFO hingewiesen.
 
 ### EPS-basierter KGV-Filter · 24.12.2026
 - Die SEC-Faktenbank enthält EPS-Angaben (US-GAAP `EarningsPerShareDiluted` und IFRS `DilutedEarningsLossPerShare`); diese wurden bislang nicht für die Suche aufbereitet.

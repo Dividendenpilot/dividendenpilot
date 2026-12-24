@@ -520,11 +520,12 @@ footer{margin-top:20px}
           <input id="portfolioManualQuantity" type="number" min="0" step="0.00000001" placeholder="z. B. 25">
         </label>
         <button type="button" class="portfolio-button" id="portfolioManualSaveButton" disabled>Bestand festlegen</button>
+        <button type="button" class="portfolio-button secondary" id="portfolioManualResetButton" disabled>CSV-Bestand verwenden</button>
       </div>
       <div class="portfolio-manual-results" id="portfolioManualResults" hidden></div>
       <p class="portfolio-note portfolio-manual-selected" id="portfolioManualSelection">Wähle zuerst ein Wertpapier aus dem Suchergebnis.</p>
       <p class="portfolio-status" id="portfolioManualStatus" role="status" aria-live="polite"></p>
-      <p class="portfolio-note">Der manuell festgelegte Bestand ersetzt für dieses Wertpapier die aus CSV-Buchungen berechnete Stückzahl. Mit Bestand 0 wird die manuelle Vorgabe entfernt und wieder die CSV-Historie verwendet. Deine Eingaben bleiben ausschließlich in diesem Browser.</p>
+      <p class="portfolio-note">Der manuell festgelegte Bestand ersetzt für dieses Wertpapier die aus CSV-Buchungen berechnete Stückzahl. Auch Bestand 0 ist eine gültige Korrektur und blendet das Wertpapier aus dem persönlichen Kalender aus. Mit „CSV-Bestand verwenden“ entfernst du die Korrektur und stellst die aus den Buchungen berechnete Menge wieder her. Deine Eingaben bleiben ausschließlich in diesem Browser.</p>
     </div>
 
     <div class="portfolio-import-shell portfolio-backup-shell">
@@ -3045,7 +3046,7 @@ function validatePortfolioSnapshot(candidate) {
         !Number.isFinite(quantity) || quantity < 0 || quantity > 1000000000000) {
       throw new Error("Ein manueller Bestand im Backup enthält keine gültige Wertpapier-ID oder Stückzahl.");
     }
-    if (quantity > 0) manualOverrides[securityId] = Math.round(quantity * 100000000) / 100000000;
+    manualOverrides[securityId] = Math.round(quantity * 100000000) / 100000000;
   });
   const updatedAt = candidate.updatedAt && !Number.isNaN(Date.parse(candidate.updatedAt))
     ? new Date(candidate.updatedAt).toISOString()
@@ -3742,6 +3743,7 @@ function selectPortfolioManualSecurity(securityId) {
       : "";
   }
   $("portfolioManualSaveButton").disabled = false;
+  $("portfolioManualResetButton").disabled = existingOverride === undefined;
 }
 
 function saveManualPortfolioPosition() {
@@ -3765,8 +3767,7 @@ function saveManualPortfolioPosition() {
 
   const manualOverrides = { ...(portfolioData.manualOverrides || {}) };
   const id = String(security.security_id);
-  if (quantity === 0) delete manualOverrides[id];
-  else manualOverrides[id] = Math.round(quantity * 100000000) / 100000000;
+  manualOverrides[id] = Math.round(quantity * 100000000) / 100000000;
 
   const next = {
     version: 1,
@@ -3779,8 +3780,55 @@ function saveManualPortfolioPosition() {
     persistLocalPortfolio(next);
     portfolioData = next;
     status.textContent = quantity === 0
-      ? "Die manuelle Vorgabe wurde entfernt. Falls eine CSV-Historie vorhanden ist, wird wieder deren Bestand verwendet."
+      ? "Bestand für " + security.ticker + " wurde auf 0 gesetzt. Das Wertpapier wird nicht mehr in deinen persönlichen Dividendenkalender eingerechnet."
       : "Bestand für " + security.ticker + " wurde lokal gespeichert. Die manuelle Stückzahl ersetzt hier eine gegebenenfalls importierte CSV-Berechnung.";
+    $("portfolioManualResetButton").disabled = false;
+    renderPortfolioCurrent();
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent = error instanceof Error ? error.message : String(error);
+  }
+}
+
+function resetManualPortfolioPosition() {
+  const security = portfolioDirectory.find(item =>
+    String(item.security_id) === String(portfolioManualSelectedSecurityId)
+  );
+  const status = $("portfolioManualStatus");
+  status.classList.remove("error");
+  if (!security) {
+    status.classList.add("error");
+    status.textContent = "Bitte wähle zuerst ein Wertpapier aus.";
+    return;
+  }
+  const manualOverrides = { ...(portfolioData.manualOverrides || {}) };
+  const id = String(security.security_id);
+  if (manualOverrides[id] === undefined) {
+    status.textContent = "Für " + security.ticker + " ist keine manuelle Bestandskorrektur gespeichert.";
+    $("portfolioManualResetButton").disabled = true;
+    return;
+  }
+  delete manualOverrides[id];
+  const next = {
+    version: 1,
+    transactions: portfolioData.transactions,
+    manualMappings: portfolioData.manualMappings,
+    manualOverrides,
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    persistLocalPortfolio(next);
+    portfolioData = next;
+    $("portfolioManualResetButton").disabled = true;
+    const csvPosition = buildPortfolioPositions(
+      portfolioData.transactions,
+      portfolioData.manualMappings,
+      {}
+    ).find(position => position.security && String(position.security.security_id) === id);
+    $("portfolioManualQuantity").value = csvPosition && csvPosition.quantity > 0
+      ? String(csvPosition.quantity)
+      : "";
+    status.textContent = "Die manuelle Korrektur für " + security.ticker + " wurde entfernt. Es gilt wieder die aus CSV-Buchungen berechnete Stückzahl.";
     renderPortfolioCurrent();
   } catch (error) {
     status.classList.add("error");
@@ -3915,6 +3963,7 @@ async function initializePortfolio() {
 
 $("portfolioManualSearch").addEventListener("input", renderPortfolioManualMatches);
 $("portfolioManualSaveButton").addEventListener("click", saveManualPortfolioPosition);
+$("portfolioManualResetButton").addEventListener("click", resetManualPortfolioPosition);
 $("portfolioAnalyzeButton").addEventListener("click", analyzePortfolioCsv);
 $("portfolioConfirmButton").addEventListener("click", confirmPortfolioImport);
 $("portfolioCancelButton").addEventListener("click", () => {

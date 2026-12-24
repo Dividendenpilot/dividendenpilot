@@ -49,6 +49,7 @@ type AnnouncementRow = {
   id: string;
   company_id: string;
   announcement_date: string | null;
+  ex_date: string | null;
   record_date: string | null;
   payment_date: string;
   dividend_per_share: number | string;
@@ -117,7 +118,7 @@ Deno.serve(async (req: Request) => {
         .eq("mapping_status", "verified"),
       supabase
         .from("company_dividend_announcements")
-        .select("id,company_id,announcement_date,record_date,payment_date,dividend_per_share,currency,frequency,source,source_document_url")
+        .select("id,company_id,announcement_date,ex_date,record_date,payment_date,dividend_per_share,currency,frequency,source,source_document_url")
         .gte("payment_date", `${year}-01-01`)
         .lt("payment_date", `${year + 1}-01-01`)
         .order("payment_date", { ascending: true }),
@@ -212,6 +213,7 @@ Deno.serve(async (req: Request) => {
         exchange: listings[0]?.exchange || null,
         additional_tickers: listings.slice(1).map((item) => item.ticker),
         announcement_date: row.announcement_date,
+        ex_date: row.ex_date,
         record_date: row.record_date,
         payment_date: row.payment_date,
         dividend_per_share: Number(row.dividend_per_share),

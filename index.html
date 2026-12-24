@@ -351,6 +351,17 @@ footer{margin-top:20px}
   .security-result-card:hover{transform:none}
 }
 
+/* Bewegungseinstellungen systemweit respektieren */
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
 
 /* Klare Hierarchie in der Unternehmensanalyse */
 .analysis-reading-guide{margin:12px 0 18px;padding:12px 15px;background:#0a2419;border:1px solid #315740;border-radius:12px}

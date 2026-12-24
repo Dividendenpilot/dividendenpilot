@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 24.12.2026 · 28 Zahlungstermine aus 28 Unternehmen**
+**Datenstand: 24.12.2026 · 30 Zahlungstermine aus 30 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -9,9 +9,11 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.01. | ADP | 1,90 USD | 11.12.2026 | – |
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
+| 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
 | 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
 | 14.01. | STT | 0,92 USD | 04.01.2027 | – |
 | 15.01. | ECL | 0,83 USD | 15.12.2026 | – |
+| 15.01. | KDP | 0,23 USD | 04.01.2027 | – |
 | 15.01. | O | 0,2745 USD | 31.12.2026 | – |
 | 15.01. | OXY | 0,28 USD | 10.12.2026 | – |
 | 15.01. | SRE | 0,6575 USD | 10.12.2026 | – |
@@ -35,13 +37,22 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 10.03. | LLY | 1,99 USD | 12.02.2027 | – |
 | 11.03. | MSFT | 0,98 USD | 18.02.2027 | 18.02.2027 |
 
+## Zusätzlich bestätigter Zahlungstermin im Kalenderjahr 2026
+
+| Zahlungstag 2026 | Ticker | Dividende je Aktie | Record Date | Ex-Tag |
+|---|---:|---:|---|---|
+| 31.12. | AVGO | 0,72 USD | 21.12.2026 | – |
+
 ## Primärquellen
 
 - [Amgen](https://investors.amgen.com/news-releases/news-release-details/amgen-announces-2027-first-quarter-dividend)
+- [HP Inc. – SEC-Exhibit](https://www.sec.gov/Archives/edgar/data/47217/000004721726000054/hp103126exhibit991q426.htm)
 - [ADP](https://investors.adp.com/news/news-details/2026/ADP-Increases-Cash-Dividend-Marks-52nd-Consecutive-Year-of-Dividend-Increases/default.aspx)
 - [Walmart](https://corporate.walmart.com/news/2026/02/19/walmart-raises-annual-dividend-to-0-99-per-share-marking-53rd-consecutive-year-of-dividend-increases)
 - [PepsiCo](https://www.pepsico.com/newsroom/press-releases/2026/pepsico-declares-quarterly-dividend-1126)
 - [Xcel Energy](https://investors.xcelenergy.com/news-events/news-releases/news-details/2026/Xcel-Energy-Inc--Board-Declares-Dividend-on-Common-Stock-fc40dfd90/default.aspx)
+- [Keurig Dr Pepper – SEC-Exhibit](https://www.sec.gov/Archives/edgar/data/1418135/000141813526000071/exhibit991keurigdrpepperde.htm)
+- [Broadcom – SEC-Exhibit](https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm)
 - [Merck](https://www.merck.com/news/merck-announces-first-quarter-2027-dividend/)
 - [State Street](https://investors.statestreet.com/investor-news-events/press-releases/news-details/2026/State-Street-Corporation-Declares-Common-Stock-Dividend/default.aspx)
 - [Ecolab](https://www.investor.ecolab.com/news/news-details/2026/Ecolab-Increases-Cash-Dividend-14/default.aspx)

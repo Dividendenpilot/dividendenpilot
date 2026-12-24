@@ -8,6 +8,18 @@
 - Börsenabdeckung: 164 NYSE und 36 Nasdaq.
 - Alle 200 MVP-Wertpapiere haben eine verknüpfte Gesellschaft und SEC-CIK.
 
+## Sektor- und Branchenstammdaten · 24.12.2026
+
+Alle 200 aktiven, verifizierten MVP-Unternehmen verfügen jetzt über eine SEC-basierte SIC-Klassifikation. Die Originaldaten stammen aus der offiziellen SEC-Submissions-API und wurden gegen den jeweiligen MVP-Ticker geprüft: 200/200 Ticker bestätigt, 200/200 SIC-Codes und Beschreibungen vorhanden, 0 Abweichungen und 0 Importfehler. Es liegen 103 unterschiedliche SIC-Codes vor.
+
+- Die Originalfelder `sic` und `sicDescription` werden getrennt in `company_sic_classifications` mit CIK, Ticker, direkter SEC-Quell-URL und Abrufzeitpunkt gespeichert.
+- `companies.industry` enthält die originale SEC-SIC-Beschreibung. `companies.sector` und `securities.sector` enthalten eine eigene, elfteilige Dividendenpilot-Sektorgruppe.
+- Verteilung: Basiskonsumgüter 23, Energie 10, Finanzen 36, Gesundheitswesen 19, Immobilien 14, Industrie 29, Kommunikationsdienste 4, Rohstoffe 14, Technologie 17, Versorger 20, Zyklischer Konsum 14.
+- Die Zuordnung ist eine regelbasierte Oberkategorie mit gezielten Unternehmensausnahmen. Sie ist ausdrücklich keine GICS-Klassifikation und keine unabhängige manuelle Unternehmensanalyse. Die originale SEC-Branchenbeschreibung bleibt unverändert sichtbar.
+- Die Analyse-API lieferte Sektor und Branche bereits im `company`-Objekt. Die Aktienanalyse zeigt beides nun im Kopfbereich mitsamt Hinweis zur SEC-SIC-Quelle und zur eigenen Dividendenpilot-Systematik.
+- Die Tabelle `company_sic_classifications` hat RLS aktiviert; anon/authenticated besitzen keine Tabellenrechte, nur `service_role` kann sie lesen und ändern. Der interne Import-Worker ist durch den vorhandenen Worker-Schlüssel geschützt; kein zusätzlicher Cron wurde eingerichtet.
+- Dokumentation: `docs/company-sector-classification.md`. Primärquelle: [SEC EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).
+
 ## Fundamentaldaten
 
 - SEC CompanyFacts enthält insgesamt 484.394 Fact-Zeilen für die 200 MVP-Gesellschaften nach dem gezielten SJM-/VLO-Nachimport am 24.12.2026.

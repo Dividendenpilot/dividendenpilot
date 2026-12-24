@@ -55,7 +55,7 @@ Die Datenbank-View speichert zusätzlich Berechnungsmethode, SEC-Formular, Einre
 - Tabelle `company_bank_metric_approvals`: 15 Freigaben (5 Kennzahlen × 3 Banken).
 - View `company_bank_metric_quarters`: separate Quartalshistorie und Gesamtertrag aus Komponenten.
 - Importer `import-sec-facts`: Version 9 aktiv; die vier zusätzlichen Fakten-Tags werden für alle Importe berücksichtigt, aber nur für die drei genehmigten Banken in der Bankkennzahlen-View verwendet.
-- Analyse-API `get-company-analysis`: Version 25 aktiv; liefert `bank_metrics` nur für FITB, GS und RF.
+- Analyse-API `get-company-analysis`: Version 26 aktiv; liefert `bank_metrics` nur für FITB, GS und RF.
 - Beide Datenbankobjekte sind für den öffentlichen Zugriff gesperrt. RLS ist aktiviert; anon/authenticated besitzen keine Leserechte. Der API-Server greift mit `service_role` zu.
 - Die UI zeigt die Bankkennzahlen in einem eigenen Abschnitt. Der generische Status `fundamentals=partial` bleibt bewusst bestehen.
 

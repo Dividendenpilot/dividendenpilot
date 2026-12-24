@@ -65,9 +65,9 @@ vm.runInContext(
 const api = sandbox.trendTestApi;
 
 test("das vollständige Inline-JavaScript ist syntaktisch gültig", () => {
-  const scriptTags = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   const inlineScripts = scriptTags
-    .filter(match => !/\\bsrc\\s*=/.test(match[1]))
+    .filter(match => !/\bsrc\s*=/.test(match[1]))
     .map(match => match[2])
     .filter(source => source.trim());
   assert.ok(inlineScripts.length > 0, "Mindestens ein Inline-Script muss vorhanden sein.");

@@ -199,3 +199,13 @@ Primärquellen:
 - Live-API-Tests für FITB, GS und RF am 24.12.2026: jeweils HTTP 200 und 72 Bankkennzahlen-Zeilen in der API-Antwort; die letzten Quartalswerte reichen bis 30.09.2026. Der globale Fundamentaldatenstatus bleibt bei allen drei Unternehmen korrekt `partial`.
 - Sicherheit: Die Freigabetabelle hat RLS aktiviert. Anon- und Authenticated-Rollen besitzen keine Leserechte; nur `service_role` kann die Freigaben und die Bankkennzahlen-View lesen.
 - Die Aktienanalyse zeigt einen separaten Abschnitt „Bankkennzahlen“. Die Daten bleiben sichtbar von der allgemeinen Umsatzhistorie getrennt. Quelle und USD-Einheit werden erläutert.
+
+
+## Deutsche SEC-SIC-Branchenbezeichnungen (24.12.2026)
+
+- Für alle 103 unterschiedlichen SEC-SIC-Beschreibungen wurde eine deutsche Anzeigeübersetzung hinterlegt; alle 200 MVP-Unternehmen erhalten dadurch eine deutsche Branchenanzeige.
+- Die Originalbeschreibung bleibt unverändert in `company_sic_classifications.sic_description` und `companies.industry`; die Übersetzung liegt separat in `industry_de`.
+- Neue read-only Such-RPC `search_mvp_securities_with_sector_v2` gibt Sektor, SEC-Originalbranche und deutsche Branchenanzeige zurück. Die bisherige RPC bleibt aus Kompatibilitätsgründen bestehen.
+- `get-company-analysis` Version 28 liefert zusätzlich `company.industry_de`.
+- Die Oberfläche zeigt die deutsche Branchenbezeichnung; die Detailanalyse führt die originale SEC-Bezeichnung zusätzlich als Quellenangabe.
+- Die deutsche Bezeichnung ist eine redaktionelle Übersetzung der SEC-SIC-Beschreibung, keine neue GICS-Klassifikation oder manuelle Geschäftsmodellanalyse.

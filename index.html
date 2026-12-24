@@ -186,6 +186,7 @@ footer{margin-top:20px}
 .portfolio-import-heading p{margin:4px 0 0;color:#a9c1b2;font-size:13px;max-width:760px}
 .portfolio-kicker{display:block;color:#9be9b0;font-size:11px;font-weight:850;letter-spacing:1.6px}
 .portfolio-import-controls{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(240px,1.3fr) auto;gap:12px;align-items:end}
+.portfolio-manual-controls{grid-template-columns:minmax(180px,.8fr) minmax(240px,1.3fr) auto auto}
 .portfolio-field{display:block;color:#d6e7dc;font-size:13px;font-weight:700}
 .portfolio-field select,.portfolio-field input{display:block;width:100%;margin-top:7px;min-height:45px;padding:10px 12px;background:#071b14;border:1px solid #456b55;border-radius:10px;color:#f4fbf6;font:600 14px system-ui}
 .portfolio-field input[type=file]{font-size:12px;font-weight:500;max-width:100%}
@@ -230,11 +231,12 @@ footer{margin-top:20px}
 .portfolio-empty{margin:0;padding:14px;background:#071d16;border:1px dashed #315740;border-radius:12px;color:#a9c1b2;font-size:13px}
 @media(max-width:850px){
   .portfolio-import-controls{grid-template-columns:1fr 1fr}
+  .portfolio-manual-controls{grid-template-columns:1fr 1fr}
   .portfolio-import-controls .portfolio-button{grid-column:1/-1}
   .portfolio-backup-controls{grid-template-columns:1fr 1fr}
   .portfolio-backup-controls .portfolio-button{grid-column:1/-1;width:100%;min-width:0}
 }
-@media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-backup-controls{grid-template-columns:1fr}.portfolio-backup-controls .portfolio-button{width:100%;min-width:0}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
+@media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-manual-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-backup-controls{grid-template-columns:1fr}.portfolio-backup-controls .portfolio-button{width:100%;min-width:0}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
 
 
 /* Aktienfilter und Unternehmensvergleich */

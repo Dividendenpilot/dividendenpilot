@@ -3079,10 +3079,12 @@ function parsePortfolioBackup(rawText) {
 }
 
 function nextFallbackTradeOccurrence(occurrences, details) {
+  const isin = normalizeIsin(details.isin);
+  const securityName = String(details.securityName || "").trim() || (isin || "Unbekanntes Wertpapier");
   const key = [
     csvDate(details.date),
-    normalizeIsin(details.isin),
-    normalizeSecurityName(details.securityName || ""),
+    isin,
+    normalizeSecurityName(securityName),
     String(details.type || ""),
     Number(details.sharesDelta).toFixed(8),
     details.price || "",

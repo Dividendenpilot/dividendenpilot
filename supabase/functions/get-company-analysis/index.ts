@@ -498,7 +498,7 @@ function calculateReportedTtmDividend(
     .filter(row => row && row.payment_month && Number.isFinite(Number(row.dividend_per_share)) && Number(row.dividend_per_share) > 0)
     .slice()
     .sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)));
-  if (monthlyRows.length >= 12) {
+  if (monthlyRows.length >= 12 && isWithinFreshnessWindow(monthlyRows[0].payment_month, 210)) {
     const latest12 = monthlyRows.slice(0, 12);
     const months = latest12.map(row => monthOrdinal(String(row.payment_month)));
     const currencies = new Set(latest12.map(row => String(row.currency || "").toUpperCase()));

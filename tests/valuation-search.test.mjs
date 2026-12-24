@@ -8,6 +8,7 @@ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261224140000_add_valuation_aware_search_filters.sql"),"utf8");
 const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224141000_add_sec_eps_based_pe_filters.sql"),"utf8");
 const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224150000_add_server_side_search_sorting.sql"),"utf8");
+const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224160000_handle_non_positive_annual_eps.sql"),"utf8");
 
 test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
  assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);
@@ -42,7 +43,7 @@ test("UI offers dividend yield and KGV range filters",()=>{
  assert.match(html,/option value="5">Ab 5 %/);
  assert.match(html,/id="minPeRatio"/);
  assert.match(html,/id="maxPeRatio"/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v3/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
  assert.match(html,/min_pe_ratio: minPeRatio \? Number\(minPeRatio\) : null/);
  assert.match(html,/max_pe_ratio: maxPeRatio \? Number\(maxPeRatio\) : null/);
 });
@@ -53,7 +54,7 @@ test("Comparison limits selections to three and handles 2-3 separate currency an
  assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
 });
 test("Search clears and applies the yield filter through the valuation RPC",()=>{
- assert.match(html,/search_mvp_securities_with_valuation_filters_v3/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
  assert.match(html,/min_dividend_yield: minDividendYield \? Number\(minDividendYield\) : null/);
  assert.match(html,/\$\("minDividendYield"\)\.value = ""/);
  assert.match(html,/\$\("minPeRatio"\)\.value = ""/);
@@ -92,13 +93,13 @@ test("Search cards disclose closing-price date and dividend-rate caveat",()=>{
 });
 
 test("Search sorting is applied server-side before the 50-result limit",()=>{
- assert.match(sortedMigration,/search_mvp_securities_with_valuation_filters_v3/);
+ assert.match(sortedMigration,/search_mvp_securities_with_valuation_filters_v4/);
  assert.match(sortedMigration,/sort_by text default 'relevance'/);
  assert.match(sortedMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
  assert.match(sortedMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
  assert.match(sortedMigration,/then lower\(coalesce\(candidate_rows\.company_name,candidate_rows\.security_name\)\) end asc nulls last/);
  assert.match(sortedMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v3/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
  assert.match(html,/sort_by: currentSearchSort \|\| "relevance"/);
  assert.match(html,/currentSearchSort = \$\("searchSort"\)\.value \|\| "relevance";\s*searchSecurities\(\);/);
 });
@@ -111,4 +112,21 @@ test("Company analysis explains missing, unknown and unsupported data quality st
  assert.match(html,/kein verwendbarer Datensatz verfügbar/);
  assert.match(html,/Letzter erfolgreicher Datenabruf:/);
  assert.match(html,/quality\.last_success_at/);
+});
+
+test("Latest annual EPS including losses prevents a stale positive KGV",()=>{
+ assert.match(latestEpsMigration,/search_mvp_securities_with_valuation_filters_v4/);
+ const selector=latestEpsMigration.slice(latestEpsMigration.indexOf("left join lateral (\n  select f.fact_value"),latestEpsMigration.indexOf(") eps on true"));
+ assert.match(selector,/f\.fact_value is not null/);
+ assert.doesNotMatch(selector,/f\.fact_value>0/);
+ assert.match(selector,/order by f\.period_end desc,f\.filed desc/);
+ assert.match(latestEpsMigration,/when eps\.fact_value<=0[\s\S]*then 'non_positive_eps'/);
+ assert.match(latestEpsMigration,/revoke all on function public\.search_mvp_securities_with_valuation_filters_v4/);
+});
+
+test("Non-positive EPS is explained in the result card, detail analysis, and comparison",()=>{
+ assert.match(html,/item\.pe_data_status === "non_positive_eps"/);
+ assert.match(html,/Das letzte Geschäftsjahr weist ein nicht positives EPS aus/);
+ assert.match(html,/Nicht aussagekräftig \(EPS ≤ 0\)/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
 });

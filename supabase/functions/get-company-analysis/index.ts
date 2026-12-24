@@ -430,7 +430,6 @@ function calculateReportedTtmDividend(
   // Preferred: a recent SEC TTM aggregate in the quote currency.
   // Old rows must not be reused after newer periods become unavailable or are
   // deliberately rejected by the data-quality checks.
-  const now = Date.now();
   const secRow = secDividends
     .filter(row => {
       if (
@@ -459,8 +458,8 @@ function calculateReportedTtmDividend(
     };
   }
 
-  // Fiscal-year reporters sometimes disclose only the cumulative YTD amount; current YTD data must be recent.
-  // not a discrete Q4 value. Reconstruct the rolling 12-month figure from
+  // Fiscal-year reporters sometimes disclose only the cumulative YTD amount,
+  // not a discrete Q4 value. Current YTD data must be recent to reconstruct TTM from
   // current YTD + prior annual total - prior-year comparable YTD.
   const ytdTtm = calculateTtmFromAnnualAndYtdDeclarations(dividendDeclarations, currency);
   if (ytdTtm) return ytdTtm;

@@ -3087,6 +3087,7 @@ function nextFallbackTradeOccurrence(occurrences, details) {
   const key = [
     csvDate(details.date),
     isin,
+    normalizeTicker(details.ticker),
     normalizeSecurityName(securityName),
     String(details.type || ""),
     Number(details.sharesDelta).toFixed(8),
@@ -3105,7 +3106,7 @@ function makeImportedTrade(provider, record, details) {
   const isin = normalizeIsin(details.isin);
   const securityName = String(details.securityName || "").trim() || (isin || "Unbekanntes Wertpapier");
   const reference = String(details.reference || "").trim();
-  const fallbackBase = [date, isin, normalizeSecurityName(securityName), details.type, shares.toFixed(8), details.price || "", details.amount || ""].join("|");
+  const fallbackBase = [date, isin, normalizeTicker(details.ticker), normalizeSecurityName(securityName), details.type, shares.toFixed(8), details.price || "", details.amount || ""].join("|");
   const occurrence = Number(details.fallbackOccurrence);
   const fallback = fallbackBase + (Number.isInteger(occurrence) && occurrence > 1 ? "|duplicate:" + occurrence : "");
   return {
@@ -3163,7 +3164,7 @@ function parseTradeRepublicCsv(parsed) {
       price: record.price,
       amount: record.amount,
       fallbackOccurrence: nextFallbackTradeOccurrence(fallbackOccurrences, {
-        date: record.date, isin, securityName: record.name || record.description, type,
+        date: record.date, isin, ticker, securityName: record.name || record.description, type,
         sharesDelta: delta, price: record.price, amount: record.amount
       })
     });

@@ -15,7 +15,7 @@ assert.ok(helperStart >= 0 && helperEnd > helperStart,
   "Portfolio-Hilfsfunktionen müssen im erwarteten Bereich von index.html stehen.");
 const helperSource = html.slice(helperStart, helperEnd);
 
-const sandbox = { portfolioDirectory: [] };
+const sandbox = { portfolioDirectory: [], MAX_PORTFOLIO_SHARES: 1000000000000 };
 vm.createContext(sandbox);
 vm.runInContext(
   helperSource + "\nglobalThis.portfolioTestApi = {" +
@@ -374,6 +374,37 @@ test("Portfolio-Backup begrenzt die Dateigröße und weist unbekannte Versionen 
   assert.throws(() => api.parsePortfolioBackup("x".repeat(10 * 1024 * 1024 + 1)), /größer als 10 MB/);
   assert.throws(() => api.validatePortfolioSnapshot({version:2,transactions:[],manualMappings:{},manualOverrides:{}}), /Version wird nicht unterstützt/);
 });
+
+test("CSV-Import und Backup lehnen unrealistisch große Einzelbuchungen einheitlich ab", () => {
+  const csv = [
+    "date,category,type,symbol,name,shares,price,amount",
+    "2026-03-10,TRADING,BUY,VICI,VICI Properties,1000000000001,30.00,30000000000030.00"
+  ].join("\\n");
+  const parsed = api.parseBrokerCsv(csv, "trade_republic");
+  assert.equal(parsed.trades.length, 0);
+  assert.equal(parsed.unsupported, 1);
+
+  const validTrade = {
+    id: "trade_republic:too-large",
+    provider: "trade_republic",
+    date: "2026-03-10",
+    isin: "US9256521090",
+    ticker: "VICI",
+    securityName: "VICI Properties",
+    type: "BUY",
+    sharesDelta: 1000000000001
+  };
+  assert.throws(
+    () => api.validatePortfolioSnapshot({
+      version: 1,
+      transactions: [validTrade],
+      manualMappings: {},
+      manualOverrides: {}
+    }),
+    /ungültiges Datum oder eine ungültige Stückzahl/
+  );
+});
+
 
 
 test("identische Trade-Republic-Buchungen ohne Referenz werden nicht fälschlich zusammengelegt", () => {

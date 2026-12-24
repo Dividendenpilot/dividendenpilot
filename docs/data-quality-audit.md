@@ -81,7 +81,7 @@ Bei der Prüfung der 200 verifizierten MVP-Titel wurden sechs zuvor fälschlich 
 
 DHR und IR bleiben die zwei bereits bekannten `partial`-Fälle ohne geeignete standardisierte SEC-Historie. Gesamtstand: 192/200 `current`, 8/200 `partial`.
 
-Zusätzliche Schutzmechanismen der Analyse-API (Version 26): Ein SEC-TTM-Wert wird nur aus Berichts-/Einreichungsdaten der letzten 210 Tage übernommen. Dieselbe Frischeprüfung gilt jetzt auch für alle alternativen TTM-Wege: aktuelle YTD-Meldungen, SEC-Quartalsreihen, Monatszahlungen und REIT-Quartalszahlungen. Eine annualisierte aktuelle SEC-Rate benötigt eine Einreichung innerhalb der letzten 180 Tage; auch der Monatszahlungs-Fallback muss aktuell sein. Eine aktuelle Unternehmens-IR-Ankündigung bleibt als eigenständige Primärquelle nutzbar.
+Zusätzliche Schutzmechanismen der Analyse-API (Version 27): Ein SEC-TTM-Wert wird nur aus Berichts-/Einreichungsdaten der letzten 210 Tage übernommen. Dieselbe Frischeprüfung gilt jetzt auch für alle alternativen TTM-Wege: aktuelle YTD-Meldungen, SEC-Quartalsreihen, Monatszahlungen und REIT-Quartalszahlungen. Für SEC-Fakten müssen sowohl Berichtszeitraum als auch Einreichung frisch sein (210 Tage für TTM, 180 Tage für die annualisierte aktuelle Rate); Monats- und REIT-Zahlungen benötigen ebenfalls einen frischen letzten Zeitraum. Eine aktuelle Unternehmens-IR-Ankündigung bleibt als eigenständige Primärquelle nutzbar.
 
 
 Live-API-Smoke-Tests nach der Aktualisierung der TTM-Frischeprüfung:

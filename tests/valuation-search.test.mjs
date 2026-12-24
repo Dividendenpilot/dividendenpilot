@@ -7,6 +7,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261224140000_add_valuation_aware_search_filters.sql"),"utf8");
 const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224141000_add_sec_eps_based_pe_filters.sql"),"utf8");
+const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224150000_add_server_side_search_sorting.sql"),"utf8");
 
 test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
  assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);
@@ -88,4 +89,16 @@ test("Search cards disclose closing-price date and dividend-rate caveat",()=>{
  assert.match(html,/market_price_date/);
  assert.match(html,/Sonderdividenden können mangels einheitlicher Kennzeichnung/);
  assert.match(html,/Dividendenrendite \(annualisiert\):/);
+});
+
+test("Search sorting is applied server-side before the 50-result limit",()=>{
+ assert.match(sortedMigration,/search_mvp_securities_with_valuation_filters_v3/);
+ assert.match(sortedMigration,/sort_by text default 'relevance'/);
+ assert.match(sortedMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
+ assert.match(sortedMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
+ assert.match(sortedMigration,/then lower\(coalesce\(candidate_rows\.company_name,candidate_rows\.security_name\)\) end asc nulls last/);
+ assert.match(sortedMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v3/);
+ assert.match(html,/sort_by: currentSearchSort \|\| "relevance"/);
+ assert.match(html,/currentSearchSort = \$\("searchSort"\)\.value \|\| "relevance";\s*searchSecurities\(\);/);
 });

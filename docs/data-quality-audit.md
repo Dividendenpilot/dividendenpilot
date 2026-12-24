@@ -294,3 +294,8 @@ Primärquellen:
 - Die beiden Bewertungs-Suchfunktionen sind bewusst öffentlich ausführbare, read-only `SECURITY DEFINER`-RPCs, da die zugrunde liegenden Finanz-/Faktentabellen nicht direkt für `anon` freigegeben sind.
 - Beide Funktionen verwenden `search_path = ''`, begrenzen Treffer serverseitig auf maximal 50, lesen nur aktive Wertpapiere mit exakt verifizierter Sparcero-IEX-Zuordnung und geben ausschließlich öffentliche Unternehmens-/Finanzkennzahlen aus.
 - `PUBLIC` hat keine EXECUTE-Berechtigung; nur `anon`, `authenticated` und `service_role` erhalten EXECUTE. Die Supabase-Security-Advisor-Hinweise für öffentlich ausführbare SECURITY-DEFINER-Suchfunktionen sind daher beabsichtigt und dokumentiert.
+
+### Serverseitige Suchsortierung · 24.12.2026
+- Die Sortierung (Relevanz, Unternehmen A–Z, Ticker A–Z, höchste annualisierte Rendite, niedrigstes KGV) erfolgt in RPC v3 vor dem Ergebnislimit von maximal 50 Treffern. Dadurch bezieht sich die Sortierung auf alle zur jeweiligen Suche passenden aktiven Wertpapiere, nicht nur auf einen zuvor beliebig begrenzten Teil.
+- Bei Rendite- und KGV-Sortierung stehen fehlende Werte zuletzt; Gleichstände werden stabil über den Ticker aufgelöst.
+- Die bisherige RPC v2 bleibt aus Kompatibilitätsgründen bestehen; das Frontend nutzt v3.

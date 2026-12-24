@@ -1248,14 +1248,15 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v2", {
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v3", {
       search_text: term || null,
       sector_filter: sector || null,
       industry_filter: industry || null,
       min_dividend_yield: minDividendYield ? Number(minDividendYield) : null,
       min_pe_ratio: minPeRatio ? Number(minPeRatio) : null,
       max_pe_ratio: maxPeRatio ? Number(maxPeRatio) : null,
-      result_limit: 50
+      result_limit: 50,
+      sort_by: currentSearchSort || "relevance"
     });
     if (requestId !== activeSearchRequest) return;
     if (error) throw error;
@@ -3923,7 +3924,7 @@ $("resetSearchFilters").addEventListener("click", () => {
 });
 $("searchSort").addEventListener("change", () => {
   currentSearchSort = $("searchSort").value || "relevance";
-  renderSearchResults();
+  searchSecurities();
 });
 loadSearchFilterOptions();
 </script>

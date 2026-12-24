@@ -385,7 +385,9 @@ test("identische Trade-Republic-Buchungen ohne Referenz werden nicht fälschlich
   const first = api.parseBrokerCsv(csv, "trade_republic").trades;
   const repeatedImport = api.parseBrokerCsv(csv, "trade_republic").trades;
   assert.equal(first.length, 2);
-  assert.notEqual(first[0].id, first[1].id);
+  const legacyBase = "trade_republic:2026-03-10||vici properties|BUY|1.00000000|30.00|30.00";
+  assert.equal(first[0].id, legacyBase);
+  assert.equal(first[1].id, legacyBase + "|duplicate:2");
   assert.deepEqual(first.map(trade => trade.id), repeatedImport.map(trade => trade.id));
   api.setPortfolioDirectory([vici]);
   const positions = plain(api.buildPortfolioPositions(first, {}, {}));
@@ -548,6 +550,7 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
 
 
 test("identische Käufe unterschiedlicher Aktiengattungen behalten ohne ISIN getrennte Kennungen", () => {
+  const occurrences = new Map();
   const makeTrade = ticker => {
     const details = {
       date: "2026-03-10",
@@ -561,7 +564,7 @@ test("identische Käufe unterschiedlicher Aktiengattungen behalten ohne ISIN get
     };
     return api.makeImportedTrade("trade_republic", {}, {
       ...details,
-      fallbackOccurrence: api.nextFallbackTradeOccurrence(new Map(), details)
+      fallbackOccurrence: api.nextFallbackTradeOccurrence(occurrences, details)
     });
   };
   const classA = makeTrade("BRK.A");
@@ -570,7 +573,8 @@ test("identische Käufe unterschiedlicher Aktiengattungen behalten ohne ISIN get
   assert.equal(classB.isin, "");
   assert.equal(classA.ticker, "BRK.A");
   assert.equal(classB.ticker, "BRK.B");
-  assert.notEqual(classA.id, classB.id);
+  assert.equal(classA.id, "trade_republic:2026-03-10||berkshire hathaway|BUY|1.00000000|500.00|500.00");
+  assert.equal(classB.id, classA.id + "|ticker:BRK.B");
 });
 
 

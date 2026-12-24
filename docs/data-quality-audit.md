@@ -11,10 +11,10 @@
 ## Fundamentaldaten
 
 - SEC CompanyFacts enthält insgesamt 484.142 Fact-Zeilen für die 200 MVP-Gesellschaften.
-- 195 Gesellschaften sind beim Datentyp `fundamentals` als `current` markiert; 5 bleiben `partial`.
-- Die fünf partiellen Fälle sind FITB, GS, RF, SJM und VLO.
-- Die fünf Fälle besitzen aktuelle SEC-Fakten, unter anderem Gewinn je Aktie, Nettogewinn, Bilanzdaten und/oder Cashflow-Kennzahlen. In den importierten Facts fehlt jedoch ein vom aktuellen Revenue-View akzeptierter standardisierter Umsatz-Tag. Bei Banken ist der Umsatzbegriff fachlich anders strukturiert; bei den weiteren Fällen liefert die aktuelle SEC-CompanyFacts-Auswahl ebenfalls keinen passenden Standardtag.
-- Es wird kein Ersatzwert aus Nettogewinn, Bilanzsumme oder operativem Cashflow als Umsatz ausgegeben. Die Statusmarkierung bleibt `partial`, bis eine belastbare und fachlich vergleichbare Quelle gefunden wurde.
+- Im verifizierten 200er-MVP sind nach gezieltem SEC-Nachimport 197 Gesellschaften beim Datentyp `fundamentals` als `current` markiert; 3 bleiben `partial`.
+- Die drei weiterhin partiellen Fälle sind FITB, GS und RF. SJM und VLO wurden über einen unternehmensbezogen freigegebenen standardisierten SEC-Umsatz-Tag ergänzt.
+- Die fünf Fälle besitzen aktuelle SEC-Fakten, unter anderem Gewinn je Aktie, Nettogewinn, Bilanzdaten und/oder Cashflow-Kennzahlen. Bei FITB, GS und RF fehlt weiterhin ein fachlich vergleichbarer, konsolidierter Bank-Umsatz-Tag. Bei SJM und VLO wurde `RevenueFromContractWithCustomerIncludingAssessedTax` nach Prüfung der aktuellen SEC-Belege gezielt für genau diese Unternehmen freigegeben und importiert.
+- Es wird kein Ersatzwert aus Nettogewinn, Bilanzsumme oder operativem Cashflow als Umsatz ausgegeben. Die drei Banken bleiben deshalb `partial`, bis geeignete Bankkennzahlen separat und eindeutig beschriftet integriert werden.
 
 ## Dividendenhistorie und angekündigte Zahlungstermine
 
@@ -39,7 +39,7 @@
 
 ## Datenqualität und nächste Verbesserungen
 
-1. **Revenue-Abdeckung der fünf partiellen Unternehmen:** Eine fachlich vergleichbare, standardisierte Umsatzdefinition finden oder die Branchenmetrik klar als separate Kennzahl ausweisen. Keine unpassenden Ersatzwerte.
+1. **Revenue-Abdeckung der drei partiellen Banken:** Eine fachlich geeignete Bankkennzahl wie Nettozinsertrag separat ergänzen und ausdrücklich nicht mit dem Industrie-Umsatz vermischen.
 2. **Historische Dividendendaten:** Unternehmensmitteilungen mit Ex- und Zahlungstagen ergänzen, wo Primärquellen die Termine liefern. SEC-Berichtsperioden nicht als echte Ausschüttungstage umdeuten.
 3. **Kursbereinigung:** Bestätigte Aktiensplits in der separaten Split-View pflegen. Ein öffentlicher Adjusted-Close-/Total-Return-Datenfeed bleibt offen, bis eine dafür passende öffentliche Datenlizenz vorliegt. Bis dahin keine Total-Return-Performance ausgeben.
 4. **IR-Quellenabdeckung:** Der GlobeNewswire-RSS-Feed ist nur ein zusätzlicher Hinweis-Kanal mit einem rollierenden 20-Meldungs-Fenster. Er ersetzt keine gezielte Prüfung offizieller Unternehmens-IR-Kanäle.
@@ -88,3 +88,16 @@ Technische Umsetzung:
 - Die kostenlose EODHD- und Twelve-Data-Nutzung ist nach den Anbieterbedingungen nicht für öffentliche Website-/Produktanzeige lizenziert. Ein solcher Free-Tarif wird deshalb nicht für Dividendenpilot genutzt. Vor einem späteren öffentlichen Adjusted-Close-/Total-Return-Datenfeed ist eine passende Lizenz erforderlich.
 - Sparcero IEX bleibt die vorhandene lizenzgeprüfte MVP-Quelle für Tages-OHLCV. Ihre rohe historische Reihe wird nicht künstlich durch rückwirkende Preisfaktoren überschrieben.
 
+
+
+## Unternehmensbezogene SEC-Umsatzfreigabe · 24.12.2026
+
+Nach Taxonomieprüfung und gezieltem SEC-Nachimport sind zwei der fünf früher partiellen Fälle geschlossen:
+
+- **J.M. Smucker (SJM):** Der aktuelle SEC-Tag `RevenueFromContractWithCustomerIncludingAssessedTax` wird als konsolidierter Umsatz verwendet. Die jüngste 10-Q-Einreichung vom 24.11.2026 meldet 2,2832 Mrd. USD für das Quartal 01.08.–31.10.2026 und 4,5025 Mrd. USD für die sechs Monate 01.05.–31.10.2026. Die Umsatz-View liefert die Quartalswerte getrennt und verwendet bei kumulierten Meldungen die dokumentierte Differenzbildung.
+- **Valero Energy (VLO):** Derselbe standardisierte SEC-Tag wird gezielt freigegeben. Die 10-Q-Einreichung vom 28.10.2026 meldet 46,098 Mrd. USD für das Quartal 01.07.–30.09.2026 und 122,955 Mrd. USD für die ersten neun Monate 2026.
+- **Keine globale Freigabe:** Die neue Tabelle `company_revenue_tag_approvals` verwaltet die Freigabe je Unternehmen und Faktentag. Der Tag wird ausschließlich für SJM und VLO als Umsatz anerkannt. Das schützt insbesondere FITB und RF vor Fehlklassifikation älterer, engerer Gebühren-/Dienstleistungserlöse als Gesamtumsatz.
+- **Banken bleiben partiell:** FITB, GS und RF besitzen zwar zusätzliche Zins- und Dividendeneinnahme-Fakten. Diese sind fachlich keine unmittelbar vergleichbare Industrie-Umsatzkennzahl. Sie werden daher nicht in `company_revenue_quarters` als Umsatz ausgegeben. Eine spätere Darstellung als eigene Bankkennzahl muss getrennte Labels und Berechnungsregeln erhalten.
+- **Gezielter Nachimport:** Für SJM und VLO wurden zwei reguläre SEC-Fakten-Aufträge angelegt und erfolgreich abgeschlossen. `import-sec-facts` Version 8 und `dp-sec-facts-worker` Version 7 sind aktiv. Beide Unternehmen sind in `company_data_status` nun `current`; SJM aktuell bis 31.10.2026, VLO bis 30.09.2026.
+- **MVP-Abdeckung nach Import:** 197/200 Fundamentaldatenstatus `current`, 3/200 `partial` (FITB, GS, RF). Die Dividendenabdeckung wurde durch diese Umsatzänderung nicht verändert.
+- Primärdatenquelle: SEC CompanyFacts für [SJM, CIK 0000091419](https://data.sec.gov/api/xbrl/companyfacts/CIK0000091419.json) und [VLO, CIK 0001035002](https://data.sec.gov/api/xbrl/companyfacts/CIK0001035002.json).

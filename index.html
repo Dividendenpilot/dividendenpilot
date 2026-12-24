@@ -1161,6 +1161,7 @@ function renderCompanyAnalysis(panel, data) {
   const security = data.security || {};
   const company = data.company || {};
   const fundamentals = Array.isArray(data.fundamentals) ? data.fundamentals : [];
+  const dataQuality = Array.isArray(data.data_quality) ? data.data_quality : [];
   const dividendDeclarations = Array.isArray(data.dividend_declarations) ? data.dividend_declarations : [];
   const secDividends = Array.isArray(data.dividends) ? data.dividends : [];
   const reitDividendData = Array.isArray(data.reit_dividends) ? data.reit_dividends : [];
@@ -1437,6 +1438,44 @@ function renderCompanyAnalysis(panel, data) {
     if (monthlyRows.length) {
       buildTable(panel, ["Monat", "Dividende je Aktie"], monthlyRows);
       addTextElement(panel, "p", "analysis-note", "Die Tabelle zeigt die einzelnen monatlichen Ausschüttungsbeträge je Aktie. Sie sind keine Quartalssummen. Die Daten werden angezeigt, soweit monatliche Unternehmensangaben in der Datenbank hinterlegt sind.");
+    }
+  }
+
+  if (dataQuality.length) {
+    addTextElement(panel, "h4", "analysis-subhead", "Datenqualität");
+    const qualityLabels = {
+      fundamentals: "Fundamentaldaten",
+      dividends: "Dividendenhistorie"
+    };
+    const qualityByType = new Map(dataQuality.map(row => [String(row.data_type || ""), row]));
+
+    for (const type of ["fundamentals", "dividends"]) {
+      const quality = qualityByType.get(type);
+      if (!quality) continue;
+      const label = qualityLabels[type];
+      const periodLabel = quality.latest_period_end
+        ? " Letzter erfasster Berichtszeitraum: " + formatDate(quality.latest_period_end) + "."
+        : "";
+      const sourceLabel = quality.source ? " Quelle: " + quality.source + "." : "";
+      let description = "";
+
+      if (quality.status === "current") {
+        description = "Datenbestand aktuell markiert." + periodLabel;
+      } else if (quality.status === "partial" && type === "fundamentals") {
+        description = "Teilweise verfügbar: Für einzelne Unternehmen fehlt ein vergleichbarer standardisierter Umsatzwert. Andere gemeldete Kennzahlen bleiben sichtbar; fehlende Werte werden nicht geschätzt." + periodLabel;
+      } else if (quality.status === "partial" && type === "dividends") {
+        description = "SEC-Dividendenhistorie teilweise unvollständig. Bestätigte Unternehmensmeldungen können separat vorhanden sein. Eine TTM-Rendite wird nur angezeigt, wenn dafür eine vollständige Historie vorliegt." + periodLabel;
+      } else if (quality.status === "unsupported") {
+        description = "Für diese Datenart liegen in der gewählten Quelle keine geeigneten standardisierten Angaben vor.";
+      } else if (quality.status === "queued") {
+        description = "Die Daten werden derzeit verarbeitet.";
+      } else if (quality.status === "error") {
+        description = "Die letzte Datenaktualisierung ist fehlgeschlagen. Vorhandene ältere Werte können weiterhin sichtbar sein.";
+      } else {
+        description = "Status: " + String(quality.status || "nicht hinterlegt") + "." + periodLabel;
+      }
+
+      addTextElement(panel, "p", "analysis-note", label + ": " + description + sourceLabel);
     }
   }
 

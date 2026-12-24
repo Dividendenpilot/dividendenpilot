@@ -335,6 +335,29 @@ footer{margin-top:20px}
   .security-result-card:hover{transform:none}
 }
 
+
+/* Klare Hierarchie in der Unternehmensanalyse */
+.analysis-reading-guide{margin:12px 0 18px;padding:12px 15px;background:#0a2419;border:1px solid #315740;border-radius:12px}
+.analysis-reading-guide>summary{color:#b4f2c5;font-size:13px;font-weight:800;cursor:pointer;list-style-position:inside}
+.analysis-reading-guide-body{padding:8px 2px 0;color:#b8cdbf;font-size:12px;line-height:1.6}
+.analysis-reading-guide-body ul{margin:0;padding-left:19px}
+.analysis-reading-guide-body li{margin:5px 0}
+.analysis-reading-guide-body strong{color:#e5f5e9}
+.analysis-overview{margin:18px 0 25px;padding:18px;background:linear-gradient(145deg,#102f22,#091e16);border:1px solid #39744e;border-radius:18px;box-shadow:0 14px 40px #00000018}
+.analysis-overview-title{margin:0;color:#e8f8ec;font-size:20px;letter-spacing:-.3px}
+.analysis-section-intro{margin:5px 0 0;color:#9eb9a8;font-size:12px;line-height:1.55}
+.analysis-metric-group{margin-top:19px}
+.analysis-metric-group+.analysis-metric-group{padding-top:17px;border-top:1px solid #294b39}
+.analysis-metric-group-title{margin:0;color:#b4f2c5;font-size:15px;font-weight:800}
+.analysis-metric-group .analysis-grid{margin:12px 0 0}
+.analysis-stat-label{color:#a9c1b2;font-size:12px;font-weight:700}
+.analysis-stat-value{display:block;margin-top:5px;color:#f0fbf3;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.analysis-stat-help{margin-top:9px}
+.analysis-stat-help>summary{display:inline-block;color:#9be9b0;font-size:10px;font-weight:750;cursor:pointer;text-decoration:underline;text-decoration-color:#47745a;text-underline-offset:3px}
+.analysis-stat-help p{margin:7px 0 0;color:#a9c1b2;font-size:11px;line-height:1.5}
+.analysis-table-wrap{margin-top:10px}
+@media(max-width:700px){.analysis-overview{padding:14px;margin:15px 0 20px}.analysis-overview-title{font-size:18px}.analysis-metric-group{margin-top:16px}}
+
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#dividendenkalender">Kalender</a><a href="#meinportfolio">Mein Depot</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag"><span aria-hidden="true">✦</span> Analysieren statt raten</span><h1>Dividenden verstehen.<br>Mit <span>Plan</span> investieren.</h1><p class="lead">Prüfe Unternehmen anhand veröffentlichter Finanzberichte, verfolge Dividendenangaben und berechne deine persönlichen Szenarien.</p><div class="checks"><span>✓</span> Unternehmenszahlen aus SEC-Berichten<br><span>✓</span> Quartals- und Jahreswerte getrennt<br><span>✓</span> REIT-Kennzahlen mit Quellenhinweisen</div><a class="btn" href="#aktienfinder">Aktienanalyse starten <span aria-hidden="true">→</span></a><p class="hero-footnote">Keine Kursprognosen. Keine versprochenen Renditen. Fehlende Daten werden nicht erfunden.</p></div><div class="visual"><div class="visual-top"><span class="visual-kicker">LANGFRISTIG DENKEN</span><span class="visual-symbol" aria-hidden="true">↗</span></div><div class="chart-art" aria-hidden="true"><div class="chart-grid"></div><svg viewBox="0 0 480 190" role="presentation" aria-hidden="true"><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14" fill="none" stroke="#9be9b0" stroke-width="5" stroke-linecap="round"/><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14 L472 190 L8 190Z" fill="url(#chartFill)" opacity=".34"/><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be9b0"/><stop offset="1" stop-color="#9be9b0" stop-opacity="0"/></linearGradient></defs></svg></div><div class="visual-bottom"><div><small>Fokus</small><strong>Qualität & Kontinuität</strong></div><div><small>Datenbasis</small><strong>Unternehmensberichte</strong></div></div></div></section>
@@ -672,10 +695,30 @@ function addTextElement(parent, tag, className, text) {
 function addMetric(parent, label, value, change) {
   const box = document.createElement("div");
   box.className = "analysis-stat";
-  addTextElement(box, "small", "", label);
-  addTextElement(box, "strong", "", value);
+  addTextElement(box, "small", "analysis-stat-label", label);
+  addTextElement(box, "strong", "analysis-stat-value", value);
   if (change !== undefined && change !== null && change !== "") {
     addTextElement(box, "div", "change", change);
+  }
+  const normalizedLabel = String(label || "").toLowerCase();
+  const explanations = [
+    { matches: normalizedLabel.startsWith("dividendenrendite (ttm)"), text: "Rückblickende Kennzahl: Die Dividenden der letzten zwölf Monate werden ins Verhältnis zum angezeigten Kurs gesetzt. Sie beschreibt nicht automatisch die künftige Rendite." },
+    { matches: normalizedLabel.startsWith("annualisierte laufende dividendenrendite"), text: "Die zuletzt veröffentlichte Ausschüttungsrate wird auf ein Jahr hochgerechnet. Das setzt voraus, dass die Rate unverändert bleibt; es ist keine Garantie für künftige Zahlungen." },
+    { matches: normalizedLabel.startsWith("dividende der letzten 12 monate"), text: "Summe der erfassten Dividenden je Aktie innerhalb der letzten zwölf Monate. Sie ist von einer angekündigten künftigen Jahresrate zu unterscheiden." },
+    { matches: normalizedLabel.startsWith("umsatz"), text: "Erlöse des Unternehmens im angegebenen Quartal oder Geschäftsjahr. Berichtszeiträume und Rechnungslegungsregeln können sich zwischen Unternehmen unterscheiden." },
+    { matches: normalizedLabel.startsWith("nettogewinn"), text: "Ergebnis nach den erfassten Aufwendungen, Zinsen und Steuern des Berichtszeitraums. Ein positiver Gewinn allein sagt noch nichts über den freien Geldfluss aus." },
+    { matches: normalizedLabel.startsWith("operativer cashflow"), text: "Geldzufluss bzw. -abfluss aus dem laufenden Geschäft. Er kann sich vom Nettogewinn unterscheiden, etwa durch nicht zahlungswirksame Aufwendungen und Veränderungen des Working Capital." },
+    { matches: normalizedLabel.startsWith("nettogewinnmarge"), text: "Anteil des Umsatzes, der nach den erfassten Aufwendungen als Nettogewinn verbleibt." },
+    { matches: normalizedLabel.startsWith("cashflow-marge"), text: "Operativer Cashflow geteilt durch den Umsatz. Die Kennzahl zeigt, wie viel operativer Geldfluss je Umsatzeinheit entsteht." },
+    { matches: normalizedLabel.startsWith("letzter iex-tages-schlusskurs"), text: "Der Wert bildet nur den IEX-Handelsplatz ab und ist kein konsolidierter US-Börsenkurs. Historische Daten sind hier nicht um Splits oder Dividenden bereinigt." },
+    { matches: normalizedLabel.startsWith("letzter profilkurs"), text: "Anbieterangabe aus dem Unternehmensprofil. Sie ist nicht automatisch ein Echtzeit- oder bestätigter Schlusskurs." }
+  ].find(item => item.matches);
+  if (explanations) {
+    const details = document.createElement("details");
+    details.className = "analysis-stat-help";
+    addTextElement(details, "summary", "", "Was bedeutet das?");
+    addTextElement(details, "p", "", explanations.text);
+    box.appendChild(details);
   }
   parent.appendChild(box);
 }
@@ -1480,13 +1523,39 @@ function renderCompanyAnalysis(panel, data) {
   top.appendChild(close);
   panel.appendChild(top);
 
+  const readingGuide = document.createElement("details");
+  readingGuide.className = "analysis-reading-guide";
+  addTextElement(readingGuide, "summary", "", "Kennzahlen einfach erklärt");
+  const guideBody = document.createElement("div");
+  guideBody.className = "analysis-reading-guide-body";
+  const guideItems = [
+    ["TTM", "Rückblick auf die tatsächlich erfassten letzten zwölf Monate."],
+    ["Annualisiert", "Hochrechnung der zuletzt gemeldeten Ausschüttungsrate auf ein Jahr. Sie kann sich ändern."],
+    ["Quartal und Geschäftsjahr", "Beide Berichtsarten werden getrennt dargestellt und nicht ungekennzeichnet miteinander vermischt."],
+    ["Fehlende Daten", "Nicht verfügbare oder nicht vergleichbare Werte werden gekennzeichnet und nicht durch Schätzungen ersetzt."]
+  ];
+  const guideList = document.createElement("ul");
+  guideItems.forEach(([term, explanation]) => {
+    const item = document.createElement("li");
+    addTextElement(item, "strong", "", term + ": ");
+    item.appendChild(document.createTextNode(explanation));
+    guideList.appendChild(item);
+  });
+  guideBody.appendChild(guideList);
+  readingGuide.appendChild(guideBody);
+  panel.appendChild(readingGuide);
+
   if (latest.quarter_end) {
     const periodLabel = latest.period_type === "annual" ? "Geschäftsjahr" : "Quartal";
     addTextElement(panel, "p", "analysis-meta", "Letzter verfügbarer Finanzbericht: " + periodLabel + " bis " + formatDate(latest.quarter_end) + (latest.source_filed ? " · eingereicht am " + formatDate(latest.source_filed) : ""));
   }
 
-  const grid = document.createElement("div");
-  grid.className = "analysis-grid";
+  const marketGrid = document.createElement("div");
+  marketGrid.className = "analysis-grid";
+  const dividendGrid = document.createElement("div");
+  dividendGrid.className = "analysis-grid";
+  const fundamentalsGrid = document.createElement("div");
+  fundamentalsGrid.className = "analysis-grid";
 
   if (marketQuote) {
     const fetchedAt = formatDateTime(marketQuote.fetched_at);
@@ -1507,23 +1576,23 @@ function renderCompanyAnalysis(panel, data) {
     const quoteCaveat = isIexDailyClose
       ? "Nur IEX-Handelsvolumen, kein konsolidierter US-Marktpreis; nicht split- oder dividendenbereinigt."
       : quoteStatus;
-    addMetric(grid, isIexDailyClose ? "Letzter IEX-Tages-Schlusskurs" : "Letzter Profilkurs", formatNumber(marketQuote.price, 2) + " " + quoteCurrency, quoteSource + " · " + quoteTiming + " · " + quoteCaveat);
+    addMetric(marketGrid, isIexDailyClose ? "Letzter IEX-Tages-Schlusskurs" : "Letzter Profilkurs", formatNumber(marketQuote.price, 2) + " " + quoteCurrency, quoteSource + " · " + quoteTiming + " · " + quoteCaveat);
     if (marketQuote.change_percentage !== null && marketQuote.change_percentage !== undefined) {
-      addMetric(grid, "Kursveränderung laut Profil", formatPercent(marketQuote.change_percentage), marketQuote.change_value !== null && marketQuote.change_value !== undefined
+      addMetric(marketGrid, "Kursveränderung laut Profil", formatPercent(marketQuote.change_percentage), marketQuote.change_value !== null && marketQuote.change_value !== undefined
         ? formatNumber(marketQuote.change_value, 2) + " " + quoteCurrency + " · " + quoteStatus
         : quoteStatus);
     }
     if (marketQuote.market_cap !== null && marketQuote.market_cap !== undefined) {
-      addMetric(grid, "Börsenwert laut Profil", formatLargeMoney(marketQuote.market_cap, quoteCurrency), "Anbieterangabe · " + fetchedAt);
+      addMetric(marketGrid, "Börsenwert laut Profil", formatLargeMoney(marketQuote.market_cap, quoteCurrency), "Anbieterangabe · " + fetchedAt);
     }
     if (dividendYieldTtm !== null) {
       const ttmAmount = data.dividend_ttm_per_share !== null && data.dividend_ttm_per_share !== undefined
         ? formatNumber(data.dividend_ttm_per_share, 4) + " " + (data.dividend_ttm_currency || quoteCurrency) + " je Aktie"
         : "";
       const ttmSource = [data.dividend_ttm_source, data.dividend_ttm_period].filter(Boolean).join(" · ");
-      addMetric(grid, "Dividendenrendite (TTM)", formatNumber(dividendYieldTtm, 2) + " %", [ttmAmount, ttmSource].filter(Boolean).join(" · "));
+      addMetric(dividendGrid, "Dividendenrendite (TTM)", formatNumber(dividendYieldTtm, 2) + " %", [ttmAmount, ttmSource].filter(Boolean).join(" · "));
     } else {
-      addMetric(grid, "Dividendenrendite (TTM)", "Nicht berechenbar", "Keine vollständige, passende 12-Monats- bzw. 4-Quartals-Historie in der Kurswährung.");
+      addMetric(dividendGrid, "Dividendenrendite (TTM)", "Nicht berechenbar", "Keine vollständige, passende 12-Monats- bzw. 4-Quartals-Historie in der Kurswährung.");
     }
 
     if (annualizedDividendYield !== null) {
@@ -1531,7 +1600,7 @@ function renderCompanyAnalysis(panel, data) {
         ? formatNumber(data.annualized_dividend_per_share, 4) + " " + (data.annualized_dividend_currency || quoteCurrency) + " je Aktie p.a."
         : "";
       const annualizedSource = [data.annualized_dividend_source, data.annualized_dividend_period].filter(Boolean).join(" · ");
-      addMetric(grid, "Annualisierte laufende Dividendenrendite", formatNumber(annualizedDividendYield, 2) + " %", [annualizedAmount, annualizedSource, "bei gleichbleibender zuletzt veröffentlichter Ausschüttungsrate"].filter(Boolean).join(" · "));
+      addMetric(dividendGrid, "Annualisierte laufende Dividendenrendite", formatNumber(annualizedDividendYield, 2) + " %", [annualizedAmount, annualizedSource, "bei gleichbleibender zuletzt veröffentlichter Ausschüttungsrate"].filter(Boolean).join(" · "));
     }
     if (data.next_dividend_payment) {
       const nextPayment = data.next_dividend_payment;
@@ -1544,7 +1613,7 @@ function renderCompanyAnalysis(panel, data) {
         nextPayment.record_date ? "Record Date " + formatDate(nextPayment.record_date) : "",
         nextPayment.source || ""
       ].filter(Boolean).join(" · ");
-      addMetric(grid, "Nächste Dividendenzahlung", nextPaymentValue, nextPaymentDetails);
+      addMetric(dividendGrid, "Nächste Dividendenzahlung", nextPaymentValue, nextPaymentDetails);
     }
   } else if (data.market_data_message) {
     addTextElement(panel, "p", "analysis-note", "Kursdaten: " + data.market_data_message);
@@ -1552,11 +1621,11 @@ function renderCompanyAnalysis(panel, data) {
 
   if (fundamentals.length) {
     const periodName = latest.period_type === "annual" ? "im letzten Geschäftsjahr" : "im letzten Quartal";
-    addMetric(grid, "Umsatz " + periodName, formatLargeMoney(latest.revenue_value, currency), "Vorjahresvergleich: " + formatPercent(latest.revenue_growth_yoy_pct));
-    addMetric(grid, "Nettogewinn " + periodName, formatLargeMoney(latest.net_income_value, currency), "Vorjahresvergleich: " + formatPercent(latest.net_income_growth_yoy_pct));
-    addMetric(grid, "Operativer Cashflow " + periodName, formatLargeMoney(latest.operating_cash_flow_value, currency), "Vorjahresvergleich: " + formatPercent(latest.cash_flow_growth_yoy_pct));
-    addMetric(grid, "Nettogewinnmarge", latest.net_margin_pct != null ? formatNumber(latest.net_margin_pct) + " %" : "–", "Auf Basis des letzten gemeldeten Zeitraums");
-    addMetric(grid, "Cashflow-Marge", latest.operating_cash_flow_margin_pct != null ? formatNumber(latest.operating_cash_flow_margin_pct) + " %" : "–", "Operativer Cashflow / Umsatz");
+    addMetric(fundamentalsGrid, "Umsatz " + periodName, formatLargeMoney(latest.revenue_value, currency), "Vorjahresvergleich: " + formatPercent(latest.revenue_growth_yoy_pct));
+    addMetric(fundamentalsGrid, "Nettogewinn " + periodName, formatLargeMoney(latest.net_income_value, currency), "Vorjahresvergleich: " + formatPercent(latest.net_income_growth_yoy_pct));
+    addMetric(fundamentalsGrid, "Operativer Cashflow " + periodName, formatLargeMoney(latest.operating_cash_flow_value, currency), "Vorjahresvergleich: " + formatPercent(latest.cash_flow_growth_yoy_pct));
+    addMetric(fundamentalsGrid, "Nettogewinnmarge", latest.net_margin_pct != null ? formatNumber(latest.net_margin_pct) + " %" : "–", "Auf Basis des letzten gemeldeten Zeitraums");
+    addMetric(fundamentalsGrid, "Cashflow-Marge", latest.operating_cash_flow_margin_pct != null ? formatNumber(latest.operating_cash_flow_margin_pct) + " %" : "–", "Operativer Cashflow / Umsatz");
   }
   const reportedTtmAmount = data.dividend_ttm_per_share !== null
     && data.dividend_ttm_per_share !== undefined
@@ -1586,9 +1655,28 @@ function renderCompanyAnalysis(panel, data) {
       ttmDescription
     );
   }
-  if (grid.childElementCount) panel.appendChild(grid);
+  const overviewGroups = [
+    { title: "Börseninformationen", description: "Kurs- und Börsenwertangaben mit Datenquelle und Zeitbezug.", grid: marketGrid },
+    { title: "Dividendenüberblick", description: "Rückblickende Ausschüttungen und – sofern belegbar – die zuletzt veröffentlichte laufende Rate.", grid: dividendGrid },
+    { title: "Geschäftsentwicklung", description: "Die jüngsten gemeldeten Finanzkennzahlen. Der ausgewiesene Zeitraum steht jeweils direkt an der Kennzahl.", grid: fundamentalsGrid }
+  ];
+  const overview = document.createElement("section");
+  overview.className = "analysis-overview";
+  addTextElement(overview, "h4", "analysis-overview-title", "Unternehmensüberblick");
+  addTextElement(overview, "p", "analysis-section-intro", "Die wichtigsten verfügbaren Informationen auf einen Blick. Quelle, Währung und Berichtszeitraum stehen direkt bei den Werten.");
+  overviewGroups.forEach(group => {
+    if (!group.grid.childElementCount) return;
+    const groupSection = document.createElement("div");
+    groupSection.className = "analysis-metric-group";
+    addTextElement(groupSection, "h5", "analysis-metric-group-title", group.title);
+    addTextElement(groupSection, "p", "analysis-section-intro", group.description);
+    groupSection.appendChild(group.grid);
+    overview.appendChild(groupSection);
+  });
+  if (overview.querySelector(".analysis-metric-group")) panel.appendChild(overview);
 
-  addTextElement(panel, "h4", "analysis-subhead", "Fundamentaldaten – letzte Berichtszeiträume");
+  addTextElement(panel, "h4", "analysis-subhead", "Finanzhistorie – letzte Berichtszeiträume");
+  addTextElement(panel, "p", "analysis-section-intro", "Die Zeitreihe zeigt veröffentlichte Quartals- oder Geschäftsjahreswerte. Wachstumsangaben beziehen sich auf den jeweiligen Vorjahreszeitraum; fehlende Vergleichswerte bleiben leer.");
   const fundamentalRows = fundamentals.slice(0, 12).map(row => [
     formatFinancialPeriod(row),
     formatLargeMoney(row.revenue_value, row.currency || currency),
@@ -1605,7 +1693,8 @@ function renderCompanyAnalysis(panel, data) {
   if (data.dividend_data_warning) {
     addTextElement(panel, "p", "analysis-note", data.dividend_data_warning);
   }
-    addTextElement(panel, "h4", "analysis-subhead", "Erklärte Dividenden – letzte Quartale");
+    addTextElement(panel, "h4", "analysis-subhead", "Dividendenhistorie – erklärte Quartalswerte");
+  addTextElement(panel, "p", "analysis-section-intro", "Hier stehen einzelne erklärte Quartalsbeträge je Aktie. Sie sind nicht automatisch mit dem Auszahlungstermin gleichzusetzen.");
   // Only show recent, positive individual-quarter entries here. Old zero rows
   // and cumulative YTD values are not useful as current quarterly history.
   const dividendHistoryCutoff = new Date();

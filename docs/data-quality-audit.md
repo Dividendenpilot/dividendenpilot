@@ -233,3 +233,11 @@ Primärquellen:
 - Jede Karte hat eine eindeutige barrierearme Beschriftung sowie eine klar benannte Schaltfläche zum Öffnen der Unternehmensanalyse.
 - Es werden ausschließlich Felder aus der bestehenden Such-RPC verwendet. Keine Kennzahlen werden ergänzt oder geschätzt; Datenbankabfrage und maximale Trefferzahl (50) bleiben unverändert.
 - Animationen werden bei aktivierter Betriebssystem-Einstellung „Bewegung reduzieren“ deaktiviert.
+
+
+### Strukturierte Unternehmensdetailanalyse · 24.12.2026
+- Die Detailansicht wurde in klar getrennte Überblicksgruppen gegliedert: Börseninformationen, Dividendenüberblick und Geschäftsentwicklung. Nicht verfügbare Datenbereiche werden nicht künstlich mit Kennzahlen aufgefüllt.
+- Finanzhistorie und erklärte Dividendenquartale sind mit eigenen Überschriften und Hinweisen auf Berichtszeitraum bzw. Datenbedeutung versehen.
+- Ein optional aufklappbarer Leitfaden erläutert TTM, annualisierte Ausschüttungsraten, Quartals-/Geschäftsjahreswerte und den Umgang mit fehlenden Angaben.
+- Häufige Kennzahlen haben direkt an der jeweiligen Kennzahlenkarte eine aufklappbare Erklärung (u. a. Dividendenrendite TTM, annualisierte Rate, Umsatz, Nettogewinn, operativer Cashflow und Margen).
+- Bestehende Datenqualitätsanzeigen, Bankkennzahlen, REIT-FFO/AFFO-Prüfungen, Quellenhinweise und die Regel „keine Schätzwerte“ bleiben erhalten. Es wurden keine API- oder Datenbankfelder verändert.

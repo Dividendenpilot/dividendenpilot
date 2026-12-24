@@ -160,17 +160,43 @@ Deno.serve(async (req: Request) => {
           .limit(1);
         if (dividendError) throw dividendError;
 
+        const latestDividendPeriod = dividendFacts?.[0]?.period_end ?? null;
+        const latestDividendPeriodMs = latestDividendPeriod
+          ? Date.parse(`${latestDividendPeriod}T00:00:00Z`)
+          : Number.NaN;
+        const dividendAgeDays = Number.isFinite(latestDividendPeriodMs)
+          ? (Date.now() - latestDividendPeriodMs) / 86_400_000
+          : null;
+        // Eighteen months tolerate annual/semiannual reporting cadences while
+        // preventing very old per-share facts from being presented as current.
+        const dividendHistoryCurrent =
+          (dividendCount ?? 0) > 0 &&
+          latestDividendPeriod !== null &&
+          dividendAgeDays !== null &&
+          dividendAgeDays >= 0 &&
+          dividendAgeDays <= 548;
+        const dividendHistoryStatus = dividendHistoryCurrent ? "current" : "partial";
+        const dividendHistoryMessage = (dividendCount ?? 0) === 0
+          ? "Keine geeigneten SEC-Dividendenangaben je Aktie gefunden; weitere Quelle erforderlich."
+          : !latestDividendPeriod
+            ? "SEC-Dividendenangaben vorhanden, aber kein auswertbarer letzter Berichtszeitraum."
+            : dividendAgeDays === null || dividendAgeDays < 0
+              ? "Der letzte SEC-Dividendenzeitraum konnte nicht zuverlässig eingeordnet werden."
+              : dividendAgeDays > 548
+                ? "Die letzte geeignete SEC-Dividendenangabe liegt mehr als 18 Monate zurück; die historische Reihe ist wahrscheinlich unvollständig und muss ergänzt werden."
+                : null;
+
         await supabase.from("company_data_status").upsert({
           company_id: job.company_id,
           data_type: "dividends",
-          status: (dividendCount ?? 0) > 0 ? "current" : "partial",
+          status: dividendHistoryStatus,
           source: "SEC CompanyFacts",
-          latest_period_end: dividendFacts?.[0]?.period_end ?? null,
+          latest_period_end: latestDividendPeriod,
           records_count: dividendCount ?? 0,
           last_attempted_at: completedAt,
           last_success_at: completedAt,
           last_run_id: job.run_id,
-          error_message: (dividendCount ?? 0) > 0 ? null : "Keine geeigneten SEC-Dividendenangaben je Aktie gefunden; weitere Quelle erforderlich.",
+          error_message: dividendHistoryMessage,
           updated_at: completedAt,
         }, { onConflict: "company_id,data_type" });
 

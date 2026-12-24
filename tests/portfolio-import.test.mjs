@@ -543,6 +543,7 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
   let renders = 0;
   const sandbox = {
     portfolioDirectory: [vici],
+    MAX_PORTFOLIO_SHARES: 1000000000000,
     portfolioManualSelectedSecurityId: id,
     portfolioData: portfolio,
     portfolioPreviewState: stagedPreview,

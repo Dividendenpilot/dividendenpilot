@@ -348,3 +348,16 @@ test("identische Scalable-Capital-Sparplanausführungen ohne Referenz bleiben ge
   assert.notEqual(first[0].id, first[1].id);
   assert.deepEqual(first.map(trade => trade.id), repeatedImport.map(trade => trade.id));
 });
+
+
+test("Scalable-Capital-Kapitalmaßnahmen werden als nicht verrechnete Stückzahländerungen markiert", () => {
+  const csv = [
+    "date;type;isin;description;shares;reference;status;assettype",
+    "2026-03-10;KAUF;US9256521090;VICI Properties;1;sc-buy-action;EXECUTED;SECURITY",
+    "2026-03-11;EINBUCHUNG;US9256521090;VICI Properties;1;sc-action;EXECUTED;SECURITY"
+  ].join("\\n");
+  const parsed = api.parseBrokerCsv(csv, "scalable_capital");
+  assert.equal(parsed.trades.length, 1);
+  assert.equal(parsed.unsupported, 1);
+  assert.equal(parsed.corporateActions, 1);
+});

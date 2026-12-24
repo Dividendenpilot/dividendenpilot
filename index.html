@@ -1490,6 +1490,7 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
 }
 
 function selectTrendFundamentals(rows, expectedPeriodType) {
+  if (expectedPeriodType !== "annual" && expectedPeriodType !== "quarterly") return [];
   return (Array.isArray(rows) ? rows : [])
     .filter(row => row && row.quarter_end && row.period_type === expectedPeriodType)
     .slice()
@@ -1900,7 +1901,9 @@ function renderCompanyAnalysis(panel, data) {
   trendGrid.className = "analysis-trend-grid";
   let renderedTrendCount = 0;
 
-  const expectedPeriodType = latest.period_type === "annual" ? "annual" : "quarter";
+  const expectedPeriodType = latest.period_type === "annual" || latest.period_type === "quarterly"
+    ? latest.period_type
+    : null;
   const trendFundamentals = selectTrendFundamentals(fundamentals, expectedPeriodType);
 
   const financialTrendDefinitions = [

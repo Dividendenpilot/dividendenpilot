@@ -103,7 +103,7 @@ test("SEC-API-Geschäftsjahre und Quartale bleiben strikt getrennt und chronolog
 test("die Finanzhistorie begrenzt sich auf die letzten zwölf Zeitpunkte", () => {
   const rows = Array.from({ length: 15 }, (_, index) => ({
     quarter_end: `2023-${String(index + 1).padStart(2, "0")}-01`,
-    period_type: "quarter",
+    period_type: "quarterly",
     value: index
   }));
   assert.deepEqual(

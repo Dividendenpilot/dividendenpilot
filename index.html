@@ -3078,6 +3078,21 @@ function parsePortfolioBackup(rawText) {
   return validatePortfolioSnapshot(parsed.portfolio);
 }
 
+function nextFallbackTradeOccurrence(occurrences, details) {
+  const key = [
+    csvDate(details.date),
+    normalizeIsin(details.isin),
+    normalizeSecurityName(details.securityName || ""),
+    String(details.type || ""),
+    Number(details.sharesDelta).toFixed(8),
+    details.price || "",
+    details.amount || ""
+  ].join("|");
+  const occurrence = (occurrences.get(key) || 0) + 1;
+  occurrences.set(key, occurrence);
+  return occurrence;
+}
+
 function makeImportedTrade(provider, record, details) {
   const date = csvDate(details.date);
   const shares = Number(details.sharesDelta);
@@ -3085,7 +3100,9 @@ function makeImportedTrade(provider, record, details) {
   const isin = normalizeIsin(details.isin);
   const securityName = String(details.securityName || "").trim() || (isin || "Unbekanntes Wertpapier");
   const reference = String(details.reference || "").trim();
-  const fallback = [date, isin, normalizeSecurityName(securityName), details.type, shares.toFixed(8), details.price || "", details.amount || ""].join("|");
+  const fallbackBase = [date, isin, normalizeSecurityName(securityName), details.type, shares.toFixed(8), details.price || "", details.amount || ""].join("|");
+  const occurrence = Number(details.fallbackOccurrence);
+  const fallback = fallbackBase + (Number.isInteger(occurrence) && occurrence > 1 ? "|duplicate:" + occurrence : "");
   return {
     id: provider + ":" + (reference || fallback),
     provider,
@@ -3108,6 +3125,7 @@ function parseTradeRepublicCsv(parsed) {
   let ignored = 0;
   let unsupported = 0;
   let corporateActions = 0;
+  const fallbackOccurrences = new Map();
   parsed.records.forEach(record => {
     const category = String(record.category || "").toUpperCase();
     const type = String(record.type || "").toUpperCase().replace(/\s+/g, "_");
@@ -3138,7 +3156,11 @@ function parseTradeRepublicCsv(parsed) {
       type,
       reference: record.transaction_id,
       price: record.price,
-      amount: record.amount
+      amount: record.amount,
+      fallbackOccurrence: nextFallbackTradeOccurrence(fallbackOccurrences, {
+        date: record.date, isin, securityName: record.name || record.description, type,
+        sharesDelta: delta, price: record.price, amount: record.amount
+      })
     });
     if (trade) trades.push(trade);
     else unsupported++;
@@ -3154,6 +3176,7 @@ function parseScalableCapitalCsv(parsed) {
   const trades = [];
   let ignored = 0;
   let unsupported = 0;
+  const fallbackOccurrences = new Map();
   parsed.records.forEach(record => {
     const status = String(record.status || "EXECUTED").toUpperCase();
     if (status !== "EXECUTED" && status !== "AUSGEFÜHRT" && status !== "AUSGEFUEHRT") {
@@ -3188,7 +3211,12 @@ function parseScalableCapitalCsv(parsed) {
       type,
       reference: record.reference || record.transaction_id,
       price: record.price,
-      amount: record.amount
+      amount: record.amount,
+      fallbackOccurrence: nextFallbackTradeOccurrence(fallbackOccurrences, {
+        date: record.date, isin: record.isin, ticker: record.ticker || record.symbol,
+        securityName: record.description || record["security name"] || record.name, type,
+        sharesDelta: delta, price: record.price, amount: record.amount
+      })
     });
     if (trade) trades.push(trade);
     else unsupported++;

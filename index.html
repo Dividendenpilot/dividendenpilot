@@ -672,16 +672,19 @@ function getProjectedDate(months, now = new Date()) {
 }
 
 function calc() {
-  let c = Math.max(0, +$("capital").value || 0);
-  let y = (+$("yield").value || 0) / 100;
-  let s = Math.max(0, +$("saving").value || 0);
-  let g = Math.max(0, +$("goal").value || 0);
-  let r = (+$("return").value || 0) / 100;
-  let t = Math.min(100, Math.max(0, +$("tax").value || 0)) / 100;
+  const raw = ids.map(id => $(id).value);
+  const [c, yieldPct, s, g, returnPct, taxPct] = raw.map(Number);
+  const y = yieldPct / 100;
+  const r = returnPct / 100;
+  const t = taxPct / 100;
+  const valid = raw.every(value => value.trim() !== "") &&
+    [c,y,s,g,r,t].every(Number.isFinite) &&
+    c >= 0 && s >= 0 && yieldPct >= 0.1 && g >= 1 &&
+    returnPct >= -99 && returnPct <= 50 && taxPct >= 0 && taxPct <= 100;
 
-  if (y <= 0 || g <= 0 || r <= -1 || ![c,y,s,g,r,t].every(Number.isFinite)) {
+  if (!valid) {
     $("years").textContent = "Eingaben prüfen";
-    $("date").textContent = "Bitte gib eine positive Dividendenrendite und ein gültiges Ziel ein.";
+    $("date").textContent = "Bitte prüfe alle sechs Eingaben und ihre zulässigen Werte.";
     $("gross").textContent = "–";
     $("net").textContent = "–";
     $("needed").textContent = "–";

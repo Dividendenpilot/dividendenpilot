@@ -6,13 +6,13 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-function loadApi(initial = null) {
+function loadApi(initial = null, failWrites = false) {
   const start = html.indexOf("const WATCHLIST_STORAGE_KEY");
   const end = html.indexOf("function fillSearchSelect(", start);
   assert.ok(start >= 0 && end > start);
   const storage = new Map();
   if (initial !== null) storage.set("dividendenpilot.watchlist.v1", initial);
-  const sandbox = { localStorage:{getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,value)}, console, Date, Map, JSON, String, Array, Error };
+  const sandbox = { localStorage:{getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>{if(failWrites)throw new Error("quota");storage.set(key,value)}}, console, Date, Map, JSON, String, Array, Error };
   vm.createContext(sandbox);
   vm.runInContext(html.slice(start,end)+"\nglobalThis.api={normalizeWatchlistItem,validateWatchlistItems,readWatchlist,persistWatchlist,isWatchlisted,toggleWatchlistItem,removeWatchlistItem};",sandbox);
   return {api:sandbox.api,storage};
@@ -50,9 +50,8 @@ test("Alle Inline-Scripts bleiben syntaktisch gültig",()=>{
  assert.ok(scripts.length>0); scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:"index.html:inline-"+i})));
 });
 
-test("fehlgeschlagene Browser-Speicherung verändert den sichtbaren Merkliste-Zustand nicht",()=>{
- const {api}=loadApi();
- api.toggleWatchlistItem(vici);
- const saved=api.isWatchlisted("security-vici");
- assert.equal(saved,true);
+test("fehlgeschlagene Browser-Speicherung verändert den Merkliste-Zustand nicht",()=>{
+ const {api}=loadApi(null,true);
+ assert.throws(()=>api.toggleWatchlistItem(vici),/nicht gespeichert/);
+ assert.equal(api.isWatchlisted("security-vici"),false);
 });

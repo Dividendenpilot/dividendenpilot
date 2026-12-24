@@ -66,6 +66,6 @@ test("KGV filter excludes missing EPS and supports an inclusive numeric range",(
 });
 test("KGV output discloses the annual EPS period and REIT limitation",()=>{
  assert.match(html,/pe_eps_period_end/);
- assert.match(html,/letzten veröffentlichten Geschäftsjahres-EPS/);
+ assert.match(html,/letzte veröffentlichte Geschäftsjahres-EPS/);
  assert.match(html,/Bei REITs sind FFO\/AFFO meist aussagekräftiger/);
 });

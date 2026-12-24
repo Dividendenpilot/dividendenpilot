@@ -61,7 +61,7 @@ test("Aktienfinder bietet Dividendenrendite und KGV-Bereich mit transparenter Da
  assert.match(html,/id="minDividendYield"/);
  assert.match(html,/id="minPeRatio"/);
  assert.match(html,/id="maxPeRatio"/);
- assert.match(html,/letzten veröffentlichten Geschäftsjahres-EPS/);
+ assert.match(html,/letzte veröffentlichte Geschäftsjahres-EPS/);
 });
 test("Unternehmensvergleich ist auf drei Titel begrenzt und kennzeichnet Währungen und EPS-Basis",()=>{
  assert.match(html,/selectedComparisonItems.length < 3/);

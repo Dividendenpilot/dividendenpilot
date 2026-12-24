@@ -334,8 +334,8 @@ footer{margin-top:20px}
       <div class="portfolio-current-head">
         <div>
           <span class="portfolio-kicker">DEIN DEPOT</span>
-          <h3>Deine importierten Positionen</h3>
-          <p>Bestände werden aus den gespeicherten Kauf- und Verkaufsbuchungen berechnet.</p>
+          <h3>Deine Positionen</h3>
+          <p>Bestände stammen aus Brokerbuchungen oder manuell festgelegten Stückzahlen.</p>
         </div>
       </div>
       <div class="portfolio-summary">
@@ -2369,6 +2369,130 @@ function renderPersonalDividendCalendar(payload) {
   }
 }
 
+function renderPortfolioManualMatches() {
+  const results = $("portfolioManualResults");
+  const query = String($("portfolioManualSearch").value || "").trim();
+  results.replaceChildren();
+  portfolioManualSelectedSecurityId = null;
+  $("portfolioManualSaveButton").disabled = true;
+  $("portfolioManualSelection").textContent = "Wähle zuerst ein Wertpapier aus dem Suchergebnis.";
+  $("portfolioManualStatus").textContent = "";
+  if (!query) {
+    results.hidden = true;
+    return;
+  }
+  if (!portfolioDirectory.length) {
+    results.hidden = false;
+    addTextElement(results, "p", "portfolio-note", "Das Wertpapierverzeichnis wird noch geladen.");
+    return;
+  }
+
+  const tickerNeedle = normalizeTicker(query);
+  const nameNeedle = normalizeSecurityName(query);
+  const matches = portfolioDirectory
+    .filter(security => {
+      const ticker = normalizeTicker(security.ticker);
+      const names = [security.company_name, security.security_name]
+        .map(normalizeSecurityName)
+        .filter(Boolean);
+      return (tickerNeedle && ticker.includes(tickerNeedle)) ||
+        (nameNeedle && names.some(name => name.includes(nameNeedle)));
+    })
+    .sort((a, b) => {
+      const aExact = normalizeTicker(a.ticker) === tickerNeedle ? 0 : 1;
+      const bExact = normalizeTicker(b.ticker) === tickerNeedle ? 0 : 1;
+      return aExact - bExact || String(a.ticker).localeCompare(String(b.ticker));
+    })
+    .slice(0, 8);
+
+  results.hidden = false;
+  if (!matches.length) {
+    addTextElement(results, "p", "portfolio-note", "Kein Treffer im aktuellen 200-Aktien-Verzeichnis. Wertpapiere außerhalb des MVP können derzeit nicht in den persönlichen Kalender aufgenommen werden.");
+    return;
+  }
+  matches.forEach(security => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "portfolio-manual-option";
+    button.textContent = (security.ticker || "–") + " · " +
+      (security.company_name || security.security_name || "Unternehmen") +
+      " · " + (security.exchange || "MVP");
+    button.addEventListener("click", () => selectPortfolioManualSecurity(security.security_id));
+    results.appendChild(button);
+  });
+}
+
+function selectPortfolioManualSecurity(securityId) {
+  const security = portfolioDirectory.find(item => String(item.security_id) === String(securityId));
+  if (!security) return;
+  portfolioManualSelectedSecurityId = String(security.security_id);
+  $("portfolioManualSearch").value = (security.ticker || "") + " · " +
+    (security.company_name || security.security_name || "");
+  $("portfolioManualResults").replaceChildren();
+  $("portfolioManualResults").hidden = true;
+  $("portfolioManualSelection").textContent = "Ausgewählt: " +
+    (security.ticker || "–") + " · " + (security.company_name || security.security_name || "");
+  const overrides = portfolioData.manualOverrides || {};
+  const existingOverride = overrides[String(security.security_id)];
+  if (existingOverride !== undefined) {
+    $("portfolioManualQuantity").value = String(existingOverride);
+  } else {
+    const current = buildPortfolioPositions(
+      portfolioData.transactions,
+      portfolioData.manualMappings,
+      {}
+    ).find(position => position.security && String(position.security.security_id) === String(security.security_id));
+    $("portfolioManualQuantity").value = current && current.quantity > 0
+      ? String(current.quantity)
+      : "";
+  }
+  $("portfolioManualSaveButton").disabled = false;
+}
+
+function saveManualPortfolioPosition() {
+  const security = portfolioDirectory.find(item =>
+    String(item.security_id) === String(portfolioManualSelectedSecurityId)
+  );
+  const rawQuantity = String($("portfolioManualQuantity").value || "").trim();
+  const quantity = Number(rawQuantity);
+  const status = $("portfolioManualStatus");
+  status.classList.remove("error");
+  if (!security) {
+    status.classList.add("error");
+    status.textContent = "Bitte wähle zuerst ein Wertpapier aus.";
+    return;
+  }
+  if (!rawQuantity || !Number.isFinite(quantity) || quantity < 0) {
+    status.classList.add("error");
+    status.textContent = "Bitte gib eine gültige Stückzahl größer oder gleich 0 ein.";
+    return;
+  }
+
+  const manualOverrides = { ...(portfolioData.manualOverrides || {}) };
+  const id = String(security.security_id);
+  if (quantity === 0) delete manualOverrides[id];
+  else manualOverrides[id] = Math.round(quantity * 100000000) / 100000000;
+
+  const next = {
+    version: 1,
+    transactions: portfolioData.transactions,
+    manualMappings: portfolioData.manualMappings,
+    manualOverrides,
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    persistLocalPortfolio(next);
+    portfolioData = next;
+    status.textContent = quantity === 0
+      ? "Die manuelle Vorgabe wurde entfernt. Falls eine CSV-Historie vorhanden ist, wird wieder deren Bestand verwendet."
+      : "Bestand für " + security.ticker + " wurde lokal gespeichert. Die manuelle Stückzahl ersetzt hier eine gegebenenfalls importierte CSV-Berechnung.";
+    renderPortfolioCurrent();
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent = error instanceof Error ? error.message : String(error);
+  }
+}
+
 async function initializePortfolio() {
   portfolioData = readLocalPortfolio();
   const status = $("portfolioImportStatus");
@@ -2387,6 +2511,8 @@ async function initializePortfolio() {
   renderPortfolioCurrent();
 }
 
+$("portfolioManualSearch").addEventListener("input", renderPortfolioManualMatches);
+$("portfolioManualSaveButton").addEventListener("click", saveManualPortfolioPosition);
 $("portfolioAnalyzeButton").addEventListener("click", analyzePortfolioCsv);
 $("portfolioConfirmButton").addEventListener("click", confirmPortfolioImport);
 $("portfolioCancelButton").addEventListener("click", () => {

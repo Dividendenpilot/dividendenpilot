@@ -166,3 +166,11 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Der lokale Portfolio-Matcher wurde um eine eindeutige Ticker-Suche erweitert: ISIN bleibt Priorität 1, Ticker Priorität 2, normalisierter Name Priorität 3. Es wird nur automatisch zugeordnet, wenn der jeweilige Schlüssel genau ein MVP-Wertpapier ergibt.
 - Synthetischer Regressionstest mit `AAPL` (Trade Republic ohne ISIN) sowie `VICI` (Scalable mit ISIN und Ticker) erfolgreich: Käufe/Verkäufe wurden zu 1,5 AAPL und 3 VICI zusammengefasst; beide Positionen korrekt erkannt.
 - Die vollständigen zwei Inline-Skripte der Website bestehen die JavaScript-Syntaxprüfung. Die Preview wurde mit HTTP 200 ausgeliefert.
+
+
+### Dividendenkalender: Ex-Tag und zusätzliche bestätigte Termine · 24.12.2026
+- `company_dividend_announcements.ex_date` ergänzt. Das Feld bleibt NULL, wenn die offizielle Unternehmensquelle keinen Ex-Tag nennt; ein Ex-Tag wird niemals aus dem Record Date abgeleitet.
+- `get-dividend-calendar` v2 liefert den Ex-Tag mit aus. Unternehmenskalender und persönlicher Kalender zeigen Ex-Tag und Record Date getrennt vom tatsächlichen Zahltag.
+- Sechs weitere, offiziell deklarierte Zahlungen wurden für das 200-Aktien-MVP ergänzt: OXY (15.01.2027), USB (15.01.2027), PM (20.01.2027), DE (08.02.2027), AXP (10.02.2027) und MSFT (11.03.2027). Quellen sind die Unternehmensmeldungen bzw. SEC-gehostete Originalmitteilungen.
+- Zusammen mit O, CAT, PNW und LLY liegen damit 10 bestätigte Zahlungstermine für 2027 vor. Es handelt sich um offizielle Zahltermine und nicht um algorithmisch geschätzte Termine.
+- API-Smoke-Test nach Deployment: Kalenderjahr 2027 → HTTP 200 / 10 Events; Ex-Tag bei PM (24.12.2026) und MSFT (18.02.2027) wird übermittelt. Bei den übrigen neuen Datensätzen bleibt das Feld bewusst NULL, sofern die Quelle keinen Ex-Tag nennt.

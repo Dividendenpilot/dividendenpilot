@@ -67,6 +67,36 @@ test("das vollständige Inline-JavaScript ist syntaktisch gültig", () => {
   });
 });
 
+test("Depot-Backup-Oberfläche besitzt eindeutige IDs und alle Bedienelemente", () => {
+  const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  assert.deepEqual(duplicates, []);
+  const requiredIds = [
+    "portfolioBackupExportButton",
+    "portfolioBackupFile",
+    "portfolioBackupAnalyzeButton",
+    "portfolioBackupStatus",
+    "portfolioBackupPreview",
+    "portfolioBackupTransactions",
+    "portfolioBackupMappings",
+    "portfolioBackupOverrides",
+    "portfolioBackupDate",
+    "portfolioBackupPreviewNote",
+    "portfolioBackupRestoreButton",
+    "portfolioBackupCancelButton",
+    "portfolioCurrentNegative",
+    "portfolioPreviewNegative"
+  ];
+  requiredIds.forEach(id => assert.ok(ids.includes(id), "Fehlendes Element: " + id));
+  [
+    "portfolioBackupExportButton",
+    "portfolioBackupAnalyzeButton",
+    "portfolioBackupRestoreButton",
+    "portfolioBackupCancelButton"
+  ].forEach(id => assert.ok(html.includes('$( "' + id + '" )') ||
+    html.includes('$("' + id + '")'), "Kein Event-Handler/Selector für " + id));
+});
+
 test("CSV-Parser verarbeitet Semikolon, Anführungszeichen und Zeilenumbrüche in Feldern", () => {
   const parsed = plain(api.parseCsvRecords(
     'date;name;note\r\n2026-01-02;"VICI; Properties";"Kauf ""Sparplan""\nmonatlich"\r\n'
@@ -288,6 +318,6 @@ test("Portfolio-Backup akzeptiert nur echte UUIDs für manuelle Wertpapier-IDs",
 });
 
 test("Portfolio-Backup begrenzt die Dateigröße und weist unbekannte Versionen zurück", () => {
-  assert.throws(() => api.parsePortfolioBackup("x".repeat(5 * 1024 * 1024 + 1)), /größer als 5 MB/);
+  assert.throws(() => api.parsePortfolioBackup("x".repeat(10 * 1024 * 1024 + 1)), /größer als 10 MB/);
   assert.throws(() => api.validatePortfolioSnapshot({version:2,transactions:[],manualMappings:{},manualOverrides:{}}), /Version wird nicht unterstützt/);
 });

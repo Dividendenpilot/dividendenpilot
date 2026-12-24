@@ -517,7 +517,7 @@ footer{margin-top:20px}
         </label>
         <button type="button" class="portfolio-button" id="portfolioBackupAnalyzeButton" disabled>Backup prüfen</button>
       </div>
-      <p class="portfolio-privacy-note">Die Sicherungsdatei wird ausschließlich lokal in deinem Browser erzeugt und gelesen. Sie wird nicht an Dividendenpilot übertragen. Bewahre die Datei an einem sicheren Ort auf; sie enthält deine vollständige persönliche Transaktionshistorie.</p>
+      <p class="portfolio-privacy-note">Die Sicherungsdatei wird ausschließlich lokal in deinem Browser erzeugt und gelesen. Sie wird nicht an Dividendenpilot übertragen. Wichtig: Die JSON-Datei ist nicht verschlüsselt und enthält deine vollständige Transaktionshistorie sowie manuelle Positionen. Bewahre sie daher an einem sicheren Ort auf.</p>
       <p class="portfolio-status" id="portfolioBackupStatus" role="status" aria-live="polite"></p>
       <div class="portfolio-preview" id="portfolioBackupPreview" hidden>
         <h4>Backup erfolgreich geprüft</h4>
@@ -2746,7 +2746,7 @@ function createPortfolioBackup(snapshot) {
 
 function parsePortfolioBackup(rawText) {
   const text = String(rawText || "");
-  if (text.length > 5 * 1024 * 1024) throw new Error("Die Backup-Datei ist größer als 5 MB.");
+  if (text.length > 10 * 1024 * 1024) throw new Error("Die Backup-Datei ist größer als 10 MB.");
   if (!text.trim()) throw new Error("Die Backup-Datei ist leer.");
   let parsed;
   try {
@@ -3467,9 +3467,9 @@ async function analyzePortfolioBackup() {
     status.textContent = "Bitte wähle zuerst eine Backup-Datei aus.";
     return;
   }
-  if (file.size > 5 * 1024 * 1024) {
+  if (file.size > 10 * 1024 * 1024) {
     status.classList.add("error");
-    status.textContent = "Die Backup-Datei ist größer als 5 MB.";
+    status.textContent = "Die Backup-Datei ist größer als 10 MB.";
     return;
   }
   $("portfolioBackupAnalyzeButton").disabled = true;

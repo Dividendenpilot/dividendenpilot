@@ -690,7 +690,7 @@ Deno.serve(async (req) => {
       error: companyError,
     } = await supabase
       .from("companies")
-      .select("id, name, sec_cik, sector, industry, website")
+      .select("id, name, sec_cik, sector, industry, industry_de, website")
       .eq("id", security.company_id)
       .maybeSingle();
 

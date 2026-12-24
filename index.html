@@ -587,7 +587,7 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_mvp_securities", {
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_sector", {
       search_text: term,
       result_limit: 20
     });
@@ -610,6 +610,11 @@ async function searchSecurities() {
       nameWrap.className = "result-name";
       addTextElement(nameWrap, "strong", "", item.company_name || item.security_name || "Unbekannt");
       addTextElement(nameWrap, "div", "analysis-meta", (item.ticker || "") + " · " + (item.exchange || "Börsenplatz unbekannt"));
+      const searchClassification = [
+        item.sector ? "Sektor: " + item.sector : "",
+        item.industry ? "Branche (SEC-SIC): " + item.industry : ""
+      ].filter(Boolean).join(" · ");
+      if (searchClassification) addTextElement(nameWrap, "div", "analysis-meta", searchClassification);
 
       const actions = document.createElement("div");
       actions.className = "result-actions";

@@ -23,3 +23,9 @@ Der Workflow `.github/workflows/frontend-validation.yml` führt denselben Befehl
 Die Depot-Backup-Datei ist eine unverschlüsselte JSON-Datei mit den vollständigen lokalen Depotdaten. Die Wiederherstellung ist auf 10 MB begrenzt und validiert alle Einträge vor dem Ersetzen der vorhandenen Browserdaten.
 
 Die Merkliste enthält ausschließlich öffentliche Unternehmens-/Wertpapier-Metadaten aus dem Suchverzeichnis und wird unter einem eigenen Local-Storage-Schlüssel gespeichert. Sie wird nicht an Supabase übertragen und nicht mit einem Nutzerkonto synchronisiert. Browserdaten können durch das Löschen von Website-Daten verloren gehen; eine kontoübergreifende Synchronisierung ist nicht Bestandteil dieses MVP.
+
+## Bewertungsfilter und Unternehmensvergleich
+
+Der Aktienfinder verwendet `search_mvp_securities_with_valuation_filters`. Die Mindest-Dividendenrendite basiert ausschließlich auf aktuellen Dividendenstatus, frischer SEC-/Unternehmensmeldung, aktuellem Tages-Schlusskurs und identischer Währung. Es handelt sich um die annualisierte zuletzt gemeldete laufende Ausschüttung, nicht um eine Prognose oder automatisch um die TTM-Rendite.
+
+Das KGV bleibt deaktiviert, solange keine belastbaren EPS-Fakten mit nachvollziehbarer Aktienzahl vorliegen. Der Vergleich lädt maximal drei Unternehmensanalysen parallel und weist Währungen sowie Berichtszeiträume ausdrücklich aus.

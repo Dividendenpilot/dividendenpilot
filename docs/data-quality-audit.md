@@ -274,3 +274,11 @@ Primärquellen:
 - Speicherung ausschließlich im Browser-Local-Storage, ohne Supabase-Übertragung oder Benutzerkonto. Maximal 200 Einträge; doppelte Wertpapierkennungen werden verhindert.
 - Browserdaten können beim Löschen von Website-Daten verloren gehen. Eine geräteübergreifende Synchronisierung ist nicht enthalten.
 - Regressionstests prüfen Normalisierung, Laden, Speichern, Entfernen, Duplikate, Größenlimit und beschädigte Speicherformate.
+
+### Bewertungsfilter und Unternehmensvergleich · 24.12.2026
+- Der Aktienfinder bietet eine Mindest-Dividendenrendite von 3 %, 4 % oder 5 %.
+- Die annualisierte laufende Dividendenrendite wird nur berechnet, wenn eine aktuelle Unternehmensmeldung/SEC-Angabe (höchstens 548 Tage), ein als `current` klassifizierter Dividenden-Datenstatus und ein passender täglicher Schlusskurs (höchstens 7 Tage alt) in derselben Währung vorliegen.
+- Die angezeigte annualisierte Rate ist eine Hochrechnung der zuletzt gemeldeten laufenden Dividende und keine garantierte künftige Zahlung. Sie ist nicht mit der TTM-Rendite gleichzusetzen.
+- Bei unzureichenden Daten bleibt die Rendite leer und ein Filter mit Mindestgrenze schließt solche Unternehmen aus. Es werden keine Nullrenditen oder Schätzwerte erfunden.
+- Ein KGV-Filter ist bewusst deaktiviert: Die aktuelle EPS-Faktengrundlage in `company_fundamental_quarters` enthält keine bestätigten EPS-Daten. Ein KGV aus Nettogewinn ohne verlässliche gewichtete Aktienanzahl wäre irreführend.
+- Der Unternehmensvergleich lädt zwei bis drei Einzelanalysen, zeigt Finanzkennzahlen in der jeweiligen Berichtswährung und trennt Quartals- von Geschäftsjahreswerten. Fehlende Werte bleiben als nicht verfügbar gekennzeichnet.

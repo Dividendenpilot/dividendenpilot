@@ -379,7 +379,7 @@ test("CSV-Import und Backup lehnen unrealistisch große Einzelbuchungen einheitl
   const csv = [
     "date,category,type,symbol,name,shares,price,amount",
     "2026-03-10,TRADING,BUY,VICI,VICI Properties,1000000000001,30.00,30000000000030.00"
-  ].join("\\n");
+  ].join("\n");
   const parsed = api.parseBrokerCsv(csv, "trade_republic");
   assert.equal(parsed.trades.length, 0);
   assert.equal(parsed.unsupported, 1);

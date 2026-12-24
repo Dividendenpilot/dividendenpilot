@@ -72,7 +72,7 @@ button:disabled{opacity:.55;cursor:wait;transform:none}
 .field input,.search-input{transition:border-color .18s ease,box-shadow .18s ease}
 .field input:focus,.search-input:focus{border-color:var(--mint);outline:none;box-shadow:0 0 0 3px #79dfa033}
 .searchbar{display:flex;gap:12px;flex-wrap:wrap}
-.search-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:12px}
+.search-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:12px}
 .search-filter{display:block;min-width:0}
 .search-filter span{display:block;color:#d6e7dc;font-size:12px;font-weight:750;margin:0 0 6px}
 .search-filter select{display:block;width:100%;min-height:48px;padding:11px 36px 11px 13px;background:#071b14;border:1px solid #365745;border-radius:12px;color:#f4fbf6;font:600 14px system-ui}
@@ -392,7 +392,7 @@ footer{margin-top:20px}
 <button class="btn search-button" id="searchButton" type="button"><span class="button-label">Suchen</span><span aria-hidden="true"> →</span></button>
 </div>
 
-<div class="search-filters" aria-label="Aktien nach Sektor und Branche filtern">
+<div class="search-filters" aria-label="Aktien nach Sektor, Branche und Sortierung filtern">
 <label class="search-filter" for="sectorFilter">
 <span>Sektor</span>
 <select id="sectorFilter" aria-label="Sektor auswählen" disabled><option value="">Alle Sektoren</option></select>
@@ -400,6 +400,14 @@ footer{margin-top:20px}
 <label class="search-filter" for="industryFilter">
 <span>Branche</span>
 <select id="industryFilter" aria-label="Branche auswählen" disabled><option value="">Alle Branchen</option></select>
+</label>
+<label class="search-filter" for="searchSort">
+<span>Sortierung</span>
+<select id="searchSort" aria-label="Suchergebnisse sortieren">
+<option value="relevance">Relevanz</option>
+<option value="name">Unternehmen A–Z</option>
+<option value="ticker">Ticker A–Z</option>
+</select>
 </label>
 <button class="search-filter-clear" id="resetSearchFilters" type="button">Filter zurücksetzen</button>
 </div>
@@ -592,6 +600,8 @@ let activeAnalysisRequest = 0;
 
 let searchFilterOptions = [];
 let searchFilterOptionsReady = false;
+let currentSearchResults = [];
+let currentSearchSort = "relevance";
 
 function fillSearchSelect(select, placeholder, values, selectedValue = "") {
   select.replaceChildren();
@@ -641,6 +651,60 @@ async function loadSearchFilterOptions() {
   }
 }
 
+function getSortedSearchResults(items) {
+  const sorted = items.slice();
+  if (currentSearchSort === "name") {
+    return sorted.sort((a, b) => {
+      const aName = String(a.company_name || a.security_name || "").trim();
+      const bName = String(b.company_name || b.security_name || "").trim();
+      return aName.localeCompare(bName, "de", { sensitivity: "base", numeric: true }) ||
+        String(a.ticker || "").localeCompare(String(b.ticker || ""), "en", { sensitivity: "base" });
+    });
+  }
+  if (currentSearchSort === "ticker") {
+    return sorted.sort((a, b) =>
+      String(a.ticker || "").localeCompare(String(b.ticker || ""), "en", { sensitivity: "base", numeric: true }) ||
+      String(a.company_name || a.security_name || "").localeCompare(
+        String(b.company_name || b.security_name || ""),
+        "de",
+        { sensitivity: "base", numeric: true }
+      )
+    );
+  }
+  // Relevanz: Die vom Datenbank-RPC gelieferte Reihenfolge bleibt unverändert.
+  return sorted;
+}
+
+function renderSearchResults() {
+  const results = $("searchResults");
+  results.replaceChildren();
+
+  getSortedSearchResults(currentSearchResults).forEach(item => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 5px;border-bottom:1px solid #294b39;flex-wrap:wrap";
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "result-name";
+    addTextElement(nameWrap, "strong", "", item.company_name || item.security_name || "Unbekannt");
+    addTextElement(nameWrap, "div", "analysis-meta", (item.ticker || "") + " · " + (item.exchange || "Börsenplatz unbekannt"));
+    const searchClassification = [
+      item.sector ? "Sektor: " + item.sector : "",
+      item.industry_de ? "Branche: " + item.industry_de : (item.industry ? "Branche: " + item.industry : "")
+    ].filter(Boolean).join(" · ");
+    if (searchClassification) addTextElement(nameWrap, "div", "analysis-meta", searchClassification);
+    const actions = document.createElement("div");
+    actions.className = "result-actions";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "result-action";
+    button.textContent = "Analyse anzeigen";
+    button.addEventListener("click", () => loadCompanyAnalysis(item));
+    actions.appendChild(button);
+    row.appendChild(nameWrap);
+    row.appendChild(actions);
+    results.appendChild(row);
+  });
+}
+
 async function searchSecurities() {
   const requestId = ++activeSearchRequest;
   const term = $("securitySearch").value.trim();
@@ -650,6 +714,7 @@ async function searchSecurities() {
   const results = $("searchResults");
   const panel = $("analysisPanel");
   const searchButton = $("searchButton");
+  currentSearchResults = [];
 
   if (!term && !sector && !industry) {
     status.textContent = "Gib einen Namen oder Ticker ein oder wähle einen Filter.";
@@ -674,6 +739,8 @@ async function searchSecurities() {
     if (requestId !== activeSearchRequest) return;
     if (error) throw error;
     if (!data || data.length === 0) {
+      currentSearchResults = [];
+      renderSearchResults();
       status.textContent = "Keine passenden Wertpapiere gefunden. Ändere den Suchbegriff oder die Filter.";
       return;
     }
@@ -681,30 +748,8 @@ async function searchSecurities() {
       ? "50 Treffer angezeigt. Verfeinere die Suche oder die Filter für eine kleinere Auswahl."
       : data.length + " Treffer gefunden. Wähle ein Unternehmen für die Detailanalyse aus.";
 
-    data.forEach(item => {
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 5px;border-bottom:1px solid #294b39;flex-wrap:wrap";
-      const nameWrap = document.createElement("div");
-      nameWrap.className = "result-name";
-      addTextElement(nameWrap, "strong", "", item.company_name || item.security_name || "Unbekannt");
-      addTextElement(nameWrap, "div", "analysis-meta", (item.ticker || "") + " · " + (item.exchange || "Börsenplatz unbekannt"));
-      const searchClassification = [
-        item.sector ? "Sektor: " + item.sector : "",
-        item.industry_de ? "Branche: " + item.industry_de : (item.industry ? "Branche: " + item.industry : "")
-      ].filter(Boolean).join(" · ");
-      if (searchClassification) addTextElement(nameWrap, "div", "analysis-meta", searchClassification);
-      const actions = document.createElement("div");
-      actions.className = "result-actions";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "result-action";
-      button.textContent = "Analyse anzeigen";
-      button.addEventListener("click", () => loadCompanyAnalysis(item));
-      actions.appendChild(button);
-      row.appendChild(nameWrap);
-      row.appendChild(actions);
-      results.appendChild(row);
-    });
+    currentSearchResults = data;
+    renderSearchResults();
   } catch (error) {
     if (requestId === activeSearchRequest) {
       status.textContent = "Die Suche ist gerade nicht verfügbar. Bitte versuche es erneut.";
@@ -2744,6 +2789,10 @@ $("resetSearchFilters").addEventListener("click", () => {
   updateIndustryFilterOptions();
   $("industryFilter").value = "";
   searchSecurities();
+});
+$("searchSort").addEventListener("change", () => {
+  currentSearchSort = $("searchSort").value || "relevance";
+  renderSearchResults();
 });
 loadSearchFilterOptions();
 </script>

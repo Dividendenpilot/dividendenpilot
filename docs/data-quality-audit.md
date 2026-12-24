@@ -219,3 +219,9 @@ Primärquellen:
 - SQL-Smoke-Tests: Finanzsektor liefert 36 Titel; die kombinierte Suche GOOG + Kommunikationsdienste + passende deutsche Branche liefert exakt GOOG; Options-RPC meldet 11 Sektoren, 103 Branchen und 108 Sektor-Branchen-Kombinationen.
 - Beide Funktionen sind read-only, `SECURITY DEFINER` mit leerem `search_path`, und `EXECUTE` ist explizit nur für anon, authenticated und service_role freigegeben; `PUBLIC` ist widerrufen.
 - Die Implementierung wird in einem gebündelten Branch-Commit bereitgestellt. Ein neuer Vercel-Preview-Build kann wegen der aktuell erreichten Hobby-Deployment-Grenze erst nach Wiederfreigabe durch Vercel erfolgreich erstellt werden.
+
+
+### Sortierung der Aktien-Suchergebnisse · 24.12.2026
+- Die Suchtreffer können ohne erneute Datenbankabfrage nach Relevanz, Unternehmensname (A–Z) oder Ticker (A–Z) sortiert werden.
+- „Relevanz“ behält die ursprüngliche Reihenfolge der serverseitigen Suche bei. Die alphabetischen Varianten sortieren nur die bereits gefilterte Trefferliste (maximal 50 Einträge) im Browser.
+- Es wurde keine zusätzliche RPC, Tabelle, externe Datenquelle oder kostenpflichtige Funktion ergänzt.

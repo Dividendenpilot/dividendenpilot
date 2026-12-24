@@ -1162,6 +1162,7 @@ function renderCompanyAnalysis(panel, data) {
   const company = data.company || {};
   const fundamentals = Array.isArray(data.fundamentals) ? data.fundamentals : [];
   const dataQuality = Array.isArray(data.data_quality) ? data.data_quality : [];
+  const bankMetrics = Array.isArray(data.bank_metrics) ? data.bank_metrics : [];
   const dividendDeclarations = Array.isArray(data.dividend_declarations) ? data.dividend_declarations : [];
   const secDividends = Array.isArray(data.dividends) ? data.dividends : [];
   const reitDividendData = Array.isArray(data.reit_dividends) ? data.reit_dividends : [];
@@ -1462,7 +1463,9 @@ function renderCompanyAnalysis(panel, data) {
       if (quality.status === "current") {
         description = "Datenbestand aktuell markiert." + periodLabel;
       } else if (quality.status === "partial" && type === "fundamentals") {
-        description = "Teilweise verfügbar: Für einzelne Unternehmen fehlt ein vergleichbarer standardisierter Umsatzwert. Andere gemeldete Kennzahlen bleiben sichtbar; fehlende Werte werden nicht geschätzt." + periodLabel;
+        description = ["FITB", "GS", "RF"].includes(String(security.ticker || "").toUpperCase())
+          ? "Teilweise verfügbar: Es fehlt ein vergleichbarer standardisierter Industrie-Umsatzwert. Branchenspezifische Bankkennzahlen werden separat darunter ausgewiesen; sie werden nicht als allgemeiner Umsatz umgedeutet." + periodLabel
+          : "Teilweise verfügbar: Für einzelne Unternehmen fehlt ein vergleichbarer standardisierter Umsatzwert. Andere gemeldete Kennzahlen bleiben sichtbar; fehlende Werte werden nicht geschätzt." + periodLabel;
       } else if (quality.status === "partial" && type === "dividends") {
         description = "SEC-Dividendenhistorie teilweise unvollständig. Bestätigte Unternehmensmeldungen können separat vorhanden sein. Eine TTM-Rendite wird nur angezeigt, wenn dafür eine vollständige Historie vorliegt." + periodLabel;
       } else if (quality.status === "unsupported") {
@@ -1476,6 +1479,57 @@ function renderCompanyAnalysis(panel, data) {
       }
 
       addTextElement(panel, "p", "analysis-note", label + ": " + description + sourceLabel);
+    }
+  }
+
+
+  // Bank-specific metrics are shown separately from generic industrial revenue.
+  if (bankMetrics.length) {
+    addTextElement(panel, "h4", "analysis-subhead", "Bankkennzahlen");
+    const bankMetricColumns = [
+      { code: "net_interest_income", label: "Nettozinsertrag" },
+      { code: "noninterest_income", label: "Zinsunabh. Erträge" },
+      { code: "total_net_revenue", label: "Gesamtertrag" },
+      { code: "credit_loss_provision", label: "Kreditvorsorge" },
+      { code: "noninterest_expense", label: "Zinsunabh. Aufwendungen" },
+      { code: "net_income", label: "Nettogewinn" }
+    ];
+    const bankQuarterEnds = [...new Set(
+      bankMetrics
+        .filter(row => row && row.quarter_end)
+        .map(row => String(row.quarter_end))
+    )].sort((a, b) => b.localeCompare(a)).slice(0, 8);
+    const bankValues = new Map(
+      bankMetrics.map(row => [
+        String(row.quarter_end || "") + "|" + String(row.metric_code || ""),
+        row.metric_value
+      ])
+    );
+    const formatBankMoney = value => {
+      const amount = Number(value);
+      return Number.isFinite(amount)
+        ? new Intl.NumberFormat("de-DE", {
+            style: "currency",
+            currency: "USD",
+            notation: "compact",
+            maximumFractionDigits: 2
+          }).format(amount)
+        : "–";
+    };
+    const bankRows = bankQuarterEnds.map(quarterEnd => [
+      formatDate(quarterEnd),
+      ...bankMetricColumns.map(metric =>
+        formatBankMoney(bankValues.get(quarterEnd + "|" + metric.code))
+      )
+    ]);
+    if (bankRows.length) {
+      buildTable(panel, ["Quartalsende", ...bankMetricColumns.map(metric => metric.label)], bankRows);
+      addTextElement(
+        panel,
+        "p",
+        "analysis-note",
+        "Quelle: SEC CompanyFacts (US-GAAP), alle Beträge in USD. Der Gesamtertrag wird separat als Nettozinsertrag plus zinsunabhängige Erträge berechnet; er ist kein Industrie-Umsatz und enthält keine zusätzliche FTE-Korrektur. Quartalswerte können bei kumulierten Berichtsangaben aus der Differenz zweier YTD-Werte abgeleitet sein."
+      );
     }
   }
 

@@ -328,7 +328,7 @@ test("identische Trade-Republic-Buchungen ohne Referenz werden nicht fälschlich
     "date,category,type,symbol,name,shares,price,amount",
     "2026-03-10,TRADING,BUY,VICI,VICI Properties,1,30.00,30.00",
     "2026-03-10,TRADING,BUY,VICI,VICI Properties,1,30.00,30.00"
-  ].join("\\n");
+  ].join("\n");
   const first = api.parseBrokerCsv(csv, "trade_republic").trades;
   const repeatedImport = api.parseBrokerCsv(csv, "trade_republic").trades;
   assert.equal(first.length, 2);
@@ -341,7 +341,7 @@ test("identische Scalable-Capital-Sparplanausführungen ohne Referenz bleiben ge
     "date;type;isin;description;shares;status;assettype;price;amount",
     "2026-03-10;SPARPLAN;US9256521090;VICI Properties;0,5;EXECUTED;SECURITY;30,00;15,00",
     "2026-03-10;SPARPLAN;US9256521090;VICI Properties;0,5;EXECUTED;SECURITY;30,00;15,00"
-  ].join("\\n");
+  ].join("\n");
   const first = api.parseBrokerCsv(csv, "scalable_capital").trades;
   const repeatedImport = api.parseBrokerCsv(csv, "scalable_capital").trades;
   assert.equal(first.length, 2);
@@ -355,7 +355,7 @@ test("Scalable-Capital-Kapitalmaßnahmen werden als nicht verrechnete Stückzahl
     "date;type;isin;description;shares;reference;status;assettype",
     "2026-03-10;KAUF;US9256521090;VICI Properties;1;sc-buy-action;EXECUTED;SECURITY",
     "2026-03-11;EINBUCHUNG;US9256521090;VICI Properties;1;sc-action;EXECUTED;SECURITY"
-  ].join("\\n");
+  ].join("\n");
   const parsed = api.parseBrokerCsv(csv, "scalable_capital");
   assert.equal(parsed.trades.length, 1);
   assert.equal(parsed.unsupported, 1);

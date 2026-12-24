@@ -16,9 +16,10 @@ Offizielle SEC-Dokumentation: [EDGAR Application Programming Interfaces](https:/
 
 - Die Originalwerte werden in `public.company_sic_classifications` gespeichert: SEC-CIK, interner MVP-Ticker, SEC-Rechtsname, SIC-Code, originale SIC-Beschreibung, SEC-Ticker-/Börsenlisten, Quell-URL und Abrufzeitpunkt.
 - Die Tabelle hat RLS aktiviert. Anon- und Authenticated-Rollen besitzen keine Tabellenrechte; der Zugriff ist auf `service_role` beschränkt.
-- `companies.industry` enthält die originale SEC-Feldbeschreibung `sicDescription`.
+- `companies.industry` und `company_sic_classifications.sic_description` bewahren die originale englische SEC-Feldbeschreibung `sicDescription` unverändert.
+- `industry_de` enthält eine redaktionelle deutsche Anzeigeübersetzung für alle 103 unterschiedlichen SEC-SIC-Beschreibungen. Sie wird sowohl in `company_sic_classifications` als auch in `companies` gespeichert.
 - `companies.sector` und `securities.sector` enthalten die daraus abgeleitete grobe Dividendenpilot-Sektorgruppe.
-- Die Analyse-API liefert `company.sector` und `company.industry` bereits aus `companies`. Die read-only RPC `search_mvp_securities_with_sector` gibt beide Felder zusätzlich für verifizierte MVP-Suchtreffer zurück; Suchtreffer und Detailanalyse zeigen Sektor/Branche mit Hinweis auf SEC-SIC und die eigene Taxonomie.
+- Die Analyse-API liefert `company.sector`, `company.industry` und `company.industry_de`. Die read-only RPC `search_mvp_securities_with_sector_v2` ergänzt die deutsche Anzeigeübersetzung für verifizierte MVP-Suchtreffer. Die Oberfläche zeigt die deutsche Branche und hält die englische SEC-Originalbezeichnung in der Detailanalyse als Quelleninformation sichtbar.
 
 ## Dividendenpilot-Sektorsystematik
 
@@ -39,16 +40,16 @@ Die elf Gruppen sind eine eigene, vereinfachte Produktklassifikation. Sie sind *
 | Zyklischer Konsum | 14 |
 | **Gesamt** | **200** |
 
-Die Sektorzuordnung erfolgt regelbasiert aus SIC-Code und SIC-Beschreibung. Für breit gefasste oder nicht trennscharfe SEC-Kategorien gibt es gezielte Unternehmenszuordnungen, beispielsweise für Zahlungsnetzwerke, Gesundheitsgeräte, Daten-/Softwareanbieter, Telekommunikation und Energie-Pipelines. Die Branchenbezeichnung bleibt dabei unverändert die SEC-SIC-Beschreibung; sie wird nicht durch einen selbst erfundenen detaillierten Branchenbegriff ersetzt.
+Die Sektorzuordnung erfolgt regelbasiert aus SIC-Code und SIC-Beschreibung. Für breit gefasste oder nicht trennscharfe SEC-Kategorien gibt es gezielte Unternehmenszuordnungen, beispielsweise für Zahlungsnetzwerke, Gesundheitsgeräte, Daten-/Softwareanbieter, Telekommunikation und Energie-Pipelines. Die Branchenbezeichnung bleibt inhaltlich an die SEC-SIC-Beschreibung gebunden. Die deutsche Fassung ist eine verständliche Übersetzung, keine zusätzliche oder präzisere Branchenanalyse.
 
 ## Öffentliche Suchanzeige
 
-Die Suchtreffer nutzen `public.search_mvp_securities_with_sector(search_text, result_limit)`. Die Funktion ist `SECURITY DEFINER` mit leerem `search_path`, liest ausschließlich aktive und exakt verifizierte MVP-Zuordnungen und begrenzt `result_limit` serverseitig auf maximal 50. Die zurückgegebenen Sektor-/Branchenfelder sind öffentliche Unternehmensmetadaten. Die Original-SEC-SIC-Tabelle bleibt für anon/authenticated vollständig gesperrt; ihre Daten werden nicht über eine generische Tabellenabfrage exponiert.
+Die Suchtreffer nutzen `public.search_mvp_securities_with_sector_v2(search_text, result_limit)`. Die Funktion ist `SECURITY DEFINER` mit leerem `search_path`, liest ausschließlich aktive und exakt verifizierte MVP-Zuordnungen und begrenzt `result_limit` serverseitig auf maximal 50. Die zurückgegebenen Sektor-/Branchenfelder einschließlich der deutschen Anzeigeübersetzung sind öffentliche Unternehmensmetadaten. Die Original-SEC-SIC-Tabelle bleibt für anon/authenticated vollständig gesperrt; ihre Daten werden nicht über eine generische Tabellenabfrage exponiert.
 
 ## Grenzen und Interpretation
 
 - Die SEC-SIC-Angabe ist eine Klassifikation des registrierten Unternehmens und beschreibt dessen zugeordneten Geschäftstätigkeitsbereich. Bei diversifizierten Konzernen kann sie nicht alle Geschäftssegmente vollständig abbilden.
-- Die SIC-Beschreibung ist teilweise bewusst weit gefasst (z. B. „Business Services, NEC“ oder „Miscellaneous Manufacturing Industries“). Die Anzeige übernimmt diese Breite transparent.
+- Die SIC-Beschreibung ist teilweise bewusst weit gefasst (z. B. „Business Services, NEC“ oder „Miscellaneous Manufacturing Industries“). Die deutsche Übersetzung übernimmt diese Breite transparent und verengt sie nicht künstlich.
 - Die Dividendenpilot-Sektorgruppe ist eine lesbare Oberkategorie zur Orientierung, keine Aussage über Umsatzanteile, Bewertung, Qualität oder Anlageeignung.
 - Die Daten wurden aus der SEC-Primärquelle übernommen und die Tickerzuordnung automatisiert exakt geprüft. Die eigene Sektorsystematik ist regelbasiert mit Unternehmensausnahmen; sie ist keine unabhängige manuelle Unternehmensanalyse.
 - Der Import-Worker `dp-sec-classification-import` ist intern durch den vorhandenen Supabase-Worker-Schlüssel geschützt, arbeitet in Paketen von höchstens zehn Unternehmen und besitzt keinen öffentlichen Tabellenzugriff. Es wurde kein zusätzlicher Zeitplan eingerichtet; SIC-Stammdaten sind keine täglich zu aktualisierenden Kurs- oder Dividendenwerte.

@@ -191,6 +191,47 @@ test("Depotzuordnung bevorzugt eindeutige ISIN und behandelt mehrdeutige Ticker 
   assert.equal(ambiguous, null);
 });
 
+test("unbekannte oder mehrdeutige stärkere Kennungen verhindern unsichere Ticker- und Namenszuordnung", () => {
+  api.setPortfolioDirectory([vici, aapl]);
+  const indexes = api.buildDirectoryIndexes();
+
+  const unknownIsin = api.resolvePortfolioSecurity(
+    { isin: "US9999999999", ticker: "VICI", securityName: "VICI Properties Inc." },
+    {}, indexes
+  );
+  assert.equal(unknownIsin, null);
+
+  api.setPortfolioDirectory([
+    vici,
+    { ...aapl, isin: "US9256521090", ticker: "AAPL" }
+  ]);
+  const ambiguousIsin = api.resolvePortfolioSecurity(
+    { isin: "US9256521090", ticker: "VICI", securityName: "VICI Properties Inc." },
+    {}, api.buildDirectoryIndexes()
+  );
+  assert.equal(ambiguousIsin, null);
+
+  api.setPortfolioDirectory([
+    vici,
+    { ...aapl, ticker: "VICI", company_name: "Another Company", security_name: "Another Security" }
+  ]);
+  const ambiguousTicker = api.resolvePortfolioSecurity(
+    { isin: "", ticker: "VICI", securityName: "VICI Properties Inc." },
+    {}, api.buildDirectoryIndexes()
+  );
+  assert.equal(ambiguousTicker, null);
+});
+
+test("manuelle Zuordnung kann eine unbekannte ISIN bewusst einem Wertpapier zuweisen", () => {
+  api.setPortfolioDirectory([vici]);
+  const resolved = api.resolvePortfolioSecurity(
+    { isin: "US9999999999", ticker: "OTHER", securityName: "Unknown Security" },
+    { "isin:US9999999999": "security-vici" },
+    api.buildDirectoryIndexes()
+  );
+  assert.equal(resolved.security_id, "security-vici");
+});
+
 test("manuelle Zuordnungen und Bestandskorrekturen haben Vorrang vor CSV-Summen", () => {
   api.setPortfolioDirectory([vici, aapl]);
   const transactions = [

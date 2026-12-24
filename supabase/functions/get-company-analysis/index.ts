@@ -718,6 +718,26 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Separate industry metrics for banks; never merge these into generic revenue.
+    let bankMetrics: any[] = [];
+    if (["FITB", "GS", "RF"].includes(String(security.ticker || "").toUpperCase())) {
+      const {
+        data: bankMetricRows,
+        error: bankMetricError,
+      } = await supabase
+        .from("company_bank_metric_quarters")
+        .select("quarter_start,quarter_end,metric_code,metric_label,metric_value,unit,calculation_method,source_fact_tags,source_form,source_filed,source_accession_number")
+        .eq("company_id", security.company_id)
+        .order("quarter_end", { ascending: false })
+        .order("metric_code", { ascending: true })
+        .limit(48);
+
+      if (bankMetricError) {
+        throw new Error(`Bankkennzahlen: ${bankMetricError.message}`);
+      }
+      bankMetrics = bankMetricRows || [];
+    }
+
     // SEC-Dividendenanalyse
     const {
       data: dividends,
@@ -1050,6 +1070,8 @@ Deno.serve(async (req) => {
       data_quality: companyDataQuality || [],
 
       fundamentals: fundamentals || [],
+
+      bank_metrics: bankMetrics,
 
       dividends: analysisDividends,
 

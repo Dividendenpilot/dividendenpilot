@@ -245,16 +245,9 @@ Primärquellen:
 
 ### Visuelle Verlaufsdiagramme in der Unternehmensanalyse · 24.12.2026
 - Die Detailansicht enthält native SVG-Verläufe für Umsatz, Nettogewinn, operativen Cashflow und erklärte Dividenden je Aktie, soweit jeweils mindestens zwei gültige Datenpunkte verfügbar sind.
-- Finanzdiagramme verwenden nur denselben Berichtszeitraum-Typ wie der jüngste Finanzbericht: Quartale werden nicht mit Geschäftsjahren verbunden. Angezeigt werden maximal die letzten zwölf Zeitpunkte.
-- Fehlende Werte werden ausgelassen, negative Gewinne und Cashflows bleiben mit einer sichtbaren Nulllinie korrekt darstellbar. Dividendengrafiken verwenden ausschließlich positive erklärte Einzelquartalsbeträge in derselben Währung; YTD-Summen und Prognosen werden nicht als Einzelzahlungen interpretiert.
-- Jeder Diagrammpunkt hat einen Tooltip; die Grafik besitzt eine zugängliche Beschriftung. Die bisherigen Tabellen bleiben als exakte Zahlenansicht erhalten.
-- Umsetzung mit nativen SVG-Elementen und CSS; keine Chart-Bibliothek, externe Datenquelle, API-Änderung oder kostenpflichtige Abhängigkeit.
-
-
-### Unternehmensanalyse – Zeitverlaufsdiagramme und Prüfautomatisierung · 24.12.2026
-- Die Detailanalyse ergänzt native SVG-Verläufe für Umsatz, Nettogewinn, operativen Cashflow und erklärte Dividenden je Aktie, soweit mindestens zwei gültige Datenpunkte derselben Währung vorhanden sind.
-- Finanzwerte werden strikt nach den tatsächlichen API-Periodentypen `annual` und `quarterly` sowie zusätzlich nach der Währung des jüngsten Berichts getrennt; unbekannte oder anders klassifizierte Perioden und abweichende Währungen werden nicht vermischt. Die Bezeichnungen wurden direkt gegen `dp_get_company_fundamentals` und einen Live-Datenabruf von Apple geprüft. Es werden höchstens zwölf chronologisch sortierte Zeitpunkte angezeigt.
-- Dividendenwährungen werden vor dem Vergleich normalisiert (Groß-/Kleinschreibung und Leerzeichen); unterschiedliche Währungen werden nicht in einer gemeinsamen Reihe dargestellt. Einzelquartalsbeträge bleiben von YTD-Summen und Zukunftsankündigungen getrennt.
-- Die SVG-Grafiken sind ohne zusätzliche Bibliothek erstellt und enthalten zugängliche Beschriftungen, Beschreibungen und Punkt-Tooltips. Negative Werte bleiben sichtbar; bei weniger als zwei Datenpunkten erscheint kein Diagramm.
-- Neu: reproduzierbare Node.js-Tests für Periodenauswahl, Währungsnormalisierung, Quartalslabels, SVG-Barrierefreiheit, Null-/Negativwerte und zu wenige Datenpunkte. Ein GitHub-Actions-Workflow prüft außerdem die Syntax des vollständigen Inline-JavaScripts bei Pull Requests und Branch-Pushes.
-- Die Prüfungen benötigen keine kostenpflichtigen Dienste und lösen keinen Vercel-Build aus.
+- Finanzdiagramme verwenden ausschließlich die tatsächlichen API-Periodentypen `annual` oder `quarterly` und die Währung des jüngsten Berichts. Unbekannte Periodentypen und abweichende Währungen werden ausgeschlossen, nicht vermischt. Die RPC-Rückgabewerte wurden direkt geprüft; ein Live-Datenabruf von Apple bestätigte beide Periodentypen.
+- Es werden höchstens zwölf chronologisch sortierte Zeitpunkte gezeigt. Fehlende Werte werden ausgelassen; negative Gewinne und Cashflows bleiben mit sichtbarer Nulllinie darstellbar.
+- Die Dividendengrafik zeigt ausschließlich positive erklärte Einzelquartalsbeträge in derselben Währung. Währungsangaben werden vor dem Vergleich normalisiert; YTD-Summen und künftige Ausschüttungen werden nicht als Einzelzahlungen interpretiert.
+- Jeder Diagrammpunkt besitzt einen Tooltip; die Grafik enthält zugängliche Beschriftungen und Beschreibungen. Die bisherigen Tabellen bleiben als exakte Zahlenansicht erhalten.
+- Reproduzierbare Node.js-Tests prüfen die vollständige Inline-JavaScript-Syntax, Perioden- und Währungstrennung, chronologische Sortierung, Zwölf-Punkte-Grenze, Datumslabels, SVG-Barrierefreiheit, Tooltips sowie Null- und Negativwerte.
+- Ein GitHub-Actions-Workflow führt die Tests bei Pull Requests nach `main`, direkten Pushes auf `main` und manuell aus. Keine zusätzlichen Abhängigkeiten, Secrets, API-Änderungen, kostenpflichtigen Dienste oder Vercel-Deployments.

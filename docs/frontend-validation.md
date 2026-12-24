@@ -16,4 +16,4 @@ Der Test kompiliert zuerst sämtliche Inline-Scripts aus `index.html`, ohne sie 
 
 ## GitHub Actions
 
-Der Workflow `.github/workflows/frontend-validation.yml` führt denselben Befehl für Pull Requests nach `main`, Pushes auf `main` und den Entwicklungsbranch sowie manuell aus. Er benötigt keine Secrets, greift nicht auf Supabase zu und erstellt kein Vercel-Deployment.
+Der Workflow `.github/workflows/frontend-validation.yml` führt denselben Befehl für Pull Requests nach `main`, direkte Pushes auf `main` sowie manuell aus. Er benötigt keine Secrets, greift nicht auf Supabase zu und erstellt kein Vercel-Deployment.

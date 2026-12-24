@@ -101,8 +101,8 @@ test("SEC-API-Periodentypen und Währungen werden getrennt", () => {
     api.selectTrendFundamentals(rows, "quarterly", "EUR").map(row => row.revenue_value),
     [131]
   );
-  assert.deepEqual(api.selectTrendFundamentals(rows, "unknown", "USD"), []);
-  assert.deepEqual(api.selectTrendFundamentals(rows, null, "USD"), []);
+  assert.deepEqual(Array.from(api.selectTrendFundamentals(rows, "unknown", "USD")), []);
+  assert.deepEqual(Array.from(api.selectTrendFundamentals(rows, null, "USD")), []);
 });
 
 test("die Finanzhistorie begrenzt sich auf die letzten zwölf Zeitpunkte", () => {

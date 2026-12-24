@@ -267,3 +267,10 @@ Primärquellen:
 - Die Zählung „aktuelle Positionen“ umfasst nur eindeutig zugeordnete positive Bestände. Nicht zugeordnete Titel und negative Stückzahlen werden separat gezählt.
 - Backup-Validierung prüft manuelle Wertpapier-IDs als UUIDs, passend zum Datenbanktyp der Sicherheits-IDs; ungültige oder prototyprelevante Schlüssel werden abgewiesen.
 - Nach einer erfolgreichen Wiederherstellung werden gegebenenfalls offene CSV-Vorschauen verworfen, damit keine zuvor berechnete Importvorschau versehentlich das frisch wiederhergestellte Depot überschreibt.
+
+### Lokale Aktien-Merkliste · 24.12.2026
+- Suchergebnisse können in einer Merkliste gespeichert und später direkt zur Unternehmensanalyse geöffnet werden.
+- Gespeichert werden Wertpapierkennung, Ticker, Unternehmensname, Börsenplatz und vorhandene Sektor-/Branchenbezeichnungen. Keine Depotbuchungen, Kontodaten oder Kursdaten.
+- Speicherung ausschließlich im Browser-Local-Storage, ohne Supabase-Übertragung oder Benutzerkonto. Maximal 200 Einträge; doppelte Wertpapierkennungen werden verhindert.
+- Browserdaten können beim Löschen von Website-Daten verloren gehen. Eine geräteübergreifende Synchronisierung ist nicht enthalten.
+- Regressionstests prüfen Normalisierung, Laden, Speichern, Entfernen, Duplikate, Größenlimit und beschädigte Speicherformate.

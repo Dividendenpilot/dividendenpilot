@@ -237,6 +237,10 @@ footer{margin-top:20px}
 @media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-backup-controls{grid-template-columns:1fr}.portfolio-backup-controls .portfolio-button{width:100%;min-width:0}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
 
 
+/* Lokale Merkliste: bewusst ohne Konto und ohne Serverübertragung */
+.watchlist-panel{margin-top:24px;padding:20px;border:1px solid #315740;border-radius:18px;background:linear-gradient(145deg,#0d281d,#091b14)}
+.watchlist-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}.watchlist-heading h3{margin:0;color:#effaf2;font-size:19px}.watchlist-heading p{margin:5px 0 0;color:#a8c1b1;font-size:13px;line-height:1.5}.watchlist-count{flex:0 0 auto;padding:6px 10px;border:1px solid #41684e;border-radius:999px;color:#c6efd0;background:#143522;font-size:12px;font-weight:750}.watchlist-empty{margin:12px 0;color:#a8c1b1;font-size:13px}.watchlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.watchlist-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px;border:1px solid #294b37;border-radius:12px;background:#0d2419}.watchlist-item-main{min-width:0}.watchlist-item-title{margin:0;color:#f0fbf3;font-size:14px;overflow-wrap:anywhere}.watchlist-item-meta{margin:4px 0 0;color:#a3bbaa;font-size:11px;line-height:1.4}.watchlist-item-actions{display:flex;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px}.watchlist-action,.watchlist-toggle{border:1px solid #47745a;border-radius:9px;padding:8px 10px;background:#143b27;color:#d9f4e0;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.watchlist-action:hover,.watchlist-toggle:hover{border-color:#7bb58a;background:#1a4b30}.watchlist-action.remove{border-color:#57453b;background:#2c211b;color:#f0d7c6}.watchlist-toggle[aria-pressed="true"]{border-color:#6a9c74;background:#1d4b2d;color:#d9f7df}.watchlist-footnote{margin:12px 0 0;color:#839b8b;font-size:11px;line-height:1.5}
+
 /* Übersichtlichere, responsive Suchtrefferkarten */
 .search-results-grid{
   display:grid;
@@ -392,6 +396,7 @@ footer{margin-top:20px}
   .analysis-trend-description{min-height:0}
 }
 
+@media(max-width:700px){.watchlist-grid{grid-template-columns:1fr}.watchlist-panel{padding:15px}.watchlist-item{align-items:flex-start;flex-direction:column}.watchlist-item-actions{width:100%;justify-content:flex-start}.watchlist-heading{flex-direction:column}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#dividendenkalender">Kalender</a><a href="#meinportfolio">Mein Depot</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag"><span aria-hidden="true">✦</span> Analysieren statt raten</span><h1>Dividenden verstehen.<br>Mit <span>Plan</span> investieren.</h1><p class="lead">Prüfe Unternehmen anhand veröffentlichter Finanzberichte, verfolge Dividendenangaben und berechne deine persönlichen Szenarien.</p><div class="checks"><span>✓</span> Unternehmenszahlen aus SEC-Berichten<br><span>✓</span> Quartals- und Jahreswerte getrennt<br><span>✓</span> REIT-Kennzahlen mit Quellenhinweisen</div><a class="btn" href="#aktienfinder">Aktienanalyse starten <span aria-hidden="true">→</span></a><p class="hero-footnote">Keine Kursprognosen. Keine versprochenen Renditen. Fehlende Daten werden nicht erfunden.</p></div><div class="visual"><div class="visual-top"><span class="visual-kicker">LANGFRISTIG DENKEN</span><span class="visual-symbol" aria-hidden="true">↗</span></div><div class="chart-art" aria-hidden="true"><div class="chart-grid"></div><svg viewBox="0 0 480 190" role="presentation" aria-hidden="true"><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14" fill="none" stroke="#9be9b0" stroke-width="5" stroke-linecap="round"/><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14 L472 190 L8 190Z" fill="url(#chartFill)" opacity=".34"/><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be9b0"/><stop offset="1" stop-color="#9be9b0" stop-opacity="0"/></linearGradient></defs></svg></div><div class="visual-bottom"><div><small>Fokus</small><strong>Qualität & Kontinuität</strong></div><div><small>Datenbasis</small><strong>Unternehmensberichte</strong></div></div></div></section>
@@ -615,6 +620,12 @@ footer{margin-top:20px}
 <p id="searchStatus" class="search-status" role="status" aria-live="polite">Gib einen Namen oder Ticker ein oder wähle einen Filter.</p>
 
 <div id="searchResults"></div>
+<section class="watchlist-panel" aria-labelledby="watchlistHeading">
+<div class="watchlist-heading"><div><h3 id="watchlistHeading">Deine Merkliste</h3><p>Speichere interessante Unternehmen und rufe ihre Analyse später wieder auf.</p></div><span class="watchlist-count" id="watchlistCount" aria-live="polite">0 gespeichert</span></div>
+<p class="watchlist-empty" id="watchlistEmpty">Noch keine Unternehmen gespeichert. Nutze „Zur Merkliste“, um Aktien hier abzulegen.</p>
+<div class="watchlist-grid" id="watchlistResults"></div>
+<p class="watchlist-footnote">Die Merkliste wird ausschließlich lokal in diesem Browser gespeichert. Sie wird nicht mit einem Konto synchronisiert und nicht an Dividendenpilot übertragen.</p>
+</section>
 <div id="analysisPanel" class="card analysis-panel" hidden aria-live="polite"></div>
 </div>
 </div>
@@ -822,6 +833,116 @@ let searchFilterOptionsReady = false;
 let currentSearchResults = [];
 let currentSearchSort = "relevance";
 
+
+const WATCHLIST_STORAGE_KEY = "dividendenpilot.watchlist.v1";
+let watchlistItems = [];
+
+function normalizeWatchlistItem(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const securityId = String(item.security_id || "").trim();
+  const ticker = String(item.ticker || "").trim().toUpperCase();
+  if (!securityId || !ticker || securityId.length > 128 || ticker.length > 20) return null;
+  const safeText = (value, max = 180) => String(value || "").trim().slice(0, max);
+  return {
+    security_id: securityId, ticker,
+    company_name: safeText(item.company_name || item.security_name || ticker),
+    security_name: safeText(item.security_name || item.company_name || ticker),
+    exchange: safeText(item.exchange, 80), sector: safeText(item.sector, 100),
+    industry_de: safeText(item.industry_de, 180), industry: safeText(item.industry, 180)
+  };
+}
+
+function validateWatchlistItems(items) {
+  if (!Array.isArray(items)) return [];
+  const unique = new Map();
+  items.slice(0, 500).forEach(item => {
+    const normalized = normalizeWatchlistItem(item);
+    if (normalized && !unique.has(normalized.security_id) && unique.size < 200) unique.set(normalized.security_id, normalized);
+  });
+  return Array.from(unique.values());
+}
+
+function readWatchlist() {
+  try {
+    const raw = localStorage.getItem(WATCHLIST_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items)) return [];
+    return validateWatchlistItems(parsed.items);
+  } catch (error) {
+    console.warn("Merkliste konnte nicht gelesen werden:", error);
+    return [];
+  }
+}
+
+function persistWatchlist(items) {
+  const validated = validateWatchlistItems(items);
+  try {
+    localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify({
+      version: 1, items: validated, updated_at: new Date().toISOString()
+    }));
+  } catch (error) {
+    throw new Error("Die Merkliste konnte in diesem Browser nicht gespeichert werden. Prüfe den verfügbaren Speicherplatz oder die Browser-Datenschutzeinstellungen.");
+  }
+  return validated;
+}
+
+function isWatchlisted(securityId) {
+  return watchlistItems.some(item => item.security_id === String(securityId));
+}
+
+function toggleWatchlistItem(item) {
+  const normalized = normalizeWatchlistItem(item);
+  if (!normalized) throw new Error("Dieses Unternehmen kann nicht gespeichert werden, weil die Wertpapierkennung fehlt.");
+  const exists = isWatchlisted(normalized.security_id);
+  if (exists) watchlistItems = watchlistItems.filter(saved => saved.security_id !== normalized.security_id);
+  else {
+    if (watchlistItems.length >= 200) throw new Error("Die Merkliste ist auf 200 Unternehmen begrenzt.");
+    watchlistItems = [...watchlistItems, normalized];
+  }
+  watchlistItems = persistWatchlist(watchlistItems);
+  return !exists;
+}
+
+function removeWatchlistItem(securityId) {
+  watchlistItems = persistWatchlist(watchlistItems.filter(item => item.security_id !== String(securityId)));
+}
+
+function renderWatchlist() {
+  const results = $("watchlistResults");
+  if (!results) return;
+  results.replaceChildren();
+  const count = $("watchlistCount");
+  const empty = $("watchlistEmpty");
+  if (count) count.textContent = watchlistItems.length + " gespeichert";
+  if (empty) empty.hidden = watchlistItems.length > 0;
+  watchlistItems.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "watchlist-item";
+    const main = document.createElement("div");
+    main.className = "watchlist-item-main";
+    addTextElement(main, "h4", "watchlist-item-title", item.company_name + " · " + item.ticker);
+    const meta = [item.exchange, item.sector, item.industry_de || item.industry].filter(Boolean).join(" · ");
+    addTextElement(main, "p", "watchlist-item-meta", meta || "Unternehmen aus dem 200er-MVP");
+    card.appendChild(main);
+    const actions = document.createElement("div");
+    actions.className = "watchlist-item-actions";
+    const openButton = document.createElement("button");
+    openButton.type = "button"; openButton.className = "watchlist-action"; openButton.textContent = "Analyse öffnen";
+    openButton.addEventListener("click", () => loadCompanyAnalysis(item));
+    actions.appendChild(openButton);
+    const removeButton = document.createElement("button");
+    removeButton.type = "button"; removeButton.className = "watchlist-action remove"; removeButton.textContent = "Entfernen";
+    removeButton.setAttribute("aria-label", item.ticker + " aus der Merkliste entfernen");
+    removeButton.addEventListener("click", () => {
+      removeWatchlistItem(item.security_id); renderWatchlist(); renderSearchResults();
+    });
+    actions.appendChild(removeButton);
+    card.appendChild(actions);
+    results.appendChild(card);
+  });
+}
+
 function fillSearchSelect(select, placeholder, values, selectedValue = "") {
   select.replaceChildren();
   const defaultOption = document.createElement("option");
@@ -941,6 +1062,24 @@ function renderSearchResults() {
         "Noch keine Sektor- oder Branchenzuordnung hinterlegt.");
     }
     card.appendChild(classification);
+
+    const watchButton = document.createElement("button");
+    watchButton.type = "button";
+    watchButton.className = "watchlist-toggle";
+    watchButton.setAttribute("aria-pressed", isWatchlisted(item.security_id) ? "true" : "false");
+    watchButton.textContent = isWatchlisted(item.security_id) ? "✓ Auf Merkliste" : "+ Zur Merkliste";
+    watchButton.addEventListener("click", () => {
+      try {
+        const added = toggleWatchlistItem(item);
+        renderWatchlist(); renderSearchResults();
+        const status = $("searchStatus");
+        if (status) status.textContent = added ? (item.ticker || "Unternehmen") + " wurde lokal zur Merkliste hinzugefügt." : (item.ticker || "Unternehmen") + " wurde aus der Merkliste entfernt.";
+      } catch (error) {
+        const status = $("searchStatus");
+        if (status) status.textContent = error instanceof Error ? error.message : String(error);
+      }
+    });
+    card.appendChild(watchButton);
 
     const button = document.createElement("button");
     button.type = "button";
@@ -3598,6 +3737,8 @@ $("portfolioBackupRestoreButton").addEventListener("click", confirmPortfolioBack
 $("portfolioBackupCancelButton").addEventListener("click", cancelPortfolioBackupRestore);
 
 initializePortfolio();
+watchlistItems = readWatchlist();
+renderWatchlist();
 
 const calendarYearSelect = $("calendarYear");
 const firstCalendarYear = new Date().getFullYear() - 1;

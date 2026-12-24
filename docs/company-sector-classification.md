@@ -41,6 +41,10 @@ Die elf Gruppen sind eine eigene, vereinfachte Produktklassifikation. Sie sind *
 
 Die Sektorzuordnung erfolgt regelbasiert aus SIC-Code und SIC-Beschreibung. Für breit gefasste oder nicht trennscharfe SEC-Kategorien gibt es gezielte Unternehmenszuordnungen, beispielsweise für Zahlungsnetzwerke, Gesundheitsgeräte, Daten-/Softwareanbieter, Telekommunikation und Energie-Pipelines. Die Branchenbezeichnung bleibt dabei unverändert die SEC-SIC-Beschreibung; sie wird nicht durch einen selbst erfundenen detaillierten Branchenbegriff ersetzt.
 
+## Öffentliche Suchanzeige
+
+Die Suchtreffer nutzen `public.search_mvp_securities_with_sector(search_text, result_limit)`. Die Funktion ist `SECURITY DEFINER` mit leerem `search_path`, liest ausschließlich aktive und exakt verifizierte MVP-Zuordnungen und begrenzt `result_limit` serverseitig auf maximal 50. Die zurückgegebenen Sektor-/Branchenfelder sind öffentliche Unternehmensmetadaten. Die Original-SEC-SIC-Tabelle bleibt für anon/authenticated vollständig gesperrt; ihre Daten werden nicht über eine generische Tabellenabfrage exponiert.
+
 ## Grenzen und Interpretation
 
 - Die SEC-SIC-Angabe ist eine Klassifikation des registrierten Unternehmens und beschreibt dessen zugeordneten Geschäftstätigkeitsbereich. Bei diversifizierten Konzernen kann sie nicht alle Geschäftssegmente vollständig abbilden.

@@ -429,3 +429,54 @@ test("manuelle Bestandskorrektur kann einen CSV-Bestand auf 0 setzen und später
   assert.match(html, /existingOverride === undefined/);
   assert.match(html, /Auch Bestand 0 ist eine gültige Korrektur/);
 });
+
+
+test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bestand wieder her", () => {
+  const start = html.indexOf("function saveManualPortfolioPosition()");
+  const end = html.indexOf("async function exportPortfolioBackup()", start);
+  assert.ok(start >= 0 && end > start);
+  const elements = {
+    portfolioManualQuantity: { value: "0" },
+    portfolioManualResetButton: { disabled: true },
+    portfolioManualStatus: {
+      textContent: "",
+      classList: { remove() {}, add() {} }
+    }
+  };
+  const id = "security-vici";
+  const portfolio = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
+  const persisted = [];
+  let renders = 0;
+  const sandbox = {
+    portfolioDirectory: [vici],
+    portfolioManualSelectedSecurityId: id,
+    portfolioData: portfolio,
+    $(key) { return elements[key]; },
+    persistLocalPortfolio(next) { persisted.push(plain(next)); },
+    renderPortfolioCurrent() { renders++; },
+    buildPortfolioPositions(_transactions, _mappings, _overrides) {
+      return [{ security: vici, quantity: 2.5 }];
+    }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    html.slice(start, end) +
+      "\\nglobalThis.manualApi = { saveManualPortfolioPosition, resetManualPortfolioPosition };",
+    sandbox,
+    { filename: "index.html:manual-portfolio-positions" }
+  );
+
+  sandbox.manualApi.saveManualPortfolioPosition();
+  assert.equal(sandbox.portfolioData.manualOverrides[id], 0);
+  assert.equal(elements.portfolioManualResetButton.disabled, false);
+  assert.match(elements.portfolioManualStatus.textContent, /auf 0 gesetzt/);
+  assert.equal(persisted[0].manualOverrides[id], 0);
+
+  sandbox.manualApi.resetManualPortfolioPosition();
+  assert.equal(Object.hasOwn(sandbox.portfolioData.manualOverrides, id), false);
+  assert.equal(elements.portfolioManualResetButton.disabled, true);
+  assert.equal(elements.portfolioManualQuantity.value, "2.5");
+  assert.match(elements.portfolioManualStatus.textContent, /CSV-Buchungen berechnete Stückzahl/);
+  assert.equal(persisted.length, 2);
+  assert.equal(renders, 2);
+});

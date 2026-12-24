@@ -662,6 +662,15 @@ const money = n => new Intl.NumberFormat("de-DE", {
   style: "currency", currency: "EUR", maximumFractionDigits: 0
 }).format(n);
 
+function getProjectedDate(months, now = new Date()) {
+  const date = new Date(now.getTime());
+  // Auf den Monatsersten setzen, damit der 29.–31. eines Monats
+  // beim Addieren keine Tage überspringt und das Zieljahr verfälscht.
+  date.setDate(1);
+  date.setMonth(date.getMonth() + months);
+  return date;
+}
+
 function calc() {
   let c = Math.max(0, +$("capital").value || 0);
   let y = (+$("yield").value || 0) / 100;
@@ -704,8 +713,7 @@ function calc() {
     $("years").textContent = m < 12
       ? m + " Monate"
       : (m / 12).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Jahre";
-    let d = new Date();
-    d.setMonth(d.getMonth() + m);
+    const d = getProjectedDate(m);
     $("date").textContent = "Voraussichtlich im Jahr " + d.getFullYear() + " – bei gleichbleibenden Annahmen.";
   } else {
     $("years").textContent = "Nicht erreicht";

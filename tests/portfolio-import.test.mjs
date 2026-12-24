@@ -399,7 +399,7 @@ test("Scalable-Capital-Transaktionsexport mit assetType und ausgeführtem englis
 
 
 test("Bestandskorrektur auf exakt 0 bleibt im Backup erhalten und blendet den Bestand aus", () => {
-  const snapshot = api.validatePortfolioSnapshot({
+  const snapshot = {
     version: 1,
     transactions: [{
       id: "trade_republic:zero-override",
@@ -413,10 +413,13 @@ test("Bestandskorrektur auf exakt 0 bleibt im Backup erhalten und blendet den Be
     }],
     manualMappings: {},
     manualOverrides: { "000d156b-9c1d-4b53-bdca-d165511a3941": 0 }
-  });
-  assert.equal(snapshot.manualOverrides["000d156b-9c1d-4b53-bdca-d165511a3941"], 0);
+  };
+  const backup = plain(api.createPortfolioBackup(snapshot));
+  const restored = plain(api.parsePortfolioBackup(JSON.stringify(backup)));
+  assert.equal(backup.portfolio.manualOverrides["000d156b-9c1d-4b53-bdca-d165511a3941"], 0);
+  assert.equal(restored.manualOverrides["000d156b-9c1d-4b53-bdca-d165511a3941"], 0);
   api.setPortfolioDirectory([vici]);
-  const positions = plain(api.buildPortfolioPositions(snapshot.transactions, {}, {
+  const positions = plain(api.buildPortfolioPositions(restored.transactions, {}, {
     "security-vici": 0
   }));
   assert.deepEqual(positions, []);

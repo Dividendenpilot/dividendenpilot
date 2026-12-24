@@ -12,6 +12,7 @@ const corsHeaders = {
 const allowedTaxonomyTags: Record<string, string[]> = {
   "us-gaap": [
     "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
     "Revenues",
     "SalesRevenueNet",
     "NetIncomeLoss",

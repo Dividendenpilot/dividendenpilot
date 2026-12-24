@@ -2812,6 +2812,25 @@ function makePortfolioMappingKey(trade) {
   return "name:" + normalizeSecurityName(trade.securityName);
 }
 
+function samePortfolioMap(left, right) {
+  const a = left && typeof left === "object" && !Array.isArray(left) ? left : {};
+  const b = right && typeof right === "object" && !Array.isArray(right) ? right : {};
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length &&
+    keys.every(key => Object.prototype.hasOwnProperty.call(b, key) && String(a[key]) === String(b[key]));
+}
+
+function hasPortfolioImportChanges(state, currentPortfolio) {
+  if (!state) return false;
+  const current = currentPortfolio && typeof currentPortfolio === "object"
+    ? currentPortfolio
+    : {};
+  return (Array.isArray(state.newTrades) && state.newTrades.length > 0) ||
+    !samePortfolioMap(state.manualMappings, current.manualMappings) ||
+    !samePortfolioMap(state.manualOverrides, current.manualOverrides);
+}
+
+
 function buildDirectoryIndexes() {
   const byIsin = new Map();
   const byTicker = new Map();
@@ -3457,10 +3476,13 @@ function renderPortfolioImportPreview() {
   }
   notes.push("Bei Verkäufen ohne passende Kaufhistorie kann die Stückzahl falsch sein. Bitte möglichst den vollständigen Export seit Kontoeröffnung verwenden.");
   $("portfolioPreviewNote").textContent = notes.join(" ");
-  $("portfolioConfirmButton").disabled = state.newTrades.length === 0;
+  const hasPendingChanges = hasPortfolioImportChanges(state, portfolioData);
+  $("portfolioConfirmButton").disabled = !hasPendingChanges;
   $("portfolioConfirmButton").textContent = state.newTrades.length
-    ? state.newTrades.length + " neue Buchungen übernehmen"
-    : "Keine neuen Buchungen";
+    ? state.newTrades.length + " neue " + (state.newTrades.length === 1 ? "Buchung" : "Buchungen") + " übernehmen"
+    : hasPendingChanges
+      ? "Zuordnungen übernehmen"
+      : "Keine neuen Buchungen oder Änderungen";
 }
 
 async function analyzePortfolioCsv() {
@@ -3528,25 +3550,34 @@ async function analyzePortfolioCsv() {
 }
 
 function confirmPortfolioImport() {
-  if (!portfolioPreviewState || !portfolioPreviewState.newTrades.length) return;
+  const state = portfolioPreviewState;
+  if (!state || !hasPortfolioImportChanges(state, portfolioData)) return;
+  const mappingsChanged = !samePortfolioMap(state.manualMappings, portfolioData.manualMappings);
+  const overridesChanged = !samePortfolioMap(state.manualOverrides, portfolioData.manualOverrides);
   const next = {
     version: 1,
-    transactions: portfolioPreviewState.combinedTransactions,
-    manualMappings: portfolioPreviewState.manualMappings,
-    manualOverrides: portfolioPreviewState.manualOverrides,
+    transactions: state.combinedTransactions,
+    manualMappings: state.manualMappings,
+    manualOverrides: state.manualOverrides,
     updatedAt: new Date().toISOString()
   };
   try {
     persistLocalPortfolio(next);
     portfolioData = next;
-    const imported = portfolioPreviewState.newTrades.length;
-    const duplicates = portfolioPreviewState.duplicates;
+    const imported = state.newTrades.length;
+    const duplicates = state.duplicates;
     portfolioPreviewState = null;
     $("portfolioPreview").hidden = true;
     $("portfolioCsvFile").value = "";
+    $("portfolioConfirmButton").disabled = true;
     $("portfolioImportStatus").classList.remove("error");
-    $("portfolioImportStatus").textContent = imported + " neue Buchungen übernommen" +
-      (duplicates ? "; " + duplicates + " Duplikate übersprungen." : ".") +
+    const transactionMessage = imported
+      ? imported + " neue " + (imported === 1 ? "Buchung" : "Buchungen") + " übernommen"
+      : "Keine neuen Buchungen";
+    $("portfolioImportStatus").textContent = transactionMessage +
+      (duplicates ? "; " + duplicates + " Duplikate übersprungen." : "") +
+      (mappingsChanged ? " Manuelle Wertpapierzuordnungen gespeichert." : "") +
+      (overridesChanged ? " Manuelle Bestandskorrekturen übernommen." : "") +
       " Dein Depot wird jetzt lokal im Browser gespeichert.";
     renderPortfolioCurrent();
   } catch (error) {

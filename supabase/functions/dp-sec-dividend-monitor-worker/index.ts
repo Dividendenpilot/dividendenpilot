@@ -77,31 +77,79 @@ function normalizeHtml(input: string) {
     .trim();
 }
 
-function findDividendSignal(text: string): { terms: string[]; snippet: string } | null {
-  const declarationPattern =
-    /\b(?:declares?|declared|announces?|announced|approves?|approved|increases?|increased)\b[\s\S]{0,180}\b(?:quarterly\s+|monthly\s+|annual\s+|regular\s+|special\s+|cash\s+)?dividend\b/i;
+function findDividendSignal(text: string): {
+  eventType: "declared" | "increased" | "cut" | "suspended" | "reinstated" | "other";
+  terms: string[];
+  snippet: string;
+} | null {
+  const eventPatterns: Array<{
+    eventType: "declared" | "increased" | "cut" | "suspended" | "reinstated";
+    label: string;
+    pattern: RegExp;
+  }> = [
+    {
+      eventType: "suspended",
+      label: "dividend_suspended",
+      pattern: /\b(?:suspends?|suspended|suspension|pauses?|paused|discontinues?|discontinued)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|cash\s+|common stock\s+)?dividend\b/i,
+    },
+    {
+      eventType: "reinstated",
+      label: "dividend_reinstated",
+      pattern: /\b(?:reinstates?|reinstated|resumes?|resumed|restores?|restored)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|cash\s+)?dividend\b/i,
+    },
+    {
+      eventType: "cut",
+      label: "dividend_cut",
+      pattern: /\b(?:cuts?|cut|reduces?|reduced|lowers?|lowered|eliminates?|eliminated)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|cash\s+)?dividend\b/i,
+    },
+    {
+      eventType: "increased",
+      label: "dividend_increased",
+      pattern: /\b(?:raises?|raised|increases?|increased)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|annual\s+|regular\s+|cash\s+)?dividend\b/i,
+    },
+    {
+      eventType: "declared",
+      label: "dividend_declared",
+      pattern: /\b(?:declares?|declared|announces?|announced|approves?|approved)\b[\s\S]{0,180}\b(?:quarterly\s+|monthly\s+|annual\s+|regular\s+|special\s+|cash\s+)?dividend\b/i,
+    },
+  ];
+
+  const eventMatches = eventPatterns
+    .map((item) => ({ ...item, match: item.pattern.exec(text) }))
+    .filter((item) => item.match !== null)
+    .sort((a, b) => (a.match?.index ?? Number.MAX_SAFE_INTEGER) - (b.match?.index ?? Number.MAX_SAFE_INTEGER));
+
   const amountPattern =
     /\bdividend\b[\s\S]{0,280}(?:\$\s?\d+(?:\.\d+)?|\b\d+(?:\.\d+)?\s*(?:cents?|dollars?)\b|\b\d+(?:\.\d+)?\s*(?:USD|EUR|GBP)\b)/i;
   const datePattern =
     /\bdividend\b[\s\S]{0,650}\b(?:record date|ex[- ]dividend|payable on|payment date|payable date)\b/i;
   const amountMatch = amountPattern.exec(text);
-  if (!amountMatch) return null;
-
-  const declarationMatch = declarationPattern.exec(text);
   const dateMatch = datePattern.exec(text);
-  if (!declarationMatch && !dateMatch) return null;
+  const primaryEvent = eventMatches[0] ?? null;
 
+  // Declarations/increases need a nearby amount or record/payment detail.
+  // Suspensions, cuts and reinstatements are valid review alerts even when
+  // the release does not state a new per-share amount.
+  const changeWithoutAmount = primaryEvent?.eventType === "suspended"
+    || primaryEvent?.eventType === "cut"
+    || primaryEvent?.eventType === "reinstated";
+  if (!changeWithoutAmount && !amountMatch) return null;
+  if (!primaryEvent && !(amountMatch && dateMatch)) return null;
+
+  const eventType = primaryEvent?.eventType ?? "other";
   const terms: string[] = [];
-  if (declarationMatch) terms.push("declared_or_announced_dividend");
+  if (primaryEvent) terms.push(primaryEvent.label);
   if (amountMatch) terms.push("dividend_amount");
   if (dateMatch) terms.push("record_or_payment_date");
 
-  const dividendPos = text.toLowerCase().indexOf("dividend");
-  const start = Math.max(0, dividendPos - 240);
-  const end = Math.min(text.length, dividendPos + 720);
-  return { terms, snippet: text.slice(start, end).trim() };
+  const anchor = primaryEvent?.match?.index
+    ?? amountMatch?.index
+    ?? dateMatch?.index
+    ?? 0;
+  const start = Math.max(0, anchor - 240);
+  const end = Math.min(text.length, anchor + 900);
+  return { eventType, terms, snippet: text.slice(start, end).trim() };
 }
-
 function getRecentFilings(payload: Record<string, unknown>, cutoffDate: string): Filing[] {
   const filingsRoot = payload.filings as Record<string, unknown> | undefined;
   const recent = filingsRoot?.recent as Record<string, unknown> | undefined;
@@ -253,6 +301,7 @@ async function processCompany(
               company_id: job.company_id,
               sec_cik: job.sec_cik,
               ticker: job.ticker,
+              event_type: signal.eventType,
               accession_number: filing.accessionNumber,
               form: filing.form,
               filing_date: filing.filingDate,

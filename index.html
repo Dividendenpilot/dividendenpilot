@@ -519,7 +519,7 @@ footer{margin-top:20px}
           <input id="portfolioManualSearch" type="search" autocomplete="off" placeholder="z. B. Microsoft, VICI oder AAPL">
         </label>
         <label class="portfolio-field" for="portfolioManualQuantity">Aktueller Bestand (Stück)
-          <input id="portfolioManualQuantity" type="number" min="0" step="0.00000001" placeholder="z. B. 25">
+          <input id="portfolioManualQuantity" type="number" min="0" max="1000000000000" step="0.00000001" placeholder="z. B. 25">
         </label>
         <button type="button" class="portfolio-button" id="portfolioManualSaveButton" disabled>Bestand festlegen</button>
         <button type="button" class="portfolio-button secondary" id="portfolioManualResetButton" disabled>CSV-Bestand verwenden</button>
@@ -3761,9 +3761,9 @@ function saveManualPortfolioPosition() {
     status.textContent = "Bitte wähle zuerst ein Wertpapier aus.";
     return;
   }
-  if (!rawQuantity || !Number.isFinite(quantity) || quantity < 0) {
+  if (!rawQuantity || !Number.isFinite(quantity) || quantity < 0 || quantity > 1000000000000) {
     status.classList.add("error");
-    status.textContent = "Bitte gib eine gültige Stückzahl größer oder gleich 0 ein.";
+    status.textContent = "Bitte gib eine gültige Stückzahl zwischen 0 und 1.000.000.000.000 ein.";
     return;
   }
 

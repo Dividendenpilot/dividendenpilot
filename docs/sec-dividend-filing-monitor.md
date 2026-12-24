@@ -36,9 +36,16 @@ Alle neu erkannten Kandidaten beginnen mit `review_required`. Ein Prüfer muss O
 
 Bekannte Testfälle vom 24.12.2026:
 
-- **FMC**: SEC-Anlage vom 22.12.2026 meldete die sofortige Aussetzung der Quartalsdividende. Der Kandidat ist als `suspended` mit `review_required` abgelegt. Es wird kein neuer Zahlungstermin erfunden.
+- **FMC**: SEC-Anlage vom 22.12.2026 meldete die sofortige Aussetzung der Quartalsdividende. Der Sachverhalt wurde manuell verifiziert und als `confirmed` markiert. Es wird kein neuer Zahlungstermin erfunden.
 - **Deere (DE)**: Die SEC-Anlage enthielt die bereits separat verifizierte Erklärung über 1,70 USD je Aktie mit Zahlung am 08.02.2027. Der Kandidat ist als `increased` klassifiziert und als `imported` markiert, weil dieser Termin bereits im offiziellen Kalender steht.
-- Zwei **GPC**-Investor-Day-Treffer waren allgemeine Strategie-/Kapitalallokationstexte, keine konkrete Erklärung oder Änderung einer laufenden Dividende. Sie sind als Fehlalarme `dismissed` markiert. Ein weiterer GPC-Treffer beschreibt eine erwartete jährliche Dividendenpolitik von etwa 60 Mio. USD, jedoch ohne konkrete Einzelerklärung oder Zahlungstermin; er bleibt als `other` zur Prüfung markiert.
+- **HP Inc. (HPQ)**: SEC-Exhibit vom 24.11.2026 bestätigt eine erhöhte Quartalsdividende von 0,31 USD je Aktie, Record Date 09.12.2026 und Zahlung 06.01.2027. Manuell geprüft und importiert; der Ex-Tag ist in der Quelle nicht ausdrücklich genannt.
+- **Keurig Dr Pepper (KDP)**: SEC-Exhibit vom 09.12.2026 bestätigt 0,23 USD je Aktie, Record Date 04.01.2027 und Zahlung 15.01.2027. Manuell geprüft und importiert; der Ex-Tag ist nicht ausdrücklich genannt.
+- **Broadcom (AVGO)**: SEC-Exhibit vom 09.12.2026 bestätigt die um 11 % erhöhte Quartalsdividende von 0,72 USD je Aktie, Record Date 21.12.2026 und Zahlung 31.12.2026. Manuell geprüft und importiert; der Ex-Tag ist nicht ausdrücklich genannt.
+- **Eli Lilly (LLY)**: SEC-8-K vom 07.12.2026 bestätigt eine Erhöhung um 15 % auf 1,99 USD je Aktie, Record Date 12.02.2027 und Zahlung 10.03.2027. Der Datensatz war bereits im Kalender vorhanden; der Kandidat wurde als `imported` abgeglichen.
+- **Philip Morris (PM)**: SEC-8-K vom 10.12.2026 bestätigt 1,60 USD je Aktie. Der Zahlungstermin 20.01.2027 und Record Date 24.12.2026 waren bereits im Kalender vorhanden; der Kandidat wurde als `imported` abgeglichen.
+- Zwei **GPC**-Investor-Day-Treffer waren allgemeine Strategie-/Kapitalallokationstexte, keine konkrete Erklärung oder Änderung einer laufenden Dividende. Sie sind als Fehlalarme `dismissed` markiert. Ein weiterer GPC-Treffer beschreibt eine erwartete jährliche Dividendenpolitik von etwa 60 Mio. USD, jedoch ohne konkrete Einzelerklärung oder Zahlungstermin; er bleibt als `other` zur Prüfung markiert. Ein ORCL-Treffer vom 14.12.2026 bleibt bis zur vollständigen Sichtung der Originalmeldung ebenfalls mit `review_required` offen.
+
+Zum letzten Prüfstand umfasst die Kandidatentabelle 11 Treffer: 6 `imported`, 1 `confirmed`, 2 `dismissed` und 2 `review_required`.
 
 ## Sicherheit und Datenschutz
 

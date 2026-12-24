@@ -2419,44 +2419,55 @@ function renderCompanyAnalysis(panel, data) {
     }
   }
 
-  if (dataQuality.length) {
-    addTextElement(panel, "h4", "analysis-subhead", "Datenqualität");
-    const qualityLabels = {
-      fundamentals: "Fundamentaldaten",
-      dividends: "Dividendenhistorie"
-    };
-    const qualityByType = new Map(dataQuality.map(row => [String(row.data_type || ""), row]));
+  addTextElement(panel, "h4", "analysis-subhead", "Datenqualität");
+  const qualityLabels = {
+    fundamentals: "Fundamentaldaten",
+    dividends: "Dividendenhistorie"
+  };
+  const qualityByType = new Map(dataQuality.map(row => [String(row.data_type || ""), row]));
 
-    for (const type of ["fundamentals", "dividends"]) {
-      const quality = qualityByType.get(type);
-      if (!quality) continue;
-      const label = qualityLabels[type];
-      const periodLabel = quality.latest_period_end
-        ? " Letzter erfasster Berichtszeitraum: " + formatDate(quality.latest_period_end) + "."
-        : "";
-      const sourceLabel = quality.source ? " Quelle: " + quality.source + "." : "";
-      let description = "";
-
-      if (quality.status === "current") {
-        description = "Datenbestand aktuell markiert." + periodLabel;
-      } else if (quality.status === "partial" && type === "fundamentals") {
-        description = ["FITB", "GS", "RF"].includes(String(security.ticker || "").toUpperCase())
-          ? "Teilweise verfügbar: Es fehlt ein vergleichbarer standardisierter Industrie-Umsatzwert. Branchenspezifische Bankkennzahlen werden separat darunter ausgewiesen; sie werden nicht als allgemeiner Umsatz umgedeutet." + periodLabel
-          : "Teilweise verfügbar: Für einzelne Unternehmen fehlt ein vergleichbarer standardisierter Umsatzwert. Andere gemeldete Kennzahlen bleiben sichtbar; fehlende Werte werden nicht geschätzt." + periodLabel;
-      } else if (quality.status === "partial" && type === "dividends") {
-        description = "SEC-Dividendenhistorie teilweise unvollständig oder seit mehr als 18 Monaten nicht aktualisiert. Bestätigte Unternehmensmeldungen können separat vorhanden sein. Eine TTM-Rendite wird nur angezeigt, wenn dafür eine vollständige und ausreichend aktuelle Historie vorliegt." + periodLabel;
-      } else if (quality.status === "unsupported") {
-        description = "Für diese Datenart liegen in der gewählten Quelle keine geeigneten standardisierten Angaben vor.";
-      } else if (quality.status === "queued") {
-        description = "Die Daten werden derzeit verarbeitet.";
-      } else if (quality.status === "error") {
-        description = "Die letzte Datenaktualisierung ist fehlgeschlagen. Vorhandene ältere Werte können weiterhin sichtbar sein.";
-      } else {
-        description = "Status: " + String(quality.status || "nicht hinterlegt") + "." + periodLabel;
-      }
-
-      addTextElement(panel, "p", "analysis-note", label + ": " + description + sourceLabel);
+  for (const type of ["fundamentals", "dividends"]) {
+    const quality = qualityByType.get(type);
+    const label = qualityLabels[type];
+    if (!quality) {
+      addTextElement(panel, "p", "analysis-note",
+        label + ": Für diesen Datenbereich liegt noch kein dokumentierter Qualitätsstatus vor. Fehlende Kennzahlen sind deshalb nicht automatisch als Nullwert oder als bestätigtes Nichtvorhandensein zu verstehen.");
+      continue;
     }
+
+    const periodLabel = quality.latest_period_end
+      ? " Letzter erfasster Berichtszeitraum: " + formatDate(quality.latest_period_end) + "."
+      : "";
+    const sourceLabel = quality.source ? " Quelle: " + quality.source + "." : "";
+    const checkedLabel = quality.last_success_at
+      ? " Letzter erfolgreicher Datenabruf: " + formatDateTime(quality.last_success_at) + "."
+      : "";
+    let description = "";
+
+    if (quality.status === "current") {
+      description = "Die Datenquelle stuft den erfassten Datenbestand als aktuell ein. Das bestätigt nicht, dass jede einzelne Kennzahl vorhanden ist." + periodLabel;
+    } else if (quality.status === "partial" && type === "fundamentals") {
+      description = ["FITB", "GS", "RF"].includes(String(security.ticker || "").toUpperCase())
+        ? "Teilweise verfügbar: Es fehlt ein vergleichbarer standardisierter Industrie-Umsatzwert. Branchenspezifische Bankkennzahlen werden separat darunter ausgewiesen; sie werden nicht als allgemeiner Umsatz umgedeutet." + periodLabel
+        : "Teilweise verfügbar: Für einzelne Unternehmen fehlt ein vergleichbarer standardisierter Umsatzwert. Andere gemeldete Kennzahlen bleiben sichtbar; fehlende Werte werden nicht geschätzt." + periodLabel;
+    } else if (quality.status === "partial" && type === "dividends") {
+      description = "SEC-Dividendenhistorie teilweise unvollständig oder seit mehr als 18 Monaten nicht aktualisiert. Bestätigte Unternehmensmeldungen können separat vorhanden sein. Eine TTM-Rendite wird nur angezeigt, wenn dafür eine vollständige und ausreichend aktuelle Historie vorliegt." + periodLabel;
+    } else if (quality.status === "unsupported") {
+      description = "Für diese Datenart liegen in der gewählten Quelle keine geeigneten standardisierten Angaben vor. Das bedeutet nicht, dass das Unternehmen diese Kennzahl wirtschaftlich nicht besitzt.";
+    } else if (quality.status === "unknown") {
+      description = "Die Datenabdeckung und Aktualität konnten bisher nicht zuverlässig eingestuft werden. Werte können fehlen oder unvollständig sein; bitte nicht als Null interpretieren.";
+    } else if (quality.status === "not_available") {
+      description = "Für diesen Datenbereich ist derzeit kein verwendbarer Datensatz verfügbar. Das ist keine Aussage darüber, ob das Unternehmen die betreffende Kennzahl grundsätzlich veröffentlicht.";
+    } else if (quality.status === "queued") {
+      description = "Die Daten werden derzeit verarbeitet. Bis zum Abschluss können Angaben fehlen oder noch auf einem älteren Stand sein.";
+    } else if (quality.status === "error") {
+      description = "Die letzte Datenaktualisierung ist fehlgeschlagen. Vorhandene ältere Werte können weiterhin sichtbar sein und sollten besonders vorsichtig bewertet werden.";
+    } else {
+      description = "Der Datenstatus ist nicht eindeutig zugeordnet (" + String(quality.status || "leer") + "). Die Aktualität kann nicht zuverlässig beurteilt werden." + periodLabel;
+    }
+
+    addTextElement(panel, "p", "analysis-note",
+      label + ": " + description + sourceLabel + checkedLabel);
   }
 
 

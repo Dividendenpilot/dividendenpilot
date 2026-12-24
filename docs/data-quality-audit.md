@@ -299,3 +299,11 @@ Primärquellen:
 - Die Sortierung (Relevanz, Unternehmen A–Z, Ticker A–Z, höchste annualisierte Rendite, niedrigstes KGV) erfolgt in RPC v3 vor dem Ergebnislimit von maximal 50 Treffern. Dadurch bezieht sich die Sortierung auf alle zur jeweiligen Suche passenden aktiven Wertpapiere, nicht nur auf einen zuvor beliebig begrenzten Teil.
 - Bei Rendite- und KGV-Sortierung stehen fehlende Werte zuletzt; Gleichstände werden stabil über den Ticker aufgelöst.
 - Die bisherige RPC v2 bleibt aus Kompatibilitätsgründen bestehen; das Frontend nutzt v3.
+
+## Ergänzung: Statusdarstellung in der Unternehmensanalyse
+
+Die Detailanalyse unterscheidet nun ausdrücklich zwischen einem fehlenden Qualitätsdatensatz, den Statuswerten `unknown`, `unsupported`, `not_available`, `queued` und `error` sowie einem als `current` eingestuften Datenbestand. Ein fehlender Status wird nicht mehr stillschweigend ausgeblendet. „Aktuell“ beschreibt die Einstufung der Datenquelle und ist keine Vollständigkeitsgarantie für jede Kennzahl.
+
+Soweit vorhanden, zeigt die Oberfläche neben dem letzten erfassten Berichtszeitraum auch den Zeitpunkt des letzten erfolgreichen Datenabrufs. Diese beiden Zeitangaben sind bewusst getrennt: Der Abrufzeitpunkt sagt aus, wann der Import erfolgreich war; der Berichtszeitraum beschreibt, auf welchen Zeitraum sich die Unternehmensangaben beziehen. Fehlende Daten werden nicht als Nullwerte interpretiert und aus `unsupported` wird keine wirtschaftliche Aussage über das Unternehmen abgeleitet.
+
+Die Regressionstests prüfen die sichtbaren Erklärungen für fehlende, unbekannte und nicht unterstützte Datenstatus sowie die Anzeige des erfolgreichen Abrufzeitpunkts.

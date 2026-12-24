@@ -102,3 +102,13 @@ test("Search sorting is applied server-side before the 50-result limit",()=>{
  assert.match(html,/sort_by: currentSearchSort \|\| "relevance"/);
  assert.match(html,/currentSearchSort = \$\("searchSort"\)\.value \|\| "relevance";\s*searchSecurities\(\);/);
 });
+
+test("Company analysis explains missing, unknown and unsupported data quality states",()=>{
+ assert.match(html,/Für diesen Datenbereich liegt noch kein dokumentierter Qualitätsstatus vor/);
+ assert.match(html,/Die Datenquelle stuft den erfassten Datenbestand als aktuell ein/);
+ assert.match(html,/Das bestätigt nicht, dass jede einzelne Kennzahl vorhanden ist/);
+ assert.match(html,/Datenabdeckung und Aktualität konnten bisher nicht zuverlässig eingestuft werden/);
+ assert.match(html,/kein verwendbarer Datensatz verfügbar/);
+ assert.match(html,/Letzter erfolgreicher Datenabruf:/);
+ assert.match(html,/quality\.last_success_at/);
+});

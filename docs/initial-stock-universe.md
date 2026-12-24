@@ -184,3 +184,5 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Rückwärtskompatibilität: ältere lokale Portfolios ohne `manualOverrides` werden beim Laden mit einem leeren Objekt ergänzt.
 - Regressionstests bestanden: CSV-Bestand AAPL 1,5 wird durch manuelle 5 Stück ersetzt; Scalable-Bestand VICI 2,5 bleibt unverändert; eine manuelle VICI-Position mit 3 Stück funktioniert ohne CSV; Override 0 entfernt eine reine manuelle Position. Trade-Republic-/Scalable-Parser-Smoke-Tests und vollständige Inline-JavaScript-Syntaxprüfung ebenfalls bestanden.
 - Eine echte visuelle Klick-/Touchprüfung bleibt wegen Vercel-SSO nicht direkt ausführbar. Der Deployment-HTML-Inhalt, Parser und Bestandslogik werden separat geprüft.
+
+- Ergänzender Primärquellenfund vom 24.12.2026: Merck (MRK) hat am 17.11.2026 die Dividende für Q1 2027 in Höhe von 0,88 USD je Aktie angekündigt; Record Date 15.12.2026, Zahlung 08.01.2027. Die offizielle Mitteilung nennt keinen Ex-Tag, daher bleibt `ex_date` NULL.

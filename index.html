@@ -228,7 +228,12 @@ footer{margin-top:20px}
 .portfolio-calendar-summary span{display:block;color:#a9c1b2;font-size:11px;margin-top:3px}
 .portfolio-event-total{color:#a9efba;font-weight:850;white-space:nowrap}
 .portfolio-empty{margin:0;padding:14px;background:#071d16;border:1px dashed #315740;border-radius:12px;color:#a9c1b2;font-size:13px}
-@media(max-width:850px){.portfolio-import-controls{grid-template-columns:1fr 1fr}.portfolio-import-controls .portfolio-button{grid-column:1/-1}}
+@media(max-width:850px){
+  .portfolio-import-controls{grid-template-columns:1fr 1fr}
+  .portfolio-import-controls .portfolio-button{grid-column:1/-1}
+  .portfolio-backup-controls{grid-template-columns:1fr 1fr}
+  .portfolio-backup-controls .portfolio-button{grid-column:1/-1;width:100%;min-width:0}
+}
 @media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-backup-controls{grid-template-columns:1fr}.portfolio-backup-controls .portfolio-button{width:100%;min-width:0}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
 
 

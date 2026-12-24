@@ -68,7 +68,7 @@ test("das vollständige Inline-JavaScript ist syntaktisch gültig", () => {
 });
 
 test("Depot-Backup-Oberfläche besitzt eindeutige IDs und alle Bedienelemente", () => {
-  const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   assert.deepEqual(duplicates, []);
   const requiredIds = [

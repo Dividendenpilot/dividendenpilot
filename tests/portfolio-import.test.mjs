@@ -321,3 +321,30 @@ test("Portfolio-Backup begrenzt die Dateigröße und weist unbekannte Versionen 
   assert.throws(() => api.parsePortfolioBackup("x".repeat(10 * 1024 * 1024 + 1)), /größer als 10 MB/);
   assert.throws(() => api.validatePortfolioSnapshot({version:2,transactions:[],manualMappings:{},manualOverrides:{}}), /Version wird nicht unterstützt/);
 });
+
+
+test("identische Trade-Republic-Buchungen ohne Referenz werden nicht fälschlich zusammengelegt", () => {
+  const csv = [
+    "date,category,type,symbol,name,shares,price,amount",
+    "2026-03-10,TRADING,BUY,VICI,VICI Properties,1,30.00,30.00",
+    "2026-03-10,TRADING,BUY,VICI,VICI Properties,1,30.00,30.00"
+  ].join("\\n");
+  const first = api.parseBrokerCsv(csv, "trade_republic").trades;
+  const repeatedImport = api.parseBrokerCsv(csv, "trade_republic").trades;
+  assert.equal(first.length, 2);
+  assert.notEqual(first[0].id, first[1].id);
+  assert.deepEqual(first.map(trade => trade.id), repeatedImport.map(trade => trade.id));
+});
+
+test("identische Scalable-Capital-Sparplanausführungen ohne Referenz bleiben getrennte Buchungen", () => {
+  const csv = [
+    "date;type;isin;description;shares;status;assettype;price;amount",
+    "2026-03-10;SPARPLAN;US9256521090;VICI Properties;0,5;EXECUTED;SECURITY;30,00;15,00",
+    "2026-03-10;SPARPLAN;US9256521090;VICI Properties;0,5;EXECUTED;SECURITY;30,00;15,00"
+  ].join("\\n");
+  const first = api.parseBrokerCsv(csv, "scalable_capital").trades;
+  const repeatedImport = api.parseBrokerCsv(csv, "scalable_capital").trades;
+  assert.equal(first.length, 2);
+  assert.notEqual(first[0].id, first[1].id);
+  assert.deepEqual(first.map(trade => trade.id), repeatedImport.map(trade => trade.id));
+});

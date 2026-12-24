@@ -492,3 +492,18 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
   assert.equal(persisted.length, 2);
   assert.match(elements.portfolioManualStatus.textContent, /zwischen 0 und 1\.000\.000\.000\.000/);
 });
+
+
+test("identische Käufe unterschiedlicher Aktiengattungen behalten ohne ISIN getrennte Kennungen", () => {
+  const csvFor = symbol => [
+    "date,category,type,symbol,name,shares,price,amount",
+    "2026-03-10,TRADING,BUY," + symbol + ",Berkshire Hathaway,1,500.00,500.00"
+  ].join("\\n");
+  const classA = api.parseBrokerCsv(csvFor("BRK.A"), "trade_republic").trades[0];
+  const classB = api.parseBrokerCsv(csvFor("BRK.B"), "trade_republic").trades[0];
+  assert.equal(classA.isin, "");
+  assert.equal(classB.isin, "");
+  assert.equal(classA.ticker, "BRK.A");
+  assert.equal(classB.ticker, "BRK.B");
+  assert.notEqual(classA.id, classB.id);
+});

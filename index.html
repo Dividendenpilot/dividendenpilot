@@ -2846,19 +2846,21 @@ function resolvePortfolioSecurity(trade, manualMappings, indexes) {
     const manual = portfolioDirectory.find(item => String(item.security_id) === String(manualId));
     if (manual) return manual;
   }
+  // Eine vorhandene stärkere Kennung darf nicht durch schwächere Angaben
+  // (Ticker oder Firmenname) überstimmt werden, wenn sie nicht eindeutig passt.
   if (trade.isin) {
     const exactIsin = indexes.byIsin.get(trade.isin) || [];
-    if (exactIsin.length === 1) return exactIsin[0];
+    return exactIsin.length === 1 ? exactIsin[0] : null;
   }
   const ticker = normalizeTicker(trade.ticker);
   if (ticker) {
     const exactTicker = indexes.byTicker.get(ticker) || [];
-    if (exactTicker.length === 1) return exactTicker[0];
+    return exactTicker.length === 1 ? exactTicker[0] : null;
   }
   const normalizedName = normalizeSecurityName(trade.securityName);
   if (normalizedName) {
     const exactName = indexes.byName.get(normalizedName) || [];
-    if (exactName.length === 1) return exactName[0];
+    return exactName.length === 1 ? exactName[0] : null;
   }
   return null;
 }

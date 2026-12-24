@@ -730,7 +730,7 @@ Deno.serve(async (req) => {
         .eq("company_id", security.company_id)
         .order("quarter_end", { ascending: false })
         .order("metric_code", { ascending: true })
-        .limit(48);
+        .limit(72);
 
       if (bankMetricError) {
         throw new Error(`Bankkennzahlen: ${bankMetricError.message}`);

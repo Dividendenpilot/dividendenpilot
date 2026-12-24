@@ -57,7 +57,7 @@ test("fehlgeschlagene Browser-Speicherung verändert den Merkliste-Zustand nicht
 });
 
 test("Aktienfinder bietet Dividendenrendite und KGV-Bereich mit transparenter Datenbasis",()=>{
- assert.match(html,/search_mvp_securities_with_valuation_filters_v2/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v3/);
  assert.match(html,/id="minDividendYield"/);
  assert.match(html,/id="minPeRatio"/);
  assert.match(html,/id="maxPeRatio"/);

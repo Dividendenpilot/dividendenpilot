@@ -42,7 +42,7 @@ test("UI offers dividend yield and KGV range filters",()=>{
  assert.match(html,/option value="5">Ab 5 %/);
  assert.match(html,/id="minPeRatio"/);
  assert.match(html,/id="maxPeRatio"/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v2/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v3/);
  assert.match(html,/min_pe_ratio: minPeRatio \? Number\(minPeRatio\) : null/);
  assert.match(html,/max_pe_ratio: maxPeRatio \? Number\(maxPeRatio\) : null/);
 });
@@ -53,7 +53,7 @@ test("Comparison limits selections to three and handles 2-3 separate currency an
  assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
 });
 test("Search clears and applies the yield filter through the valuation RPC",()=>{
- assert.match(html,/search_mvp_securities_with_valuation_filters_v2/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v3/);
  assert.match(html,/min_dividend_yield: minDividendYield \? Number\(minDividendYield\) : null/);
  assert.match(html,/\$\("minDividendYield"\)\.value = ""/);
  assert.match(html,/\$\("minPeRatio"\)\.value = ""/);

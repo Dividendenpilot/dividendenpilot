@@ -3545,7 +3545,9 @@ function renderPersonalDividendCalendar(payload) {
     $("portfolioDividendCount").textContent = "0";
     $("portfolioDividendCompanies").textContent = "0";
     $("portfolioDividendTotal").textContent = "–";
-    $("portfolioCalendarStatus").textContent = portfolioData.transactions.length
+    const hasSavedPortfolioData = portfolioData.transactions.length > 0 ||
+      Object.keys(portfolioData.manualOverrides || {}).length > 0;
+    $("portfolioCalendarStatus").textContent = hasSavedPortfolioData
       ? "Für deine aktuell gespeicherten Bestände wurde keine positive, eindeutig zugeordnete Position gefunden. Prüfe deine CSV-Historie, Wertpapierzuordnungen oder manuellen Bestandskorrekturen."
       : "Importiere eine CSV-Datei oder füge oben manuell Positionen hinzu, damit wir deine persönlichen Zahlungen anzeigen können.";
     grid.innerHTML = "";
@@ -3673,6 +3675,7 @@ function renderPortfolioManualMatches() {
   results.replaceChildren();
   portfolioManualSelectedSecurityId = null;
   $("portfolioManualSaveButton").disabled = true;
+  $("portfolioManualResetButton").disabled = true;
   $("portfolioManualSelection").textContent = "Wähle zuerst ein Wertpapier aus dem Suchergebnis.";
   $("portfolioManualStatus").textContent = "";
   if (!query) {

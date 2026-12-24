@@ -3089,16 +3089,25 @@ function nextFallbackTradeOccurrence(occurrences, details) {
   const key = [
     csvDate(details.date),
     isin,
-    normalizeTicker(details.ticker),
     normalizeSecurityName(securityName),
     String(details.type || ""),
     Number(details.sharesDelta).toFixed(8),
     details.price || "",
     details.amount || ""
   ].join("|");
-  const occurrence = (occurrences.get(key) || 0) + 1;
-  occurrences.set(key, occurrence);
-  return occurrence;
+  const ticker = normalizeTicker(details.ticker);
+  const primaryTickerKey = JSON.stringify(["primary-ticker", key]);
+  const primaryTicker = occurrences.has(primaryTickerKey)
+    ? occurrences.get(primaryTickerKey)
+    : ticker;
+  if (!occurrences.has(primaryTickerKey)) occurrences.set(primaryTickerKey, primaryTicker);
+  const occurrenceKey = JSON.stringify(["occurrence", key, ticker]);
+  const occurrence = (occurrences.get(occurrenceKey) || 0) + 1;
+  occurrences.set(occurrenceKey, occurrence);
+  return {
+    occurrence,
+    tickerDisambiguator: ticker !== primaryTicker ? (ticker || "ohne-ticker") : ""
+  };
 }
 
 function makeImportedTrade(provider, record, details) {
@@ -3108,9 +3117,18 @@ function makeImportedTrade(provider, record, details) {
   const isin = normalizeIsin(details.isin);
   const securityName = String(details.securityName || "").trim() || (isin || "Unbekanntes Wertpapier");
   const reference = String(details.reference || "").trim();
-  const fallbackBase = [date, isin, normalizeTicker(details.ticker), normalizeSecurityName(securityName), details.type, shares.toFixed(8), details.price || "", details.amount || ""].join("|");
-  const occurrence = Number(details.fallbackOccurrence);
-  const fallback = fallbackBase + (Number.isInteger(occurrence) && occurrence > 1 ? "|duplicate:" + occurrence : "");
+  // Keep the legacy base ID stable so existing local CSV imports are not duplicated.
+  const fallbackBase = [date, isin, normalizeSecurityName(securityName), details.type, shares.toFixed(8), details.price || "", details.amount || ""].join("|");
+  const fallbackInfo = details.fallbackOccurrence;
+  const occurrence = Number(fallbackInfo && typeof fallbackInfo === "object"
+    ? fallbackInfo.occurrence
+    : fallbackInfo);
+  const tickerDisambiguator = fallbackInfo && typeof fallbackInfo === "object"
+    ? String(fallbackInfo.tickerDisambiguator || "")
+    : "";
+  const fallback = fallbackBase +
+    (tickerDisambiguator ? "|ticker:" + tickerDisambiguator : "") +
+    (Number.isInteger(occurrence) && occurrence > 1 ? "|duplicate:" + occurrence : "");
   return {
     id: provider + ":" + (reference || fallback),
     provider,

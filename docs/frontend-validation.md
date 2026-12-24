@@ -33,3 +33,5 @@ Das KGV bleibt deaktiviert, solange keine belastbaren EPS-Fakten mit nachvollzie
 ## KGV-Berechnung
 
 Die Suche verwendet `search_mvp_securities_with_valuation_filters_v2`. Das KGV wird aus dem letzten veröffentlichten positiven Jahres-EPS (350–380 Tage) und einem frischen Tages-Schlusskurs in derselben Währung berechnet. Verwässertes EPS wird bevorzugt; Basic EPS ist ein Fallback. EPS-Berichtszeitraum und Filing müssen höchstens 548 Tage alt sein, der Kurs höchstens 7 Tage. Das KGV ist ausdrücklich kein Prognose- oder automatisch berechneter TTM-Wert. Bei REITs sind FFO/AFFO meist aussagekräftiger.
+
+Die Regressionstests decken zusätzlich EPS-basierte KGV-Berechnung, Frischefenster, Währungsabgleich, KGV-Minimum/-Maximum und die sichtbare Datenbasis in Suchkarten und Unternehmensvergleich ab.

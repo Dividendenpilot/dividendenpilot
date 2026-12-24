@@ -289,3 +289,8 @@ Primärquellen:
 - Es werden nur Jahresperioden von 350–380 Tagen, SEC-Einreichungen und Periodenenden innerhalb der letzten 548 Tage sowie ein höchstens 7 Tage alter Kurs in derselben Währung berücksichtigt.
 - Die Anzeige benennt den EPS-Berichtszeitraum ausdrücklich. Es ist kein prognostiziertes KGV und nicht als TTM-Wert zu verstehen.
 - Für REITs wird auf die eingeschränkte Aussagekraft des GAAP-KGV gegenüber FFO/AFFO hingewiesen.
+
+### Sicherheitsbewertung der Such-RPCs · 24.12.2026
+- Die beiden Bewertungs-Suchfunktionen sind bewusst öffentlich ausführbare, read-only `SECURITY DEFINER`-RPCs, da die zugrunde liegenden Finanz-/Faktentabellen nicht direkt für `anon` freigegeben sind.
+- Beide Funktionen verwenden `search_path = ''`, begrenzen Treffer serverseitig auf maximal 50, lesen nur aktive Wertpapiere mit exakt verifizierter Sparcero-IEX-Zuordnung und geben ausschließlich öffentliche Unternehmens-/Finanzkennzahlen aus.
+- `PUBLIC` hat keine EXECUTE-Berechtigung; nur `anon`, `authenticated` und `service_role` erhalten EXECUTE. Die Supabase-Security-Advisor-Hinweise für öffentlich ausführbare SECURITY-DEFINER-Suchfunktionen sind daher beabsichtigt und dokumentiert.

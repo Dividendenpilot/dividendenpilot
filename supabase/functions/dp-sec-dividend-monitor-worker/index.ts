@@ -82,6 +82,7 @@ function findDividendSignal(text: string): {
   terms: string[];
   snippet: string;
 } | null {
+  const modifier = "(?:(?:a|an|the|its|their|company['’]s|of|quarterly|monthly|annual|regular|special|cash|common stock)\\s+){0,4}";
   const eventPatterns: Array<{
     eventType: "declared" | "increased" | "cut" | "suspended" | "reinstated";
     label: string;
@@ -90,27 +91,42 @@ function findDividendSignal(text: string): {
     {
       eventType: "suspended",
       label: "dividend_suspended",
-      pattern: /\b(?:suspends?|suspended|suspension|pauses?|paused|discontinues?|discontinued)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|cash\s+|common stock\s+)?dividend\b/i,
+      pattern: new RegExp(
+        `\\\\b(?:suspends?|suspended|suspension|pauses?|paused|discontinues?|discontinued)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,80}\\\\b(?:was|has been|is)\\\\s+(?:suspended|paused|discontinued)\\\\b`,
+        "i",
+      ),
     },
     {
       eventType: "reinstated",
       label: "dividend_reinstated",
-      pattern: /\b(?:reinstates?|reinstated|resumes?|resumed|restores?|restored)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|cash\s+)?dividend\b/i,
+      pattern: new RegExp(
+        `\\\\b(?:reinstates?|reinstated|resumes?|resumed|restores?|restored)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,80}\\\\b(?:was|has been|is)\\\\s+(?:reinstated|restored|resumed)\\\\b`,
+        "i",
+      ),
     },
     {
       eventType: "cut",
       label: "dividend_cut",
-      pattern: /\b(?:cuts?|cut|reduces?|reduced|lowers?|lowered|eliminates?|eliminated)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|cash\s+)?dividend\b/i,
+      pattern: new RegExp(
+        `\\\\b(?:cuts?|reduces?|lowers?|eliminates?)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,60}\\\\b(?:was|has been|is)\\\\s+(?:cut|reduced|lowered|eliminated)\\\\b`,
+        "i",
+      ),
     },
     {
       eventType: "increased",
       label: "dividend_increased",
-      pattern: /\b(?:raises?|raised|increases?|increased)\b[\s\S]{0,150}\b(?:quarterly\s+|monthly\s+|annual\s+|regular\s+|cash\s+)?dividend\b/i,
+      pattern: new RegExp(
+        `\\\\b(?:raises?|increases?)\\\\s+${modifier}dividend\\\\b|\\\\bdividend\\\\b[\\\\s\\\\S]{0,60}\\\\b(?:was|has been|is)\\\\s+(?:raised|increased)\\\\b`,
+        "i",
+      ),
     },
     {
       eventType: "declared",
       label: "dividend_declared",
-      pattern: /\b(?:declares?|declared|announces?|announced|approves?|approved)\b[\s\S]{0,180}\b(?:quarterly\s+|monthly\s+|annual\s+|regular\s+|special\s+|cash\s+)?dividend\b/i,
+      pattern: new RegExp(
+        `\\\\b(?:has\\\\s+)?(?:declares?|declared|announces?|announced|approves?|approved)\\\\s+${modifier}dividend\\\\b`,
+        "i",
+      ),
     },
   ];
 
@@ -119,17 +135,20 @@ function findDividendSignal(text: string): {
     .filter((item) => item.match !== null)
     .sort((a, b) => (a.match?.index ?? Number.MAX_SAFE_INTEGER) - (b.match?.index ?? Number.MAX_SAFE_INTEGER));
 
-  const amountPattern =
-    /\bdividend\b[\s\S]{0,280}(?:\$\s?\d+(?:\.\d+)?|\b\d+(?:\.\d+)?\s*(?:cents?|dollars?)\b|\b\d+(?:\.\d+)?\s*(?:USD|EUR|GBP)\b)/i;
+  const amountAfterPattern =
+    /\\bdividend\\b[\\s\\S]{0,180}(?:\\$\\s?\\d+(?:\\.\\d+)?|\\b\\d+(?:\\.\\d+)?\\s*(?:cents?|dollars?)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:USD|EUR|GBP)\\b)/i;
+  const amountBeforePattern =
+    /(?:\\$\\s?\\d+(?:\\.\\d+)?|\\b\\d+(?:\\.\\d+)?\\s*(?:cents?|dollars?)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:USD|EUR|GBP)\\b)[\\s\\S]{0,80}\\bdividend\\b/i;
   const datePattern =
-    /\bdividend\b[\s\S]{0,650}\b(?:record date|ex[- ]dividend|payable on|payment date|payable date)\b/i;
-  const amountMatch = amountPattern.exec(text);
+    /\\bdividend\\b[\\s\\S]{0,650}\\b(?:record date|ex[- ]dividend|payable on|payment date|payable date)\\b/i;
+  const amountMatch = amountAfterPattern.exec(text) ?? amountBeforePattern.exec(text);
   const dateMatch = datePattern.exec(text);
   const primaryEvent = eventMatches[0] ?? null;
 
   // Declarations/increases need a nearby amount or record/payment detail.
-  // Suspensions, cuts and reinstatements are valid review alerts even when
-  // the release does not state a new per-share amount.
+  // Suspensions, cuts and reinstatements are valid review alerts even without
+  // a new per-share amount. Matching requires an explicit verb immediately
+  // adjacent to "dividend", not broad proximity to unrelated capital terms.
   const changeWithoutAmount = primaryEvent?.eventType === "suspended"
     || primaryEvent?.eventType === "cut"
     || primaryEvent?.eventType === "reinstated";

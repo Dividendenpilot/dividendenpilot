@@ -334,6 +334,10 @@ test("identische Trade-Republic-Buchungen ohne Referenz werden nicht fälschlich
   assert.equal(first.length, 2);
   assert.notEqual(first[0].id, first[1].id);
   assert.deepEqual(first.map(trade => trade.id), repeatedImport.map(trade => trade.id));
+  api.setPortfolioDirectory([vici]);
+  const positions = plain(api.buildPortfolioPositions(first, {}, {}));
+  assert.equal(positions.length, 1);
+  assert.equal(positions[0].quantity, 1);
 });
 
 test("identische Scalable-Capital-Sparplanausführungen ohne Referenz bleiben getrennte Buchungen", () => {
@@ -347,6 +351,10 @@ test("identische Scalable-Capital-Sparplanausführungen ohne Referenz bleiben ge
   assert.equal(first.length, 2);
   assert.notEqual(first[0].id, first[1].id);
   assert.deepEqual(first.map(trade => trade.id), repeatedImport.map(trade => trade.id));
+  api.setPortfolioDirectory([vici]);
+  const positions = plain(api.buildPortfolioPositions(first, {}, {}));
+  assert.equal(positions.length, 1);
+  assert.equal(positions[0].quantity, n);
 });
 
 

@@ -93,12 +93,17 @@ test("Search cards disclose closing-price date and dividend-rate caveat",()=>{
 });
 
 test("Search sorting is applied server-side before the 50-result limit",()=>{
- assert.match(sortedMigration,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(sortedMigration,/search_mvp_securities_with_valuation_filters_v3/);
  assert.match(sortedMigration,/sort_by text default 'relevance'/);
  assert.match(sortedMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
  assert.match(sortedMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
  assert.match(sortedMigration,/then lower\(coalesce\(candidate_rows\.company_name,candidate_rows\.security_name\)\) end asc nulls last/);
  assert.match(sortedMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
+ assert.match(latestEpsMigration,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(latestEpsMigration,/sort_by text default 'relevance'/);
+ assert.match(latestEpsMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
+ assert.match(latestEpsMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
+ assert.match(latestEpsMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
  assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
  assert.match(html,/sort_by: currentSearchSort \|\| "relevance"/);
  assert.match(html,/currentSearchSort = \$\("searchSort"\)\.value \|\| "relevance";\s*searchSecurities\(\);/);

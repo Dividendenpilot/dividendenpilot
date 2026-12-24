@@ -44,7 +44,7 @@ Bei Broker-Exporten ohne eindeutige Transaktionsreferenz werden mehrere identisc
 
 Erkannte Scalable-Kapitalmaßnahmen (unter anderem Einbuchungen, Aktiensplits, Umtausch und Abspaltungen) werden gesondert gezählt und in der Importvorschau ausdrücklich als noch nicht verrechnete Stückzahländerungen markiert. Sie verändern den Bestand nicht automatisch. Nach solchen Ereignissen muss der Depotbestand anhand des Brokers kontrolliert und gegebenenfalls manuell korrigiert werden.
 
-Die Regressionstests prüfen identische Buchungen ohne Referenz, wiederholte Imports, korrekte aggregierte Stückzahlen sowie die Kennzeichnung von Scalable-Kapitalmaßnahmen.
+Die Regressionstests prüfen identische Buchungen ohne Referenz, wiederholte Imports, korrekte aggregierte Stückzahlen sowie die Kennzeichnung von Scalable-Kapitalmaßnahmen. Zusätzlich enthalten die Fixtures einen vollständigen 23-Spalten-Trade-Republic-Exportkopf und den semikolongetrennten Scalable-Export mit `assetType`, `reference`, `status`, `type`, `isin` und `shares`. Die Beispiele sind synthetisch und ersetzen keinen Test mit einer echten, persönlich exportierten Brokerdatei.
 
 ### Serverseitige Sortierung
 - Die Sortierauswahl wird an `search_mvp_securities_with_valuation_filters_v4` übergeben. SQL sortiert vor `LIMIT 50`; Sortierungen nach Rendite, KGV, Unternehmen und Ticker sind damit nicht auf die zufällig zuerst gelieferten 50 Treffer beschränkt.

@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 24.12.2026 · 27 Zahlungstermine aus 27 Unternehmen**
+**Datenstand: 24.12.2026 · 28 Zahlungstermine aus 28 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -31,11 +31,13 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | – |
 | 01.03. | FE | 0,465 USD | 05.02.2027 | – |
 | 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
+| 05.03. | AMGN | 2,64 USD | 12.02.2027 | – |
 | 10.03. | LLY | 1,99 USD | 12.02.2027 | – |
 | 11.03. | MSFT | 0,98 USD | 18.02.2027 | 18.02.2027 |
 
 ## Primärquellen
 
+- [Amgen](https://investors.amgen.com/news-releases/news-release-details/amgen-announces-2027-first-quarter-dividend)
 - [ADP](https://investors.adp.com/news/news-details/2026/ADP-Increases-Cash-Dividend-Marks-52nd-Consecutive-Year-of-Dividend-Increases/default.aspx)
 - [Walmart](https://corporate.walmart.com/news/2026/02/19/walmart-raises-annual-dividend-to-0-99-per-share-marking-53rd-consecutive-year-of-dividend-increases)
 - [PepsiCo](https://www.pepsico.com/newsroom/press-releases/2026/pepsico-declares-quarterly-dividend-1126)

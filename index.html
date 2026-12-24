@@ -2747,6 +2747,7 @@ async function loadDividendCalendar() {
 
 
 const PORTFOLIO_STORAGE_KEY = "dividendenpilot.portfolio.v1";
+const MAX_PORTFOLIO_SHARES = 1000000000000;
 let portfolioDirectory = [];
 let portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
 let portfolioManualSelectedSecurityId = null;
@@ -2999,7 +3000,7 @@ function validatePortfolioSnapshot(candidate) {
     if (provider !== "trade_republic" && provider !== "scalable_capital") {
       throw new Error("Transaktion " + (index + 1) + " enthält einen unbekannten Broker.");
     }
-    if (!date || !Number.isFinite(sharesDelta) || Math.abs(sharesDelta) < 0.00000001) {
+    if (!date || !Number.isFinite(sharesDelta) || Math.abs(sharesDelta) < 0.00000001 || Math.abs(sharesDelta) > MAX_PORTFOLIO_SHARES) {
       throw new Error("Transaktion " + (index + 1) + " enthält ein ungültiges Datum oder eine ungültige Stückzahl.");
     }
     if (!securityName || securityName.length > 200 || !type || type.length > 80) {
@@ -3047,7 +3048,7 @@ function validatePortfolioSnapshot(candidate) {
     const securityId = String(key || "").trim();
     const quantity = Number(value);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(securityId) ||
-        !Number.isFinite(quantity) || quantity < 0 || quantity > 1000000000000) {
+        !Number.isFinite(quantity) || quantity < 0 || quantity > MAX_PORTFOLIO_SHARES) {
       throw new Error("Ein manueller Bestand im Backup enthält keine gültige Wertpapier-ID oder Stückzahl.");
     }
     manualOverrides[securityId] = Math.round(quantity * 100000000) / 100000000;
@@ -3113,7 +3114,7 @@ function nextFallbackTradeOccurrence(occurrences, details) {
 function makeImportedTrade(provider, record, details) {
   const date = csvDate(details.date);
   const shares = Number(details.sharesDelta);
-  if (!date || !Number.isFinite(shares) || Math.abs(shares) < 0.00000001) return null;
+  if (!date || !Number.isFinite(shares) || Math.abs(shares) < 0.00000001 || Math.abs(shares) > MAX_PORTFOLIO_SHARES) return null;
   const isin = normalizeIsin(details.isin);
   const securityName = String(details.securityName || "").trim() || (isin || "Unbekanntes Wertpapier");
   const reference = String(details.reference || "").trim();
@@ -3785,7 +3786,7 @@ function saveManualPortfolioPosition() {
     status.textContent = "Bitte wähle zuerst ein Wertpapier aus.";
     return;
   }
-  if (!rawQuantity || !Number.isFinite(quantity) || quantity < 0 || quantity > 1000000000000) {
+  if (!rawQuantity || !Number.isFinite(quantity) || quantity < 0 || quantity > MAX_PORTFOLIO_SHARES) {
     status.classList.add("error");
     status.textContent = "Bitte gib eine gültige Stückzahl zwischen 0 und 1.000.000.000.000 ein.";
     return;

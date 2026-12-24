@@ -228,6 +228,113 @@ footer{margin-top:20px}
 @media(max-width:850px){.portfolio-import-controls{grid-template-columns:1fr 1fr}.portfolio-import-controls .portfolio-button{grid-column:1/-1}}
 @media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
 
+
+/* Übersichtlichere, responsive Suchtrefferkarten */
+.search-results-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+  margin-top:12px;
+}
+.security-result-card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  padding:17px;
+  background:linear-gradient(150deg,#102f22,#091e16);
+  border:1px solid #315740;
+  border-radius:16px;
+  box-shadow:0 10px 28px #00000016;
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.security-result-card:hover{
+  border-color:#4e9565;
+  transform:translateY(-1px);
+  box-shadow:0 14px 32px #00000022;
+}
+.security-result-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.security-result-identity{min-width:0}
+.security-result-title{
+  margin:0;
+  color:#f0fbf3;
+  font-size:16px;
+  line-height:1.35;
+  letter-spacing:-.15px;
+  overflow-wrap:anywhere;
+}
+.security-result-exchange{
+  margin:5px 0 0;
+  color:#9eb9a8;
+  font-size:12px;
+}
+.security-result-ticker{
+  flex:0 0 auto;
+  padding:5px 9px;
+  border:1px solid #47745a;
+  border-radius:8px;
+  background:#143b27;
+  color:#b4f2c5;
+  font-size:12px;
+  line-height:1.25;
+  font-weight:850;
+  letter-spacing:.45px;
+}
+.security-result-classification{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin:17px 0;
+  padding-top:13px;
+  border-top:1px solid #294b39;
+  flex:1;
+}
+.security-result-classification-item{
+  display:grid;
+  grid-template-columns:58px minmax(0,1fr);
+  align-items:start;
+  gap:9px;
+}
+.security-result-label{
+  padding-top:2px;
+  color:#85a592;
+  font-size:9px;
+  line-height:1.4;
+  font-weight:850;
+  letter-spacing:1px;
+}
+.security-result-value{
+  color:#d4e8da;
+  font-size:12px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.security-result-unclassified{
+  margin:0;
+  color:#91ac9c;
+  font-size:11px;
+  line-height:1.45;
+}
+.security-result-action{
+  width:100%;
+  min-height:42px;
+  margin-top:auto;
+  padding:10px 12px;
+  text-align:center;
+}
+@media(max-width:700px){
+  .search-results-grid{grid-template-columns:1fr;gap:10px}
+  .security-result-card{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .security-result-card{transition:none}
+  .security-result-card:hover{transform:none}
+}
+
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#dividendenkalender">Kalender</a><a href="#meinportfolio">Mein Depot</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag"><span aria-hidden="true">✦</span> Analysieren statt raten</span><h1>Dividenden verstehen.<br>Mit <span>Plan</span> investieren.</h1><p class="lead">Prüfe Unternehmen anhand veröffentlichter Finanzberichte, verfolge Dividendenangaben und berechne deine persönlichen Szenarien.</p><div class="checks"><span>✓</span> Unternehmenszahlen aus SEC-Berichten<br><span>✓</span> Quartals- und Jahreswerte getrennt<br><span>✓</span> REIT-Kennzahlen mit Quellenhinweisen</div><a class="btn" href="#aktienfinder">Aktienanalyse starten <span aria-hidden="true">→</span></a><p class="hero-footnote">Keine Kursprognosen. Keine versprochenen Renditen. Fehlende Daten werden nicht erfunden.</p></div><div class="visual"><div class="visual-top"><span class="visual-kicker">LANGFRISTIG DENKEN</span><span class="visual-symbol" aria-hidden="true">↗</span></div><div class="chart-art" aria-hidden="true"><div class="chart-grid"></div><svg viewBox="0 0 480 190" role="presentation" aria-hidden="true"><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14" fill="none" stroke="#9be9b0" stroke-width="5" stroke-linecap="round"/><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14 L472 190 L8 190Z" fill="url(#chartFill)" opacity=".34"/><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be9b0"/><stop offset="1" stop-color="#9be9b0" stop-opacity="0"/></linearGradient></defs></svg></div><div class="visual-bottom"><div><small>Fokus</small><strong>Qualität & Kontinuität</strong></div><div><small>Datenbasis</small><strong>Unternehmensberichte</strong></div></div></div></section>
@@ -679,30 +786,61 @@ function renderSearchResults() {
   const results = $("searchResults");
   results.replaceChildren();
 
+  const grid = document.createElement("div");
+  grid.className = "search-results-grid";
+
   getSortedSearchResults(currentSearchResults).forEach(item => {
-    const row = document.createElement("div");
-    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 5px;border-bottom:1px solid #294b39;flex-wrap:wrap";
-    const nameWrap = document.createElement("div");
-    nameWrap.className = "result-name";
-    addTextElement(nameWrap, "strong", "", item.company_name || item.security_name || "Unbekannt");
-    addTextElement(nameWrap, "div", "analysis-meta", (item.ticker || "") + " · " + (item.exchange || "Börsenplatz unbekannt"));
-    const searchClassification = [
-      item.sector ? "Sektor: " + item.sector : "",
-      item.industry_de ? "Branche: " + item.industry_de : (item.industry ? "Branche: " + item.industry : "")
-    ].filter(Boolean).join(" · ");
-    if (searchClassification) addTextElement(nameWrap, "div", "analysis-meta", searchClassification);
-    const actions = document.createElement("div");
-    actions.className = "result-actions";
+    const companyName = item.company_name || item.security_name || "Unbekanntes Unternehmen";
+    const ticker = item.ticker || "–";
+    const card = document.createElement("article");
+    card.className = "security-result-card";
+    card.setAttribute("aria-label", companyName + " (" + ticker + ")");
+
+    const top = document.createElement("div");
+    top.className = "security-result-head";
+    const identity = document.createElement("div");
+    identity.className = "security-result-identity";
+    addTextElement(identity, "h4", "security-result-title", companyName);
+    addTextElement(identity, "p", "security-result-exchange",
+      item.exchange || "Börsenplatz nicht angegeben");
+    top.appendChild(identity);
+    addTextElement(top, "span", "security-result-ticker", ticker);
+    card.appendChild(top);
+
+    const classification = document.createElement("div");
+    classification.className = "security-result-classification";
+    if (item.sector) {
+      const sectorLine = document.createElement("div");
+      sectorLine.className = "security-result-classification-item";
+      addTextElement(sectorLine, "span", "security-result-label", "SEKTOR");
+      addTextElement(sectorLine, "span", "security-result-value", item.sector);
+      classification.appendChild(sectorLine);
+    }
+    const industry = item.industry_de || item.industry;
+    if (industry) {
+      const industryLine = document.createElement("div");
+      industryLine.className = "security-result-classification-item";
+      addTextElement(industryLine, "span", "security-result-label", "BRANCHE");
+      addTextElement(industryLine, "span", "security-result-value", industry);
+      classification.appendChild(industryLine);
+    }
+    if (!classification.childElementCount) {
+      addTextElement(classification, "p", "security-result-unclassified",
+        "Noch keine Sektor- oder Branchenzuordnung hinterlegt.");
+    }
+    card.appendChild(classification);
+
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "result-action";
-    button.textContent = "Analyse anzeigen";
+    button.className = "result-action security-result-action";
+    button.textContent = "Unternehmensanalyse öffnen";
+    button.setAttribute("aria-label", "Unternehmensanalyse für " + companyName + " öffnen");
     button.addEventListener("click", () => loadCompanyAnalysis(item));
-    actions.appendChild(button);
-    row.appendChild(nameWrap);
-    row.appendChild(actions);
-    results.appendChild(row);
+    card.appendChild(button);
+    grid.appendChild(card);
   });
+
+  if (currentSearchResults.length) results.appendChild(grid);
 }
 
 async function searchSecurities() {

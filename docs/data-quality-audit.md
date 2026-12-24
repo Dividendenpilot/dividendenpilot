@@ -225,3 +225,11 @@ Primärquellen:
 - Die Suchtreffer können ohne erneute Datenbankabfrage nach Relevanz, Unternehmensname (A–Z) oder Ticker (A–Z) sortiert werden.
 - „Relevanz“ behält die ursprüngliche Reihenfolge der serverseitigen Suche bei. Die alphabetischen Varianten sortieren nur die bereits gefilterte Trefferliste (maximal 50 Einträge) im Browser.
 - Es wurde keine zusätzliche RPC, Tabelle, externe Datenquelle oder kostenpflichtige Funktion ergänzt.
+
+
+### Benutzerfreundlichere Suchergebnisdarstellung · 24.12.2026
+- Suchtreffer werden als responsive Karten in einem zweispaltigen Desktop-Raster und einspaltig auf schmalen Displays dargestellt.
+- Unternehmensname, Ticker und Börsenplatz sind visuell getrennt; Sektor und Branche werden als eigene Informationszeilen ausgegeben.
+- Jede Karte hat eine eindeutige barrierearme Beschriftung sowie eine klar benannte Schaltfläche zum Öffnen der Unternehmensanalyse.
+- Es werden ausschließlich Felder aus der bestehenden Such-RPC verwendet. Keine Kennzahlen werden ergänzt oder geschätzt; Datenbankabfrage und maximale Trefferzahl (50) bleiben unverändert.
+- Animationen werden bei aktivierter Betriebssystem-Einstellung „Bewegung reduzieren“ deaktiviert.

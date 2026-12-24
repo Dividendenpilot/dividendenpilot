@@ -3429,7 +3429,7 @@ function renderPortfolioImportPreview() {
   if (state.parsed.unsupported) notes.push(state.parsed.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
   if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
-  if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen.");
+  if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen. Eine vorhandene ISIN muss eindeutig passen; nur ohne ISIN wird ein eindeutiger Ticker genutzt, und nur ohne beides der eindeutige Firmenname. Widersprüchliche oder mehrdeutige Angaben werden nicht erraten und können manuell zugeordnet werden.");
   if (negativePositions.length) notes.push(negativePositions.length + " Bestände haben eine negative Stückzahl. Das deutet häufig auf fehlende frühere Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen hin. Bitte den vollständigen Export und die Historie prüfen.");
   const importedDates = state.parsed.trades.map(trade => trade.date).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))).sort();
   if (importedDates.length) {

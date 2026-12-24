@@ -8,7 +8,7 @@ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261224140000_add_valuation_aware_search_filters.sql"),"utf8");
 const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224141000_add_sec_eps_based_pe_filters.sql"),"utf8");
 const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224150000_add_server_side_search_sorting.sql"),"utf8");
-const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224160000_handle_non_positive_annual_eps.sql"),"utf8");
+const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224142633_handle_non_positive_annual_eps.sql"),"utf8");
 
 test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
  assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);

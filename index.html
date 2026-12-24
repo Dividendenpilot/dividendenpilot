@@ -199,7 +199,10 @@ footer{margin-top:20px}
 .portfolio-preview{border-top:1px solid #294b39;margin-top:18px;padding-top:18px}
 .portfolio-preview[hidden],.portfolio-current[hidden],.portfolio-preview[hidden] *{display:none}
 .portfolio-preview h4{margin:0 0 9px;font-size:16px}
-.portfolio-preview-stats,.portfolio-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.portfolio-preview-stats,.portfolio-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.portfolio-backup-controls{display:grid;grid-template-columns:auto minmax(240px,1fr) auto;gap:12px;align-items:end}
+.portfolio-backup-controls .portfolio-field{min-width:0}
+.portfolio-backup-controls .portfolio-button{min-width:180px}
 .portfolio-preview-stats>div,.portfolio-summary>div{background:#071d16;border:1px solid #294b39;border-radius:12px;padding:12px}
 .portfolio-preview-stats strong,.portfolio-summary strong{display:block;color:#b4f2c5;font-size:21px}
 .portfolio-preview-stats span,.portfolio-summary span{display:block;color:#a9c1b2;font-size:11px;margin-top:3px}
@@ -226,7 +229,7 @@ footer{margin-top:20px}
 .portfolio-event-total{color:#a9efba;font-weight:850;white-space:nowrap}
 .portfolio-empty{margin:0;padding:14px;background:#071d16;border:1px dashed #315740;border-radius:12px;color:#a9c1b2;font-size:13px}
 @media(max-width:850px){.portfolio-import-controls{grid-template-columns:1fr 1fr}.portfolio-import-controls .portfolio-button{grid-column:1/-1}}
-@media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
+@media(max-width:560px){.portfolio-import-shell,.portfolio-current{padding:15px}.portfolio-import-controls{grid-template-columns:1fr}.portfolio-import-controls .portfolio-button{grid-column:auto;width:100%}.portfolio-backup-controls{grid-template-columns:1fr}.portfolio-backup-controls .portfolio-button{width:100%;min-width:0}.portfolio-preview-stats,.portfolio-summary,.portfolio-calendar-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.portfolio-preview-stats>div,.portfolio-summary>div,.portfolio-calendar-summary>div{padding:9px}.portfolio-preview-stats strong,.portfolio-summary strong,.portfolio-calendar-summary strong{font-size:17px}.portfolio-preview-stats span,.portfolio-summary span,.portfolio-calendar-summary span{font-size:10px}.portfolio-current-head h3{font-size:20px}}
 
 
 /* Übersichtlichere, responsive Suchtrefferkarten */
@@ -460,6 +463,7 @@ footer{margin-top:20px}
           <div><strong id="portfolioPreviewNew">–</strong><span>neue Buchungen</span></div>
           <div><strong id="portfolioPreviewPositionsCount">–</strong><span>erkannte Positionen</span></div>
           <div><strong id="portfolioPreviewUnmapped">–</strong><span>noch zuzuordnen</span></div>
+          <div><strong id="portfolioPreviewNegative">–</strong><span>negative Bestände prüfen</span></div>
         </div>
         <div id="portfolioPreviewTable"></div>
         <div class="portfolio-unmapped" id="portfolioUnmappedPanel" hidden>
@@ -498,6 +502,39 @@ footer{margin-top:20px}
       <p class="portfolio-note">Der manuell festgelegte Bestand ersetzt für dieses Wertpapier die aus CSV-Buchungen berechnete Stückzahl. Mit Bestand 0 wird die manuelle Vorgabe entfernt und wieder die CSV-Historie verwendet. Deine Eingaben bleiben ausschließlich in diesem Browser.</p>
     </div>
 
+    <div class="portfolio-import-shell portfolio-backup-shell">
+      <div class="portfolio-import-heading">
+        <div>
+          <span class="portfolio-kicker">DATENSICHERUNG</span>
+          <h3>Dein Depot sichern und wiederherstellen</h3>
+          <p>Erstelle eine Sicherung deiner Buchungen, manuellen Zuordnungen und Bestandskorrekturen. Du kannst sie später in einem anderen Browser wiederherstellen.</p>
+        </div>
+      </div>
+      <div class="portfolio-backup-controls">
+        <button type="button" class="portfolio-button secondary" id="portfolioBackupExportButton">Backup herunterladen</button>
+        <label class="portfolio-field" for="portfolioBackupFile">Vorhandenes Backup auswählen
+          <input id="portfolioBackupFile" type="file" accept=".json,application/json">
+        </label>
+        <button type="button" class="portfolio-button" id="portfolioBackupAnalyzeButton" disabled>Backup prüfen</button>
+      </div>
+      <p class="portfolio-privacy-note">Die Sicherungsdatei wird ausschließlich lokal in deinem Browser erzeugt und gelesen. Sie wird nicht an Dividendenpilot übertragen. Bewahre die Datei an einem sicheren Ort auf; sie enthält deine vollständige persönliche Transaktionshistorie.</p>
+      <p class="portfolio-status" id="portfolioBackupStatus" role="status" aria-live="polite"></p>
+      <div class="portfolio-preview" id="portfolioBackupPreview" hidden>
+        <h4>Backup erfolgreich geprüft</h4>
+        <div class="portfolio-preview-stats">
+          <div><strong id="portfolioBackupTransactions">–</strong><span>Transaktionen</span></div>
+          <div><strong id="portfolioBackupMappings">–</strong><span>manuelle Zuordnungen</span></div>
+          <div><strong id="portfolioBackupOverrides">–</strong><span>manuelle Bestände</span></div>
+          <div><strong id="portfolioBackupDate">–</strong><span>letzte Speicherung</span></div>
+        </div>
+        <p class="portfolio-note" id="portfolioBackupPreviewNote">Beim Wiederherstellen wird dein bisheriges lokales Portfolio vollständig ersetzt.</p>
+        <div class="portfolio-preview-actions">
+          <button type="button" class="portfolio-button danger" id="portfolioBackupRestoreButton" disabled>Lokales Portfolio ersetzen</button>
+          <button type="button" class="portfolio-button secondary" id="portfolioBackupCancelButton">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+
     <div class="portfolio-current" id="portfolioCurrent" hidden>
       <div class="portfolio-current-head">
         <div>
@@ -510,6 +547,7 @@ footer{margin-top:20px}
         <div><strong id="portfolioCurrentPositions">–</strong><span>aktuelle Positionen</span></div>
         <div><strong id="portfolioCurrentTransactions">–</strong><span>gespeicherte Buchungen</span></div>
         <div><strong id="portfolioCurrentUnmapped">–</strong><span>nicht zugeordnet</span></div>
+        <div><strong id="portfolioCurrentNegative">–</strong><span>negative Bestände prüfen</span></div>
       </div>
       <div id="portfolioHoldingsTable"></div>
       <div class="portfolio-calendar-head">
@@ -2392,6 +2430,7 @@ let portfolioDirectory = [];
 let portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
 let portfolioManualSelectedSecurityId = null;
 let portfolioPreviewState = null;
+let portfolioBackupPreviewState = null;
 let currentDividendCalendarPayload = null;
 
 function readLocalPortfolio() {
@@ -2539,11 +2578,20 @@ function parseCsvRecords(rawText) {
       value += char;
     }
   }
+  if (quoted) {
+    throw new Error("Die CSV-Datei enthält ein nicht geschlossenes Anführungszeichen. Bitte prüfe den Export.");
+  }
   row.push(value.replace(/\r$/, ""));
   if (row.some(cell => String(cell).trim() !== "")) rows.push(row);
   if (rows.length < 2) throw new Error("Die CSV-Datei enthält keine auswertbaren Buchungen.");
 
   const headers = rows[0].map(item => String(item || "").trim().replace(/^\uFEFF/, "").toLowerCase());
+  if (headers.some(header => !header)) {
+    throw new Error("Die CSV-Datei enthält mindestens eine leere Spaltenüberschrift.");
+  }
+  if (new Set(headers).size !== headers.length) {
+    throw new Error("Die CSV-Datei enthält doppelte Spaltenüberschriften. Bitte exportiere die Datei erneut.");
+  }
   const records = rows.slice(1).map(cells => {
     const record = {};
     headers.forEach((header, index) => {
@@ -2570,11 +2618,147 @@ function csvNumber(value) {
 
 function csvDate(value) {
   const text = String(value || "").trim();
-  const iso = text.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (iso) return iso[1];
-  const german = text.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-  if (german) return german[3] + "-" + german[2].padStart(2, "0") + "-" + german[1].padStart(2, "0");
-  return "";
+  let year;
+  let month;
+  let day;
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/);
+  const german = text.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:[,\s].*)?$/);
+  if (iso) {
+    year = Number(iso[1]);
+    month = Number(iso[2]);
+    day = Number(iso[3]);
+  } else if (german) {
+    year = Number(german[3]);
+    month = Number(german[2]);
+    day = Number(german[1]);
+  } else {
+    return "";
+  }
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    !Number.isFinite(date.getTime()) ||
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) return "";
+  return String(year).padStart(4, "0") + "-" +
+    String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+}
+
+function validatePortfolioSnapshot(candidate) {
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    throw new Error("Das Backup enthält keine gültige Portfolio-Struktur.");
+  }
+  if (Number(candidate.version) !== 1) {
+    throw new Error("Diese Portfolio-Version wird nicht unterstützt.");
+  }
+  if (!Array.isArray(candidate.transactions)) {
+    throw new Error("Im Backup fehlt die Transaktionsliste.");
+  }
+  if (candidate.transactions.length > 20000) {
+    throw new Error("Das Backup enthält mehr als 20.000 Transaktionen.");
+  }
+  const ids = new Set();
+  const transactions = candidate.transactions.map((trade, index) => {
+    if (!trade || typeof trade !== "object" || Array.isArray(trade)) {
+      throw new Error("Transaktion " + (index + 1) + " ist ungültig.");
+    }
+    const id = String(trade.id || "").trim();
+    const provider = String(trade.provider || "").trim();
+    const date = csvDate(trade.date);
+    const sharesDelta = Number(trade.sharesDelta);
+    const securityName = String(trade.securityName || "").trim();
+    const type = String(trade.type || "").trim();
+    const rawIsin = String(trade.isin || "").trim();
+    if (!id || id.length > 500 || ids.has(id)) {
+      throw new Error("Transaktion " + (index + 1) + " besitzt eine fehlende oder doppelte Kennung.");
+    }
+    if (provider !== "trade_republic" && provider !== "scalable_capital") {
+      throw new Error("Transaktion " + (index + 1) + " enthält einen unbekannten Broker.");
+    }
+    if (!date || !Number.isFinite(sharesDelta) || Math.abs(sharesDelta) < 0.00000001) {
+      throw new Error("Transaktion " + (index + 1) + " enthält ein ungültiges Datum oder eine ungültige Stückzahl.");
+    }
+    if (!securityName || securityName.length > 200 || !type || type.length > 80) {
+      throw new Error("Transaktion " + (index + 1) + " enthält ungültige Wertpapierangaben.");
+    }
+    if (rawIsin && !normalizeIsin(rawIsin)) {
+      throw new Error("Transaktion " + (index + 1) + " enthält eine ungültige ISIN.");
+    }
+    ids.add(id);
+    return {
+      id,
+      provider,
+      reference: trade.reference == null ? null : String(trade.reference).slice(0, 200),
+      date,
+      isin: normalizeIsin(rawIsin),
+      ticker: normalizeTicker(trade.ticker),
+      securityName,
+      type,
+      sharesDelta
+    };
+  });
+
+  const rawMappings = candidate.manualMappings == null ? {} : candidate.manualMappings;
+  const rawOverrides = candidate.manualOverrides == null ? {} : candidate.manualOverrides;
+  if (!rawMappings || typeof rawMappings !== "object" || Array.isArray(rawMappings)) {
+    throw new Error("Die manuellen Wertpapierzuordnungen im Backup sind ungültig.");
+  }
+  if (!rawOverrides || typeof rawOverrides !== "object" || Array.isArray(rawOverrides)) {
+    throw new Error("Die manuellen Bestände im Backup sind ungültig.");
+  }
+  const manualMappings = {};
+  Object.entries(rawMappings).forEach(([key, value]) => {
+    const mappingKey = String(key || "").trim();
+    const securityId = String(value || "").trim();
+    if (
+      !mappingKey ||
+      mappingKey.length > 300 ||
+      !/^(isin:|ticker:|name:).+/.test(mappingKey) ||
+      !securityId ||
+      securityId.length > 128
+    ) throw new Error("Eine manuelle Wertpapierzuordnung im Backup ist ungültig.");
+    manualMappings[mappingKey] = securityId;
+  });
+  const manualOverrides = {};
+  Object.entries(rawOverrides).forEach(([key, value]) => {
+    const securityId = String(key || "").trim();
+    const quantity = Number(value);
+    if (!securityId || securityId.length > 128 ||
+        !Number.isFinite(quantity) || quantity < 0 || quantity > 1000000000000) {
+      throw new Error("Ein manueller Bestand im Backup ist ungültig.");
+    }
+    if (quantity > 0) manualOverrides[securityId] = Math.round(quantity * 100000000) / 100000000;
+  });
+  const updatedAt = candidate.updatedAt && !Number.isNaN(Date.parse(candidate.updatedAt))
+    ? new Date(candidate.updatedAt).toISOString()
+    : null;
+  return { version: 1, transactions, manualMappings, manualOverrides, updatedAt };
+}
+
+function createPortfolioBackup(snapshot) {
+  return {
+    format: "dividendenpilot-portfolio",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    portfolio: validatePortfolioSnapshot(snapshot)
+  };
+}
+
+function parsePortfolioBackup(rawText) {
+  const text = String(rawText || "");
+  if (!text.trim()) throw new Error("Die Backup-Datei ist leer.");
+  if (text.length > 5 * 1024 * 1024) throw new Error("Die Backup-Datei ist größer als 5 MB.");
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (_) {
+    throw new Error("Die Backup-Datei enthält kein gültiges JSON.");
+  }
+  if (!parsed || parsed.format !== "dividendenpilot-portfolio" || Number(parsed.formatVersion) !== 1) {
+    throw new Error("Das ist kein unterstütztes Dividendenpilot-Portfolio-Backup.");
+  }
+  return validatePortfolioSnapshot(parsed.portfolio);
 }
 
 function makeImportedTrade(provider, record, details) {
@@ -2823,10 +3007,12 @@ function renderPortfolioCurrent() {
   }
   const positions = buildPortfolioPositions(portfolioData.transactions, portfolioData.manualMappings, portfolioData.manualOverrides);
   const positivePositions = positions.filter(position => position.quantity > 0);
-  const unmapped = positions.filter(position => !position.security || position.quantity < 0);
+  const unmapped = positions.filter(position => !position.security);
+  const negativePositions = positions.filter(position => position.quantity < -0.00000001);
   $("portfolioCurrentPositions").textContent = String(positivePositions.length);
   $("portfolioCurrentTransactions").textContent = String(portfolioData.transactions.length);
   $("portfolioCurrentUnmapped").textContent = String(unmapped.length);
+  $("portfolioCurrentNegative").textContent = String(negativePositions.length);
   renderPortfolioPositionsTable($("portfolioHoldingsTable"), positions);
   if (currentDividendCalendarPayload) renderPersonalDividendCalendar(currentDividendCalendarPayload);
 }
@@ -2837,9 +3023,11 @@ function renderPortfolioImportPreview() {
   const positions = buildPortfolioPositions(state.combinedTransactions, state.manualMappings, state.manualOverrides);
   const unmapped = positions.filter(position => !position.security && position.quantity > 0);
   const matched = positions.filter(position => position.security && position.quantity > 0);
+  const negativePositions = positions.filter(position => position.quantity < -0.00000001);
   $("portfolioPreviewNew").textContent = String(state.newTrades.length);
   $("portfolioPreviewPositionsCount").textContent = String(matched.length);
   $("portfolioPreviewUnmapped").textContent = String(unmapped.length);
+  $("portfolioPreviewNegative").textContent = String(negativePositions.length);
   renderPortfolioPositionsTable($("portfolioPreviewTable"), positions);
 
   const panel = $("portfolioUnmappedPanel");
@@ -2883,6 +3071,7 @@ function renderPortfolioImportPreview() {
   if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
   if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen.");
+  if (negativePositions.length) notes.push(negativePositions.length + " Bestände haben eine negative Stückzahl. Das deutet häufig auf fehlende frühere Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen hin. Bitte den vollständigen Export und die Historie prüfen.");
   notes.push("Bei Verkäufen ohne passende Kaufhistorie kann die Stückzahl falsch sein. Bitte möglichst den vollständigen Export seit Kontoeröffnung verwenden.");
   $("portfolioPreviewNote").textContent = notes.join(" ");
   $("portfolioConfirmButton").disabled = state.newTrades.length === 0;
@@ -3241,7 +3430,111 @@ function saveManualPortfolioPosition() {
   }
 }
 
-async function initializePortfolio() {
+async function exportPortfolioBackup() {
+  const status = $("portfolioBackupStatus");
+  status.classList.remove("error");
+  try {
+    const backup = createPortfolioBackup(portfolioData);
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+      type: "application/json;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = "dividendenpilot-portfolio-" + today + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = "Backup erstellt. Speichere die JSON-Datei an einem sicheren Ort.";
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent = error instanceof Error ? error.message : String(error);
+  }
+}
+
+async function analyzePortfolioBackup() {
+  const fileInput = $("portfolioBackupFile");
+  const file = fileInput.files && fileInput.files[0];
+  const status = $("portfolioBackupStatus");
+  status.classList.remove("error");
+  if (!file) {
+    status.textContent = "Bitte wähle zuerst eine Backup-Datei aus.";
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    status.classList.add("error");
+    status.textContent = "Die Backup-Datei ist größer als 5 MB.";
+    return;
+  }
+  $("portfolioBackupAnalyzeButton").disabled = true;
+  status.textContent = "Backup wird ausschließlich lokal im Browser geprüft …";
+  try {
+    const restored = parsePortfolioBackup(await file.text());
+    portfolioBackupPreviewState = { data: restored, fileName: file.name };
+    $("portfolioBackupTransactions").textContent = String(restored.transactions.length);
+    $("portfolioBackupMappings").textContent = String(Object.keys(restored.manualMappings).length);
+    $("portfolioBackupOverrides").textContent = String(Object.keys(restored.manualOverrides).length);
+    $("portfolioBackupDate").textContent = restored.updatedAt
+      ? formatDateTime(restored.updatedAt)
+      : "nicht angegeben";
+    $("portfolioBackupPreviewNote").textContent =
+      "Geprüft: " + file.name + ". Beim Wiederherstellen wird das bisherige lokale Portfolio vollständig ersetzt. Die Sicherungsdatei wurde nicht hochgeladen.";
+    $("portfolioBackupPreview").hidden = false;
+    $("portfolioBackupRestoreButton").disabled = false;
+    status.textContent = "Backup geprüft. Die Wiederherstellung erfolgt erst nach deiner ausdrücklichen Bestätigung.";
+  } catch (error) {
+    portfolioBackupPreviewState = null;
+    $("portfolioBackupPreview").hidden = true;
+    status.classList.add("error");
+    status.textContent = error instanceof Error ? error.message : String(error);
+  } finally {
+    $("portfolioBackupAnalyzeButton").disabled = false;
+  }
+}
+
+function confirmPortfolioBackupRestore() {
+  if (!portfolioBackupPreviewState) return;
+  const currentTransactions = portfolioData.transactions.length;
+  const incomingTransactions = portfolioBackupPreviewState.data.transactions.length;
+  const confirmed = window.confirm(
+    "Dein bisheriges lokales Portfolio wird vollständig ersetzt. " +
+    currentTransactions + " bisherige Buchungen werden durch " +
+    incomingTransactions + " Buchungen aus dem Backup ersetzt. Fortfahren?"
+  );
+  if (!confirmed) return;
+  const next = {
+    ...portfolioBackupPreviewState.data,
+    updatedAt: new Date().toISOString()
+  };
+  const status = $("portfolioBackupStatus");
+  status.classList.remove("error");
+  try {
+    persistLocalPortfolio(next);
+    portfolioData = next;
+    portfolioBackupPreviewState = null;
+    $("portfolioBackupPreview").hidden = true;
+    $("portfolioBackupFile").value = "";
+    $("portfolioBackupAnalyzeButton").disabled = true;
+    status.textContent = "Portfolio aus dem Backup wiederhergestellt. Deine Daten bleiben lokal in diesem Browser gespeichert.";
+    renderPortfolioCurrent();
+    renderPortfolioImportPreview();
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent = error instanceof Error ? error.message : String(error);
+  }
+}
+
+function cancelPortfolioBackupRestore() {
+  portfolioBackupPreviewState = null;
+  $("portfolioBackupPreview").hidden = true;
+  $("portfolioBackupFile").value = "";
+  $("portfolioBackupAnalyzeButton").disabled = true;
+  $("portfolioBackupStatus").textContent = "Wiederherstellung abgebrochen. Dein bisheriges Portfolio wurde nicht verändert.";
+}
+
+function initializePortfolio() {
   portfolioData = readLocalPortfolio();
   const status = $("portfolioImportStatus");
   try {
@@ -3280,6 +3573,18 @@ $("portfolioClearButton").addEventListener("click", () => {
     $("portfolioImportStatus").textContent = "Das lokale Portfolio konnte nicht gelöscht werden.";
   }
 });
+$("portfolioBackupExportButton").addEventListener("click", exportPortfolioBackup);
+$("portfolioBackupFile").addEventListener("change", () => {
+  portfolioBackupPreviewState = null;
+  $("portfolioBackupPreview").hidden = true;
+  $("portfolioBackupAnalyzeButton").disabled = !($("portfolioBackupFile").files && $("portfolioBackupFile").files[0]);
+  $("portfolioBackupStatus").textContent = "";
+  $("portfolioBackupStatus").classList.remove("error");
+});
+$("portfolioBackupAnalyzeButton").addEventListener("click", analyzePortfolioBackup);
+$("portfolioBackupRestoreButton").addEventListener("click", confirmPortfolioBackupRestore);
+$("portfolioBackupCancelButton").addEventListener("click", cancelPortfolioBackupRestore);
+
 initializePortfolio();
 
 const calendarYearSelect = $("calendarYear");

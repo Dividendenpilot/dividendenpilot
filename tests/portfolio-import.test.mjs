@@ -1,0 +1,276 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+const helperStart = html.indexOf("function normalizeIsin(");
+const helperEnd = html.indexOf("function formatPortfolioQuantity(", helperStart);
+assert.ok(helperStart >= 0 && helperEnd > helperStart,
+  "Portfolio-Hilfsfunktionen müssen im erwarteten Bereich von index.html stehen.");
+const helperSource = html.slice(helperStart, helperEnd);
+
+const sandbox = { portfolioDirectory: [] };
+vm.createContext(sandbox);
+vm.runInContext(
+  helperSource + "\nglobalThis.portfolioTestApi = {" +
+    "normalizeIsin, normalizeTicker, normalizeSecurityName, makePortfolioMappingKey, " +
+    "buildDirectoryIndexes, resolvePortfolioSecurity, parseCsvRecords, csvNumber, csvDate, " +
+    "makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
+    "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup" +
+  "};",
+  sandbox,
+  { filename: "index.html:portfolio-helpers" }
+);
+const api = sandbox.portfolioTestApi;
+
+function plain(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+const vici = {
+  security_id: "security-vici",
+  company_id: "company-vici",
+  ticker: "VICI",
+  isin: "US9256521090",
+  company_name: "VICI Properties Inc.",
+  security_name: "VICI Properties",
+  exchange: "NYSE"
+};
+const aapl = {
+  security_id: "security-aapl",
+  company_id: "company-aapl",
+  ticker: "AAPL",
+  isin: "US0378331005",
+  company_name: "Apple Inc.",
+  security_name: "Apple",
+  exchange: "Nasdaq"
+};
+api.setPortfolioDirectory = rows => { sandbox.portfolioDirectory = rows; };
+
+test("das vollständige Inline-JavaScript ist syntaktisch gültig", () => {
+  const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const inlineScripts = scriptTags
+    .filter(match => !/\bsrc\s*=/.test(match[1]))
+    .map(match => match[2])
+    .filter(source => source.trim());
+  assert.ok(inlineScripts.length > 0);
+  inlineScripts.forEach((source, index) => {
+    assert.doesNotThrow(
+      () => new vm.Script(source, { filename: `index.html:inline-${index + 1}` })
+    );
+  });
+});
+
+test("CSV-Parser verarbeitet Semikolon, Anführungszeichen und Zeilenumbrüche in Feldern", () => {
+  const parsed = plain(api.parseCsvRecords(
+    'date;name;note\r\n2026-01-02;"VICI; Properties";"Kauf ""Sparplan""\nmonatlich"\r\n'
+  ));
+  assert.equal(parsed.delimiter, ";");
+  assert.deepEqual(parsed.records, [{
+    date: "2026-01-02",
+    name: "VICI; Properties",
+    note: 'Kauf "Sparplan"\nmonatlich'
+  }]);
+});
+
+test("CSV-Parser weist nicht geschlossene Anführungszeichen zurück", () => {
+  assert.throws(
+    () => api.parseCsvRecords('date,name\n2026-01-02,"VICI Properties\n'),
+    /nicht geschlossenes Anführungszeichen/
+  );
+});
+
+test("CSV-Parser weist leere und doppelte Spaltenüberschriften zurück", () => {
+  assert.throws(() => api.parseCsvRecords("date,,shares\n2026-01-01,x,1"), /leere Spaltenüberschrift/);
+  assert.throws(() => api.parseCsvRecords("date,date\n2026-01-01,2026-01-02"), /doppelte Spaltenüberschriften/);
+});
+
+test("Zahlen werden mit deutschem und englischem Dezimaltrennzeichen erkannt", () => {
+  assert.equal(api.csvNumber("1.234,56"), 1234.56);
+  assert.equal(api.csvNumber("1,234.56"), 1234.56);
+  assert.equal(api.csvNumber("0,375"), 0.375);
+  assert.equal(api.csvNumber("-2.5"), -2.5);
+  assert.ok(Number.isNaN(api.csvNumber("")));
+});
+
+test("CSV-Daten werden validiert und unmögliche Kalendertage abgelehnt", () => {
+  assert.equal(api.csvDate("2026-03-18T10:15:00Z"), "2026-03-18");
+  assert.equal(api.csvDate("18.03.2026, 10:15"), "2026-03-18");
+  assert.equal(api.csvDate("29.02.2024"), "2024-02-29");
+  assert.equal(api.csvDate("29.02.2025"), "");
+  assert.equal(api.csvDate("2026-02-31"), "");
+});
+
+test("Trade-Republic-Import bildet Käufe, Verkäufe und Kapitalmaßnahmen getrennt ab", () => {
+  const csv = [
+    "date,category,type,symbol,name,shares,price,amount,transaction_id",
+    "2026-01-10,TRADING,BUY,VICI,VICI Properties,2,30.00,60.00,tr-buy-1",
+    "2026-02-10,TRADING,SELL,VICI,VICI Properties,0.5,32.00,16.00,tr-sell-1",
+    "2026-02-11,DIVIDEND,CASH,VICI,VICI Properties,0,0,0,tr-div-1",
+    "2026-02-12,CORPORATE_ACTION,SHARES,VICI,VICI Properties,0,0,0,tr-split-1"
+  ].join("\n");
+  const parsed = api.parseBrokerCsv(csv, "trade_republic");
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].sharesDelta, 2);
+  assert.equal(parsed.trades[1].sharesDelta, -0.5);
+  assert.equal(parsed.ignored, 2);
+  assert.equal(parsed.corporateActions, 1);
+  assert.equal(parsed.trades[0].id, "trade_republic:tr-buy-1");
+});
+
+test("Scalable-Capital-Import erkennt deutsche Buchungstypen und Dezimalkommas", () => {
+  const csv = [
+    "date;type;isin;description;shares;reference;status;assettype",
+    "2026-01-10;KAUF;US9256521090;VICI Properties;1,5;sc-buy-1;EXECUTED;SECURITY",
+    "2026-02-10;VERKAUF;US9256521090;VICI Properties;0,25;sc-sell-1;AUSGEFÜHRT;WERTPAPIER",
+    "2026-02-12;KAUF;US9256521090;VICI Properties;1;sc-pending;PENDING;SECURITY"
+  ].join("\n");
+  const parsed = api.parseBrokerCsv(csv, "scalable_capital");
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].sharesDelta, 1.5);
+  assert.equal(parsed.trades[1].sharesDelta, -0.25);
+  assert.equal(parsed.ignored, 1);
+  assert.equal(parsed.trades[0].isin, "US9256521090");
+});
+
+test("Depotzuordnung bevorzugt eindeutige ISIN und behandelt mehrdeutige Ticker vorsichtig", () => {
+  api.setPortfolioDirectory([vici, aapl]);
+  const indexes = api.buildDirectoryIndexes();
+  const byIsin = api.resolvePortfolioSecurity(
+    { isin: "US9256521090", ticker: "", securityName: "Unbekannt" },
+    {}, indexes
+  );
+  assert.equal(byIsin.security_id, "security-vici");
+  const byTicker = api.resolvePortfolioSecurity(
+    { isin: "", ticker: "AAPL", securityName: "Apple Inc." },
+    {}, indexes
+  );
+  assert.equal(byTicker.security_id, "security-aapl");
+
+  api.setPortfolioDirectory([vici, { ...aapl, ticker: "VICI", isin: "" }]);
+  const ambiguous = api.resolvePortfolioSecurity(
+    { isin: "", ticker: "VICI", securityName: "Not Listed" },
+    {}, api.buildDirectoryIndexes()
+  );
+  assert.equal(ambiguous, null);
+});
+
+test("manuelle Zuordnungen und Bestandskorrekturen haben Vorrang vor CSV-Summen", () => {
+  api.setPortfolioDirectory([vici, aapl]);
+  const transactions = [
+    { id:"buy-1", provider:"trade_republic", isin:"US9256521090", ticker:"VICI", securityName:"VICI", sharesDelta:5 },
+    { id:"sell-1", provider:"trade_republic", isin:"US9256521090", ticker:"VICI", securityName:"VICI", sharesDelta:-2 }
+  ];
+  const positions = plain(api.buildPortfolioPositions(transactions, {}, {}));
+  assert.equal(positions.length, 1);
+  assert.equal(positions[0].quantity, 3);
+  assert.equal(positions[0].security.ticker, "VICI");
+  const corrected = plain(api.buildPortfolioPositions(transactions, {}, { "security-vici": 4.25 }));
+  assert.equal(corrected[0].quantity, 4.25);
+});
+
+test("unvollständige Verkaufshistorien bleiben als negativer Bestand sichtbar", () => {
+  api.setPortfolioDirectory([vici]);
+  const positions = plain(api.buildPortfolioPositions([
+    { id:"sell-only", provider:"trade_republic", isin:"US9256521090", ticker:"VICI", securityName:"VICI", sharesDelta:-2 }
+  ], {}, {}));
+  assert.equal(positions.length, 1);
+  assert.equal(positions[0].quantity, -2);
+  assert.equal(positions[0].security.security_id, "security-vici");
+});
+
+test("Portfolio-Backup exportiert alle lokalen Daten in einem versionierten Format", () => {
+  const snapshot = {
+    version:1,
+    transactions:[{
+      id:"trade_republic:123",
+      provider:"trade_republic",
+      reference:"123",
+      date:"2026-01-02",
+      isin:"US9256521090",
+      ticker:"VICI",
+      securityName:"VICI Properties",
+      type:"BUY",
+      sharesDelta:2
+    }],
+    manualMappings:{"ticker:VICI":"security-vici"},
+    manualOverrides:{"security-aapl":3.5},
+    updatedAt:"2026-01-03T10:00:00.000Z"
+  };
+  const backup = plain(api.createPortfolioBackup(snapshot));
+  assert.equal(backup.format, "dividendenpilot-portfolio");
+  assert.equal(backup.formatVersion, 1);
+  assert.equal(backup.portfolio.transactions.length, 1);
+  assert.equal(backup.portfolio.manualMappings["ticker:VICI"], "security-vici");
+  assert.equal(backup.portfolio.manualOverrides["security-aapl"], 3.5);
+});
+
+test("Portfolio-Backup stellt gültige Daten vollständig wieder her", () => {
+  const envelope = {
+    format:"dividendenpilot-portfolio",
+    formatVersion:1,
+    exportedAt:"2026-01-03T10:00:00.000Z",
+    portfolio:{
+      version:1,
+      transactions:[{
+        id:"scalable_capital:1",
+        provider:"scalable_capital",
+        reference:"1",
+        date:"2026-01-02",
+        isin:"US9256521090",
+        ticker:"VICI",
+        securityName:"VICI",
+        type:"KAUF",
+        sharesDelta:1.75
+      }],
+      manualMappings:{},
+      manualOverrides:{"security-vici":4},
+      updatedAt:"2026-01-03T10:00:00.000Z"
+    }
+  };
+  const restored = plain(api.parsePortfolioBackup(JSON.stringify(envelope)));
+  assert.equal(restored.transactions[0].sharesDelta, 1.75);
+  assert.equal(restored.manualOverrides["security-vici"], 4);
+  assert.equal(restored.updatedAt, "2026-01-03T10:00:00.000Z");
+});
+
+test("Portfolio-Backup lehnt falsche Formate, doppelte Buchungen und fehlerhafte Bestände ab", () => {
+  assert.throws(
+    () => api.parsePortfolioBackup(JSON.stringify({format:"other",formatVersion:1,portfolio:{}})),
+    /kein unterstütztes/
+  );
+  const invalid = {
+    format:"dividendenpilot-portfolio",
+    formatVersion:1,
+    portfolio:{
+      version:1,
+      transactions:[{
+        id:"duplicate",
+        provider:"trade_republic",
+        date:"2026-02-31",
+        isin:"",
+        ticker:"VICI",
+        securityName:"VICI",
+        type:"BUY",
+        sharesDelta:1
+      }],
+      manualMappings:{},
+      manualOverrides:{"security-vici":-1}
+    }
+  };
+  assert.throws(() => api.parsePortfolioBackup(JSON.stringify(invalid)), /ungültiges Datum/);
+  invalid.portfolio.transactions[0].date = "2026-02-28";
+  invalid.portfolio.transactions.push({ ...invalid.portfolio.transactions[0] });
+  assert.throws(() => api.parsePortfolioBackup(JSON.stringify(invalid)), /doppelte Kennung/);
+});
+
+test("Portfolio-Backup begrenzt die Dateigröße und weist unbekannte Versionen zurück", () => {
+  assert.throws(() => api.parsePortfolioBackup(" ".repeat(5 * 1024 * 1024 + 1)), /größer als 5 MB/);
+  assert.throws(() => api.validatePortfolioSnapshot({version:2,transactions:[],manualMappings:{},manualOverrides:{}}), /Version wird nicht unterstützt/);
+});

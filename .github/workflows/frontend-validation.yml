@@ -23,4 +23,4 @@ jobs:
         with:
           node-version: 22
       - name: Trend- und Analyse-Tests ausführen
-        run: node --test tests/analysis-trend-charts.test.mjs
+        run: node --test tests/*.test.mjs

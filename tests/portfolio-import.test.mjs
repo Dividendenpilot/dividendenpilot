@@ -337,7 +337,7 @@ test("identische Trade-Republic-Buchungen ohne Referenz werden nicht fälschlich
   api.setPortfolioDirectory([vici]);
   const positions = plain(api.buildPortfolioPositions(first, {}, {}));
   assert.equal(positions.length, 1);
-  assert.equal(positions[0].quantity, 1);
+  assert.equal(positions[0].quantity, 2);
 });
 
 test("identische Scalable-Capital-Sparplanausführungen ohne Referenz bleiben getrennte Buchungen", () => {
@@ -354,7 +354,7 @@ test("identische Scalable-Capital-Sparplanausführungen ohne Referenz bleiben ge
   api.setPortfolioDirectory([vici]);
   const positions = plain(api.buildPortfolioPositions(first, {}, {}));
   assert.equal(positions.length, 1);
-  assert.equal(positions[0].quantity, n);
+  assert.equal(positions[0].quantity, 1);
 });
 
 

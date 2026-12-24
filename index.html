@@ -1097,7 +1097,7 @@ async function runCompanyComparison() {
       ["Umsatz letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.revenue_value,f.currency)+" · "+(f.period_type==="annual"?"Geschäftsjahr":"Quartal")+" "+(f.quarter_end||""):"Nicht verfügbar";}],
       ["Nettogewinn letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.net_income_value,f.currency)+" · "+(f.quarter_end||""):"Nicht verfügbar";}],
       ["Operativer Cashflow letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.operating_cash_flow_value,f.currency)+" · "+(f.quarter_end||""):"Nicht verfügbar";}],
-      ["KGV (letztes Geschäftsjahr)",e=>e.item.pe_ratio==null?"Nicht verfügbar":comparisonValue(e.item.pe_ratio)+(e.item.pe_eps_period_end?" · EPS bis "+e.item.pe_eps_period_end:"")]
+      ["KGV (letztes Geschäftsjahr)",e=>e.item.pe_ratio==null?(e.item.pe_data_status==="non_positive_eps"?"Nicht aussagekräftig (EPS ≤ 0)":"Nicht verfügbar"):comparisonValue(e.item.pe_ratio)+(e.item.pe_eps_period_end?" · EPS bis "+e.item.pe_eps_period_end:"")]
     ];
     const tbody=document.createElement("tbody");
     rows.forEach(([label,getter])=>{const tr=document.createElement("tr"),th=document.createElement("th");th.scope="row";th.textContent=label;tr.appendChild(th);analyses.forEach(entry=>{const td=document.createElement("td");td.textContent=getter(entry);tr.appendChild(td);});tbody.appendChild(tr);});
@@ -1202,7 +1202,7 @@ function renderSearchResults() {
     if (item.dividend_yield_annualized_pct !== null && item.dividend_yield_annualized_pct !== undefined && Number.isFinite(Number(item.dividend_yield_annualized_pct))) addTextElement(card, "p", "search-result-yield", "Dividendenrendite (annualisiert): " + comparisonValue(item.dividend_yield_annualized_pct) + " %");
     else addTextElement(card, "p", "search-result-yield muted", "Dividendenrendite derzeit nicht belastbar berechenbar");
     if (item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
-    else addTextElement(card, "p", "search-result-yield muted", "KGV derzeit nicht belastbar berechenbar");
+    else addTextElement(card, "p", "search-result-yield muted", item.pe_data_status === "non_positive_eps" ? "Kein KGV: Das letzte Geschäftsjahr weist ein nicht positives EPS aus." : "KGV derzeit nicht belastbar berechenbar");
     const compareButton=document.createElement("button");compareButton.type="button";compareButton.className="comparison-toggle";
     const isSelected=selectedComparisonItems.some(saved=>String(saved.security_id)===String(item.security_id));
     compareButton.setAttribute("aria-pressed",isSelected?"true":"false");compareButton.textContent=isSelected?"✓ Für Vergleich ausgewählt":"Für Vergleich auswählen";
@@ -1271,7 +1271,7 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v3", {
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v4", {
       search_text: term || null,
       sector_filter: sector || null,
       industry_filter: industry || null,
@@ -2106,7 +2106,7 @@ function renderCompanyAnalysis(panel, data) {
     if (searchValuation.pe_ratio !== null && searchValuation.pe_ratio !== undefined && Number.isFinite(Number(searchValuation.pe_ratio))) {
       addMetric(marketGrid, "KGV (letztes Geschäftsjahr)", formatNumber(searchValuation.pe_ratio, 2), "SEC-EPS bis " + (searchValuation.pe_eps_period_end || "unbekannt") + " · Ein Jahreswert, keine Prognose. Bei REITs sind FFO/AFFO meist aussagekräftiger.");
     } else {
-      addMetric(marketGrid, "KGV", "Nicht verfügbar", "Kein ausreichend aktueller, passender SEC-EPS-Wert in der Kurswährung.");
+      addMetric(marketGrid, "KGV", "Nicht verfügbar", searchValuation.pe_data_status === "non_positive_eps" ? "Das letzte Geschäftsjahr weist ein nicht positives EPS aus; ein KGV ist daher nicht aussagekräftig." : "Kein ausreichend aktueller, passender SEC-EPS-Wert in der Kurswährung.");
     }
     if (marketQuote.change_percentage !== null && marketQuote.change_percentage !== undefined) {
       addMetric(marketGrid, "Kursveränderung laut Profil", formatPercent(marketQuote.change_percentage), marketQuote.change_value !== null && marketQuote.change_value !== undefined

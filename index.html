@@ -3176,6 +3176,7 @@ function parseScalableCapitalCsv(parsed) {
   const trades = [];
   let ignored = 0;
   let unsupported = 0;
+  let corporateActions = 0;
   const fallbackOccurrences = new Map();
   parsed.records.forEach(record => {
     const status = String(record.status || "EXECUTED").toUpperCase();
@@ -3189,6 +3190,11 @@ function parseScalableCapitalCsv(parsed) {
       return;
     }
     const type = String(record.type || "").trim().toUpperCase().replace(/\s+/g, " ");
+    if (/\\b(SPLIT|STOCK SPLIT|CORPORATE ACTION|KAPITALMASSNAHME|EINBUCHUNG|AUSBUCHUNG|UMTAUSCH|SPIN.?OFF|FUSION|MERGER|ABSPALTUNG|BONUSAKTIE)\\b/.test(type)) {
+      corporateActions++;
+      unsupported++;
+      return;
+    }
     let direction = 0;
     if (["BUY", "KAUF", "PURCHASE", "SAVINGS PLAN", "SAVINGSPLAN", "SPARPLAN"].includes(type)) direction = 1;
     if (["SELL", "VERKAUF", "SALE"].includes(type)) direction = -1;
@@ -3221,7 +3227,7 @@ function parseScalableCapitalCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, rowCount: parsed.records.length };
 }
 
 function parseBrokerCsv(rawText, provider) {

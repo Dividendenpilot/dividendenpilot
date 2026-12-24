@@ -370,3 +370,29 @@ test("Scalable-Capital-Kapitalmaßnahmen werden als nicht verrechnete Stückzahl
   assert.equal(parsed.unsupported, 2);
   assert.equal(parsed.corporateActions, 2);
 });
+
+
+test("Trade-Republic-Transaktionsexport mit vollständigem Original-Spaltenkopf wird erkannt", () => {
+  const csv = [
+    '"datetime","date","account_type","category","type","asset_class","name","symbol","shares","price","amount","fee","tax","currency","original_amount","original_currency","fx_rate","description","transaction_id","counterparty_name","counterparty_iban","payment_reference","mcc_code"',
+    '"2026-03-10T09:00:00.000Z","2026-03-10","DEFAULT","TRADING","BUY","STOCK","VICI Properties","US9256521090","1.2500000000","30.0000000000","-37.50","-1.00","","EUR","","","","Buy trade US9256521090","tr-original-1","","","",""'
+  ].join("\\n");
+  const parsed = api.parseBrokerCsv(csv, "trade_republic");
+  assert.equal(parsed.trades.length, 1);
+  assert.equal(parsed.trades[0].isin, "US9256521090");
+  assert.equal(parsed.trades[0].sharesDelta, 1.25);
+  assert.equal(parsed.trades[0].id, "trade_republic:tr-original-1");
+});
+
+test("Scalable-Capital-Transaktionsexport mit assetType und ausgeführtem englischen Typ wird erkannt", () => {
+  const csv = [
+    "date;time;status;reference;description;assetType;type;isin;shares;price;amount;fee;tax;currency",
+    "2026-03-10;13:10:35;Executed;SCALHGJwmX8Bo9W;VICI Properties;Security;Buy;US9256521090;1,5;30,00;-45,00;0,00;0,00;EUR",
+    "2026-03-11;13:10:35;Executed;SCALHGJwmX8Bo9X;VICI Properties;Security;Sell;US9256521090;0,25;30,00;7,50;0,00;0,00;EUR"
+  ].join("\\n");
+  const parsed = api.parseBrokerCsv(csv, "scalable_capital");
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].sharesDelta, 1.5);
+  assert.equal(parsed.trades[1].sharesDelta, -0.25);
+  assert.equal(parsed.trades[0].id, "scalable_capital:SCALHGJwmX8Bo9W");
+});

@@ -338,7 +338,11 @@ async function processCompany(
   }
 
   const scannedAt = new Date().toISOString();
-  const nextAttempt = new Date(Date.now() + NEXT_SCAN_HOURS * 3_600_000).toISOString();
+  // Partial SEC failures are retried after one hour; clean scans run daily.
+  const nextDelayMs = filingErrors.length > 0
+    ? 60 * 60_000
+    : NEXT_SCAN_HOURS * 3_600_000;
+  const nextAttempt = new Date(Date.now() + nextDelayMs).toISOString();
   const lastError = filingErrors.length
     ? filingErrors.slice(0, 5).join(" | ").slice(0, 1800)
     : null;

@@ -10,7 +10,7 @@
 
 ## Fundamentaldaten
 
-- SEC CompanyFacts enthält insgesamt 484.142 Fact-Zeilen für die 200 MVP-Gesellschaften.
+- SEC CompanyFacts enthält insgesamt 484.394 Fact-Zeilen für die 200 MVP-Gesellschaften nach dem gezielten SJM-/VLO-Nachimport am 24.12.2026.
 - Im verifizierten 200er-MVP sind nach gezieltem SEC-Nachimport 197 Gesellschaften beim Datentyp `fundamentals` als `current` markiert; 3 bleiben `partial`.
 - Die drei weiterhin partiellen Fälle sind FITB, GS und RF. SJM und VLO wurden über einen unternehmensbezogen freigegebenen standardisierten SEC-Umsatz-Tag ergänzt.
 - Die fünf Fälle besitzen aktuelle SEC-Fakten, unter anderem Gewinn je Aktie, Nettogewinn, Bilanzdaten und/oder Cashflow-Kennzahlen. Bei FITB, GS und RF fehlt weiterhin ein fachlich vergleichbarer, konsolidierter Bank-Umsatz-Tag. Bei SJM und VLO wurde `RevenueFromContractWithCustomerIncludingAssessedTax` nach Prüfung der aktuellen SEC-Belege gezielt für genau diese Unternehmen freigegeben und importiert.

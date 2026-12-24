@@ -49,3 +49,15 @@ Der kostenlose EODHD-Tarif ist für persönliche/private Nutzung vorgesehen und 
 
 Sparcero IEX bleibt für die bestehende, unter den dokumentierten MVP-Bedingungen freigegebene Rohdatenversorgung im Einsatz. Es liefert jedoch keine split- oder dividendenbereinigte Schlusskursreihe. Für öffentliche Adjusted-Close- oder Total-Return-Daten ist vor der Einbindung eine ausdrücklich passende Datenlizenz erforderlich.
 
+
+
+## Prüfung weiterer auffälliger Kurswechsel · 24.12.2026
+
+Neun Kandidaten wurden recherchiert und als keine weiteren Aktiensplits eingestuft:
+
+- Acht Ereignisse waren Marktreaktionen auf Unternehmensnachrichten (NVDA, FMC zweimal, EIX, IBM, ACN, INTC und UNH).
+- FDX am 01.06.2026 war die Abspaltung von FedEx Freight und damit eine andere Kapitalmaßnahme, kein Split. Für eine spätere Total-Return-Reihe muss eine Spin-off-Behandlung gesondert umgesetzt werden.
+- Die Entscheidungen sind in `daily_price_anomaly_reviews` mit Quellen und Begründung dokumentiert. Die Tabelle ist privat (RLS, keine anon/authenticated-Leserechte).
+- `daily_price_split_candidates` zeigt nach der Prüfung null ungeklärte Kandidaten.
+- Keine der neun Entscheidungen verändert Rohkurse oder Split-Faktoren. Die Kurskorrektur bleibt auf zwei bestätigte Aktiensplits begrenzt (APH und AMCR).
+- Detaillierte Quellen und Ereignisbeschreibungen stehen in `docs/data-quality-audit.md`.

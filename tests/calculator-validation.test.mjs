@@ -53,3 +53,22 @@ test("Maximalwerte bleiben endlich und erzeugen keine ungültige Ausgabe", () =>
   const e = run({...defaults,capital:"1000000000000",saving:"1000000000000",goal:"1000000000",yield:"100",return:"50"});
   for (const id of ["gross","net","needed","pct","forecast"]) assert.doesNotMatch(e[id].textContent, /NaN|Infinity|∞/);
 });
+
+test("Steuerannahme verändert nur die aktuelle Netto-Ausschüttung, nicht das Bruttoziel", () => {
+  const gross = run({...defaults,tax:"0"});
+  const taxed = run({...defaults,tax:"50"});
+  assert.equal(gross.gross.textContent, "33 €");
+  assert.equal(taxed.net.textContent, "17 €");
+  for (const id of ["years","date","gross","needed","pct","forecast"]) {
+    if (id !== "date") assert.equal(gross[id].textContent, taxed[id].textContent);
+  }
+  assert.equal(gross.bar.style.width, taxed.bar.style.width);
+});
+
+test("Bereits erreichtes Ziel benötigt null Monate; negative Rendite kann Ziel unerreichbar machen", () => {
+  const reached = run({...defaults,capital:"300000"});
+  assert.equal(reached.years.textContent, "0 Monate");
+  assert.equal(reached.pct.textContent, "100 %");
+  const falling = run({...defaults,capital:"10000",saving:"0",return:"-50"});
+  assert.equal(falling.years.textContent, "Nicht erreicht");
+});

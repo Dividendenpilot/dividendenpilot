@@ -50,3 +50,12 @@
 - Ein Zahlungstag wird nie aus einem historischen Quartalsmuster hochgerechnet.
 - SEC-Fakten und Unternehmensmeldungen behalten ihre jeweilige Primärquelle.
 - Keine kostenpflichtigen Datenanbieter oder Tarif-Upgrades ohne ausdrückliche Freigabe.
+
+
+## Live-Verifikation der ergänzten IR-Daten
+
+Am 24.12.2026 wurden die beiden Datensätze zusätzlich über die bestehende `get-company-analysis`-API geprüft:
+
+- DHR: HTTP 200; die jüngste offizielle IR-Erklärung wird als Quelle der annualisierten Rate mit 0,40 USD × 4 = 1,60 USD je Aktie verwendet. Der nächste angekündigte Zahlungstermin wird mit 29.01.2027 erkannt.
+- IR: HTTP 200; die jüngste offizielle IR-Erklärung wird als Quelle der annualisierten Rate mit 0,02 USD × 4 = 0,08 USD je Aktie verwendet. Der Zahlungstermin 03.12.2026 liegt bereits zurück, daher wird kein nächster Zahlungstermin ausgegeben.
+- Bei beiden bleibt `dividend_ttm_per_share` bewusst `NULL`, weil keine geeignete SEC-Dividendenreihe für eine belastbare TTM-Berechnung vorhanden ist. Die annualisierte aktuelle Rate und der TTM-Wert werden nicht miteinander verwechselt.

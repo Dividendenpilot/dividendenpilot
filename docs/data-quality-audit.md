@@ -34,14 +34,14 @@
 - Alle 200 Wertpapiere haben genau 251 Tageszeilen.
 - Abgedeckter Zeitraum: 22.12.2025 bis 22.12.2026.
 - Datenquelle: Sparcero IEX.
-- Kein Datensatz besitzt aktuell einen `adjusted_close_price`. Die Kurse sind daher nicht um Aktiensplits oder Dividenden bereinigt und eignen sich nicht für eine als Total Return dargestellte Performanceberechnung.
+- Der IEX-Import liefert keinen Provider-`adjusted_close_price`; die Rohwerte in `daily_prices` bleiben unverändert und sind nicht um Aktiensplits oder Dividenden bereinigt. Für zwei primärquellenbestätigte Splits existiert inzwischen die separate private View `daily_prices_split_adjusted` (siehe unten). Sie berechnet ausschließlich Split-Faktoren, keine Dividendenanpassung und keinen Total Return.
 - IEX ist ein einzelner Handelsplatz und kein konsolidierter US-Marktfeed. Diese Quelleinschränkung muss bei Kursanzeigen sichtbar bleiben.
 
 ## Datenqualität und nächste Verbesserungen
 
 1. **Revenue-Abdeckung der fünf partiellen Unternehmen:** Eine fachlich vergleichbare, standardisierte Umsatzdefinition finden oder die Branchenmetrik klar als separate Kennzahl ausweisen. Keine unpassenden Ersatzwerte.
 2. **Historische Dividendendaten:** Unternehmensmitteilungen mit Ex- und Zahlungstagen ergänzen, wo Primärquellen die Termine liefern. SEC-Berichtsperioden nicht als echte Ausschüttungstage umdeuten.
-3. **Kursbereinigung:** Einen kostenlosen und rechtlich nutzbaren Weg für Corporate Actions / Adjusted Close prüfen. Bis dahin keine Total-Return-Performance aus unbereinigten Kursen ausgeben.
+3. **Kursbereinigung:** Bestätigte Aktiensplits in der separaten Split-View pflegen. Ein öffentlicher Adjusted-Close-/Total-Return-Datenfeed bleibt offen, bis eine dafür passende öffentliche Datenlizenz vorliegt. Bis dahin keine Total-Return-Performance ausgeben.
 4. **IR-Quellenabdeckung:** Der GlobeNewswire-RSS-Feed ist nur ein zusätzlicher Hinweis-Kanal mit einem rollierenden 20-Meldungs-Fenster. Er ersetzt keine gezielte Prüfung offizieller Unternehmens-IR-Kanäle.
 
 ## Verifikationsregeln

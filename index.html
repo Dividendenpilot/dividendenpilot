@@ -1467,7 +1467,7 @@ function renderCompanyAnalysis(panel, data) {
           ? "Teilweise verfügbar: Es fehlt ein vergleichbarer standardisierter Industrie-Umsatzwert. Branchenspezifische Bankkennzahlen werden separat darunter ausgewiesen; sie werden nicht als allgemeiner Umsatz umgedeutet." + periodLabel
           : "Teilweise verfügbar: Für einzelne Unternehmen fehlt ein vergleichbarer standardisierter Umsatzwert. Andere gemeldete Kennzahlen bleiben sichtbar; fehlende Werte werden nicht geschätzt." + periodLabel;
       } else if (quality.status === "partial" && type === "dividends") {
-        description = "SEC-Dividendenhistorie teilweise unvollständig. Bestätigte Unternehmensmeldungen können separat vorhanden sein. Eine TTM-Rendite wird nur angezeigt, wenn dafür eine vollständige Historie vorliegt." + periodLabel;
+        description = "SEC-Dividendenhistorie teilweise unvollständig oder seit mehr als 18 Monaten nicht aktualisiert. Bestätigte Unternehmensmeldungen können separat vorhanden sein. Eine TTM-Rendite wird nur angezeigt, wenn dafür eine vollständige und ausreichend aktuelle Historie vorliegt." + periodLabel;
       } else if (quality.status === "unsupported") {
         description = "Für diese Datenart liegen in der gewählten Quelle keine geeigneten standardisierten Angaben vor.";
       } else if (quality.status === "queued") {

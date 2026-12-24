@@ -315,3 +315,9 @@ Die Regressionstests prüfen die sichtbaren Erklärungen für fehlende, unbekann
 - Live-SQL-Stichproben: CAG, DOW, F, FMC, GIS und KHC zeigen jeweils non_positive_eps mit dem passenden letzten Geschäftsjahresende und ohne KGV. VICI bleibt bei KGV 9,10 und Status current; ein KGV-Mindestfilter schließt KHC wie erwartet aus.
 - Die neue RPC ist zusätzlich zu v3 angelegt; v3 bleibt für Kompatibilität bestehen. Die Migration 20261224142633_handle_non_positive_annual_eps.sql stimmt exakt mit der im Supabase-Projekt registrierten Versionsnummer überein.
 - GitHub Actions auf dem aktuellen Branch-HEAD: 62 Tests bestanden, 0 fehlgeschlagen.
+
+
+### Zuordnung persönlicher Dividendenkalender · 24.12.2026
+- Live-SQL-Prüfung der 200 aktiven, exakt verifizierten Sparcero-IEX-MVP-Listings: 200 unterschiedliche Wertpapierkennungen und 200 unterschiedliche `company_id`-Werte; aktuell gibt es keine mehrfachen MVP-Listings derselben Gesellschaft.
+- Der Kalender-Endpunkt liefert bestätigte Zahlungstermine auf Gesellschaftsebene und ergänzt die verifizierten Ticker. Die persönliche Kalenderansicht aggregiert Bestände nach `company_id`; für den aktuellen 200er-MVP werden dadurch derzeit keine Aktienklassen oder parallelen Listings zusammengeworfen.
+- Das gilt nur für den verifizierten MVP-Bestand. Nicht zugeordnete Wertpapiere außerhalb dieses Verzeichnisses erhalten keine persönliche Dividendenschätzung.

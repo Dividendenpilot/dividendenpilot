@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 24.12.2026 · 31 Zahlungstermine aus 31 Unternehmen**
+**Datenstand: 24.12.2026 · 32 Zahlungstermine aus 32 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -22,6 +22,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 20.01. | XEL | 0,5925 USD | 28.12.2026 | – |
 | 20.01. | PM | 1,60 USD | 24.12.2026 | 24.12.2026 |
 | 25.01. | ORCL | 0,50 USD | 08.01.2027 | – |
+| 29.01. | DHR | 0,40 USD | 23.12.2026 | – |
 | 31.01. | JPM | 1,65 USD | 06.01.2027 | – |
 | 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
 | 01.02. | T | 0,2775 USD | 11.01.2027 | – |
@@ -42,9 +43,13 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 
 | Zahlungstag 2026 | Ticker | Dividende je Aktie | Record Date | Ex-Tag |
 |---|---:|---:|---|---|
+| 03.12. | IR | 0,02 USD | 12.11.2026 | – |
 | 31.12. | AVGO | 0,72 USD | 21.12.2026 | – |
 
 ## Primärquellen
+
+- [Danaher – Quartalsdividende 08.12.2026](https://investors.danaher.com/2026-12-08-Danaher-Announces-Quarterly-Dividend)
+- [Ingersoll Rand – Quartalsdividende 22.10.2026](https://investors.irco.com/news/news-details/2026/Ingersoll-Rand-Declares-Regular-Quarterly-Cash-Dividend-1a2c9481e/default.aspx)
 
 - [Amgen](https://investors.amgen.com/news-releases/news-release-details/amgen-announces-2027-first-quarter-dividend)
 - [HP Inc. – SEC-Exhibit](https://www.sec.gov/Archives/edgar/data/47217/000004721726000054/hp103126exhibit991q426.htm)

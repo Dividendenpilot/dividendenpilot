@@ -174,3 +174,13 @@ Letzter Datenbankcheck am 22.12.2026 um 20:50 UTC:
 - Sechs weitere, offiziell deklarierte Zahlungen wurden für das 200-Aktien-MVP ergänzt: OXY (15.01.2027), USB (15.01.2027), PM (20.01.2027), DE (08.02.2027), AXP (10.02.2027) und MSFT (11.03.2027). Quellen sind die Unternehmensmeldungen bzw. SEC-gehostete Originalmitteilungen.
 - Zusammen mit O, CAT, PNW und LLY liegen damit 10 bestätigte Zahlungstermine für 2027 vor. Es handelt sich um offizielle Zahltermine und nicht um algorithmisch geschätzte Termine.
 - API-Smoke-Test nach Deployment: Kalenderjahr 2027 → HTTP 200 / 10 Events; Ex-Tag bei PM (24.12.2026) und MSFT (18.02.2027) wird übermittelt. Bei den übrigen neuen Datensätzen bleibt das Feld bewusst NULL, sofern die Quelle keinen Ex-Tag nennt.
+
+
+### Manuelle Portfolioverwaltung · 24.12.2026
+- Zusätzlich zum CSV-Import ist eine browserlokale manuelle Depotpflege ergänzt. Nutzer können aus dem geladenen Verzeichnis der 200 MVP-Wertpapiere per Ticker oder Unternehmensname suchen und einen aktuellen Bestand in Stück festlegen.
+- Manuelle Bestände werden im `localStorage` unter `manualOverrides` gespeichert. Es werden keine Wertpapierauswahl, Stückzahlen oder Portfolioinhalte an Supabase übertragen.
+- Eine manuelle Stückzahl ersetzt für das betroffene Wertpapier die aus CSV-Käufen und -Verkäufen berechnete Menge. So wird dieselbe Position nicht doppelt addiert. Weitere CSV-Positionen bleiben unverändert.
+- Eine manuelle Stückzahl von 0 entfernt die Vorgabe und lässt gegebenenfalls wieder die CSV-Historie gelten. Ein Wertpapier kann auch ohne vorherigen CSV-Import manuell als Position angelegt werden.
+- Rückwärtskompatibilität: ältere lokale Portfolios ohne `manualOverrides` werden beim Laden mit einem leeren Objekt ergänzt.
+- Regressionstests bestanden: CSV-Bestand AAPL 1,5 wird durch manuelle 5 Stück ersetzt; Scalable-Bestand VICI 2,5 bleibt unverändert; eine manuelle VICI-Position mit 3 Stück funktioniert ohne CSV; Override 0 entfernt eine reine manuelle Position. Trade-Republic-/Scalable-Parser-Smoke-Tests und vollständige Inline-JavaScript-Syntaxprüfung ebenfalls bestanden.
+- Eine echte visuelle Klick-/Touchprüfung bleibt wegen Vercel-SSO nicht direkt ausführbar. Der Deployment-HTML-Inhalt, Parser und Bestandslogik werden separat geprüft.

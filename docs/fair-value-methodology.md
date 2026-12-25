@@ -1,0 +1,61 @@
+# Fair Value bei Dividendenpilot – EPS-Modell
+
+**Status:** Erste integrierte Modellversion im Entwicklungszweig `improve/analysis-performance-and-ux`.
+
+## Zweck und Einordnung
+
+Das erste Fair-Value-Modul ist ein nachvollziehbares, anpassbares Orientierungsmodell für profitable Unternehmen mit einem aktuellen SEC-Jahres-EPS und einem dazu passenden Kursdatensatz. Es ist bewusst **keine DCF-Bewertung** und keine automatische Kauf- oder Verkaufsempfehlung. Das Modell soll eine transparente Ausgangsbasis schaffen, bevor später gegebenenfalls ein vollwertiges Cashflow-Modell ergänzt wird.
+
+## Datenbasis
+
+- Der Kurs und das KGV werden gemeinsam aus dem Such-RPC-Datensatz übernommen.
+- Das verwendete verwässerte SEC-Jahres-EPS wird rechnerisch als Kurs geteilt durch dieses KGV abgeleitet. Damit werden nicht zwei unterschiedliche Kursquellen miteinander vermischt.
+- Der Datenstichtag des Kurses und das Ende des SEC-Geschäftsjahres werden in der Oberfläche angezeigt.
+- Ein nicht positives EPS, ein fehlender oder nicht positiver Kurs sowie ein fehlendes bzw. nicht positives KGV führen zu keiner Bewertung. Es werden keine Ersatzwerte geschätzt.
+
+## Rechenweg
+
+Der Nutzer kann vier Annahmen anpassen:
+
+- jährliches EPS-Wachstum (g), voreingestellt auf 5 %;
+- Ziel-KGV am Ende des Prognosezeitraums (KGV_Z), voreingestellt auf 15;
+- jährliche Renditeforderung bzw. Diskontsatz (r), voreingestellt auf 10 %;
+- Sicherheitsmarge (M), voreingestellt auf 20 %.
+
+Der Prognosezeitraum beträgt zunächst fünf Jahre. Ausgehend vom letzten berichteten Jahres-EPS wird das EPS fortgeschrieben:
+
+[
+EPS_5 = EPS_0 	imes (1+g)^5
+]
+
+Daraus ergibt sich ein rechnerischer Wert am Ende des fünften Jahres:
+
+[
+Kurs_5 = EPS_5 	imes KGV_Z
+]
+
+Dieser Endwert wird auf den heutigen Zeitpunkt abgezinst:
+
+[
+Fair Value = \frac{Kurs_5}{(1+r)^5}
+]
+
+Die gesonderte Kaufzone mit Sicherheitsmarge lautet:
+
+[
+Kaufzone = Fair Value 	imes (1-M)
+]
+
+Die Sicherheitsmarge reduziert also die angezeigte Kaufzone, nicht den Fair Value selbst. Die Oberfläche zeigt außerdem den rechnerischen Endwert nach fünf Jahren und den Abstand zwischen Fair Value und dem verwendeten aktuellen Kurs.
+
+## Bewusste Ausschlüsse
+
+- REITs werden ausgeschlossen, wenn REIT-Kennzahlen vorliegen oder die Branche eindeutig als REIT gekennzeichnet ist. Für sie sind FFO/AFFO, Verschuldung und Immobilienbewertungen zentraler.
+- Die drei gesondert modellierten Banken FITB, GS und RF werden bis zu einem bankenspezifischen Bewertungsansatz ausgeschlossen.
+- Unternehmen ohne positives verwässertes Jahres-EPS oder mit unzureichender Kurs-/KGV-Datenbasis erhalten keine EPS-basierte Bewertung.
+
+## Grenzen und nächste Ausbaustufen
+
+Das Modell reagiert stark auf EPS-Wachstum, Ziel-KGV und Diskontsatz. Es modelliert keine Dividendenzahlungen, Aktienrückkäufe, Verwässerung, Kapitalstrukturänderungen, außergewöhnliche Gewinne, Konjunkturzyklen oder künftige Finanzierungskosten. Ein fünfjähriger EPS-Trend ist keine Prognose. Die Standardwerte 5 % / 15 / 10 % / 20 % sind lediglich Startannahmen, keine Empfehlung.
+
+Spätere sinnvolle Erweiterungen sind ein eigenständiges FCF-/DCF-Modell mit belastbaren Investitionsausgaben und Aktienanzahl, sektorbezogene Methoden, Szenario- und Sensitivitätsanalysen sowie eine vollständige Datenqualitätsprüfung. Ein DCF-Modell darf erst für Unternehmen aktiviert werden, bei denen freier Cashflow und relevante Kapitalflusspositionen konsistent und ausreichend aktuell vorliegen.

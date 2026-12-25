@@ -79,6 +79,8 @@ Nur die Namensähnlichkeit reicht nicht aus, um festzustellen, ob ein DDL-Schrit
 
 **Wichtige Betriebsregel:** Bis zu einer vollständigen Zuordnung von Dateiinhalten, Versionsnummern und Remote-Historie darf kein pauschales `supabase db push`, keine automatische Migration-Reparatur und kein erneutes Anwenden vermeintlich fehlender Migrationen erfolgen. Zuerst muss eine nachvollziehbare Baseline-/Reconciliation-Lösung vorbereitet und geprüft werden. Dieses Audit hat die Live-Datenbank nicht verändert.
 
+Die detaillierte Zuordnung der 48 lokalen SQL-Dateien zu den 63 Remote-Historieneinträgen, einschließlich der 20 abweichenden Versionspräfixe, der fehlenden Namen und des live vorhandenen ISIN-RPCs, steht in docs/migration-reconciliation-audit.md. Die Prüfung hat die Live-Datenbank nicht verändert.
+
 ## 6. Noch offene Release-Arbeit
 
 1. **Migrationshistorie abgleichen:** fehlende historische SQL-Quelldateien lokalisieren oder sauber rekonstruieren, gleiche Migrationen mit abweichenden Versionspräfixen nachweisen und eine sichere, reproduzierbare Baseline vorbereiten.

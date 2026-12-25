@@ -144,3 +144,17 @@ Das sind Planungsbereiche, keine Zusage eines bestimmten Veröffentlichungstags.
 Der kostenlose Sparcero-Personal-Tarif erlaubt US-IEX-Daten nur für ein kleines Projekt, das von einer einzelnen Person und nicht von einer Firma betrieben wird und unter 500 USD Monatsumsatz bleibt. Personal-Starter/Growth heben diese Grenze nicht auf. Bei einer Gesellschaftsbetreibung oder Erreichen der Umsatzgrenze ist ein Business-/Enterprise-Tarif nötig; die veröffentlichte Preisseite nennt Commercial Starter ab 49 USD/Monat, Commercial Growth ab 99 USD/Monat und Enterprise ab 199 USD/Monat. Für den aktuellen MVP wurde kein Upgrade gebucht. Die separate EU-/UK-MiFID-II-Ausnahme gilt nicht automatisch für den hier verwendeten US-IEX-Feed.
 
 Die Website enthält bereits die sichtbare Sparcero-/IEX-Attribution samt Terms-Link und kennzeichnet IEX als einzelnen Handelsplatzfeed ohne Split-/Dividendenbereinigung. Ein Regressionstest schützt diese Pflichttexte. Vor kommerzieller Vermarktung muss die konkrete deutsche Betreiberform mit Sparcero geklärt werden; eine Attribution allein ersetzt keine Lizenz. Details: docs/market-data-provider-selection.md.
+
+
+## 6. Aktueller Live-Betriebscheck der Kursdaten · 25.12.2026
+
+Die aktuellen Kursdaten und Market-Data-Importjobs wurden read-only geprüft:
+
+- 200 aktive, verifizierte US-IEX-MVP-Listings aus 200 unterschiedlichen Unternehmen; alle 200 besitzen mindestens einen Kursdatensatz.
+- 50.400 Tageskurszeilen vom 22.12.2025 bis einschließlich 23.12.2026. Für alle 200 Wertpapiere ist 23.12.2026 der aktuellste gespeicherte Handelstag.
+- Alle 50.400 Zeilen sind mit der tatsächlichen Provider-Kennung sparcero_iex gekennzeichnet und in USD gespeichert. Es gibt keine fehlenden, nulligen oder nicht-positiven Schlusskurse.
+- 600/600 bisherige IEX-Importaufträge stehen auf succeeded; kein Auftrag enthält eine Fehlermeldung. Der letzte Joblauf wurde am 24.12.2026 um 18:04 UTC abgeschlossen und war bis zum 23.12.2026 terminiert.
+- Die Provider-Konfiguration für sparcero_iex ist in der Datenbank enabled und external_display_authorized; das ist ein technisches Freigabe-Gate und ersetzt nicht die separate Prüfung der rechtlichen Sparcero-Lizenz.
+- Fundamentaldaten: 197/200 current, 3/200 partial (FITB, GS, RF). Dividendenhistorien: 192/200 current, 8/200 partial. Die Teilstatus werden nicht künstlich zu „current“ hochgestuft.
+
+Dieser Abgleich bestätigt den Status der bereits vorhandenen Daten und Aufträge. Es wurde kein Job neu gestartet, keine Kursreihe nachgeladen und kein Datenbankwert verändert.

@@ -126,3 +126,17 @@ test("The calculator lets users restore the original example scenario", () => {
   assert.match(html, /Object\.entries\(exampleValues\)/);
   assert.match(html, /calc\(\);/);
 });
+
+
+test("Example searches clear previous filters so the sample always works", () => {
+  const start = html.indexOf('document.querySelectorAll("[data-search-example]")');
+  const end = html.indexOf('$("searchButton").addEventListener("click", searchSecurities)', start);
+  const handler = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  for (const selector of ["sectorFilter", "industryFilter", "minDividendYield", "minPeRatio", "maxPeRatio"]) {
+    assert.match(handler, new RegExp('\\$\\("' + selector + '"\\)\\.value = ""'));
+  }
+  assert.match(handler, /searchSort/);
+  assert.match(handler, /currentSearchSort = "relevance"/);
+  assert.match(handler, /searchSecurities\(\)/);
+});

@@ -31,6 +31,7 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 - Die Ergebnisdarstellung spricht von einer **geschätzten Brutto-Ausschüttung**, nicht von einer tatsächlich erhaltenen Dividende.
 - Ein ausklappbarer Erklärbereich trennt Brutto, Netto, Zielkapital und modellierten Weg zum Ziel.
 - Die Modellgrenzen nennen ausdrücklich die konstante Dividendenrendite, mögliche Kurs- und Ausschüttungsänderungen, Steuern, Gebühren und nicht berücksichtigte Faktoren.
+- Die voreingestellte Steuerannahme von 26,375 % wird als vereinfachter Wert aus 25 % Kapitalertragsteuer plus Solidaritätszuschlag erklärt, ohne Kirchensteuer. Der Sparer-Pauschbetrag, Freistellungsauftrag, Quellensteuer und Verlustverrechnung sind ausdrücklich nicht Teil der Modellrechnung.
 - Ein Knopf stellt die ursprünglichen Beispielwerte wieder her.
 - Die Modellrechnung weist ausdrücklich darauf hin, dass auch die Dividendenrendite konstant angenommen wird und tatsächliche Kurse und Ausschüttungen steigen oder fallen können.
 
@@ -78,3 +79,14 @@ Manuelle Browser-Klick-/Touch-Tests auf einem frei zugänglichen Preview und ech
 ## Bewusste Grenzen
 
 Die Erklärungen sind allgemeine Produktinformation, keine persönliche Anlage-, Steuer- oder Rechtsberatung. Eine gut lesbare Oberfläche behebt keine Lücken in der zugrunde liegenden Datenabdeckung und ersetzt keine Anbieter-/Börsenlizenz. Die konkreten Betreiberbedingungen für den US-IEX-Feed sind in `docs/market-data-provider-selection.md` dokumentiert.
+
+
+## Steuerliche Einordnung der Beispielannahme
+
+Die Erklärung zur voreingestellten Steuerannahme wurde gegen die amtlichen gesetzlichen Grundlagen geprüft:
+
+- § 32d EStG: besonderer Steuersatz von 25 % für einschlägige private Kapitaleinkünfte: https://www.gesetze-im-internet.de/estg/__32d.html
+- § 20 Abs. 9 EStG: Sparer-Pauschbetrag von 1.000 € bzw. 2.000 € bei Zusammenveranlagung: https://www.gesetze-im-internet.de/estg/__20.html
+- Solidaritätszuschlag: 5,5 % der maßgeblichen Bemessungsgrundlage: https://www.gesetze-im-internet.de/solzg_1995/__4.html
+
+Die voreingestellten 26,375 % sind 25 % plus 5,5 % Solidaritätszuschlag auf diese Steuer (25 % × 1,055), ohne Kirchensteuer. Der Rechner zieht den Sparer-Pauschbetrag nicht automatisch ab und berücksichtigt weder Freistellungsauftrag noch Quellensteuer, Vorabpauschale, Verlustverrechnung oder die persönliche steuerliche Situation. Der Wert bleibt vollständig editierbar und darf daher nicht als persönliche Nettosteuer verstanden werden.

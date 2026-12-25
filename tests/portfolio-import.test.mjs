@@ -968,3 +968,19 @@ test("Eine erneute Backup-Prüfung entfernt eine alte Vorschau bevor die neue Da
   assert.ok(clearState >= 0 && hidePreview > clearState && read > hidePreview);
   assert.ok(analyze.slice(0, read).includes('$("portfolioBackupRestoreButton").disabled = true;'));
 });
+
+
+test("Manuelle Bestandskorrektur und Rücksetzen entwerten alte Backup-Vorschauen erst nach dem Speichern", () => {
+  const updateStart = html.indexOf("function saveManualPortfolioPosition()");
+  const resetStart = html.indexOf("function resetManualPortfolioPosition()", updateStart);
+  const end = html.indexOf("function renderPortfolioCurrent()", resetStart);
+  assert.ok(updateStart >= 0 && resetStart > updateStart && end > resetStart);
+  const handlers = html.slice(updateStart, end);
+  const saveHandler = handlers.slice(0, resetStart - updateStart);
+  const resetHandler = handlers.slice(resetStart - updateStart);
+  for (const [name, handler] of [["manuell speichern", saveHandler], ["manuell zurücksetzen", resetHandler]]) {
+    const persist = handler.indexOf("persistLocalPortfolio(next)");
+    const invalidate = handler.indexOf("invalidatePortfolioBackupAnalysis(");
+    assert.ok(persist >= 0 && invalidate > persist, name + " invalidates backup only after successful persistence");
+  }
+});

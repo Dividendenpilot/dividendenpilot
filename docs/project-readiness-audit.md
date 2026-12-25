@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · Anwendungs-/Migrationscode: `259e400047249b71b0591e84d2569297ae1dc42c`; zusätzlicher Attributions-Regressionsschutz: `eb48cd4956916424cddb50e91eb610e789f87d14`; aktueller Dokumentations-HEAD: `3c47d07d103ab79873723b206c8a0665eb45d564`.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · Anwendungs-/Migrationscode: `259e400047249b71b0591e84d2569297ae1dc42c`; zusätzlicher Attributions-Regressionsschutz: `eb48cd4956916424cddb50e91eb610e789f87d14`; danach erfolgten ausschließlich Dokumentationsaktualisierungen.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-ee8gsswjv-dividendenpilot1.vercel.app), Branch-HEAD `3c47d07d103ab79873723b206c8a0665eb45d564`.
-- **Automatisierte Regressionstests:** 103 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51821791893](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51821791893), Testcommit `eb48cd4956916424cddb50e91eb610e789f87d14`).
+- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-git-improve-analysis-pe-3113a5-dividendenpilot1.vercel.app) (stabiler Preview-Alias des Entwicklungszweigs; aktueller Branch-HEAD wurde zuletzt ebenfalls als READY bereitgestellt).
+- **Automatisierte Regressionstests:** 103 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51821853061](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51821853061), Code-/Dokumentationsstand ohne nachfolgende Produktänderungen).
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.

@@ -142,3 +142,10 @@ test("Example searches clear previous filters so the sample always works", () =>
   assert.match(handler, /currentSearchSort = "relevance"/);
   assert.match(handler, /searchSecurities\(\)/);
 });
+
+
+test("The glossary explains SEC as the source of delayed company filings", () => {
+  assert.match(html, /Was sind SEC-Berichte\?/);
+  assert.match(html, /US-Börsenaufsicht/);
+  assert.match(html, /Diese Angaben stammen aus Berichten und sind deshalb nicht in Echtzeit/);
+});

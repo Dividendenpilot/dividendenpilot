@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · Anwendungs-/Migrationscode: `259e400047249b71b0591e84d2569297ae1dc42c`; zusätzliche Attributions- und Navigations-Regressionstests: `eb48cd4956916424cddb50e91eb610e789f87d14` und `d929621cd4c7b0bb0487154b6ea14ab6520dea3e`; danach erfolgten Dokumentationsaktualisierungen.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Branch-HEAD: `a51cb71dbd6dcde8e095795c1fceea380f6ec274`; Produkt-/Migrationcode `259e400047249b71b0591e84d2569297ae1dc42c`; Attributions- und Navigations-Regressionsschutz `eb48cd4956916424cddb50e91eb610e789f87d14` und `d929621cd4c7b0bb0487154b6ea14ab6520dea3e`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-git-improve-analysis-pe-3113a5-dividendenpilot1.vercel.app) (stabiler Preview-Alias des Entwicklungszweigs; Branch-HEAD `d929621cd4c7b0bb0487154b6ea14ab6520dea3e` wurde READY bereitgestellt).
-- **Automatisierte Regressionstests:** 105 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51822380183](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51822380183)). Neben Kursdaten-Attribution werden jetzt auch eindeutige HTML-IDs und gültige interne Navigationsziele geprüft.
+- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-3daq34g4d-dividendenpilot1.vercel.app), Commit `a51cb71dbd6dcde8e095795c1fceea380f6ec274`.
+- **Automatisierte Regressionstests:** **105 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51822687145](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51822687145), aktueller Branch-HEAD). Neben Kursdaten-Attribution werden eindeutige HTML-IDs und gültige interne Navigationsziele geprüft.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -173,3 +173,31 @@ Die read-only Gegenüberstellung der vollständigen Live-Datei mit supabase/func
 Die Regressionstests prüfen im Branch, dass mvpOnly konstant true bleibt und die Eingabe mvp_only nicht mehr ausgewertet wird. Die Code-Differenz wurde vollständig geprüft; übrige Analysepfade sind weitgehend identisch.
 
 **Release-Gate:** Für die vollständige Wirkung müssen die neue Edge-Function-Version und die beiden vorbereiteten SQL-Migrationen getrennt geprüft und ausdrücklich freigegeben werden. Es wurde keine Edge Function deployed. Bis dahin bleibt die Live-Version 28 aktiv; die Preview-Frontend-Seite kann die neuen Backend-Rohfakten noch nicht anzeigen.
+
+
+## 8. Laufende Dividendenüberwachung und Kalenderabdeckung · 25.12.2026
+
+### SEC-Filing-Scanner
+
+Der SEC-Filing-Scanner hat 200 Unternehmen in der Scan-Warteschlange. Der Status queued bedeutet hier geplante Wiederholung, nicht automatisch Rückstau:
+
+- Alle 200 Jobs wurden am 25.12.2026 zwischen 09:10 und 09:30 UTC fehlerfrei gescannt.
+- Alle 200 haben next_attempt_at am 26.12.2026 zwischen 09:10 und 09:30 UTC. Kein Job war zum Prüfzeitpunkt fällig; keiner hatte einen Fehler oder einen erhöhten attempt_count.
+- Der aktive Worker ist Live-Version 4 und terminiert erfolgreiche Scans über NEXT_SCAN_HOURS = 24 Stunden. Teilfehler werden nach einer Stunde erneut versucht.
+- Der Minuten-Cron war in den letzten 24 Stunden 1.440/1.440 erfolgreich. Dass er bei noch nicht fälligen Jobs 0 Aufträge meldet, entspricht dem vorgesehenen Verhalten.
+- In den letzten erfassten Unternehmensunterlagen wurden 11 SEC-Filings gesehen und 0 neue Dividend-Kandidaten erzeugt. Bestehende Kandidaten sind getrennt nach geprüft/importiert/abgelehnt; ungeprüfte Kandidaten werden nicht öffentlich als bestätigte Ausschüttungen übernommen.
+
+### Newswire-Monitor
+
+- Der Fünf-Minuten-Cron ist aktiv und war in den letzten 24 Stunden 288/288 erfolgreich.
+- Letzter dokumentierter Feedabruf: HTTP 200, 20 Feed-Einträge, 0 Zuordnungen zu MVP-Unternehmen, 0 neue Kandidaten und kein Fehler.
+- Null Treffer bedeuten, dass der letzte Feed-Snapshot keine zuordenbare Dividendenmeldung enthielt; daraus folgt nicht, dass es keine relevanten Unternehmensmeldungen außerhalb dieses Snapshots gibt.
+
+### Bestätigte Dividendenankündigungen
+
+- Die Live-Tabelle enthält 34 bestätigte Zahlungsankündigungen aus 34 Unternehmen.
+- 33 Zahlungsdaten liegen nach dem Prüfdatum 25.12.2026; das nächste bestätigte Zahlungsdatum ist 31.12.2026, der letzte hinterlegte Termin 11.03.2027.
+- Vier Datensätze enthalten ein Ex-Datum; drei Ex-Daten liegen nach dem Prüfdatum, das nächste am 08.01.2027.
+- Das ist eine Teilabdeckung des 200-Unternehmen-MVP und kein vollständiger Dividendenkalender. Nicht bestätigte oder fehlende Zahlungstage werden nicht geschätzt.
+
+Der Status wurde ausschließlich lesend geprüft. Keine Scan-Jobs, Worker, Cron-Einträge, Kandidaten oder Ankündigungen wurden verändert.

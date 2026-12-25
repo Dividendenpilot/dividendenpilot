@@ -1,0 +1,117 @@
+# Dividendenpilot – Migrationsabgleich (read-only)
+
+**Prüfstand:** 25. Dezember 2026  
+**Entwicklungszweig:** improve/analysis-performance-and-ux  
+**Supabase-Projekt:** wohbjgxoxxgwxffnjraa (Region eu-west-1)
+
+Dieses Dokument hält den Befund zwischen den SQL-Dateien im Entwicklungszweig und der Remote-Migrationshistorie fest. Es ist ausdrücklich **keine Freigabe**, Datenbank-Migrationen anzuwenden, Migrationen zu reparieren oder die Historie umzuschreiben.
+
+## 1. Ergebnis des Vergleichs
+
+| Prüfung | Ergebnis |
+|---|---:|
+| SQL-Dateien im Entwicklungszweig | 48 |
+| Einträge in der Remote-Migrationshistorie | 63 |
+| Gemeinsame Namen ohne Zeitpräfix (eindeutig) | 47 |
+| Nur lokal vorhandener Name | 1 |
+| Nur remote vorhandene Namen (eindeutig) | 15 |
+| Lokal exakt in Remote-Version wiedergefunden | 27 |
+| Lokale Versionen ohne exakten Remote-Treffer | 21 |
+| Remote-Versionen ohne exakte lokale Datei | 36 |
+
+Die Remote-Historie enthält den Namen add_sec_eps_based_pe_filters zweimal mit unterschiedlichen Versionsnummern. Deshalb gibt es 63 Remote-Einträge, aber nur 62 eindeutige Remote-Migrationsnamen.
+
+## 2. Gleicher Name, aber abweichendes Zeitpräfix
+
+Für die folgenden Einträge gibt es einen lokalen und mindestens einen Remote-Eintrag mit gleichem Migrationsnamen, aber abweichender Versionsnummer:
+
+| Lokale Datei-Version | Remote-Version | Migrationsname |
+|---|---|---|
+| 20261222152000 | 20261222152127 | index_import_status_foreign_keys |
+| 20261222154000 | 20261222153834 | index_provider_candidate_security_id |
+| 20261222155545 | 20261222155616 | fix_market_data_enqueue_idempotency |
+| 20261222203000 | 20261222201027 | support_sec_cash_paid_dividend_fallback |
+| 20261224093000 | 20261224093011 | add_dividend_newswire_monitor |
+| 20261224093500 | 20261224093337 | import_sec_reviewed_dividends |
+| 20261224094000 | 20261224093457 | add_oracle_dividend_and_close_review_queue |
+| 20261224094500 | 20261224094342 | supplement_dhr_ir_dividends_from_ir |
+| 20261224100000 | 20261224095523 | add_verified_stock_split_adjustments |
+| 20261224100800 | 20261224095635 | round_split_factors_and_flag_split_candidates |
+| 20261224102000 | 20261224095736 | tighten_split_candidate_review_threshold |
+| 20261224104500 | 20261224101309 | review_known_price_anomalies |
+| 20261224120000 | 20261224110017 | add_sec_sic_company_classifications |
+| 20261224120500 | 20261224110828 | map_sec_sic_to_dividendenpilot_sectors |
+| 20261224121000 | 20261224111023 | add_mvp_search_with_sector_fields |
+| 20261224123000 | 20261224113052 | add_german_sic_industry_labels_and_search_v2 |
+| 20261224130000 | 20261224113812 | add_sector_and_industry_search_filters |
+| 20261224140000 | 20261224130258 | add_valuation_aware_search_filters |
+| 20261224141000 | 20261224130737 und 20261224130909 | add_sec_eps_based_pe_filters |
+| 20261224150000 | 20261224133008 | add_server_side_search_sorting |
+
+**Wichtig:** Namensgleichheit beweist nicht, dass die SQL-Inhalte identisch sind. Die Liste ist eine Zuordnungshilfe, keine Erlaubnis, Dateien umzubenennen oder Remote-Versionen zu reparieren.
+
+## 3. Remote-Namen ohne gleichnamige Datei im Entwicklungszweig
+
+Die folgenden zwölf frühen Migrationen sind in der Remote-Historie registriert, aber im aktuellen Entwicklungszweig nicht als gleichnamige SQL-Datei vorhanden:
+
+| Remote-Version | Remote-Migrationsname |
+|---|---|
+| 20261222141955 | add_sec_facts_job_orchestration |
+| 20261222142034 | secure_import_worker_and_function_search_path |
+| 20261222142118 | install_pg_net_and_pg_cron |
+| 20261222142336 | support_ifrs_fundamental_analysis_views |
+| 20261222142445 | include_annual_ifrs_periods_in_fundamentals |
+| 20261222142600 | avoid_reimporting_recently_current_companies |
+| 20261222142700 | increase_import_worker_http_timeout |
+| 20261222142743 | increase_worker_batch_to_ten |
+| 20261222142814 | restore_security_invoker_on_fundamental_views |
+| 20261222142851 | add_weekly_sec_freshness_and_status_tracking |
+| 20261222142920 | label_annual_vs_quarterly_fundamentals |
+| 20261222143006 | add_period_type_to_fundamental_analysis |
+
+Dazu kommen drei Migrationen, die auf main liegen, aber nicht als Dateien im Entwicklungszweig enthalten sind. Ihre Remote-Versionen weichen ebenfalls vom Dateipräfix auf main ab:
+
+| Datei auf main | Remote-Version | Name |
+|---|---|---|
+| 20261224103000 | 20261224100446 | add_verified_revenue_tag_approvals |
+| 20261224110000 | 20261224101951 | add_bank_metric_history |
+| 20261224111500 | 20261224102325 | bank_metric_history_quarter_only |
+
+## 4. Lokal vorhandener Name ohne Remote-Historieneintrag
+
+Lokal existiert:
+
+20261223153500_add_public_mvp_isin_directory.sql
+
+Ein Remote-Historieneintrag mit diesem Namen oder dieser Versionsnummer fehlt. Die Live-Datenbank enthält jedoch public.list_mvp_securities(). Die aktuelle Live-Funktionsdefinition wurde read-only aus pg_get_functiondef ausgelesen und entspricht inhaltlich der lokalen SQL-Funktion:
+
+- gleiche Rückgabespalten und Datentypen;
+- SECURITY DEFINER und leeres search_path;
+- Auswahl aktiver, verifizierter sparcero_iex-Provider-Zuordnungen;
+- gleiche ISIN-Fallback-Logik;
+- gleiche Sortierung und Begrenzung auf 250 Zeilen;
+- gleiche EXECUTE-Freigaben.
+
+Damit ist belegt, dass das Objekt live vorhanden ist und die lokale Funktionsdefinition inhaltlich widerspiegelt. **Nicht belegt ist**, durch welche Remote-Migration oder welchen früheren manuellen Schritt es angelegt wurde. Diese Herkunft muss vor einer Historienkorrektur geklärt werden.
+
+## 5. Konsequenz für den Release
+
+- Die Remote-Migrationshistorie und die aktuelle lokale Dateiliste sind nicht deckungsgleich.
+- Die add_sec_eps_based_pe_filters-Doppelregistrierung benötigt eine gesonderte Prüfung, bevor sie einer lokalen Datei zugeordnet wird.
+- Eine bloße Umbenennung der lokalen Dateien würde Versionsnummern ändern und könnte Supabase dazu bringen, bereits vorhandene Schemaänderungen erneut anzuwenden.
+- Eine pauschale supabase db push, supabase migration repair, ein direktes Ändern der Migrationstabelle oder das erneute Ausführen vermeintlich fehlender SQL-Dateien ist deshalb ausgeschlossen.
+
+## 6. Empfohlener sicherer Ablauf
+
+1. **Quellen sichern:** Alle aktuell versionierten SQL-Dateien, die Remote-Historienliste und einen Schema-only-Dump der Live-Datenbank als getrennte, unveränderliche Prüfartefakte sichern.
+2. **Historische Quellen wiederfinden:** Die zwölf frühen Remote-Migrationen aus früheren Git-Commits, lokalen Entwicklerkopien oder Backups wiederherstellen. Falls das Original nicht auffindbar ist, eine Rekonstruktion ausdrücklich als solche kennzeichnen; keine rekonstruierten Dateien als Original ausgeben.
+3. **Inhalte abgleichen:** Für jede gleichnamige Migration den SQL-Inhalt der lokalen Datei gegen den belegbaren früheren Inhalt vergleichen. Zusätzlich prüfen, ob der heutige Live-Schemazustand die erwarteten Objekte, Policies, Grants, Indizes, Trigger und Funktionen aufweist.
+4. **Doppelten EPS-Eintrag klären:** Die beiden Remote-Versionen 20261224130737 und 20261224130909 separat untersuchen und feststellen, welche Änderung jede Version tatsächlich enthielt.
+5. **Lokale ISIN-Datei zuordnen:** Herausfinden, woher die live vorhandene Funktion stammt. Erst danach kann entschieden werden, ob die fehlende Historienzeile ein Tracking-Problem oder eine andere Migration die eigentliche Quelle ist.
+6. **Drei Main-Migrationen integrieren:** Die drei Änderungen auf main zusammen mit ihrer Historie in den finalen Release-Stand übernehmen und gegen die aktuellen Live-Definitionen prüfen.
+7. **Reconciliation-Vorschlag erstellen:** Für jede Migration einen Status festhalten: identisch angewendet, inhaltlich abweichend, nur lokal, nur remote, doppelt registriert, ersetzt oder noch ungeklärt.
+8. **Separate Freigabe einholen:** Erst nach abgeschlossenem Nachweis einen konkreten, reversiblen Plan für notwendige History-Korrekturen und künftige Migrationen vorlegen. Live-Reparaturen oder DDL werden nicht automatisch ausgeführt.
+
+## 7. Was bei dieser Prüfung verändert wurde
+
+Keine Datenbankmigration, keine Änderung an supabase_migrations, kein DDL, kein Edge-Function-Deployment und keine Änderung an main oder Production. Es wurden nur Metadaten gelesen und aktuelle Funktionsdefinitionen geprüft.

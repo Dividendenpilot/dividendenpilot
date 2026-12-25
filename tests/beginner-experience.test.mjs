@@ -237,3 +237,10 @@ test("The calculator explains when monthly savings enter the projection", () => 
   assert.match(html, /Die monatliche Sparrate wird jeweils am Monatsende eingerechnet/);
   assert.match(html, /Die Gesamtrendite wird monatlich aus deiner Jahresannahme umgerechnet/);
 });
+
+
+test("The privacy note clearly says local browser portfolio storage is not encrypted", () => {
+  assert.match(html, /Der lokale Browser-Speicher ist nicht zusätzlich verschlüsselt/);
+  assert.match(html, /keine automatische Synchronisierung/);
+  assert.match(html, /kann das Portfolio verloren gehen/);
+});

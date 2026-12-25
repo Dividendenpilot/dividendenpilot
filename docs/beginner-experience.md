@@ -31,6 +31,8 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 - Die Ergebnisdarstellung spricht von einer **geschätzten Brutto-Ausschüttung**, nicht von einer tatsächlich erhaltenen Dividende.
 - Ein ausklappbarer Erklärbereich trennt Brutto, Netto, Zielkapital und modellierten Weg zum Ziel.
 - Die Modellgrenzen nennen ausdrücklich die konstante Dividendenrendite, mögliche Kurs- und Ausschüttungsänderungen, Steuern, Gebühren und nicht berücksichtigte Faktoren.
+- Das Beispiel unterscheidet Dividendenrendite von Gesamtrendite: Kurssteigerungen zählen zur Gesamtrendite, erhöhen aber nicht automatisch die Ausschüttungsquote.
+- Die Steuerannahme 26,375 % wird als 25 % Kapitalertragsteuer plus 5,5 % Solidaritätszuschlag auf diese Steuer erklärt, ohne Kirchensteuer. Der Sparer-Pauschbetrag wird mit 1.000 € bzw. 2.000 € bei Zusammenveranlagung genannt; er wird im Rechner nicht automatisch abgezogen.
 - Die voreingestellte Steuerannahme von 26,375 % wird als vereinfachter Wert aus 25 % Kapitalertragsteuer plus Solidaritätszuschlag erklärt, ohne Kirchensteuer. Der Sparer-Pauschbetrag, Freistellungsauftrag, Quellensteuer und Verlustverrechnung sind ausdrücklich nicht Teil der Modellrechnung.
 - Ein Knopf stellt die ursprünglichen Beispielwerte wieder her: 62.000 € Depotwert, 4,5 % Dividendenrendite, 2.000 € monatliche Sparrate, 2.000 € monatliches Bruttoziel, 6 % angenommene Gesamtrendite und 26,375 % vereinfachte Steuerannahme. Diese Zahlen sind ein veränderbares Beispielszenario und keine Empfehlung oder Prognose.
 - Die Modellrechnung weist ausdrücklich darauf hin, dass auch die Dividendenrendite konstant angenommen wird und tatsächliche Kurse und Ausschüttungen steigen oder fallen können.
@@ -56,8 +58,11 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 - Der CSV-Ablauf ist als Vorschau- und Bestätigungsprozess erklärt: Broker wählen, CSV lokal analysieren, Zuordnungen prüfen, erst danach Portfolio übernehmen.
 - Der Text benennt klar, dass die CSV nicht an den Server übertragen wird.
 - Eine manuelle Bestandskorrektur wird als Alternative zum CSV-Import erklärt.
-- Ändert sich nach der Analyse die CSV-Datei oder der gewählte Broker, wird die alte Vorschau verworfen. Ein veralteter Import kann dadurch nicht versehentlich bestätigt werden.
-- Ändert sich die ausgewählte Backup-Datei oder wird die Wiederherstellung abgebrochen, wird auch die alte Backup-Freigabe deaktiviert.
+- Vor jeder erneuten CSV-Analyse wird eine vorhandene Vorschau ausgeblendet und die Bestätigung deaktiviert.
+- Läuft eine CSV-Analyse und ändert sich während des Datei-Lesens die CSV-Datei oder der Broker, wird der alte Analyseauftrag mit einer Request-ID ungültig. Eine verspätete Antwort kann keine Vorschau mehr erzeugen.
+- Ändert sich die ausgewählte Backup-Datei während des Lesens, wird der alte Prüfauftrag ebenfalls ungültig. Alte Vorschauen werden vor einer neuen Backup-Prüfung ausgeblendet.
+- CSV-Übernahme und Backup-Wiederherstellung entwerten jeweils die noch offene Vorschau des anderen Importwegs – und zwar erst nach erfolgreichem lokalem Speichern. Ein fehlgeschlagener Speichervorgang nimmt dem Nutzer daher nicht seine bisherige Vorschau.
+- Beim Löschen des lokalen Portfolios werden laufende CSV- und Backup-Prüfungen ebenfalls ungültig.
 - Das Portfolio bleibt auf genau diesem Gerät und in diesem Browser. Gelöschte Browser-/Website-Daten können es entfernen; deshalb erinnert die Oberfläche an regelmäßige Backups.
 - Backups bleiben lokal; vor dem Teilen oder Speichern außerhalb des eigenen Geräts wird auf die fehlende Verschlüsselung hingewiesen.
 
@@ -69,8 +74,8 @@ Die globale Methodiksektion erklärt Dividende, Ex-Tag, Zahltag, TTM, annualisie
 
 Die automatisierten Tests liegen in:
 
-- `tests/beginner-experience.test.mjs`: 20 Regressionstests für Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen, Beispielsuche, Filter-Reset, Datenqualitätskarten, lokale Speicherung und Tastaturnavigation.
-- `tests/portfolio-import.test.mjs`: zusätzliche Prüfungen, dass sich veraltete CSV- und Backup-Vorschauen vor einer Bestätigung nicht weiterverwenden lassen.
+- `tests/beginner-experience.test.mjs`: 24 Regressionstests für Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen, Beispielsuche, Filter-Reset, Datenqualitätskarten, lokale Speicherung und Tastaturnavigation.
+- `tests/portfolio-import.test.mjs`: 41 Tests und zusätzliche Prüfungen, dass veraltete oder laufende CSV-/Backup-Vorschauen vor einer Bestätigung zuverlässig ungültig werden und beide Importwege nach erfolgreichem Speichern einander entwerten.
 - `tests/navigation-integrity.test.mjs`: eindeutige HTML-IDs und vorhandene interne Navigationsziele.
 - `tests/market-data-attribution.test.mjs`: Quellenhinweise für Kursdaten.
 

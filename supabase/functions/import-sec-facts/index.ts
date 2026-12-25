@@ -10,6 +10,11 @@ const corsHeaders = {
 
 // Standardisierte US-GAAP- und IFRS-Felder für vergleichbare Fundamentaldaten.
 const allowedTaxonomyTags: Record<string, string[]> = {
+  // DEI cover-page share count, reported as an instant fact when it applies
+  // to the filing entity as a whole.
+  "dei": [
+    "EntityCommonStockSharesOutstanding",
+  ],
   "us-gaap": [
     "RevenueFromContractWithCustomerExcludingAssessedTax",
     "RevenueFromContractWithCustomerIncludingAssessedTax",
@@ -28,6 +33,13 @@ const allowedTaxonomyTags: Record<string, string[]> = {
     "PaymentsToAcquirePropertyPlantAndEquipment",
     "EarningsPerShareDiluted",
     "EarningsPerShareBasic",
+    // Share-count facts: weighted-average shares are duration facts; the
+    // outstanding-share facts are instant facts. CompanyFacts only exposes
+    // standard-taxonomy facts applying to the reporting entity as a whole.
+    "WeightedAverageNumberOfSharesOutstandingBasic",
+    "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "CommonStockSharesOutstanding",
+    "SharesOutstanding",
     "CashAndCashEquivalentsAtCarryingValue",
     "LongTermDebtCurrent",
     "LongTermDebtNoncurrent",

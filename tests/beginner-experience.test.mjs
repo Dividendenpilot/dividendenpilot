@@ -70,6 +70,9 @@ test("Beginner guidance remains responsive and keyboard-operable", () => {
   assert.match(css, /\.beginner-step a:hover/);
   assert.match(css, /\.beginner-details summary/);
   assert.match(css, /:focus-visible\{outline:3px solid/);
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(html, /scroll-behavior:auto!important/);
+  assert.match(html, /transition-duration:\.01ms!important/);
   const links = [...html.matchAll(/<a\b([^>]*)href="#([^"]+)"([^>]*)>/g)];
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
   for (const link of links) assert.ok(ids.has(link[2]), "missing target for #" + link[2]);

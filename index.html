@@ -3731,7 +3731,7 @@ function formatPortfolioCurrency(value, currency) {
 function renderPortfolioPositionsTable(parent, positions) {
   parent.replaceChildren();
   if (!positions.length) {
-    addTextElement(parent, "p", "portfolio-empty", "Noch keine Positionen vorhanden.");
+    addTextElement(parent, "p", "portfolio-empty", "Hier ist noch nichts eingetragen. Du kannst oben eine CSV von Trade Republic oder Scalable Capital analysieren oder unter „Manuell hinzufügen“ ein Wertpapier auswählen und deinen Bestand eingeben. Erst nach der Vorschau wird dein Depot lokal gespeichert.");
     return;
   }
   const wrap = document.createElement("div");

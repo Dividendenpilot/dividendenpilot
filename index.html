@@ -4397,6 +4397,14 @@ loadDividendCalendar();
 document.querySelectorAll("[data-search-example]").forEach(button => {
   button.addEventListener("click", () => {
     $("securitySearch").value = button.dataset.searchExample || "";
+    $("sectorFilter").value = "";
+    updateIndustryFilterOptions();
+    $("industryFilter").value = "";
+    $("minDividendYield").value = "";
+    $("minPeRatio").value = "";
+    $("maxPeRatio").value = "";
+    $("searchSort").value = "relevance";
+    currentSearchSort = "relevance";
     searchSecurities();
   });
 });

@@ -72,3 +72,14 @@ test("Beginner guidance remains responsive and keyboard-operable", () => {
   const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]));
   for (const link of links) assert.ok(ids.has(link[2]), "missing target for #" + link[2]);
 });
+
+
+test("First-time visitors can run example searches with one tap", () => {
+  assert.match(html, /aria-label="Beispielsuchen"/);
+  assert.match(html, /data-search-example="Microsoft"/);
+  assert.match(html, /data-search-example="VICI"/);
+  assert.match(html, /data-search-example="Coca-Cola"/);
+  assert.match(html, /querySelectorAll\("\\[data-search-example\\]"/);
+  assert.match(html, /button\.dataset\.searchExample/);
+  assert.match(html, /\$\("securitySearch"\)\.value = button\.dataset\.searchExample/);
+});

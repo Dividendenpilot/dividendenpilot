@@ -17,13 +17,12 @@ const expected = {
   "dp-sec-taxonomy-probe": false,
   "dp-sec-dividend-monitor-worker": false,
   "dp-dividend-newswire-monitor": false,
-  "import-sec-companies": true,
   "import-sec-facts": true,
   "get-stock-data": true,
   "dp-fmp-probe": true
 };
 
-test("Supabase CLI config explicitly declares JWT verification for every deployed Edge Function", () => {
+test("Supabase CLI config explicitly declares JWT verification for all 11 currently deployed Edge Functions", () => {
   const actual = {};
   const sectionPattern = /^\[functions\.([^\]]+)\]\s*\nverify_jwt\s*=\s*(true|false)\s*$/gm;
   for (const match of config.matchAll(sectionPattern)) {

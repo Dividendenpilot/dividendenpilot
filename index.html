@@ -898,7 +898,7 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
     "Datenbasis: Kurs " + formatNumber(currentPrice, 2) + " " + currency +
     " (Stand " + (valuation.market_price_date ? formatDate(valuation.market_price_date) : "nicht angegeben") +
     ") und daraus abgeleitetes verwässertes Jahres-EPS von " + formatNumber(eps, 4) + " " + currency +
-    " je Aktie · SEC-EPS bis " + period + " · KGV " + formatNumber(peRatio, 2) + ".");
+    " je Aktie (Näherung aus Kurs/KGV) · SEC-EPS bis " + period + " · KGV " + formatNumber(peRatio, 2) + " (auf 2 Dezimalstellen gerundet).");
 
   const controls = document.createElement("div");
   controls.className = "fair-value-controls";
@@ -939,6 +939,8 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
   const upsideOutput = addResult("Abstand zum aktuellen Kurs");
   const terminalOutput = addResult("Modellwert in 5 Jahren");
   section.appendChild(results);
+  addTextElement(section, "p", "fair-value-note",
+    "Rechenweg: EPS₅ = EPS₀ × (1 + Wachstum)⁵; Endwert = EPS₅ × Ziel-KGV; heutiger Fair Value = Endwert / (1 + Renditeforderung)⁵. Die EPS-Basis ist wegen des auf zwei Dezimalstellen gerundeten KGV eine Näherung. Dividenden, Rückkäufe, Verwässerung und Änderungen der Kapitalstruktur werden nicht separat modelliert.");
   const status = addTextElement(section, "p", "fair-value-status", "");
 
   function updateFairValue() {

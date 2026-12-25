@@ -3953,6 +3953,7 @@ async function analyzePortfolioCsv() {
 function confirmPortfolioImport() {
   const state = portfolioPreviewState;
   if (!state || !hasPortfolioImportChanges(state, portfolioData)) return;
+  invalidatePortfolioBackupAnalysis("Die CSV-Buchungen wurden übernommen. Eine eventuell offene Backup-Vorschau wurde verworfen.");
   const mappingsChanged = !samePortfolioMap(state.manualMappings, portfolioData.manualMappings);
   const overridesChanged = !samePortfolioMap(state.manualOverrides, portfolioData.manualOverrides);
   const next = {
@@ -4403,6 +4404,7 @@ function confirmPortfolioBackupRestore() {
     incomingTransactions + " Buchungen aus dem Backup ersetzt. Fortfahren?"
   );
   if (!confirmed) return;
+  invalidatePortfolioCsvAnalysis("Das Portfolio wurde aus dem Backup wiederhergestellt. Eine eventuell offene CSV-Vorschau wurde verworfen.");
   const next = {
     ...portfolioBackupPreviewState.data,
     updatedAt: new Date().toISOString()
@@ -4469,6 +4471,9 @@ $("portfolioBroker").addEventListener("change", () => {
 $("portfolioClearButton").addEventListener("click", () => {
   if (!window.confirm("Möchtest du alle lokal gespeicherten Depotbuchungen und Zuordnungen dieses Browsers löschen?")) return;
   invalidatePortfolioCsvAnalysis("Das lokale Portfolio wurde geändert. Eine laufende CSV-Analyse oder Vorschau wurde verworfen.");
+  invalidatePortfolioBackupAnalysis("Das lokale Portfolio wurde gelöscht. Eine laufende Backup-Prüfung oder Vorschau wurde verworfen.");
+  $("portfolioBackupFile").value = "";
+  $("portfolioBackupAnalyzeButton").disabled = true;
   try {
     localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
     portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
@@ -4482,10 +4487,11 @@ $("portfolioClearButton").addEventListener("click", () => {
 });
 $("portfolioBackupExportButton").addEventListener("click", exportPortfolioBackup);
 $("portfolioBackupFile").addEventListener("change", () => {
+  const hadPendingBackup = Boolean(portfolioBackupPreviewState) || portfolioBackupInProgress;
   invalidatePortfolioBackupAnalysis("Die Backup-Datei wurde geändert. Bitte prüfe die neue Datei erneut.");
   $("portfolioBackupAnalyzeButton").disabled = !($("portfolioBackupFile").files && $("portfolioBackupFile").files[0]);
   $("portfolioBackupStatus").classList.remove("error");
-  if (!portfolioBackupInProgress) $("portfolioBackupStatus").textContent = "";
+  if (!hadPendingBackup) $("portfolioBackupStatus").textContent = "";
 });
 $("portfolioBackupAnalyzeButton").addEventListener("click", analyzePortfolioBackup);
 $("portfolioBackupRestoreButton").addEventListener("click", confirmPortfolioBackupRestore);

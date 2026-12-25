@@ -122,7 +122,7 @@ test("The calculator lets users restore the original example scenario", () => {
   assert.match(html, /Zurück zu den Beispielwerten/);
   assert.match(html, /id="calculatorFields"/);
   assert.match(html, /\$\("resetCalculatorExample"\)\.addEventListener\("click"/);
-  for (const [field, value] of [["capital", "25000"], ["yield", "4"], ["saving", "250"], ["goal", "1000"], ["return", "6"], ["tax", "26.375"]]) {
+  for (const [field, value] of [["capital", "62000"], ["yield", "4.5"], ["saving", "2000"], ["goal", "2000"], ["return", "6"], ["tax", "26.375"]]) {
     assert.match(html, new RegExp(field + ': "' + value + '"'));
   }
   assert.match(html, /Object\.entries\(exampleValues\)/);

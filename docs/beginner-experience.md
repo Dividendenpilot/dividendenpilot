@@ -32,7 +32,7 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 - Ein ausklappbarer Erklärbereich trennt Brutto, Netto, Zielkapital und modellierten Weg zum Ziel.
 - Die Modellgrenzen nennen ausdrücklich die konstante Dividendenrendite, mögliche Kurs- und Ausschüttungsänderungen, Steuern, Gebühren und nicht berücksichtigte Faktoren.
 - Die voreingestellte Steuerannahme von 26,375 % wird als vereinfachter Wert aus 25 % Kapitalertragsteuer plus Solidaritätszuschlag erklärt, ohne Kirchensteuer. Der Sparer-Pauschbetrag, Freistellungsauftrag, Quellensteuer und Verlustverrechnung sind ausdrücklich nicht Teil der Modellrechnung.
-- Ein Knopf stellt die ursprünglichen Beispielwerte wieder her.
+- Ein Knopf stellt die ursprünglichen Beispielwerte wieder her: 62.000 € Depotwert, 4,5 % Dividendenrendite, 2.000 € monatliche Sparrate, 2.000 € monatliches Bruttoziel, 6 % angenommene Gesamtrendite und 26,375 % vereinfachte Steuerannahme. Diese Zahlen sind ein veränderbares Beispielszenario und keine Empfehlung oder Prognose.
 - Die Modellrechnung weist ausdrücklich darauf hin, dass auch die Dividendenrendite konstant angenommen wird und tatsächliche Kurse und Ausschüttungen steigen oder fallen können.
 
 ### 3. Unternehmenssuche als lernbarer Einstieg

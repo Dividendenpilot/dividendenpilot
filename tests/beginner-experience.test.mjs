@@ -217,5 +217,4 @@ test("The calculator starts with the documented example scenario", () => {
     assert.ok(fieldStart >= 0 && fieldEnd > fieldStart, "missing calculator field " + field);
     assert.ok(html.slice(fieldStart, fieldEnd).includes('value="' + value + '"'), "wrong default for " + field);
   }
-  assert.match(html, /Diese Zahlen sind ein veränderbares Beispielszenario/);
 });

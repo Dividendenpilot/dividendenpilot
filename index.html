@@ -385,6 +385,24 @@ footer{margin-top:20px}
 .analysis-stat-help>summary{display:inline-block;color:#9be9b0;font-size:10px;font-weight:750;cursor:pointer;text-decoration:underline;text-decoration-color:#47745a;text-underline-offset:3px}
 .analysis-stat-help p{margin:7px 0 0;color:#a9c1b2;font-size:11px;line-height:1.5}
 .analysis-table-wrap{margin-top:10px}
+.fair-value-section{margin:22px 0;padding:20px;background:linear-gradient(145deg,#102f22,#091e16);border:1px solid #39744e;border-radius:18px}
+.fair-value-section h4{margin:0;color:#e8f8ec;font-size:20px}
+.fair-value-intro,.fair-value-note,.fair-value-source{color:#a9c1b2;font-size:12px;line-height:1.6}
+.fair-value-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}
+.fair-value-field{display:block;min-width:0;color:#d6e7dc;font-size:12px;font-weight:750}
+.fair-value-field input{display:block;width:100%;margin-top:6px;min-height:43px;padding:10px 11px;background:#071b14;border:1px solid #456b55;border-radius:10px;color:#f4fbf6;font:700 15px system-ui}
+.fair-value-field input:focus{border-color:var(--mint);outline:none;box-shadow:0 0 0 3px #79dfa033}
+.fair-value-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.fair-value-result{min-width:0;padding:13px;background:#071d16;border:1px solid #294b39;border-radius:12px}
+.fair-value-result small{display:block;color:#a9c1b2;font-size:11px}
+.fair-value-result strong{display:block;margin-top:5px;color:#e8f8ec;font-size:19px;overflow-wrap:anywhere}
+.fair-value-result.primary{background:#153e2b;border-color:#4b9967}
+.fair-value-result.primary strong{color:#b4f2c5;font-size:22px}
+.fair-value-status{min-height:18px;color:#d6e7dc;font-size:12px}
+.fair-value-status.error{color:#ffb1a7}
+@media(max-width:760px){.fair-value-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.fair-value-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.fair-value-section{padding:15px}.fair-value-result{padding:10px}.fair-value-result strong{font-size:16px}.fair-value-result.primary strong{font-size:19px}}
+
 @media(max-width:700px){.analysis-overview{padding:14px;margin:15px 0 20px}.analysis-overview-title{font-size:18px}.analysis-metric-group{margin-top:16px}}
 
 
@@ -799,6 +817,157 @@ function formatFinancialPeriod(row) {
   return row.quarter_start && row.quarter_start !== row.quarter_end
     ? start + " – " + end
     : "Quartal bis " + end;
+}
+
+function calculateEpsFairValue(input) {
+  if (!input || typeof input !== "object") return null;
+  const eps = Number(input.eps);
+  const currentPrice = Number(input.currentPrice);
+  const growthPct = Number(input.growthPct);
+  const targetPe = Number(input.targetPe);
+  const discountRatePct = Number(input.discountRatePct);
+  const marginOfSafetyPct = Number(input.marginOfSafetyPct);
+  const years = Number(input.years ?? 5);
+
+  if (![eps, currentPrice, growthPct, targetPe, discountRatePct, marginOfSafetyPct, years].every(Number.isFinite)) return null;
+  if (eps <= 0 || currentPrice <= 0 || targetPe <= 0) return null;
+  if (growthPct < -30 || growthPct > 30 || targetPe > 60) return null;
+  if (discountRatePct < 1 || discountRatePct > 30) return null;
+  if (marginOfSafetyPct < 0 || marginOfSafetyPct > 60) return null;
+  if (!Number.isInteger(years) || years < 1 || years > 10) return null;
+
+  const growthFactor = 1 + growthPct / 100;
+  const discountFactor = 1 + discountRatePct / 100;
+  const projectedEps = eps * Math.pow(growthFactor, years);
+  const terminalValue = projectedEps * targetPe;
+  const fairValue = terminalValue / Math.pow(discountFactor, years);
+  if (![projectedEps, terminalValue, fairValue].every(Number.isFinite) || fairValue <= 0) return null;
+
+  return {
+    eps,
+    currentPrice,
+    projectedEps,
+    terminalValue,
+    fairValue,
+    buyZone: fairValue * (1 - marginOfSafetyPct / 100),
+    upsidePct: (fairValue / currentPrice - 1) * 100,
+    years,
+    marginOfSafetyPct
+  };
+}
+
+function renderFairValueModule(panel, valuation, security, company, reitMetrics, bankMetrics) {
+  const section = document.createElement("section");
+  section.className = "fair-value-section";
+  addTextElement(section, "h4", "", "Fair Value – EPS-Bewertungsmodell");
+  addTextElement(section, "p", "fair-value-intro",
+    "Eine nachvollziehbare Orientierungsrechnung auf Basis des zuletzt gemeldeten verwässerten Jahres-EPS. Du kannst alle Modellannahmen verändern; es handelt sich nicht um ein Kursziel des Datenanbieters.");
+
+  const industryText = [company?.industry, company?.industry_de, company?.sector].filter(Boolean).join(" ");
+  const isReit = (Array.isArray(reitMetrics) && reitMetrics.length > 0) ||
+    /\\breit\\b|real estate investment trust/i.test(industryText);
+  if (isReit) {
+    addTextElement(section, "p", "fair-value-status",
+      "Für REITs wird dieses EPS-Modell bewusst nicht angewendet. Bei Immobiliengesellschaften sind FFO/AFFO, Verschuldung und Immobilienbewertungen aussagekräftiger; dafür bleibt die separate REIT-Analyse maßgeblich.");
+    panel.appendChild(section);
+    return;
+  }
+  if (Array.isArray(bankMetrics) && bankMetrics.length > 0) {
+    addTextElement(section, "p", "fair-value-status",
+      "Für Banken wird dieses allgemeine EPS-Modell noch nicht freigeschaltet. Bankenspezifische Kennzahlen und Bewertungsansätze müssen getrennt berücksichtigt werden.");
+    panel.appendChild(section);
+    return;
+  }
+
+  const currentPrice = Number(valuation?.market_price);
+  const peRatio = Number(valuation?.pe_ratio);
+  if (!Number.isFinite(currentPrice) || currentPrice <= 0 ||
+      !Number.isFinite(peRatio) || peRatio <= 0) {
+    const reason = valuation?.pe_data_status === "non_positive_eps"
+      ? "Das letzte veröffentlichte Geschäftsjahr weist ein nicht positives EPS aus. Ein positives EPS-basiertes Fair Value lässt sich daraus nicht ableiten."
+      : "Es fehlen ein ausreichend aktueller Kurs und ein passendes positives SEC-Jahres-EPS in derselben Berichtswährung. Deshalb wird kein Fair Value geschätzt.";
+    addTextElement(section, "p", "fair-value-status", reason);
+    panel.appendChild(section);
+    return;
+  }
+
+  const currency = valuation.market_price_currency || security?.currency || "USD";
+  const eps = currentPrice / peRatio;
+  const period = valuation.pe_eps_period_end || "Berichtszeitraum nicht angegeben";
+  addTextElement(section, "p", "fair-value-source",
+    "Datenbasis: Kurs " + formatNumber(currentPrice, 2) + " " + currency +
+    " (Stand " + (valuation.market_price_date ? formatDate(valuation.market_price_date) : "nicht angegeben") +
+    ") und daraus abgeleitetes verwässertes Jahres-EPS von " + formatNumber(eps, 4) + " " + currency +
+    " je Aktie · SEC-EPS bis " + period + " · KGV " + formatNumber(peRatio, 2) + ".");
+
+  const controls = document.createElement("div");
+  controls.className = "fair-value-controls";
+  function addNumberField(id, label, value, min, max, step) {
+    const wrapper = document.createElement("label");
+    wrapper.className = "fair-value-field";
+    addTextElement(wrapper, "span", "", label);
+    const input = document.createElement("input");
+    input.type = "number";
+    input.id = id;
+    input.value = String(value);
+    input.min = String(min);
+    input.max = String(max);
+    input.step = String(step);
+    input.inputMode = "decimal";
+    wrapper.appendChild(input);
+    controls.appendChild(wrapper);
+    return input;
+  }
+  const growthInput = addNumberField("fairValueGrowth", "EPS-Wachstum p.a. (%)", 5, -30, 30, 0.5);
+  const targetPeInput = addNumberField("fairValueTargetPe", "Ziel-KGV nach 5 Jahren", 15, 1, 60, 0.5);
+  const discountInput = addNumberField("fairValueDiscount", "Renditeforderung p.a. (%)", 10, 1, 30, 0.5);
+  const marginInput = addNumberField("fairValueMargin", "Sicherheitsmarge (%)", 20, 0, 60, 1);
+  section.appendChild(controls);
+
+  const results = document.createElement("div");
+  results.className = "fair-value-results";
+  function addResult(label, primary = false) {
+    const card = document.createElement("div");
+    card.className = "fair-value-result" + (primary ? " primary" : "");
+    addTextElement(card, "small", "", label);
+    const value = addTextElement(card, "strong", "", "–");
+    results.appendChild(card);
+    return value;
+  }
+  const fairValueOutput = addResult("Heutiger Fair Value", true);
+  const buyZoneOutput = addResult("Kaufzone inkl. Sicherheitsmarge");
+  const upsideOutput = addResult("Abstand zum aktuellen Kurs");
+  const terminalOutput = addResult("Modellwert in 5 Jahren");
+  section.appendChild(results);
+  const status = addTextElement(section, "p", "fair-value-status", "");
+
+  function updateFairValue() {
+    const result = calculateEpsFairValue({
+      eps,
+      currentPrice,
+      growthPct: growthInput.value,
+      targetPe: targetPeInput.value,
+      discountRatePct: discountInput.value,
+      marginOfSafetyPct: marginInput.value,
+      years: 5
+    });
+    if (!result) {
+      status.className = "fair-value-status error";
+      status.textContent = "Bitte gültige Annahmen innerhalb der angegebenen Wertebereiche eingeben.";
+      fairValueOutput.textContent = buyZoneOutput.textContent = upsideOutput.textContent = terminalOutput.textContent = "–";
+      return;
+    }
+    status.className = "fair-value-status";
+    status.textContent = "Rechnung aktualisiert. Die Annahmen sind keine Prognose und werden nicht automatisch gespeichert.";
+    fairValueOutput.textContent = formatNumber(result.fairValue, 2) + " " + currency;
+    buyZoneOutput.textContent = formatNumber(result.buyZone, 2) + " " + currency;
+    upsideOutput.textContent = formatPercent(result.upsidePct);
+    terminalOutput.textContent = formatNumber(result.terminalValue, 2) + " " + currency;
+  }
+  [growthInput, targetPeInput, discountInput, marginInput].forEach(input =>
+    input.addEventListener("input", updateFairValue));
+  panel.appendChild(section);
+  updateFairValue();
 }
 
 function addTextElement(parent, tag, className, text) {
@@ -2009,6 +2178,7 @@ function renderCompanyAnalysis(panel, data) {
   const marketQuote = data.market_quote && Number.isFinite(Number(data.market_quote.price))
     ? data.market_quote
     : null;
+  const searchValuation = data.search_valuation || {};
   const quoteCurrency = marketQuote?.currency || security.currency || "USD";
   const currency = latest.currency || security.currency || "USD";
   const dividendYieldTtm = data.dividend_yield_ttm_pct !== null && data.dividend_yield_ttm_pct !== undefined
@@ -2105,7 +2275,6 @@ function renderCompanyAnalysis(panel, data) {
       ? "Nur IEX-Handelsvolumen, kein konsolidierter US-Marktpreis; nicht split- oder dividendenbereinigt."
       : quoteStatus;
     addMetric(marketGrid, isIexDailyClose ? "Letzter IEX-Tages-Schlusskurs" : "Letzter Profilkurs", formatNumber(marketQuote.price, 2) + " " + quoteCurrency, quoteSource + " · " + quoteTiming + " · " + quoteCaveat);
-    const searchValuation = data.search_valuation || {};
     if (searchValuation.pe_ratio !== null && searchValuation.pe_ratio !== undefined && Number.isFinite(Number(searchValuation.pe_ratio))) {
       addMetric(marketGrid, "KGV (letztes Geschäftsjahr)", formatNumber(searchValuation.pe_ratio, 2), "SEC-EPS bis " + (searchValuation.pe_eps_period_end || "unbekannt") + " · Ein Jahreswert, keine Prognose. Bei REITs sind FFO/AFFO meist aussagekräftiger.");
     } else {
@@ -2208,6 +2377,8 @@ function renderCompanyAnalysis(panel, data) {
     overview.appendChild(groupSection);
   });
   if (overview.querySelector(".analysis-metric-group")) panel.appendChild(overview);
+
+  renderFairValueModule(panel, searchValuation, security, company, reitMetrics, bankMetrics);
 
   addTextElement(panel, "h4", "analysis-subhead", "Finanzhistorie – letzte Berichtszeiträume");
   addTextElement(panel, "p", "analysis-section-intro", "Die Zeitreihe zeigt veröffentlichte Quartals- oder Geschäftsjahreswerte. Wachstumsangaben beziehen sich auf den jeweiligen Vorjahreszeitraum; fehlende Vergleichswerte bleiben leer.");

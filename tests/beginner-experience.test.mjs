@@ -220,3 +220,11 @@ test("The calculator starts with the documented example scenario", () => {
     assert.ok(html.slice(fieldStart, fieldEnd).includes('value="' + value + '"'), "wrong default for " + field);
   }
 });
+
+
+test("The CSV help links directly to the brokers' official export instructions", () => {
+  assert.match(html, /Trade Republic: Transaktionsexport \(Video\)/);
+  assert.match(html, /Scalable Capital: CSV-Export \(Hilfe\)/);
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=JYUAaoFqKUQ"'));
+  assert.ok(html.includes('href="https://help.scalable.capital/kontoverwaltung-f3197dc7/kann-ich-informationen-zu-meinen-transaktionen-exportier-4c3e0a38?'));
+});

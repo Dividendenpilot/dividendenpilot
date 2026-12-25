@@ -48,7 +48,7 @@ test("Screener terms explain annualized yield, P/E, missing data and high-yield 
 });
 
 test("The public calendar is clearly labeled as partial and never implies an unannounced dividend", () => {
-  assert.match(html, /noch nicht vollständig für alle enthaltenen Unternehmen/);
+  assert.match(html, /noch nicht vollständig für alle 200 enthaltenen Unternehmen/);
   assert.match(html, /Ein leerer Kalendertag bedeutet weder „keine Dividende“ noch „kein Anspruch“/);
 });
 
@@ -82,4 +82,21 @@ test("First-time visitors can run example searches with one tap", () => {
   assert.match(html, /querySelectorAll\("\[data-search-example\]"/);
   assert.match(html, /button\.dataset\.searchExample/);
   assert.match(html, /\$\("securitySearch"\)\.value = button\.dataset\.searchExample/);
+});
+
+
+test("CSV import explains preview, confirmation and local-only processing", () => {
+  assert.match(html, /So funktioniert der CSV-Import in drei Schritten/);
+  assert.match(html, /CSV analysieren/);
+  assert.match(html, /Erst mit „Portfolio übernehmen“ werden die Buchungen lokal gespeichert/);
+  assert.match(html, /Du kannst den Import vor der Übernahme abbrechen/);
+  assert.match(html, /Die Datei selbst wird nicht an unseren Server gesendet/);
+});
+
+test("Manual holdings and backups explain when and how to use them safely", () => {
+  assert.match(html, /Das ist auch ohne CSV möglich/);
+  assert.match(html, /Wann sollte ich einen Bestand manuell festlegen\?/);
+  assert.match(html, /Der manuelle Bestand ersetzt nur die Menge dieses Wertpapiers/);
+  assert.match(html, /Die JSON-Datei ist nicht verschlüsselt/);
+  assert.match(html, /Lokales Portfolio ersetzen/);
 });

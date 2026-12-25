@@ -2355,10 +2355,13 @@ function renderCompanyAnalysis(panel, data) {
   const guideBody = document.createElement("div");
   guideBody.className = "analysis-reading-guide-body";
   const guideItems = [
-    ["TTM", "Rückblick auf die tatsächlich erfassten letzten zwölf Monate."],
-    ["Annualisiert", "Hochrechnung der zuletzt gemeldeten Ausschüttungsrate auf ein Jahr. Sie kann sich ändern."],
-    ["Quartal und Geschäftsjahr", "Beide Berichtsarten werden getrennt dargestellt und nicht ungekennzeichnet miteinander vermischt."],
-    ["Fehlende Daten", "Nicht verfügbare oder nicht vergleichbare Werte werden gekennzeichnet und nicht durch Schätzungen ersetzt."]
+    ["TTM", "Rückblick auf die tatsächlich erfassten letzten zwölf Monate. Er beschreibt die Vergangenheit, nicht automatisch die nächste Zahlung."],
+    ["Annualisiert", "Hochrechnung der zuletzt gemeldeten regelmäßigen Ausschüttungsrate auf ein Jahr. Sie kann sich ändern und ist keine Zusage."],
+    ["EPS und KGV", "EPS ist der Gewinn je Aktie. Das KGV vergleicht den Kurs mit dem zuletzt gemeldeten Jahresgewinn je Aktie. Bei Verlusten ist es nicht sinnvoll als normale positive Kennzahl nutzbar."],
+    ["Quartal und Geschäftsjahr", "Beide Berichtsarten werden getrennt dargestellt und nicht ungekennzeichnet miteinander vermischt. Ein Quartal umfasst nicht zwingend drei Kalendermonate."],
+    ["Datenstatus aktuell", "Die Quelle stuft den erfassten Datenbestand als aktuell ein. Das bedeutet nicht, dass jede Kennzahl oder jeder Zeitraum vorhanden ist."],
+    ["Teilweise oder fehlend", "Nicht verfügbare, nicht vergleichbare oder unvollständige Werte werden gekennzeichnet und nicht durch Schätzungen oder Nullen ersetzt."],
+    ["FFO und AFFO", "Bei Immobiliengesellschaften ergänzen diese Kennzahlen den bilanziellen Gewinn. Definitionen unterscheiden sich je Unternehmen; der Originalbericht bleibt wichtig."]
   ];
   const guideList = document.createElement("ul");
   guideItems.forEach(([term, explanation]) => {

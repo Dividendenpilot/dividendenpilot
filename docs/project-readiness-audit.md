@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller Branch-HEAD `922b19a124d89b7a4eae2b2227973df0e42edb41`; aktueller Produkt-/Teststand bis `40639824680c2c53b2a7ecac83a11073efdf93bd`; danach folgen ausschließlich Dokumentationsaktualisierungen.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller HEAD `4d42c5438474d37c881e9ef0fcbc3380a4511c00`; vollständige aktuelle Produkt- und Teständerungen sind enthalten. Die letzte Änderung danach war die Dokumentation in `docs/beginner-experience.md`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-a0ro2awan-dividendenpilot1.vercel.app · Commit `92bc322e2cef2cdc7231dfc9d16047b9f2cd337f`. Die spätere Änderung am Such-Nulltreffertext (Commit `aea988ad554fe3c25b10452b6c58cda45878f07f`) ist im aktuellen Branch, aber nicht in diesem Preview-Build enthalten.
-- **Automatisierte Regressionstests:** **127 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51857529168](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51857529168), Produkt-/Test-HEAD `40639824680c2c53b2a7ecac83a11073efdf93bd`). `tests/beginner-experience.test.mjs` enthält 20 Einsteiger-Regressionstests. Die Gesamtsuite prüft zusätzlich Datenqualitätskarten, lokale Portfolio-Retention, Tastatur-Sprunglink, veraltete CSV-/Backup-Vorschauen, verständliche Such-Nulltreffer, Rechnerannahmen, Quellenhinweise und interne Navigation.
+- **Letzte READY-Preview:** https://dividendenpilot-8dmxcq7xu-dividendenpilot1.vercel.app · Commit `9896dc3829e954b4e9288bd039f46596bfe35bfe`. Dieser Build enthält die Einsteigerführung und die aktualisierten Rechner-Standardwerte samt Steuererklärung. Die danach ergänzte asynchrone CSV-/Backup-Vorschauabsicherung (ab Commit `54202f2e5bb283c6c073186ec1ad0a77b3691c57`) ist im Preview noch nicht enthalten; der aktuelle Branch wurde erfolgreich getestet, ließ sich aber wegen des Vercel-Deploymentkontingents noch nicht erneut bereitstellen.
+- **Automatisierte Regressionstests:** **141 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51859382761](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51859382761), aktueller Branch-HEAD `4d42c5438474d37c881e9ef0fcbc3380a4511c00`). `tests/beginner-experience.test.mjs` enthält 24 Einsteiger-Regressionstests; `tests/portfolio-import.test.mjs` deckt zusätzlich 41 Portfolio-/Importfälle einschließlich asynchroner CSV-/Backup-Race-Conditions ab. Die Gesamtsuite prüft Rechnerannahmen, Datenqualitätskarten, lokale Portfolio-Retention, Tastaturzugang, Filter- und Suchzustände, Quellenhinweise, IDs, Formularlabels und Navigation.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -226,3 +226,40 @@ Die Abnahmekriterien sind in docs/beginner-experience.md festgehalten. Die 20 Ei
 ### Vercel Preview – Tageskontingent erreicht · 25.12.2026
 
 Nach der letzten READY-Preview auf Commit 92bc322e2cef2cdc7231dfc9d16047b9f2cd337f wurde versucht, den neuesten geprüften Feature-Branch-Stand als Preview auszuliefern. Vercel meldete beim Anlegen einer weiteren Vorschau HTTP 402 / `api-deployments-free-per-day`: „Resource is limited – try again in 24 hours (more than 100)“. Es wurde kein Plan geändert, kein Upgrade gebucht und kein Produktionsziel angesprochen. Die neueren Suchhinweise sind bereits in GitHub/Branch und durch 127 Tests geprüft, aber der letzte Preview-Link enthält diese kleine nachträgliche Textänderung noch nicht. Eine erneute Preview-Erstellung ist erst möglich, wenn das tägliche Kontingent wieder verfügbar ist oder der Nutzer eine kostenpflichtige Änderung ausdrücklich freigibt.
+
+## 10. Letzte Schutzmaßnahmen für CSV-/Backup-Import und Rechner · 25.12.2026
+
+### Asynchrone Importvorschauen
+
+Bei lokaler CSV-Analyse und Backup-Prüfung werden Dateien asynchron über file.text() gelesen. Ein Datei- oder Brokerwechsel während dieses Lesevorgangs könnte andernfalls dazu führen, dass eine verspätete Analyse noch eine veraltete Vorschau anzeigt und bestätigt werden kann.
+
+Der aktuelle Branch sichert diese Abläufe mit Request-IDs und Identitätsvergleich des tatsächlichen File-Objekts:
+
+- Vor erneuter CSV-Analyse wird eine alte Vorschau entfernt und die Bestätigung deaktiviert.
+- Nach dem asynchronen Lesevorgang wird geprüft, ob Request-ID, File-Objekt und Broker-Auswahl noch identisch sind. Andernfalls wird das Ergebnis verworfen.
+- Datei- oder Brokerwechsel invalidieren die laufende Analyse; eine verspätete Promise-Antwort darf den Zustand nicht wiederherstellen.
+- Beim Backup gilt derselbe Request-ID- und File-Objekt-Schutz. Eine neue Prüfung blendet die alte Vorschau vor dem Lesen aus.
+- CSV-Import und Backup-Wiederherstellung entwerten jeweils die Vorschau des anderen Importwegs erst nach erfolgreichem lokalem Speichern. Bei einem fehlgeschlagenen Speichervorgang bleibt die bisherige Vorschau bestehen.
+- Das manuelle Löschen des lokalen Portfolios invalidiert beide offenen/importierenden Vorgänge.
+
+Die Regressionstests prüfen die Hilfsfunktionen in isolierten Laufzeit-Mocks und zusätzlich die Reihenfolge der asynchronen Guards. Das ersetzt keine echten Broker-Exporttests, deckt aber die identifizierte Klasse von veralteten Vorschauzuständen ab.
+
+### Rechner-Standardwerte und Steuertransparenz
+
+Die Beispielwerte wurden wieder auf die geplanten Startannahmen gestellt:
+- 62.000 € aktuelles Depotvermögen
+- 4,5 % angenommene Dividendenrendite
+- 2.000 € monatliche Sparrate
+- 2.000 € monatliches Brutto-Ausschüttungsziel
+- 6 % angenommene jährliche Gesamtrendite
+- 26,375 % vereinfachte Steuerannahme
+
+Die UI unterscheidet Dividendenrendite von Gesamtrendite und erklärt die Steuerannahme als 25 % Kapitalertragsteuer plus 5,5 % Solidaritätszuschlag auf diese Steuer, ohne Kirchensteuer. Der Sparer-Pauschbetrag wird mit 1.000 € bzw. 2.000 € bei Zusammenveranlagung genannt; er wird im Modell nicht automatisch abgezogen. Auch Freistellungsauftrag, Quellensteuer, Vorabpauschale, Verlustverrechnung und die persönliche steuerliche Situation werden nicht berechnet. Die Eingabe bleibt editierbar.
+
+Die rechtlichen Quellen und Grenzen sind in docs/beginner-experience.md festgehalten. Der Rechnerwert ist eine Szenarioannahme und keine persönliche Steuerberechnung.
+
+### Test- und Preview-Status
+
+Der vollständige Branch-HEAD 4d42c5438474d37c881e9ef0fcbc3380a4511c00 wurde mit 141/141 automatisierten Tests erfolgreich geprüft (Run 51859382761). Die letzte READY-Preview steht noch auf 9896dc3829e954b4e9288bd039f46596bfe35bfe; sie enthält die Rechner-Standardwerte und Steuererklärung, aber noch nicht die spätere asynchrone CSV-/Backup-Importabsicherung. Es wurde kein kostenpflichtiges Vercel-Upgrade angefordert oder gebucht.
+
+**Unverändert:** Keine Live-Supabase-Änderung, keine Migration, kein Edge-Function-Deployment, kein Merge nach main und keine Production-Promotion wurden ausgeführt.

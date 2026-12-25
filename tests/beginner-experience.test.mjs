@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const css = html.match(/<style[^>]*>([\\s\\S]*?)<\\/style>/i)?.[1] || "";
+
+test("New visitors get a clear three-step entry point without needing an account", () => {
+  const start = html.indexOf('id="beginnerStartHeading"');
+  const calculator = html.indexOf('id="rechner"');
+  assert.ok(start >= 0 && calculator > start, "beginner entry should appear before the calculator");
+  assert.match(html, /id="beginnerStartHeading">Neu bei Dividendenpilot\?/);
+  assert.match(html, /Ohne Registrierung nutzbar/);
+  assert.match(html, /href="#rechner">Zum Dividendenrechner/);
+  assert.match(html, /href="#aktienfinder">Zur Aktienanalyse/);
+  assert.match(html, /href="#dividendenkalender">Zum Dividendenkalender/);
+  assert.match(html, /Dein persönliches Depot bleibt in diesem Browser/);
+});
+
+test("The stock universe is described honestly as a curated 200-stock starting universe", () => {
+  assert.match(html, /Startuniversum aus derzeit 200 überwiegend US-amerikanischen Aktien/);
+  assert.doesNotMatch(html, /Suche aus tausenden Wertpapieren/);
+});
+
+test("Calculator inputs explain the meaning of the assumptions in plain German", () => {
+  assert.match(html, /Der heutige Wert deiner Anlagen – nicht die Summe deiner Einzahlungen/);
+  assert.match(html, /4 % bedeutet rechnerisch etwa 4 € Jahresdividende je 100 € Anlagewert/);
+  assert.match(html, /Wie viel du jeden Monat zusätzlich investieren möchtest/);
+  assert.match(html, /Brutto heißt: vor Steuern und Abgaben/);
+  assert.match(html, /Vereinfachte Planungsannahme, keine persönliche Steuerberechnung/);
+  assert.match(html, /id="yield" type="number"/);
+});
+
+test("Calculator results explain gross/net values and the limits of the projection", () => {
+  assert.match(html, /<summary>Wie liest du das Ergebnis\?<\\/summary>/);
+  assert.match(html, /eine vereinfachte Schätzung aus Depotwert und angenommener Rendite/);
+  assert.match(html, /Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt/);
+});
+
+test("Screener terms explain annualized yield, P/E, missing data and high-yield risk", () => {
+  assert.match(html, /Dividendenrendite und KGV einfach erklärt/);
+  assert.match(html, /Eine hohe Rendite kann auch entstehen, weil der Aktienkurs stark gefallen ist/);
+  assert.match(html, /Ein niedriges KGV kann günstig wirken, aber auch auf Probleme oder sinkende Gewinne hindeuten/);
+  assert.match(html, /Fehlende Daten werden nicht als 0 % ausgegeben/);
+});
+
+test("The public calendar is clearly labeled as partial and never implies an unannounced dividend", () => {
+  assert.match(html, /noch nicht vollständig für alle enthaltenen Unternehmen/);
+  assert.match(html, /Ein leerer Kalendertag bedeutet weder „keine Dividende“ noch „kein Anspruch“/);
+});
+
+test("The glossary explains TTM, annualization, ex-date, payment date and REIT metrics", () => {
+  assert.match(html, /Die wichtigsten Begriffe/);
+  assert.match(html, /Trailing Twelve Months/);
+  assert.match(html, /annualisierte laufende Rate/);
+  assert.match(html, /Am <strong>Ex-Tag<\\/strong>/);
+  assert.match(html, /Der <strong>Zahltag<\\/strong>/);
+  assert.match(html, /<strong>AFFO<\\/strong>/);
+  assert.match(html, /keine persönliche Anlageberatung/);
+});
+
+test("Beginner guidance remains responsive and keyboard-operable", () => {
+  assert.match(css, /\.beginner-start-grid\\{display:grid/);
+  assert.match(css, /@media\\(max-width:760px\\)/);
+  assert.match(css, /\.beginner-step a:hover/);
+  assert.match(css, /\.beginner-details summary/);
+  assert.match(css, /:focus-visible\\{outline:3px solid/);
+  const links = [...html.matchAll(/<a\\b([^>]*)href="#([^"]+)"([^>]*)>/g)];
+  const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]));
+  for (const link of links) assert.ok(ids.has(link[2]), "missing target for #" + link[2]);
+});

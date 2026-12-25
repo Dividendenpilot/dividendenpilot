@@ -47,7 +47,9 @@ test("Exaktes Jahres-EPS wird nur bei passendem Tag, Zeitraum und derselben Wäh
     firstFact: facts[0]
   }));
   assert.equal(matched.fact_value, 6.15);
-  assert.equal(getMatchedAnnualEpsFact(valuation, facts, "EUR"), null);
+  const euroMatched = getMatchedAnnualEpsFact(valuation, facts, "EUR");
+  assert.ok(euroMatched);
+  assert.equal(euroMatched.fact_value, 6.50);
   assert.equal(getMatchedAnnualEpsFact({ ...valuation, pe_eps_period_end: "2025-09-28" }, facts, "USD"), null);
 });
 

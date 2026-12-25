@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Branch-HEAD: `a51cb71dbd6dcde8e095795c1fceea380f6ec274`; Produkt-/Migrationcode `259e400047249b71b0591e84d2569297ae1dc42c`; Attributions- und Navigations-Regressionsschutz `eb48cd4956916424cddb50e91eb610e789f87d14` und `d929621cd4c7b0bb0487154b6ea14ab6520dea3e`.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller HEAD `441aa0b1d1cf206d3494a42e375d6744c7cca858`; jüngste Produkt-/Einsteiger-UX-Änderungen in `d8d78c7360e39c2598ede290fa606c38d2ebbcbf`, `71bea2f40bc2e9501b3441dc3d5b6e19357037d0` und `d4e89724ad541c07b0d6ea028c0a71a30bf5920a`; Einsteiger-Regressionstests in `6350f0c5d9c7d890348569357a725f5d5c85812`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-3daq34g4d-dividendenpilot1.vercel.app), Commit `a51cb71dbd6dcde8e095795c1fceea380f6ec274`.
-- **Automatisierte Regressionstests:** **105 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51822687145](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51822687145), aktueller Branch-HEAD). Neben Kursdaten-Attribution werden eindeutige HTML-IDs und gültige interne Navigationsziele geprüft.
+- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-7gr46nxv9-dividendenpilot1.vercel.app), Commit `441aa0b1d1cf206d3494a42e375d6744c7cca858`.
+- **Automatisierte Regressionstests:** **120 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51856655807](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51856655807), letzter erfolgreicher Lauf mit allen Produkt-/Teständerungen; der aktuelle HEAD enthält danach nur noch Dokumentation). Die Suite schützt Einsteigerführung, Rechnerannahmen, Begriffs-Erklärungen, lokale CSV-/Depotführung, Ein-Klick-Beispielsuchen, Quellenhinweise, eindeutige HTML-IDs und gültige interne Navigationsziele.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -201,3 +201,23 @@ Der SEC-Filing-Scanner hat 200 Unternehmen in der Scan-Warteschlange. Der Status
 - Das ist eine Teilabdeckung des 200-Unternehmen-MVP und kein vollständiger Dividendenkalender. Nicht bestätigte oder fehlende Zahlungstage werden nicht geschätzt.
 
 Der Status wurde ausschließlich lesend geprüft. Keine Scan-Jobs, Worker, Cron-Einträge, Kandidaten oder Ankündigungen wurden verändert.
+
+## 9. Einsteiger-Erlebnis und verständliche Produktführung · 25.12.2026
+
+Der Feature-Branch wurde auf neue Besucher ausgerichtet, ohne erfahrene Nutzer durch einen verpflichtenden Assistenten oder zusätzliche Registrierungsschritte auszubremsen.
+
+Umgesetzt:
+- Ein dreistufiger Schnellstart direkt nach dem Hero: Ziel ausprobieren, Unternehmen verstehen, Zahlungstage/Depotkalender verfolgen.
+- Der Dividendenrechner erklärt Depotwert, angenommene Rendite, Sparrate, Bruttoziel, Steuerannahme und seine Ergebnisfelder in Alltagssprache.
+- Die Ergebniskennzahl heißt ausdrücklich „Geschätzte Brutto-Ausschüttung / Monat“ statt so zu klingen, als sei das eine tatsächlich erhaltene Dividende.
+- Die Modellgrenzen benennen jetzt auch ausdrücklich die konstant angenommene Dividendenrendite und das mögliche Steigen/Fallen von Kursen und Ausschüttungen.
+- Ein „Zurück zu den Beispielwerten“-Button setzt die sechs Eingaben auf den Startfall zurück.
+- Die Aktiensuche benennt transparent das Startuniversum von derzeit 200 überwiegend US-amerikanischen Aktien und bietet Ein-Klick-Beispielsuchen für Microsoft, VICI und Coca-Cola. Beispielklicks setzen vorherige Filter zurück, sodass sie nicht zufällig leere Trefferlisten erzeugen.
+- Ausklappbare Erklärungen erläutern annualisierte Dividendenrendite, KGV, EPS, TTM, Ex-Tag, Zahltag sowie FFO/AFFO und weisen auf die Risiken auffällig hoher Renditen und auf fehlende Daten hin.
+- Der öffentliche Kalender weist sichtbar auf seine Teilabdeckung hin und erklärt, dass ein leerer Kalendertag weder Null-Dividende noch fehlenden Anspruch bedeutet.
+- Der lokale CSV-Import ist als Drei-Schritte-Vorschau-/Bestätigungsprozess erklärt; manuelle Bestandskorrekturen und die nicht verschlüsselte Backup-Datei werden ebenfalls erläutert.
+- Der Erklärbereich innerhalb der Unternehmensanalyse umfasst nun außerdem KGV/EPS, Datenstatus und branchenspezifische FFO-/AFFO-Kennzahlen.
+
+Die Abnahmekriterien sind in docs/beginner-experience.md festgehalten. Acht bzw. zehn neue Einsteiger-Prüfgruppen sind Bestandteil der zusätzlichen Frontend-Regressionstests; insgesamt bestanden zuletzt 120/120 Tests. Der letzte erfolgreiche Testcommit enthält alle Produktänderungen; nachfolgende Änderung an docs/beginner-experience.md war nur Dokumentation.
+
+**Unverändert:** Keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach main, keine Production-Promotion und kein kostenpflichtiges Upgrade wurden ausgeführt.

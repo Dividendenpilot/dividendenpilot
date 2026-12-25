@@ -943,3 +943,28 @@ test("CSV-Übernahme und Backup-Wiederherstellung entwerten die jeweils andere V
   const backupConfirm = html.slice(backupConfirmStart, backupConfirmEnd);
   assert.match(backupConfirm, /invalidatePortfolioCsvAnalysis\(/);
 });
+
+
+test("Eine erneute CSV-Analyse blendet eine alte Vorschau vor dem Datei-Read aus", () => {
+  const start = html.indexOf("async function analyzePortfolioCsv()");
+  const end = html.indexOf("function confirmPortfolioImport()", start);
+  const analyze = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  const discard = analyze.indexOf("discardPortfolioImportPreview(");
+  const token = analyze.indexOf("const requestId = ++portfolioImportRequestId");
+  const read = analyze.indexOf("await file.text()");
+  assert.ok(discard >= 0 && token > discard && read > token);
+  assert.match(analyze.slice(0, read), /portfolioAnalyzeButton").disabled = true/);
+});
+
+test("Eine erneute Backup-Prüfung entfernt eine alte Vorschau bevor die neue Datei gelesen wird", () => {
+  const start = html.indexOf("async function analyzePortfolioBackup()");
+  const end = html.indexOf("function confirmPortfolioBackupRestore()", start);
+  const analyze = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  const clearState = analyze.indexOf("portfolioBackupPreviewState = null");
+  const hidePreview = analyze.indexOf('$("portfolioBackupPreview").hidden = true');
+  const read = analyze.indexOf("await file.text()");
+  assert.ok(clearState >= 0 && hidePreview > clearState && read > hidePreview);
+  assert.match(analyze.slice(0, read), /portfolioBackupRestoreButton").disabled = true/);
+});

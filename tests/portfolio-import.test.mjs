@@ -817,3 +817,54 @@ test("Backupvorschau wird beim Dateitausch und beim Abbrechen deaktiviert", () =
   assert.equal(elements.portfolioBackupAnalyzeButton.disabled, true);
   assert.match(html, /portfolioBackupFile"\)\.addEventListener\("change", \(\) => \{[\s\S]*?portfolioBackupRestoreButton"\)\.disabled = true/);
 });
+
+
+test("Ein laufender CSV-Import wird beim Dateitausch oder Brokerwechsel sicher entwertet", () => {
+  const start = html.indexOf("function discardPortfolioImportPreview(");
+  const end = html.indexOf("async function analyzePortfolioCsv()", start);
+  assert.ok(start >= 0 && end > start);
+  const elements = {
+    portfolioPreview: { hidden: false },
+    portfolioConfirmButton: { disabled: false },
+    portfolioAnalyzeButton: { disabled: true },
+    portfolioImportStatus: { textContent: "", classList: { remove() {}, add() {} } }
+  };
+  const sandbox = {
+    portfolioPreviewState: { fileName: "old.csv" },
+    portfolioImportRequestId: 7,
+    portfolioImportInProgress: true,
+    $(id) { return elements[id]; }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    html.slice(start, end) + "\nglobalThis.invalidateApi = { invalidatePortfolioCsvAnalysis };",
+    sandbox,
+    { filename: "index.html:invalidate-in-flight-csv" }
+  );
+  sandbox.invalidateApi.invalidatePortfolioCsvAnalysis("Neue Datei ausgewählt. Bitte erneut analysieren.");
+  assert.equal(sandbox.portfolioImportRequestId, 8);
+  assert.equal(sandbox.portfolioImportInProgress, false);
+  assert.equal(sandbox.portfolioPreviewState, null);
+  assert.equal(elements.portfolioPreview.hidden, true);
+  assert.equal(elements.portfolioConfirmButton.disabled, true);
+  assert.equal(elements.portfolioAnalyzeButton.disabled, false);
+  assert.equal(elements.portfolioImportStatus.textContent, "Neue Datei ausgewählt. Bitte erneut analysieren.");
+
+  const analyzeStart = html.indexOf("async function analyzePortfolioCsv()");
+  const confirmStart = html.indexOf("function confirmPortfolioImport()", analyzeStart);
+  const analyze = html.slice(analyzeStart, confirmStart);
+  assert.match(analyze, /const requestId = \+\+portfolioImportRequestId/);
+  assert.match(analyze, /const rawText = await file\.text\(\)/);
+  assert.match(analyze, /requestId !== portfolioImportRequestId/);
+  assert.match(analyze, /fileInput\.files\?\.\[0\] !== file/);
+  assert.match(analyze, /\$\("portfolioBroker"\)\.value !== provider/);
+  assert.match(analyze, /if \(requestId === portfolioImportRequestId\)/);
+});
+
+test("Das Löschen des lokalen Portfolios entwertet auch eine laufende CSV-Analyse", () => {
+  const clearStart = html.indexOf('$("portfolioClearButton").addEventListener("click"');
+  const end = html.indexOf('$("portfolioBackupFile").addEventListener("change"', clearStart);
+  const handler = html.slice(clearStart, end);
+  assert.ok(clearStart >= 0 && end > clearStart);
+  assert.match(handler, /invalidatePortfolioCsvAnalysis\(/);
+});

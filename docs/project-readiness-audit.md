@@ -137,3 +137,10 @@ Das sind Planungsbereiche, keine Zusage eines bestimmten Veröffentlichungstags.
 - Die read-only Simulation der Bankkennzahlen-Auswahl ergibt 1.174 eindeutige KPI-Quartale; 202 Quartale mit Nettozinsertrag und zinsunabhängigen Erträgen sind vollständig paarbar.
 - Die drei Entwürfe für Einzelarbeiten am Kalender-/Bank- und Daten-Scope wurden in den Haupt-PR konsolidiert; der ältere redundante Kalender-PR wurde geschlossen.
 - **Freigabesperren bleiben bestehen:** Keine Migration auf Produktion, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade ohne gesonderte Freigabe.
+
+
+### Lizenzstatus der US-Kursdaten · aktualisiert am 25.12.2026
+
+Der kostenlose Sparcero-Personal-Tarif erlaubt US-IEX-Daten nur für ein kleines Projekt, das von einer einzelnen Person und nicht von einer Firma betrieben wird und unter 500 USD Monatsumsatz bleibt. Personal-Starter/Growth heben diese Grenze nicht auf. Bei einer Gesellschaftsbetreibung oder Erreichen der Umsatzgrenze ist ein Business-/Enterprise-Tarif nötig; die veröffentlichte Preisseite nennt Commercial Starter ab 49 USD/Monat, Commercial Growth ab 99 USD/Monat und Enterprise ab 199 USD/Monat. Für den aktuellen MVP wurde kein Upgrade gebucht. Die separate EU-/UK-MiFID-II-Ausnahme gilt nicht automatisch für den hier verwendeten US-IEX-Feed.
+
+Die Website enthält bereits die sichtbare Sparcero-/IEX-Attribution samt Terms-Link und kennzeichnet IEX als einzelnen Handelsplatzfeed ohne Split-/Dividendenbereinigung. Ein Regressionstest schützt diese Pflichttexte. Vor kommerzieller Vermarktung muss die konkrete deutsche Betreiberform mit Sparcero geklärt werden; eine Attribution allein ersetzt keine Lizenz. Details: docs/market-data-provider-selection.md.

@@ -9,8 +9,8 @@
 - Entwicklungszweig: `improve/analysis-performance-and-ux`.
 - PR #1: offen, nicht gemergt, Ziel `main`; GitHub meldet den PR derzeit als zusammenführbar.
 - `main` und Entwicklungszweig sind getrennt. Der Production-Alias `dividendenpilot.vercel.app` zeigt weiterhin auf `main`.
-- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf dem validierten Code-Stand `10d67e9e4c42f4c05a67bd0ff1ff75911a0b1e22` wurde am 25.12.2026 von Vercel als READY bereitgestellt: https://dividendenpilot-1tdhm7ay7-dividendenpilot1.vercel.app. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
-- GitHub Actions auf diesem exakten Code-Stand: **85 Tests bestanden, 0 fehlgeschlagen** (Run 51774909035). Die Suite umfasst Frontend-Syntax, Such-/Bewertungslogik, Fair-Value-Rechenmodell und Ausschlüsse, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und Supabase-Konfiguration.
+- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf dem validierten Code-Stand `247bd559e3794f943223c1acf3e24fcad50e602f` wurde am 25.12.2026 von Vercel als READY bereitgestellt: https://dividendenpilot-518138wni-dividendenpilot1.vercel.app. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
+- GitHub Actions auf diesem exakten Code-Stand: **93 Tests bestanden, 0 fehlgeschlagen** (Run 51777504841). Die Suite umfasst Frontend-Syntax, Such-/Bewertungslogik, Fair-Value-Mathematik und SEC-EPS-Abgleich, SEC-Fact-Importer und Analyse-API, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und Supabase-Konfiguration.
 - Vor der Veröffentlichung bleibt ein vollständiger Browser-Klick-/Touch-Test auf einem frei zugänglichen Preview- bzw. Production-Ziel erforderlich. Automatisierte Regressionstests und ein HTTP-200-Abruf ersetzen keinen vollständigen End-to-End-Test.
 
 ## 2. Website-Funktionsumfang
@@ -95,12 +95,14 @@ Die detaillierte Zuordnung der 48 lokalen SQL-Dateien zu den 63 Remote-Historien
 
 ## 7. Letzte technische Verifikation – 25. Dezember 2026
 
-- Validierter Code-Stand: `10d67e9e4c42f4c05a67bd0ff1ff75911a0b1e22`.
-- Fair-Value-Modul ist in der Unternehmensanalyse integriert. Die Kurs-/KGV-Basis und SEC-Fact-Kennung werden angezeigt; das zurückgerechnete EPS ist wegen des auf zwei Dezimalstellen gerundeten KGV ausdrücklich als Näherung gekennzeichnet.
-- Die SEC-Fact-Kennung zeigt, ob verwässertes oder einfaches EPS genutzt wurde. Bei REITs, den separat modellierten Banken FITB/GS/RF sowie fehlenden oder nicht positiven EPS-/Kursdaten wird kein allgemeiner EPS-Fair-Value ausgegeben.
-- SEC-Datenprüfung für einen späteren DCF: operativer Cashflow 199/200, CAPEX 149/200, beide Datenarten 148/200, passende Aktienanzahl-Facts 0/200.
+- Validierter Code-Stand: `247bd559e3794f943223c1acf3e24fcad50e602f`.
+- Fair-Value-Modul ist in der Unternehmensanalyse integriert. Es verwendet nach Möglichkeit den exakt zum KGV-Suchdatensatz passenden SEC-Jahres-EPS-Rohwert (Fact-Tag, Berichtsende, Jahresdauer 350–380 Tage und Währung); die Kurs/KGV-Rückrechnung bleibt ein offengelegter Fallback.
+- REITs, alle laut SEC-Branche als Banken klassifizierten Unternehmen, separat modellierte Finanzunternehmen FITB/GS/RF sowie fehlende oder nicht positive EPS-/Kursdaten erhalten keine allgemeine EPS-Bewertung.
+- Die SEC-Share-Count-Tags sind im Importer ergänzt und in der Analyse-API vorbereitet. Diese Backend-Änderungen sind **nur im Git-Branch**: Es gab weder Edge-Function-Deployment noch Reimport/Backfill. Die Analyse-API reicht Rohfakten für EPS, Cashflow, CAPEX, Aktienanzahl, Cash und ausgewählte Schulden-Tags als `valuation_facts` durch; daraus wird ausdrücklich noch kein DCF-Wert berechnet.
+- Live-Datenabdeckung vor diesem möglichen Backfill: operativer Cashflow 199/200, CAPEX 149/200, beide Datenarten 148/200, geeignete Aktienanzahl-Facts 0/200. Ein belastbarer DCF je Aktie bleibt deshalb offen.
 - Migrationszuordnung und ISIN-RPC-Sonderfall sind in `docs/migration-reconciliation-audit.md` dokumentiert. Live-Datenbank und Migration-History blieben unverändert.
-- GitHub Actions auf dem Code-Stand: **85 Tests bestanden, 0 fehlgeschlagen**. Vercel-Preview: READY, siehe Vorschau-Link in Abschnitt 1.
+- GitHub Actions auf dem Code-Stand: **93 Tests bestanden, 0 fehlgeschlagen** (Run 51777504841).
+- Vercel-Preview: READY, https://dividendenpilot-518138wni-dividendenpilot1.vercel.app.
 - PR #1 bleibt offen und ungemergt. `main`, Production und die Live-Supabase-Datenbank wurden nicht verändert. Keine kostenpflichtigen Dienste oder Upgrades wurden gebucht.
 
 ## 8. Zeitrahmen – Planungsannahme

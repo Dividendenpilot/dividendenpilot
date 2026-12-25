@@ -56,6 +56,8 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 ### 5. Persönlicher Depotimport
 
 - Der CSV-Ablauf ist als Vorschau- und Bestätigungsprozess erklärt: Broker wählen, CSV lokal analysieren, Zuordnungen prüfen, erst danach Portfolio übernehmen.
+- Trade Republic: Profil → Kontoauszüge → Transaktionsexport; Zeitraum seit Kontoeröffnung wählen und CSV erstellen/teilen. Der normale Kontoauszug ist ein PDF und nicht die Importdatei.
+- Scalable Capital: manueller CSV-Export ist laut Anbieter für PRIME+ verfügbar. Die Oberfläche verweist auf den Bereich Transaktionen in App/Web, ohne eine dauerhaft feste Menüfolge zu versprechen, da Scalable die Navigation ändern kann.
 - Der Text benennt klar, dass die CSV nicht an den Server übertragen wird.
 - Eine manuelle Bestandskorrektur wird als Alternative zum CSV-Import erklärt.
 - Vor jeder erneuten CSV-Analyse wird eine vorhandene Vorschau ausgeblendet und die Bestätigung deaktiviert.
@@ -95,3 +97,12 @@ Die Erklärung zur voreingestellten Steuerannahme wurde gegen die amtlichen gese
 - Solidaritätszuschlag: 5,5 % der maßgeblichen Bemessungsgrundlage: https://www.gesetze-im-internet.de/solzg_1995/__4.html
 
 Die voreingestellten 26,375 % sind 25 % plus 5,5 % Solidaritätszuschlag auf diese Steuer (25 % × 1,055), ohne Kirchensteuer. Der Rechner zieht den Sparer-Pauschbetrag nicht automatisch ab und berücksichtigt weder Freistellungsauftrag noch Quellensteuer, Vorabpauschale, Verlustverrechnung oder die persönliche steuerliche Situation. Der Wert bleibt vollständig editierbar und darf daher nicht als persönliche Nettosteuer verstanden werden.
+
+
+## Broker-Exporthinweise anhand aktueller Anbieterinformationen
+
+- Trade Republic hat am 16.04.2026 den Transaktionsexport vorgestellt. Das offizielle Video ist unter https://www.youtube.com/watch?v=JYUAaoFqKUQ abrufbar. Die konkrete Menüfolge Profil → Kontoauszüge → Transaktionsexport wird auch in der 2026 aktualisierten Importanleitung beschrieben. Der normale Kontoauszug wird dagegen als PDF bereitgestellt; dieser PDF-Beleg ist nicht die CSV-Importdatei. Offizielle Hilfeseiten zum Kontoauszug und zu Wertpapierbelegen: https://support.traderepublic.com/de-de/267 und https://support.traderepublic.com/de-de/845-Wo-kann-ich-meinen-Depotauszug-finden.
+- Scalable Capital bestätigt in seiner offiziellen Hilfe, dass PRIME+-Kunden Transaktionsdaten manuell als CSV exportieren können. Scalable stellt keine FinTS- oder allgemeine Drittanbieter-API bereit. Die Hilfeseite für den CSV-Export ist https://help.scalable.capital/kontoverwaltung-f3197dc7/kann-ich-informationen-zu-meinen-transaktionen-exportier-4c3e0a38?DTStep=01J1W68WPNKWRMPKX9GCD4R40E&currentGemId=4c3e0a38-475c-4d6f-a36c-e2f7172d3d27&searchEngine=true&slug=kann-ich-informationen-zu-meinen-transaktionen-exportier-4c3e0a38&slug=kontoverwaltung-f3197dc7.
+- Die offizielle Scalable-Seite bestätigt die PRIME+-Voraussetzung, aber der aktuelle Seiteninhalt legt den exakten Navigationspfad nicht maschinenlesbar offen. Deshalb behauptet die Dividendenpilot-Oberfläche keine garantierte Reihenfolge von Menüschritten, sondern verweist allgemein auf den Bereich „Transaktionen“ und weist auf mögliche Änderungen der Menüführung hin.
+
+Diese Hinweise beschreiben den aktuellen Stand der Anbieterinformationen; vor Veröffentlichung mit echten Nutzerdateien prüfen. Der unterstützte Import basiert auf dem CSV-Format, nicht auf PDF-Abrechnungen.

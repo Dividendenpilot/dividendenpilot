@@ -19,3 +19,35 @@ test("Every static internal anchor points to an existing HTML id", () => {
   const missing = [...new Set(targets.filter((target) => !ids.has(target)))];
   assert.deepEqual(missing, []);
 });
+
+
+test("Every form control has an associated label or an accessible name", () => {
+  const labeledIds = new Set();
+  for (const label of html.matchAll(/<label\\b([^>]*)>([\\s\\S]*?)<\\/label>/g)) {
+    const forId = label[1].match(/\\bfor="([^"]+)"/)?.[1];
+    if (forId) labeledIds.add(forId);
+    const nestedId = label[2].match(/<(?:input|select|textarea)\\b[^>]*\\bid="([^"]+)"/)?.[1];
+    if (nestedId) labeledIds.add(nestedId);
+  }
+  const controls = [...html.matchAll(/<(input|select|textarea)\\b([^>]*)>/g)];
+  const unlabeled = controls.filter((match) => {
+    const attrs = match[2];
+    const id = attrs.match(/\\bid="([^"]+)"/)?.[1];
+    const aria = attrs.match(/\\baria-label="([^"]+)"/)?.[1];
+    const title = attrs.match(/\\btitle="([^"]+)"/)?.[1];
+    return !(id && labeledIds.has(id)) && !aria && !title;
+  }).map((match) => ({ tag: match[1], attrs: match[2] }));
+  assert.deepEqual(unlabeled, []);
+});
+
+test("External links opened in a new tab use noopener protection", () => {
+  const unsafe = [...html.matchAll(/<a\\b([^>]*)target="_blank"([^>]*)>/g)]
+    .filter((match) => !/\\brel="[^"]*noopener/.test(match[1] + match[2]));
+  assert.deepEqual(unsafe, []);
+});
+
+test("Static buttons declare their type to avoid accidental form submissions", () => {
+  const missingType = [...html.matchAll(/<button\\b([^>]*)>/g)]
+    .filter((match) => !/\\btype=/.test(match[1]));
+  assert.deepEqual(missingType, []);
+});

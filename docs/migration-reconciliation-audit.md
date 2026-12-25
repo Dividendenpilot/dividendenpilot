@@ -131,3 +131,32 @@ Zusätzlich enthält der Release-Zweig jetzt zwei separat vorbereitete, **noch n
 - `20261225130000_scope_public_security_search_to_verified_mvp.sql` – begrenzt die öffentliche Legacy-Suche auf aktive, verifizierte MVP-Zuordnungen.
 
 Für die drei historischen Quelldateien bleibt die im Remote-Verlauf abweichende Versionsnummer bestehen. Das bloße Vorhandensein der Dateien im Branch ist **keine** Reconciliation der 63 Remote-Historieneinträge und keine Freigabe für `db push`, `migration repair` oder erneute DDL-Ausführung. Die fünf Dateien wurden ausschließlich im Git-Branch versioniert; die Live-Datenbank wurde nicht verändert.
+
+
+## 9. Aktualisierter Migrationsabgleich · 25.12.2026
+
+Der vorherige Vergleich in den Abschnitten 1 bis 5 bildet den ursprünglichen Audit-Stand ab. Nachfolgend ist der aktuelle, read-only verifizierte Stand aufgeführt und ersetzt die damaligen Mengenangaben.
+
+| Prüfung | Aktueller Stand |
+|---|---:|
+| Remote-Einträge in `supabase_migrations.schema_migrations` | 63 |
+| Eindeutige Remote-Migrationsnamen | 62 |
+| Lokale SQL-Migrationsdateien im Feature-Branch | 71 |
+| Remote-Versionen mit exakt passender Versions-/Namensdatei | 63/63 |
+| Fehlende Remote-Version-Dateien | 0 |
+| Zusätzliche lokale Dateien außerhalb der Remote-Versionen | 8 |
+
+Die zwölf frühen Remote-Migrationen, für die zuvor keine Quelldateien vorhanden waren, wurden aus den gespeicherten `statements` der Supabase-Migrationshistorie rekonstruiert. Gleiches gilt für fünf Remote-Versionen, deren vorhandene lokale Datei inhaltlich vom gespeicherten Statement abwich, sowie für den älteren der beiden EPS-Migrationseinträge. Insgesamt sind damit alle 63 Remote-Versionsnummern als SQL-Dateien im Branch abgebildet.
+
+Bei 18 Migrationen mit abweichenden lokalen Präfixen wurde der Dateiname auf die Remote-Version umgestellt, nachdem der lokale SQL-Inhalt nach Normalisierung von Zeilenenden und äußeren Leerzeichen mit dem gespeicherten Remote-Statement übereinstimmte. Diese Umbenennungen ändern keine Datenbankhistorie und führen keine SQL-Befehle aus.
+
+Die acht zusätzlichen lokalen Dateien bleiben separate Prüfposten:
+- fünf inhaltlich abweichende lokale Varianten: `20261222154000_index_provider_candidate_security_id.sql`, `20261222155545_fix_market_data_enqueue_idempotency.sql`, `20261224123000_add_german_sic_industry_labels_and_search_v2.sql`, `20261224130000_add_sector_and_industry_search_filters.sql`, `20261224140000_add_valuation_aware_search_filters.sql`;
+- `20261223153500_add_public_mvp_isin_directory.sql`: Funktion live vorhanden, Ursprung der Migration weiterhin nicht eindeutig belegt;
+- `20261225120000_bank_metric_quarter_dedup.sql` und `20261225130000_scope_public_security_search_to_verified_mvp.sql`: neue, vorbereitete Release-Migrationen ohne Live-Anwendung.
+
+Die beiden Remote-Einträge `20261224130737` und `20261224130909` für `add_sec_eps_based_pe_filters` bleiben als zwei separate Historieneinträge erhalten. Die erste Datei wurde aus dem älteren gespeicherten Statement rekonstruiert; die zweite entspricht der vorherigen lokalen Datei, deren Inhalt mit dem späteren Remote-Statement übereinstimmte.
+
+**Wichtig:** Die wiederhergestellten Dateien sind Rekonstruktionen aus den in der Datenbank gespeicherten ausgeführten SQL-Statements und keine byteidentischen Originaldateien aus früheren Git-Commits. Die Versionsdateinamen sind jetzt vollständig zugeordnet, aber die acht zusätzlichen lokalen Dateien sind noch nicht abschließend fachlich klassifiziert. Insbesondere sind die zwei neuen Release-Migrationen nicht angewendet.
+
+**Unverändert:** Kein `db push`, keine Migration-Reparatur, keine Änderung an `supabase_migrations`, kein DDL, kein Edge-Function-Deployment, kein Backfill, kein Merge nach `main` und keine Production-Promotion. Die Prüfung dieses Abschnitts war read-only.

@@ -201,7 +201,7 @@ function renderDividendCalendar(year, events) {
   const byDate = new Map();
   events.forEach(event => {
     const date = String(event.payment_date || "");
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
     if (!byDate.has(date)) byDate.set(date, []);
     byDate.get(date).push(event);
   });

@@ -28,7 +28,7 @@ Bereits im Entwicklungszweig vorhanden:
 
 Noch nicht Bestandteil des aktuellen MVP:
 
-- Eine echte Fair-Value-/DCF-Bewertung mit nachvollziehbarer Methodik ist in der Website noch nicht implementiert.
+- Ein anpassbares EPS-basiertes Fair-Value-Modell ist nun in der Unternehmensanalyse integriert. Es ist ausdrücklich kein DCF-Modell und wird bei REITs, den drei separat modellierten Banken sowie fehlenden oder negativen EPS-/Kursdaten nicht ausgegeben. Die Methode und ihre Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
 - Es gibt keine Kontoerstellung, Login, geräteübergreifende Synchronisierung, Broker-Live-Verbindung oder Bezahlfunktion.
 - Das Suchuniversum umfasst zunächst 200 überwiegend US-amerikanische Aktien, nicht mehrere tausend globale Aktien, ETFs und europäische Listings.
 - Der persönliche Kalender kann nur für eindeutig zugeordnete Wertpapiere und bereits bestätigte Zahlungstermine verlässliche Bruttosummen anzeigen.
@@ -82,7 +82,7 @@ Nur die Namensähnlichkeit reicht nicht aus, um festzustellen, ob ein DDL-Schrit
 ## 6. Noch offene Release-Arbeit
 
 1. **Migrationshistorie abgleichen:** fehlende historische SQL-Quelldateien lokalisieren oder sauber rekonstruieren, gleiche Migrationen mit abweichenden Versionspräfixen nachweisen und eine sichere, reproduzierbare Baseline vorbereiten.
-2. **Bewertung vervollständigen:** Produktentscheidung und Methodik für Fair Value/DCF festlegen; Datenlücken und branchenabhängige Grenzen in der Oberfläche erklären. Keine einzelne pauschale Bewertungsformel als universell gültig darstellen.
+2. **Bewertung vertiefen:** das erste EPS-Modell mit echten Unternehmensfällen und Plausibilitätschecks prüfen; später Cashflow-/DCF-Modelle nur dort ergänzen, wo Investitionsausgaben, freier Cashflow und Aktienanzahl konsistent verfügbar sind. Sektorgrenzen und Annahmen sichtbar halten.
 3. **Datenqualität:** die acht partiellen Dividendenhistorien transparent halten; fehlende Daten nur aus belastbaren Quellen ergänzen; Kurs- und Kapitalmaßnahmenhinweise klar anzeigen.
 4. **Reale Nutzungstests:** mindestens eine echte, vom Nutzer exportierte Trade-Republic- und Scalable-Capital-CSV gegen die Parser prüfen; zusätzlich Browser-Klick-/Touch- und Kalender-Smoke-Tests durchführen.
 5. **Recht und Transparenz:** vollständige Datenschutzinformationen, Impressum und verständliche Datenquellen-/Risikohinweise für die konkrete Betreiber- und Nutzungssituation fertigstellen. Der aktuelle Footer-Hinweis „Keine Anlageberatung“ ersetzt diese Seiten nicht.

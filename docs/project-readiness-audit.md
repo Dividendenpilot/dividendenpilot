@@ -1,12 +1,12 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · HEAD vor diesem Dokumentationsupdate: `377035683ac4c1fc319941d0339a71bc63fc8eb6`.
-- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und mergeable. Die früheren PRs #2, #3 und #4 sind geschlossen und inhaltlich konsolidiert bzw. ersetzt.
-- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-5do5s7u36-dividendenpilot1.vercel.app), Commit `377035683ac4c1fc319941d0339a71bc63fc8eb6`. Keine Production-Veröffentlichung.
-- **Automatisierte Regressionstests:** 82 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51791422674](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51791422674)).
-- **Migrationsabgleich:** alle 63 Remote-Versionen sind jetzt mit exakt passender Versions-/Namensdatei im Feature-Branch abgebildet. Acht zusätzliche lokale SQL-Dateien bleiben gesonderte Prüfposten; Details stehen in `docs/migration-reconciliation-audit.md` und `docs/migration-source-recovery.md`.
-- **Rekonstruktionshinweis:** Fehlende bzw. abweichende Remote-Migrationsquellen wurden aus den gespeicherten SQL-Statements des Supabase-Migrationsprotokolls wiederhergestellt. Das sind rekonstruierte Statement-Dateien, nicht zwingend die byteidentischen früheren Git-Originale.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · HEAD der Code-/Archivänderung: `af5b5c14a016fde7581c94ca3557ac766c4cc3cb`; dieses Dokumentationsupdate erzeugt einen neuen Commit.
+- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen und ungemergt.
+- **Aktuelle Preview:** Preview-Build für den aktuellen Branch-HEAD wird nach dem Dokumentationscommit geprüft. Der zuvor geprüfte Code-Commit `af5b5c14a016fde7581c94ca3557ac766c4cc3cb` hatte eine READY-Preview.
+- **Automatisierte Regressionstests:** letzter bestätigter Lauf 82 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51791606875](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51791606875)); neuer Lauf für die Quarantäneänderung wird geprüft.
+- **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten sind unverändert in `docs/migration-reconciliation/archive/` quarantänisiert.
+- **Rekonstruktionshinweis:** Fehlende bzw. abweichende Remote-Migrationsquellen wurden aus gespeicherten SQL-Statements des Supabase-Migrationsprotokolls wiederhergestellt. Das sind rekonstruierte Statement-Dateien, nicht zwingend byteidentische frühere Git-Originale.
 - **Sicherheitskorrekturen im Branch:** `get-company-analysis` erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig. Die Legacy-Aktiensuche ist mit einer vorbereiteten Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt.
 - **Release-Grenzen:** `main`, Production und Live-Supabase sind unverändert. Keine Migration, kein DDL, kein Edge-Function-Deployment, kein Backfill, keine Production-Promotion und kein kostenpflichtiges Upgrade wurde ausgeführt.
 

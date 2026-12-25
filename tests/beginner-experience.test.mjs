@@ -194,11 +194,13 @@ test("The calculator separates dividend yield from total return", () => {
 });
 
 
-test("The broker CSV guide gives clear current export locations and a menu-version caveat", () => {
-  assert.match(html, /Trade Republic: in der App unter „Kontoauszüge“ → „Transaktionsexport“/);
-  assert.match(html, /Scalable Capital: im Broker unter „Transaktionen“ → „Exportieren“ → CSV/);
-  assert.match(html, /laut aktueller Hilfeseite für PRIME\+/);
-  assert.match(html, /Menübezeichnungen können sich je nach App-Version ändern/);
+test("The broker CSV guide gives current paths and distinguishes CSV from PDF statements", () => {
+  assert.match(html, /Trade Republic: in der App Profil → „Kontoauszüge“ → „Transaktionsexport“/);
+  assert.match(html, /den Zeitraum möglichst auf „Seit Kontoeröffnung“ setzen und die CSV erstellen bzw\. teilen/);
+  assert.match(html, /Der normale Kontoauszug als PDF ist nicht die Importdatei/);
+  assert.match(html, /Scalable Capital: manueller CSV-Export ist laut Anbieter für PRIME\+ verfügbar/);
+  assert.match(html, /Bereich „Transaktionen“ in App oder Web und nutze dort den CSV-Export/);
+  assert.match(html, /die Menüführung kann sich je nach Version ändern/);
 });
 
 

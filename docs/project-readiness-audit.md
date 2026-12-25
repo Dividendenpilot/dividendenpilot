@@ -1,13 +1,15 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · Aktueller Code- und Test-HEAD: `39d6557a990c74689feaf0374021c0ca12c23cd5`.
-- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen und ungemergt.
-- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-ch9mvs974-dividendenpilot1.vercel.app), Commit `39d6557a990c74689feaf0374021c0ca12c23cd5`.
-- **Automatisierte Regressionstests:** 97 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51792865652](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51792865652)).
-- **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten sind unverändert in `docs/migration-reconciliation/archive/` quarantänisiert.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · Code- und Test-HEAD: `259e400047249b71b0591e84d2569297ae1dc42c`.
+- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
+- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-6v15as2l4-dividendenpilot1.vercel.app), Commit `259e400047249b71b0591e84d2569297ae1dc42c`.
+- **Automatisierte Regressionstests:** 101 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51821365274](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51821365274)).
+- **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
+- **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
+- **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
+- **Sicherheitsprüfung:** Alle elf öffentlichen SECURITY-DEFINER-RPCs verwenden ein leeres `search_path`; zehn sind bereits auf aktive, verifizierte MVP-Zuordnungen begrenzt. Direkte Tabellenrechte für `anon` und `authenticated` sind auf den geprüften RLS-Tabellen entzogen. Advisor-Hinweise und Grenzen sind im Migrationsaudit dokumentiert.
 - **Rekonstruktionshinweis:** Fehlende bzw. abweichende Remote-Migrationsquellen wurden aus gespeicherten SQL-Statements des Supabase-Migrationsprotokolls wiederhergestellt. Das sind rekonstruierte Statement-Dateien, nicht zwingend byteidentische frühere Git-Originale.
-- **Sicherheitskorrekturen im Branch:** `get-company-analysis` erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig. Die Legacy-Aktiensuche ist mit einer vorbereiteten Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt.
 - **Release-Grenzen:** `main`, Production und Live-Supabase sind unverändert. Keine Migration, kein DDL, kein Edge-Function-Deployment, kein Backfill, keine Production-Promotion und kein kostenpflichtiges Upgrade wurde ausgeführt.
 
 Die folgenden Detailabschnitte dokumentieren den ursprünglichen Audit-Stand und die fachlichen Hintergründe. Wo ältere Commit-SHAs, Testzahlen oder Preview-URLs genannt werden, sind sie historische Momentaufnahmen und werden durch den aktuellen Prüfstand oben ersetzt.
@@ -98,7 +100,7 @@ Die detaillierte Zuordnung der 48 lokalen SQL-Dateien zu den 63 Remote-Historien
 
 ## 6. Noch offene Release-Arbeit
 
-1. **Migrationshistorie abgleichen:** fehlende historische SQL-Quelldateien lokalisieren oder sauber rekonstruieren, gleiche Migrationen mit abweichenden Versionspräfixen nachweisen und eine sichere, reproduzierbare Baseline vorbereiten.
+1. **Migrationen final freigeben:** Die Versions-/Namenszuordnung ist 63/63 hergestellt; einige Quellen sind aber Rekonstruktionen statt ursprünglicher Git-Dateien, und der Ursprung des live vorhandenen ISIN-RPC bleibt ungeklärt. Die zwei neuen Release-Migrationen müssen fachlich freigegeben werden. Bis dahin kein pauschales db push und keine Migration-Reparatur.
 2. **Bewertung vertiefen:** das erste EPS-Modell mit echten Unternehmensfällen und Plausibilitätschecks prüfen; später Cashflow-/DCF-Modelle nur dort ergänzen, wo Investitionsausgaben, freier Cashflow und Aktienanzahl konsistent verfügbar sind. Sektorgrenzen und Annahmen sichtbar halten.
 3. **Datenqualität:** die acht partiellen Dividendenhistorien transparent halten; fehlende Daten nur aus belastbaren Quellen ergänzen; Kurs- und Kapitalmaßnahmenhinweise klar anzeigen.
 4. **Reale Nutzungstests:** mindestens eine echte, vom Nutzer exportierte Trade-Republic- und Scalable-Capital-CSV gegen die Parser prüfen; zusätzlich Browser-Klick-/Touch- und Kalender-Smoke-Tests durchführen.

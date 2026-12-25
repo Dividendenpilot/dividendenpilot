@@ -1,0 +1,74 @@
+# Dividendenpilot – Einsteiger-Erlebnis
+
+**Stand:** 25. Dezember 2026  
+**Ziel:** Neue Besucher sollen ohne Registrierung, Vorwissen oder direkten Kaufdruck verstehen, wie sie den Rechner, die Unternehmenssuche und den Dividendenkalender nutzen können.
+
+## Leitlinien
+
+- Fachbegriffe werden dort erklärt, wo sie zum ersten Mal für eine Entscheidung relevant werden.
+- Rechenannahmen werden ausdrücklich als Annahmen bezeichnet; geschätzte Beträge dürfen nicht wie tatsächlich erhaltene Dividenden aussehen.
+- Fehlende oder unvollständige Daten werden nicht als Nullwert oder als bestätigte Eigenschaft des Unternehmens dargestellt.
+- Die Grenzen des aktuellen 200-Aktien-Startuniversums und des noch nicht vollständigen Dividendenkalenders werden sichtbar genannt.
+- Persönliche Depotdaten bleiben lokal im Browser. Es gibt keine Konten oder Cloud-Synchronisierung.
+- Einsteiger erhalten einen klaren ersten Schritt, ohne erfahrene Nutzer durch einen verpflichtenden Assistenten oder zusätzliche Klicks auszubremsen.
+
+## Umgesetzte Einstiegsführung
+
+### 1. Drei Schritte direkt nach dem Hero
+
+1. **Ein Ziel ausprobieren:** Einstieg über den Dividendenrechner und dessen Beispielwerte.
+2. **Ein Unternehmen verstehen:** Suche nach Name oder Ticker; nicht nur auf Rendite, sondern auch auf Gewinn, Cashflow und Datenqualität achten.
+3. **Termine im Blick behalten:** Bestätigte Zahlungstage prüfen und bei Bedarf den persönlichen Kalender über CSV oder manuelle Eingabe einrichten.
+
+Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es ist kein Login erforderlich.
+
+### 2. Rechner ohne Fachwissen
+
+- Depotvermögen wird vom Betrag der bisherigen Einzahlungen unterschieden.
+- Die angenommene Dividendenrendite enthält ein einfaches Euro-Beispiel und den Hinweis, dass Zahlungen nicht garantiert sind.
+- Sparrate und Bruttoziel werden verständlich erläutert.
+- Gesamtrendite und Steuerannahme werden ausdrücklich als Modellannahmen bezeichnet.
+- Die Ergebnisdarstellung spricht von einer **geschätzten Brutto-Ausschüttung**, nicht von einer tatsächlich erhaltenen Dividende.
+- Ein ausklappbarer Erklärbereich trennt Brutto, Netto, Zielkapital und modellierten Weg zum Ziel.
+- Die Modellgrenzen nennen ausdrücklich die konstante Dividendenrendite, mögliche Kurs- und Ausschüttungsänderungen, Steuern, Gebühren und nicht berücksichtigte Faktoren.
+- Ein Knopf stellt die ursprünglichen Beispielwerte wieder her.
+
+### 3. Unternehmenssuche als lernbarer Einstieg
+
+- Die Oberfläche benennt das Startuniversum transparent als derzeit 200 überwiegend US-amerikanische Aktien.
+- Drei Ein-Klick-Beispielsuchen (Microsoft, VICI und Coca-Cola) senken die Einstiegshürde.
+- Beispielsuchen setzen alte Filter zurück, damit ein früherer Suchzustand nicht zu unerwarteten leeren Ergebnissen führt.
+- Rendite und KGV werden in Alltagssprache erklärt, einschließlich des Risikos einer optisch hohen Rendite nach einem Kursrückgang.
+- Es wird erklärt, warum ein KGV bei negativen Gewinnen oder unpassenden Daten fehlen kann.
+- Ein fehlender Wert wird nicht als 0 % ausgegeben.
+
+### 4. Kalenderabdeckung
+
+- Offiziell angekündigte Zahlungstermine werden von geschätzten oder nicht bestätigten Daten getrennt.
+- Die Oberfläche erklärt ausdrücklich, dass der Kalender noch nicht alle 200 Unternehmen abdeckt.
+- Ein leerer Kalendertag wird nicht als Null-Dividende oder als fehlender Anspruch missverstanden.
+
+### 5. Persönlicher Depotimport
+
+- Der CSV-Ablauf ist als Vorschau- und Bestätigungsprozess erklärt: Broker wählen, CSV lokal analysieren, Zuordnungen prüfen, erst danach Portfolio übernehmen.
+- Der Text benennt klar, dass die CSV nicht an den Server übertragen wird.
+- Eine manuelle Bestandskorrektur wird als Alternative zum CSV-Import erklärt.
+- Backups bleiben lokal; vor dem Teilen oder Speichern außerhalb des eigenen Geräts wird auf die fehlende Verschlüsselung hingewiesen.
+
+### 6. Begriffe in der Analyse
+
+Die globale Methodiksektion erklärt Dividende, Ex-Tag, Zahltag, TTM, annualisierte laufende Rate, EPS, KGV, FFO und AFFO. In der Unternehmensanalyse steht zusätzlich ein kontextnaher Erklärbereich für TTM, annualisierte Rate, Berichtsperioden, Datenstatus und branchenspezifische Kennzahlen bereit.
+
+## Regressionstests und Abnahmekriterien
+
+Die automatisierten Tests liegen in:
+
+- `tests/beginner-experience.test.mjs`: Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen und responsives Verhalten.
+- `tests/navigation-integrity.test.mjs`: eindeutige HTML-IDs und vorhandene interne Navigationsziele.
+- `tests/market-data-attribution.test.mjs`: Quellenhinweise für Kursdaten.
+
+Manuelle Browser-Klick-/Touch-Tests auf einem frei zugänglichen Preview und echte Broker-CSV-Tests bleiben zusätzliche Release-Abnahmeschritte. Die automatisierten Regressionstests ersetzen diese Prüfungen nicht.
+
+## Bewusste Grenzen
+
+Die Erklärungen sind allgemeine Produktinformation, keine persönliche Anlage-, Steuer- oder Rechtsberatung. Eine gut lesbare Oberfläche behebt keine Lücken in der zugrunde liegenden Datenabdeckung und ersetzt keine Anbieter-/Börsenlizenz. Die konkreten Betreiberbedingungen für den US-IEX-Feed sind in `docs/market-data-provider-selection.md` dokumentiert.

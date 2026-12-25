@@ -80,7 +80,7 @@ test("First-time visitors can run example searches with one tap", () => {
   assert.match(html, /aria-label="Beispielsuchen"/);
   assert.match(html, /data-search-example="Microsoft"/);
   assert.match(html, /data-search-example="VICI"/);
-  assert.match(html, /data-search-example="Coca">Coca-Cola<\\/button>/);
+  assert.ok(html.includes(`data-search-example="Coca">Coca-Cola</button>`));
   assert.match(html, /querySelectorAll\("\[data-search-example\]"/);
   assert.match(html, /button\.dataset\.searchExample/);
   assert.match(html, /\$\("securitySearch"\)\.value = button\.dataset\.searchExample/);

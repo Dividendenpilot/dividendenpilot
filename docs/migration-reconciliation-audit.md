@@ -115,3 +115,19 @@ Damit ist belegt, dass das Objekt live vorhanden ist und die lokale Funktionsdef
 ## 7. Was bei dieser Prüfung verändert wurde
 
 Keine Datenbankmigration, keine Änderung an supabase_migrations, kein DDL, kein Edge-Function-Deployment und keine Änderung an main oder Production. Es wurden nur Metadaten gelesen und aktuelle Funktionsdefinitionen geprüft.
+
+## 8. Nachtrag: historische Main-Quellen in den Release-Zweig übernommen · 25.12.2026
+
+Der Abschnitt 3 beschreibt den ursprünglichen Stand vor der Zusammenführung der Quellen. Die drei dort genannten SQL-Dateien aus `main` wurden inzwischen zusätzlich in den Entwicklungszweig `improve/analysis-performance-and-ux` übernommen. Die Dateien sind bytegenau identisch mit ihren Main-Versionen:
+
+| Datei | SHA-256-/Git-Blob-Prüfung |
+|---|---|
+| `20261224103000_add_verified_revenue_tag_approvals.sql` | Git-Blob `76dbc120a4f97d4d06a6966394b10f84609110b2` |
+| `20261224110000_add_bank_metric_history.sql` | Git-Blob `a62daa4d7020fe6c5db9ab32a80f0e479a879324` |
+| `20261224111500_bank_metric_history_quarter_only.sql` | Git-Blob `56ad6e6a6a182fe14f85a994f772c8988b0817e7` |
+
+Zusätzlich enthält der Release-Zweig jetzt zwei separat vorbereitete, **noch nicht angewendete** Migrationen:
+- `20261225120000_bank_metric_quarter_dedup.sql` – dedupliziert gleiche Unternehmens-/Kennzahl-/Quartalsende-Kombinationen vor der Ertragsableitung.
+- `20261225130000_scope_public_security_search_to_verified_mvp.sql` – begrenzt die öffentliche Legacy-Suche auf aktive, verifizierte MVP-Zuordnungen.
+
+Für die drei historischen Quelldateien bleibt die im Remote-Verlauf abweichende Versionsnummer bestehen. Das bloße Vorhandensein der Dateien im Branch ist **keine** Reconciliation der 63 Remote-Historieneinträge und keine Freigabe für `db push`, `migration repair` oder erneute DDL-Ausführung. Die fünf Dateien wurden ausschließlich im Git-Branch versioniert; die Live-Datenbank wurde nicht verändert.

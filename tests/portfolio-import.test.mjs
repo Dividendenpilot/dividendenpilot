@@ -796,7 +796,8 @@ test("Backupvorschau wird beim Dateitausch und beim Abbrechen deaktiviert", () =
     portfolioBackupPreview: { hidden: false },
     portfolioBackupRestoreButton: { disabled: false },
     portfolioBackupFile: { value: "backup.json" },
-    portfolioBackupAnalyzeButton: { disabled: false }
+    portfolioBackupAnalyzeButton: { disabled: false },
+    portfolioBackupStatus: { textContent: "", classList: { remove() {}, add() {} } }
   };
   const sandbox = {
     portfolioBackupPreviewState: { data: { transactions: [{ id: "old" }] } },

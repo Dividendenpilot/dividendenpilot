@@ -1,0 +1,95 @@
+# Dividendenpilot – Release-Readiness-Audit
+
+**Prüfstand: 25. Dezember 2026**  
+**Zweck:** Sachlicher Projektstatus vor der ersten öffentlichen MVP-Veröffentlichung. Dieses Dokument ist eine Bestandsaufnahme, keine Freigabe für Merge, Datenbankänderungen oder Production-Deployment.
+
+## 1. GitHub und Release-Zustand
+
+- Repository: `Dividendenpilot/dividendenpilot`.
+- Entwicklungszweig: `improve/analysis-performance-and-ux`.
+- PR #1: offen, nicht gemergt, Ziel `main`; GitHub meldet den PR derzeit als zusammenführbar.
+- `main` und Entwicklungszweig sind getrennt. Der Production-Alias `dividendenpilot.vercel.app` zeigt weiterhin auf `main`.
+- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf Commit `a94a5534bd73b6d862b2f0b139db50a809cda5f0` wurde am 25.12.2026 mit HTTP 200 abgerufen. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
+- GitHub Actions auf diesem Stand: 79 Tests bestanden, 0 fehlgeschlagen. Die Tests umfassen Frontend-Syntax, Such-/Bewertungslogik, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und Supabase-Funktionskonfiguration.
+- Vor der Veröffentlichung bleibt ein vollständiger Browser-Klick-/Touch-Test auf einem frei zugänglichen Preview- bzw. Production-Ziel erforderlich. Automatisierte Regressionstests und ein HTTP-200-Abruf ersetzen keinen vollständigen End-to-End-Test.
+
+## 2. Website-Funktionsumfang
+
+Bereits im Entwicklungszweig vorhanden:
+
+- Deutscher, responsiver Premium-Dark-Green-Webauftritt.
+- Dividendenrechner und 12-Monats-Unternehmenskalender.
+- Persönlicher Dividendenkalender auf Basis lokaler Depotbestände.
+- Aktien-/Unternehmenssuche mit Freitext, Sektor- und Branchenfilter, Dividendenrendite- und KGV-Filtern sowie serverseitiger Sortierung.
+- Unternehmensanalyse mit Finanzberichten, Quartals-/Jahresabgrenzung, Dividenden-TTM und annualisierter Rate, Trenddiagrammen, Unternehmensvergleich und Watchlist.
+- REIT-Kennzahlen inklusive AFFO-bezogener Metriken.
+- Lokaler Trade-Republic- und Scalable-Capital-CSV-Import, manuelle Bestandskorrektur, Backup und Wiederherstellung.
+- Lokale Depotdaten verlassen den Browser nicht; aktuell gibt es keine Nutzerkonten und keine Cloud-Synchronisierung.
+
+Noch nicht Bestandteil des aktuellen MVP:
+
+- Eine echte Fair-Value-/DCF-Bewertung mit nachvollziehbarer Methodik ist in der Website noch nicht implementiert.
+- Es gibt keine Kontoerstellung, Login, geräteübergreifende Synchronisierung, Broker-Live-Verbindung oder Bezahlfunktion.
+- Das Suchuniversum umfasst zunächst 200 überwiegend US-amerikanische Aktien, nicht mehrere tausend globale Aktien, ETFs und europäische Listings.
+- Der persönliche Kalender kann nur für eindeutig zugeordnete Wertpapiere und bereits bestätigte Zahlungstermine verlässliche Bruttosummen anzeigen.
+
+## 3. Live-Datenstand und Abdeckung
+
+Die Live-Datenbankprüfung vom 25.12.2026 ergab:
+
+- 200 aktive, verifizierte MVP-Listings aus 200 unterschiedlichen Unternehmen.
+- 50.400 Tageskursdatensätze für 200 Wertpapiere, vom 22.12.2025 bis 23.12.2026. Die Daten stammen aus einem einzelnen IEX-Handelsplatz-Feed; das ist kein konsolidierter Marktfeed.
+- Fundamentaldaten: 197/200 `current`, 3/200 `partial` (FITB, GS, RF). Für die drei Banken gibt es zusätzlich einen separaten, als solchen gekennzeichneten Bankkennzahlenblock.
+- Dividendenhistorien: 192/200 `current`, 8/200 `partial` (AMP, BXP, DHR, HSY, INTC, IR, LEN, SLB). Teilweise veraltete oder nicht standardisierte SEC-Historien werden nicht als vollständig aktuell ausgegeben.
+- Unternehmenskalender: 32 bestätigte Zahlungstermine aus 32 Unternehmen für 2027; für 2026 sind zwei bestätigte Dezember-Termine hinterlegt. Das ist ausdrücklich eine Teilabdeckung, kein vollständiger Dividendenkalender aller 200 Unternehmen.
+- SEC-Dividendenmonitor: 200 Unternehmen in der Scan-Warteschlange; Kandidaten bleiben privat und benötigen manuelle Prüfung.
+- GlobeNewswire-Monitor: Cron aktiv, letzter Abruf HTTP 200; null passende Treffer im letzten 20-Meldungen-Fenster. Null Treffer ist kein Beweis, dass es keine Unternehmensmeldung gibt.
+- Marktpreis-Historie ist splitbereinigt nur über eine separate View für zwei bestätigte Kapitalmaßnahmen (APH und AMCR). Dividendenbereinigung und Total Return fehlen.
+
+Daraus folgt: Datenstatus und Quellen müssen auf der öffentlichen Website sichtbar und verständlich bleiben. Fehlende Historien oder Zahlungstermine dürfen nicht als Null-Dividende interpretiert werden.
+
+## 4. Supabase-Sicherheit und Betrieb
+
+- Supabase-Projekt `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`, Status `ACTIVE_HEALTHY`.
+- Die 29 geprüften öffentlichen Tabellen haben RLS aktiviert. Direkte SELECT-Rechte für `anon` und `authenticated` sind entzogen; privilegierter Zugriff erfolgt serverseitig.
+- Elf öffentliche, schreibgeschützte Such-/Verzeichnis-RPCs verwenden `SECURITY DEFINER` mit leerem `search_path`. Vier privilegierte Worker-/Queue-Funktionen sind nur für `service_role` ausführbar.
+- Interne Worker mit `verify_jwt=false` kontrollieren zusätzlich ein privates `x-worker-secret` über Supabase Vault.
+- Die lokale `supabase/config.toml` wurde auf die elf aktuell deployten Edge Functions abgestimmt. Ein Regressionstest prüft die exakte Liste und die jeweilige JWT-Einstellung.
+- Die Supabase Advisor-Warnungen zu öffentlichen, begrenzten SECURITY-DEFINER-Such-RPCs und Erweiterungen im `public`-Schema sind bekannt. Die direkten Tabellengrant-Prüfungen ergaben keine anon/authenticated-Leserechte.
+- Die Anbieterbedingungen des kostenlosen Sparcero-Personal-Plans sind an Betreiberstruktur und Umsatz gebunden. Vor kommerziellem Betrieb, Änderungen der Betreiberstruktur oder Überschreiten der dokumentierten Grenze muss die passende öffentliche Datenlizenz neu geprüft werden. Keine kostenpflichtige Lizenz wurde gebucht.
+
+## 5. Datenbank-Migrationshistorie – vor künftigen CLI-Migrationen klären
+
+Am 25.12.2026 wurden das lokale Migrationsverzeichnis des Entwicklungszweigs und die Remote-Migrationshistorie verglichen:
+
+| Prüfung | Ergebnis |
+|---|---:|
+| SQL-Migrationsdateien im Entwicklungszweig | 48 |
+| Einträge in der Remote-Migrationshistorie | 63 |
+| Gemeinsame Migrationsnamen (ohne Zeitpräfix) | 47 |
+| Nur lokal gefundener Migrationsname | 1 |
+| Nur remote gefundene Migrationsnamen | 15 |
+| Exakt übereinstimmende Versionspräfixe | 27 |
+| Lokale Versionspräfixe ohne exakten Remote-Treffer | 21 |
+| Remote-Versionspräfixe ohne exakte lokale Datei | 36 |
+
+Nur die Namensähnlichkeit reicht nicht aus, um festzustellen, ob ein DDL-Schritt bereits angewendet wurde. Die drei zusätzlichen Commits auf `main` enthalten unter anderem die Migrationen für issuer-spezifische Umsatzfreigaben und Bankkennzahlen; die Remote-Historie führt diese unter eigenen Versionsnummern.
+
+**Wichtige Betriebsregel:** Bis zu einer vollständigen Zuordnung von Dateiinhalten, Versionsnummern und Remote-Historie darf kein pauschales `supabase db push`, keine automatische Migration-Reparatur und kein erneutes Anwenden vermeintlich fehlender Migrationen erfolgen. Zuerst muss eine nachvollziehbare Baseline-/Reconciliation-Lösung vorbereitet und geprüft werden. Dieses Audit hat die Live-Datenbank nicht verändert.
+
+## 6. Noch offene Release-Arbeit
+
+1. **Migrationshistorie abgleichen:** fehlende historische SQL-Quelldateien lokalisieren oder sauber rekonstruieren, gleiche Migrationen mit abweichenden Versionspräfixen nachweisen und eine sichere, reproduzierbare Baseline vorbereiten.
+2. **Bewertung vervollständigen:** Produktentscheidung und Methodik für Fair Value/DCF festlegen; Datenlücken und branchenabhängige Grenzen in der Oberfläche erklären. Keine einzelne pauschale Bewertungsformel als universell gültig darstellen.
+3. **Datenqualität:** die acht partiellen Dividendenhistorien transparent halten; fehlende Daten nur aus belastbaren Quellen ergänzen; Kurs- und Kapitalmaßnahmenhinweise klar anzeigen.
+4. **Reale Nutzungstests:** mindestens eine echte, vom Nutzer exportierte Trade-Republic- und Scalable-Capital-CSV gegen die Parser prüfen; zusätzlich Browser-Klick-/Touch- und Kalender-Smoke-Tests durchführen.
+5. **Recht und Transparenz:** vollständige Datenschutzinformationen, Impressum und verständliche Datenquellen-/Risikohinweise für die konkrete Betreiber- und Nutzungssituation fertigstellen. Der aktuelle Footer-Hinweis „Keine Anlageberatung“ ersetzt diese Seiten nicht.
+6. **Release-Prozess:** nach Freigabe der Migrationen und End-to-End-Tests PR aktualisieren, Änderungen mit `main` abgleichen, finalen CI-Lauf durchführen und erst nach ausdrücklicher Freigabe in Production veröffentlichen.
+
+## 7. Zeitrahmen – Planungsannahme
+
+- **Öffentliche Beta mit aktuellem Funktionsumfang:** ungefähr 2–3 fokussierte Arbeitswochen, sobald die Migrationshistorie sicher reconciled ist und die End-to-End-/Rechtsprüfung abgeschlossen werden kann. Das bedeutet bewusst: 200 US-Aktien, Teilabdeckung beim Dividendenkalender, lokaler Depotimport, keine Konten und keine Cloud-Synchronisierung.
+- **Erste ausgereifte Version mit eigenständiger Fair-Value-Bewertung:** eher 4–6 fokussierte Arbeitswochen ab jetzt, abhängig davon, wie tief die Bewertungsmodelle und ihre Datenabdeckung gehen sollen.
+- **Späterer Plattformumfang mit Nutzerkonten, Synchronisierung, breiterem Aktien-/ETF-Universum und Monetarisierung:** separates Folgeprojekt über mehrere weitere Iterationen; nicht Teil der obigen Beta-Schätzung.
+
+Das sind Planungsbereiche, keine Zusage eines bestimmten Veröffentlichungstags. Die größte vermeidbare Verzögerung wäre eine unklare Datenbank-Migrationshistorie oder ein lizenzrechtlich nicht abgedeckter Kursdatenbetrieb. Dieses Dokument ist eine Arbeitsgrundlage und keine Veröffentlichungsgenehmigung.

@@ -954,7 +954,7 @@ test("Eine erneute CSV-Analyse blendet eine alte Vorschau vor dem Datei-Read aus
   const token = analyze.indexOf("const requestId = ++portfolioImportRequestId");
   const read = analyze.indexOf("await file.text()");
   assert.ok(discard >= 0 && token > discard && read > token);
-  assert.match(analyze.slice(0, read), /portfolioAnalyzeButton").disabled = true/);
+  assert.ok(analyze.slice(0, read).includes('$("portfolioAnalyzeButton").disabled = true;'));
 });
 
 test("Eine erneute Backup-Prüfung entfernt eine alte Vorschau bevor die neue Datei gelesen wird", () => {
@@ -966,5 +966,5 @@ test("Eine erneute Backup-Prüfung entfernt eine alte Vorschau bevor die neue Da
   const hidePreview = analyze.indexOf('$("portfolioBackupPreview").hidden = true');
   const read = analyze.indexOf("await file.text()");
   assert.ok(clearState >= 0 && hidePreview > clearState && read > hidePreview);
-  assert.match(analyze.slice(0, read), /portfolioBackupRestoreButton").disabled = true/);
+  assert.ok(analyze.slice(0, read).includes('$("portfolioBackupRestoreButton").disabled = true;'));
 });

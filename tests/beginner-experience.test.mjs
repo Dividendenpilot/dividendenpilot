@@ -178,3 +178,9 @@ test("The portfolio privacy note explains local device storage and regular backu
   assert.match(html, /Erstelle deshalb regelmäßig ein Backup und bewahre es sicher auf/);
   assert.match(html, /Die JSON-Datei ist nicht verschlüsselt/);
 });
+
+
+test("An empty stock search gives concrete next steps instead of a dead end", () => {
+  assert.match(html, /Keine passenden Wertpapiere gefunden\. Prüfe die Schreibweise, versuche einen kürzeren Suchbegriff/);
+  assert.match(html, /klicke oben auf ein Beispiel, um die Filter zurückzusetzen/);
+});

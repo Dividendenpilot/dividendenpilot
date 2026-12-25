@@ -894,11 +894,19 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
   const currency = valuation.market_price_currency || security?.currency || "USD";
   const eps = currentPrice / peRatio;
   const period = valuation.pe_eps_period_end || "Berichtszeitraum nicht angegeben";
+  const epsFactTag = String(valuation.pe_eps_fact_tag || "");
+  const epsBasisLabel = /Diluted/i.test(epsFactTag)
+    ? "verwässertes SEC-Jahres-EPS"
+    : /Basic/i.test(epsFactTag)
+      ? "einfaches SEC-Jahres-EPS"
+      : "SEC-Jahres-EPS";
   addTextElement(section, "p", "fair-value-source",
     "Datenbasis: Kurs " + formatNumber(currentPrice, 2) + " " + currency +
     " (Stand " + (valuation.market_price_date ? formatDate(valuation.market_price_date) : "nicht angegeben") +
-    ") und daraus abgeleitetes verwässertes Jahres-EPS von " + formatNumber(eps, 4) + " " + currency +
-    " je Aktie (Näherung aus Kurs/KGV) · SEC-EPS bis " + period + " · KGV " + formatNumber(peRatio, 2) + " (auf 2 Dezimalstellen gerundet).");
+    ") und daraus abgeleitetes " + epsBasisLabel + " von " + formatNumber(eps, 4) + " " + currency +
+    " je Aktie (Näherung aus Kurs/KGV) · SEC-EPS bis " + period +
+    (epsFactTag ? " · SEC-Tag " + epsFactTag : "") +
+    " · KGV " + formatNumber(peRatio, 2) + " (KGV auf zwei Dezimalstellen gerundet).");
 
   const controls = document.createElement("div");
   controls.className = "fair-value-controls";

@@ -3953,7 +3953,6 @@ async function analyzePortfolioCsv() {
 function confirmPortfolioImport() {
   const state = portfolioPreviewState;
   if (!state || !hasPortfolioImportChanges(state, portfolioData)) return;
-  invalidatePortfolioBackupAnalysis("Die CSV-Buchungen wurden übernommen. Eine eventuell offene Backup-Vorschau wurde verworfen.");
   const mappingsChanged = !samePortfolioMap(state.manualMappings, portfolioData.manualMappings);
   const overridesChanged = !samePortfolioMap(state.manualOverrides, portfolioData.manualOverrides);
   const next = {
@@ -3965,6 +3964,7 @@ function confirmPortfolioImport() {
   };
   try {
     persistLocalPortfolio(next);
+    invalidatePortfolioBackupAnalysis("Die CSV-Buchungen wurden übernommen. Eine eventuell offene Backup-Vorschau wurde verworfen.");
     portfolioData = next;
     const imported = state.newTrades.length;
     const duplicates = state.duplicates;
@@ -4404,7 +4404,6 @@ function confirmPortfolioBackupRestore() {
     incomingTransactions + " Buchungen aus dem Backup ersetzt. Fortfahren?"
   );
   if (!confirmed) return;
-  invalidatePortfolioCsvAnalysis("Das Portfolio wurde aus dem Backup wiederhergestellt. Eine eventuell offene CSV-Vorschau wurde verworfen.");
   const next = {
     ...portfolioBackupPreviewState.data,
     updatedAt: new Date().toISOString()
@@ -4413,6 +4412,7 @@ function confirmPortfolioBackupRestore() {
   status.classList.remove("error");
   try {
     persistLocalPortfolio(next);
+    invalidatePortfolioCsvAnalysis("Das Portfolio wurde aus dem Backup wiederhergestellt. Eine eventuell offene CSV-Vorschau wurde verworfen.");
     portfolioData = next;
     portfolioBackupPreviewState = null;
     portfolioPreviewState = null;

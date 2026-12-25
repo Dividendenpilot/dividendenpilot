@@ -37,6 +37,7 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 ### 3. Unternehmenssuche als lernbarer Einstieg
 
 - Die Oberfläche benennt das Startuniversum transparent als derzeit 200 überwiegend US-amerikanische Aktien.
+- Wenn eine Suche keine Treffer liefert, nennt die Oberfläche konkrete nächste Schritte: Schreibweise prüfen, kürzeren Begriff nutzen oder eine Beispielsuche anklicken.
 - Drei Ein-Klick-Beispielsuchen (Microsoft, VICI und Coca-Cola) senken die Einstiegshürde.
 - Beispielsuchen setzen alte Filter und die Sortierung zurück, damit ein früherer Suchzustand nicht zu unerwarteten leeren Ergebnissen führt.
 - Rendite und KGV werden in Alltagssprache erklärt, einschließlich des Risikos einer optisch hohen Rendite nach einem Kursrückgang.
@@ -54,6 +55,9 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 - Der CSV-Ablauf ist als Vorschau- und Bestätigungsprozess erklärt: Broker wählen, CSV lokal analysieren, Zuordnungen prüfen, erst danach Portfolio übernehmen.
 - Der Text benennt klar, dass die CSV nicht an den Server übertragen wird.
 - Eine manuelle Bestandskorrektur wird als Alternative zum CSV-Import erklärt.
+- Ändert sich nach der Analyse die CSV-Datei oder der gewählte Broker, wird die alte Vorschau verworfen. Ein veralteter Import kann dadurch nicht versehentlich bestätigt werden.
+- Ändert sich die ausgewählte Backup-Datei oder wird die Wiederherstellung abgebrochen, wird auch die alte Backup-Freigabe deaktiviert.
+- Das Portfolio bleibt auf genau diesem Gerät und in diesem Browser. Gelöschte Browser-/Website-Daten können es entfernen; deshalb erinnert die Oberfläche an regelmäßige Backups.
 - Backups bleiben lokal; vor dem Teilen oder Speichern außerhalb des eigenen Geräts wird auf die fehlende Verschlüsselung hingewiesen.
 
 ### 6. Begriffe in der Analyse
@@ -64,7 +68,8 @@ Die globale Methodiksektion erklärt Dividende, Ex-Tag, Zahltag, TTM, annualisie
 
 Die automatisierten Tests liegen in:
 
-- `tests/beginner-experience.test.mjs`: 16 Regressionstests für Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen, Beispielsuche, Filter-Reset und responsives Verhalten.
+- `tests/beginner-experience.test.mjs`: 20 Regressionstests für Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen, Beispielsuche, Filter-Reset, Datenqualitätskarten, lokale Speicherung und Tastaturnavigation.
+- `tests/portfolio-import.test.mjs`: zusätzliche Prüfungen, dass sich veraltete CSV- und Backup-Vorschauen vor einer Bestätigung nicht weiterverwenden lassen.
 - `tests/navigation-integrity.test.mjs`: eindeutige HTML-IDs und vorhandene interne Navigationsziele.
 - `tests/market-data-attribution.test.mjs`: Quellenhinweise für Kursdaten.
 

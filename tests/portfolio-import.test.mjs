@@ -795,18 +795,20 @@ test("CSV-Vorschau wird verworfen, sobald Datei oder Broker nach der Analyse ge�
 
 
 test("Backupvorschau wird beim Dateitausch und beim Abbrechen deaktiviert", () => {
-  const start = html.indexOf("function cancelPortfolioBackupRestore()");
+  const start = html.indexOf("function invalidatePortfolioBackupAnalysis(");
   const end = html.indexOf("async function initializePortfolio()", start);
   assert.ok(start >= 0 && end > start);
   const elements = {
     portfolioBackupPreview: { hidden: false },
     portfolioBackupRestoreButton: { disabled: false },
-    portfolioBackupFile: { value: "backup.json" },
+    portfolioBackupFile: { value: "backup.json", files: [] },
     portfolioBackupAnalyzeButton: { disabled: false },
     portfolioBackupStatus: { textContent: "", classList: { remove() {}, add() {} } }
   };
   const sandbox = {
     portfolioBackupPreviewState: { data: { transactions: [{ id: "old" }] } },
+    portfolioBackupRequestId: 3,
+    portfolioBackupInProgress: false,
     $(id) { return elements[id]; }
   };
   vm.createContext(sandbox);
@@ -816,6 +818,8 @@ test("Backupvorschau wird beim Dateitausch und beim Abbrechen deaktiviert", () =
     { filename: "index.html:cancel-backup-preview" }
   );
   sandbox.cancelBackupApi.cancelPortfolioBackupRestore();
+  assert.equal(sandbox.portfolioBackupRequestId, 4);
+  assert.equal(sandbox.portfolioBackupInProgress, false);
   assert.equal(sandbox.portfolioBackupPreviewState, null);
   assert.equal(elements.portfolioBackupPreview.hidden, true);
   assert.equal(elements.portfolioBackupRestoreButton.disabled, true);
@@ -873,4 +877,58 @@ test("Das Löschen des lokalen Portfolios entwertet auch eine laufende CSV-Analy
   const handler = html.slice(clearStart, end);
   assert.ok(clearStart >= 0 && end > clearStart);
   assert.match(handler, /invalidatePortfolioCsvAnalysis\(/);
+});
+
+
+test("Ein laufender Backup-Import wird beim Dateitausch entwertet", () => {
+  const start = html.indexOf("function invalidatePortfolioBackupAnalysis(");
+  const end = html.indexOf("async function analyzePortfolioBackup()", start);
+  assert.ok(start >= 0 && end > start);
+  const elements = {
+    portfolioBackupPreview: { hidden: false },
+    portfolioBackupRestoreButton: { disabled: false },
+    portfolioBackupAnalyzeButton: { disabled: true },
+    portfolioBackupFile: { files: [{ name: "new.json" }] },
+    portfolioBackupStatus: { textContent: "", classList: { remove() {}, add() {} } }
+  };
+  const sandbox = {
+    portfolioBackupPreviewState: null,
+    portfolioBackupRequestId: 10,
+    portfolioBackupInProgress: true,
+    $(id) { return elements[id]; }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    html.slice(start, end) + "\nglobalThis.backupInvalidateApi = { invalidatePortfolioBackupAnalysis };",
+    sandbox,
+    { filename: "index.html:invalidate-in-flight-backup" }
+  );
+  sandbox.backupInvalidateApi.invalidatePortfolioBackupAnalysis("Neue Backup-Datei ausgewählt. Bitte erneut prüfen.");
+  assert.equal(sandbox.portfolioBackupRequestId, 11);
+  assert.equal(sandbox.portfolioBackupInProgress, false);
+  assert.equal(sandbox.portfolioBackupPreviewState, null);
+  assert.equal(elements.portfolioBackupPreview.hidden, true);
+  assert.equal(elements.portfolioBackupRestoreButton.disabled, true);
+  assert.equal(elements.portfolioBackupAnalyzeButton.disabled, false);
+  assert.equal(elements.portfolioBackupStatus.textContent, "Neue Backup-Datei ausgewählt. Bitte erneut prüfen.");
+
+  const analyzeStart = html.indexOf("async function analyzePortfolioBackup()");
+  const confirmStart = html.indexOf("function confirmPortfolioBackupRestore()", analyzeStart);
+  const analyze = html.slice(analyzeStart, confirmStart);
+  assert.match(analyze, /const requestId = \+\+portfolioBackupRequestId/);
+  assert.match(analyze, /const rawText = await file\.text\(\)/);
+  assert.match(analyze, /requestId !== portfolioBackupRequestId/);
+  assert.match(analyze, /fileInput\.files\?\.\[0\] !== file/);
+  assert.match(analyze, /if \(requestId === portfolioBackupRequestId\)/);
+});
+
+test("CSV-Übernahme und Backup-Wiederherstellung entwerten die jeweils andere Vorschau", () => {
+  const csvConfirmStart = html.indexOf("function confirmPortfolioImport()");
+  const csvConfirmEnd = html.indexOf("function renderPersonalDividendCalendar", csvConfirmStart);
+  const csvConfirm = html.slice(csvConfirmStart, csvConfirmEnd);
+  assert.match(csvConfirm, /invalidatePortfolioBackupAnalysis\(/);
+  const backupConfirmStart = html.indexOf("function confirmPortfolioBackupRestore()");
+  const backupConfirmEnd = html.indexOf("function cancelPortfolioBackupRestore", backupConfirmStart);
+  const backupConfirm = html.slice(backupConfirmStart, backupConfirmEnd);
+  assert.match(backupConfirm, /invalidatePortfolioCsvAnalysis\(/);
 });

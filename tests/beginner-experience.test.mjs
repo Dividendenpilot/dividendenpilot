@@ -200,3 +200,11 @@ test("The broker CSV guide gives clear current export locations and a menu-versi
   assert.match(html, /laut aktueller Hilfeseite für PRIME\+/);
   assert.match(html, /Menübezeichnungen können sich je nach App-Version ändern/);
 });
+
+
+test("The calculator explains the default German capital-income tax assumption and its exclusions", () => {
+  assert.match(html, /voreingestellte Wert von 26,375 %/);
+  assert.match(html, /25 % Kapitalertragsteuer plus Solidaritätszuschlag/);
+  assert.match(html, /ohne Kirchensteuer/);
+  assert.match(html, /Sparer-Pauschbetrag, Freistellungsauftrag, Quellensteuer, Verlustverrechnung/);
+});

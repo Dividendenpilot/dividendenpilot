@@ -119,6 +119,7 @@ Das sind Planungsbereiche, keine Zusage eines bestimmten Veröffentlichungstags.
 - Die drei SQL-Quellen für issuer-spezifische Umsatzfreigaben und Bankkennzahlen, die zuvor nur auf `main` lagen, wurden bytegenau in den Feature-Branch übernommen. Zwei weitere vorbereitete Migrationen beheben Bankquartals-Duplikate und begrenzen die öffentliche Legacy-Aktiensuche. Keine dieser Migrationen wurde auf Produktion ausgeführt.
 - Zusätzliche Regressionstests decken die serverseitige Analysegrenze, die öffentliche Legacy-Suche und die Bankquartals-Deduplizierung ab.
 - Die Live-Prüfung bestätigt 200/200 positive und höchstens sieben Tage alte MVP-Kurse.
+- GitHub Actions auf Branch-HEAD `5e003a69771be8da144c2475616c15658cb1b0e5`: **97 Tests bestanden, 0 fehlgeschlagen** (Run [51789700221](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51789700221)). Vercel-Preview für diesen Commit: READY, https://dividendenpilot-hbdmrcbr8-dividendenpilot1.vercel.app.
 - Die read-only Simulation der Bankkennzahlen-Auswahl ergibt 1.174 eindeutige KPI-Quartale; 202 Quartale mit Nettozinsertrag und zinsunabhängigen Erträgen sind vollständig paarbar.
 - Die drei Entwürfe für Einzelarbeiten am Kalender-/Bank- und Daten-Scope wurden in den Haupt-PR konsolidiert; der ältere redundante Kalender-PR wurde geschlossen.
 - **Freigabesperren bleiben bestehen:** Keine Migration auf Produktion, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade ohne gesonderte Freigabe.

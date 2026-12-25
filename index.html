@@ -1618,7 +1618,7 @@ async function searchSecurities() {
     if (!data || data.length === 0) {
       currentSearchResults = [];
       renderSearchResults();
-      status.textContent = "Keine passenden Wertpapiere gefunden. Ändere den Suchbegriff oder die Filter.";
+      status.textContent = "Keine passenden Wertpapiere gefunden. Prüfe die Schreibweise, versuche einen kürzeren Suchbegriff oder klicke oben auf ein Beispiel, um die Filter zurückzusetzen.";
       return;
     }
     status.textContent = data.length === 50

@@ -3845,6 +3845,16 @@ function renderPortfolioImportPreview() {
       : "Keine neuen Buchungen oder Änderungen";
 }
 
+function discardPortfolioImportPreview(message) {
+  portfolioPreviewState = null;
+  $("portfolioPreview").hidden = true;
+  $("portfolioConfirmButton").disabled = true;
+  if (message) {
+    $("portfolioImportStatus").classList.remove("error");
+    $("portfolioImportStatus").textContent = message;
+  }
+}
+
 async function analyzePortfolioCsv() {
   const fileInput = $("portfolioCsvFile");
   const file = fileInput.files && fileInput.files[0];
@@ -4391,8 +4401,17 @@ $("portfolioManualResetButton").addEventListener("click", resetManualPortfolioPo
 $("portfolioAnalyzeButton").addEventListener("click", analyzePortfolioCsv);
 $("portfolioConfirmButton").addEventListener("click", confirmPortfolioImport);
 $("portfolioCancelButton").addEventListener("click", () => {
-  portfolioPreviewState = null;
-  $("portfolioPreview").hidden = true;
+  discardPortfolioImportPreview("Importvorschau abgebrochen. Dein bisheriges Portfolio wurde nicht verändert.");
+});
+$("portfolioCsvFile").addEventListener("change", () => {
+  if (portfolioPreviewState) {
+    discardPortfolioImportPreview("Die ausgewählte Datei hat sich geändert. Bitte analysiere die neue CSV-Datei erneut.");
+  }
+});
+$("portfolioBroker").addEventListener("change", () => {
+  if (portfolioPreviewState) {
+    discardPortfolioImportPreview("Der Broker wurde geändert. Bitte analysiere die Datei erneut, damit das passende Format verwendet wird.");
+  }
 });
 $("portfolioClearButton").addEventListener("click", () => {
   if (!window.confirm("Möchtest du alle lokal gespeicherten Depotbuchungen und Zuordnungen dieses Browsers löschen?")) return;

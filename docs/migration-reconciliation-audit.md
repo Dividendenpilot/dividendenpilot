@@ -181,3 +181,36 @@ Die sechs archivierten Dateien wurden weder ausgeführt noch gelöscht; ihre Blo
 - GitHub Actions: 97/97 Tests erfolgreich, 0 fehlgeschlagen (Run [51792865652](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51792865652)).
 - Vercel Preview: READY, https://dividendenpilot-ch9mvs974-dividendenpilot1.vercel.app.
 - Keine Live-Migration, kein DDL, keine Ledger-Reparatur, kein Edge-Function-Deployment, kein Merge und keine Production-Promotion.
+
+
+## 12. Read-only-Prüfung der vorbereiteten Release-Migrationen · 25.12.2026
+
+Die beiden vorbereiteten Release-Migrationen wurden gegen den aktuellen Live-Schemazustand und die bestehenden Zugriffsrechte geprüft. Es wurde kein SQL-DDL ausgeführt.
+
+### Bankkennzahlen-View
+
+- Die vorbereitete View verwendet `security_invoker = true` und widerruft SELECT für `PUBLIC`, `anon` und `authenticated`; SELECT bleibt `service_role` vorbehalten.
+- Read-only geprüft: `service_role` besitzt SELECT auf den benötigten Basistabellen `company_facts`, `company_bank_metric_approvals`, `companies` und `securities`. `anon` und `authenticated` besitzen dort kein direktes SELECT.
+- Die vorbereitete View ist daher mit dem serverseitigen Analysezugriff vereinbar. Die Live-View wurde nicht ersetzt.
+- Der Rohdatenabgleich fand 3.085 freigegebene Bank-Fact-Zeilen und 1.619 eindeutige Unternehmens-/Taxonomie-/Fact-Tag-/Einheit-/Perioden-Kombinationen; das unterstreicht den Bedarf an Versionsbereinigung. Diese breite Rohdatenzahl ist nicht mit der engeren zuvor dokumentierten Anzahl doppelter Ausgabekennzahlen gleichzusetzen.
+- In der aktuellen Live-View bestehen noch mehrere Zeilen je Kennzahl und Quartalsende. Die neue Migration dedupliziert die Kennzahl-/Quartalsende-Ausgabe vor der Ableitung des Gesamtertrags.
+
+### Öffentliche Wertpapiersuche
+
+- Die vorbereitete Funktion begrenzt Treffer auf aktive Wertpapiere mit einer aktiven, exakt als `verified` markierten `sparcero_iex`-Zuordnung.
+- Die Funktion nutzt `SECURITY DEFINER` mit leerem `search_path` und qualifizierten Tabellenreferenzen. Die bestehende Live-Funktion ist ebenfalls öffentlich ausführbar; `CREATE OR REPLACE` ändert die bestehende EXECUTE-ACL nicht.
+- Read-only geprüft: Live-`search_securities` ist für `anon` und `authenticated` ausführbar, nicht für `PUBLIC` als separate ACL-Freigabe. Die vorbereitete Funktion behält dieses bestehende Zugriffsmuster bei.
+- Die vorbereitete Funktion wurde nicht in der Live-Datenbank ersetzt. Die tatsächliche Trefferbegrenzung ist erst nach einer separat freigegebenen Anwendung live wirksam.
+
+### Supabase Advisor-Befunde
+
+- Der Security-Advisor meldet 11 öffentlich ausführbare `SECURITY DEFINER`-RPCs, darunter mehrere MVP-Suchfunktionen sowie `search_securities`. Das ist nicht automatisch ein Fehler, weil die MVP-Suche bewusst öffentlich sein soll; jede Funktion muss jedoch einzeln auf Rückgabedaten, Eingabegrenzen, `search_path` und Tabellenumfang geprüft werden. Diese Einzelprüfung der zehn übrigen RPCs bleibt offen.
+- Der Advisor meldet außerdem RLS-aktivierte Tabellen ohne Policies sowie die Extensions `pg_trgm` und `pg_net` im Schema `public`. Diese Befunde wurden nicht pauschal geändert: Tabellen ohne Policies können absichtlich ausschließlich über `service_role` genutzt werden; die tatsächliche Rollenfreigabe muss pro Tabelle betrachtet werden.
+- Der Performance-Advisor meldet sieben derzeit ungenutzte Indizes. Das ist kein hinreichender Grund für eine Löschung; vor einer Änderung wären Query-Last, geplante MVP-Funktionen und Index-Nutzen zu prüfen.
+- Der Health-Advisor lieferte bei dieser Prüfung keine Findings.
+
+### CI-Stand
+
+Der GitHub-Actions-Lauf 51792951179 für Commit `2fc9146128593e33d1432794c134fe99841805ac` ist erfolgreich abgeschlossen. Der Job `JavaScript syntax and frontend regression tests` meldet `success`. Die zuvor dokumentierten 97/97 Tests bleiben der letzte hier konkret bezifferte Testumfang.
+
+**Unverändert:** Keine Live-Migration, kein DDL, keine Ledger-Reparatur, kein Edge-Function-Deployment, kein Backfill, kein Merge nach `main` und keine Production-Promotion. Die beiden Release-Migrationen bleiben ausschließlich vorbereitet.

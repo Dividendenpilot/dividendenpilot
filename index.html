@@ -957,11 +957,68 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
   });
 }
 
+function renderBankAnalysis(panel, bankMetrics) {
+  if (!Array.isArray(bankMetrics) || !bankMetrics.length) return;
+  const byQuarter = new Map();
+  const byMetric = new Map();
+  bankMetrics
+    .filter(row => row && row.quarter_end && row.metric_code && Number.isFinite(Number(row.metric_value)))
+    .slice()
+    .sort((a,b) =>
+      (new Date(a.quarter_end) - new Date(a.quarter_start)) -
+        (new Date(b.quarter_end) - new Date(b.quarter_start)) ||
+      String(b.source_filed || "").localeCompare(String(a.source_filed || ""))
+    )
+    .forEach(row => {
+      const key = String(row.quarter_end);
+      if (!byQuarter.has(key)) byQuarter.set(key, new Map());
+      const metrics = byQuarter.get(key);
+      if (!metrics.has(row.metric_code)) metrics.set(row.metric_code, row);
+    });
+
+  const labels = {
+    total_net_revenue: "Gesamtertrag",
+    net_interest_income: "Nettozinsertrag",
+    noninterest_income: "Zinsunabhängige Erträge",
+    net_income: "Nettogewinn",
+    credit_loss_provision: "Kreditrisikovorsorge",
+    noninterest_expense: "Zinsunabhängige Aufwendungen"
+  };
+  const periods = [...byQuarter.keys()].sort((a,b) => b.localeCompare(a)).slice(0,8);
+  if (!periods.length) return;
+  addTextElement(panel, "h4", "analysis-subhead", "Bankkennzahlen – letzte Quartale");
+  const rows = periods.map(period => {
+    const metrics = byQuarter.get(period);
+    const value = code => {
+      const row = metrics.get(code);
+      return row ? formatLargeMoney(row.metric_value, String(row.unit || "USD").split("/")[0]) : "–";
+    };
+    return [
+      formatDate(period),
+      value("total_net_revenue"),
+      value("net_interest_income"),
+      value("noninterest_income"),
+      value("net_income"),
+      value("credit_loss_provision"),
+      value("noninterest_expense")
+    ];
+  });
+  buildTable(panel, [
+    "Quartalsende", "Gesamtertrag", "Nettozinsertrag",
+    "Zinsunabhängige Erträge", "Nettogewinn",
+    "Kreditrisikovorsorge", "Zinsunabhängige Aufwendungen"
+  ], rows);
+  const methods = [...new Set(bankMetrics.map(row => row.calculation_method).filter(Boolean))];
+  const note = "Separate Bankauswertung auf Basis von SEC CompanyFacts. Jahres- und kumulierte YTD-Werte werden nicht als Quartalswerte dargestellt; fehlende Einzelquartale können aus gemeldeten kumulierten Werten abgeleitet sein.";
+  addTextElement(panel, "p", "analysis-note", note + (methods.length ? " Berechnungsmethoden: " + methods.join(", ") + "." : ""));
+}
+
 function renderCompanyAnalysis(panel, data) {
   panel.replaceChildren();
   const security = data.security || {};
   const company = data.company || {};
   const fundamentals = Array.isArray(data.fundamentals) ? data.fundamentals : [];
+  const bankMetrics = Array.isArray(data.bank_metrics) ? data.bank_metrics : [];
   const secDividends = Array.isArray(data.dividends) ? data.dividends : [];
   const reitDividendData = Array.isArray(data.reit_dividends) ? data.reit_dividends : [];
   const dividends = getAnalysisDividendRows(secDividends, reitDividendData);
@@ -1014,6 +1071,7 @@ function renderCompanyAnalysis(panel, data) {
   ]);
   if (fundamentalRows.length) {
     buildTable(panel, ["Quartalsende", "Umsatz", "Nettogewinn", "Operativer Cashflow", "Umsatzwachstum"], fundamentalRows);
+    renderBankAnalysis(panel, bankMetrics);
   } else {
     addTextElement(panel, "p", "analysis-note", "Für dieses Unternehmen sind noch keine SEC-Fundamentaldaten verfügbar. Die REIT-Auswertung kann dennoch anhand veröffentlichter FFO-/AFFO- und Dividendendaten erfolgen.");
   }

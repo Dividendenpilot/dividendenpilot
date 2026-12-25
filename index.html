@@ -4283,6 +4283,7 @@ function resetManualPortfolioPosition() {
   };
   try {
     persistLocalPortfolio(next);
+    invalidatePortfolioBackupAnalysis("Der manuelle Bestand wurde geändert. Prüfe das Backup vor einer Wiederherstellung erneut.");
     portfolioData = next;
     if (portfolioPreviewState) {
       portfolioPreviewState.manualOverrides = { ...manualOverrides };

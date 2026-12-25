@@ -40,13 +40,13 @@ Dieser Endwert wird auf den heutigen Zeitpunkt abgezinst:
 Fair Value = \frac{Kurs_5}{(1+r)^5}
 ]
 
-Die gesonderte Kaufzone mit Sicherheitsmarge lautet:
+Der gesonderte Orientierungswert mit Sicherheitsmarge lautet:
 
 [
 Kaufzone = Fair Value 	imes (1-M)
 ]
 
-Die Sicherheitsmarge reduziert also die angezeigte Kaufzone, nicht den Fair Value selbst. Die Oberfläche zeigt außerdem den rechnerischen Endwert nach fünf Jahren und den Abstand zwischen Fair Value und dem verwendeten aktuellen Kurs.
+Die Sicherheitsmarge reduziert also nur den angezeigten Orientierungswert, nicht den Fair Value selbst. Die Oberfläche zeigt außerdem den rechnerischen Endwert nach fünf Jahren und den Abstand zwischen Fair Value und dem verwendeten aktuellen Kurs.
 
 ## Bewusste Ausschlüsse
 
@@ -59,3 +59,16 @@ Die Sicherheitsmarge reduziert also die angezeigte Kaufzone, nicht den Fair Valu
 Das Modell reagiert stark auf EPS-Wachstum, Ziel-KGV und Diskontsatz. Es modelliert keine Dividendenzahlungen, Aktienrückkäufe, Verwässerung, Kapitalstrukturänderungen, außergewöhnliche Gewinne, Konjunkturzyklen oder künftige Finanzierungskosten. Ein fünfjähriger EPS-Trend ist keine Prognose. Die Standardwerte 5 % / 15 / 10 % / 20 % sind lediglich Startannahmen, keine Empfehlung.
 
 Spätere sinnvolle Erweiterungen sind ein eigenständiges FCF-/DCF-Modell mit belastbaren Investitionsausgaben und Aktienanzahl, sektorbezogene Methoden, Szenario- und Sensitivitätsanalysen sowie eine vollständige Datenqualitätsprüfung. Ein DCF-Modell darf erst für Unternehmen aktiviert werden, bei denen freier Cashflow und relevante Kapitalflusspositionen konsistent und ausreichend aktuell vorliegen.
+
+## Aktuelle SEC-Datenabdeckung für einen späteren DCF-Ausbau
+
+Eine read-only Abfrage der aktiven 200 MVP-Unternehmen ergab für die aktuell gespeicherten CompanyFacts:
+
+| Datenpunkt | Unternehmen mit mindestens einem passenden Fact |
+|---|---:|
+| Operativer Cashflow (USD) | 199 / 200 |
+| Investitionsausgaben (PaymentsToAcquirePropertyPlantAndEquipment, USD) | 149 / 200 |
+| Beide Datenarten vorhanden | 148 / 200 |
+| Passender expliziter Aktienanzahl-Fact aus den geprüften Standard-Tags | 0 / 200 |
+
+Diese Zählung belegt nur das Vorhandensein mindestens eines passenden Facts, nicht die Vollständigkeit oder Periodenkonsistenz einer mehrjährigen FCF-Reihe. Besonders fehlt aktuell eine verwendbare Aktienanzahl pro Unternehmen. Ein verlässlicher FCF je Aktie und daraus resultierender DCF-Wert lässt sich damit nicht flächendeckend ableiten. Vor einem DCF-Ausbau müssten Aktienanzahl, passende Kapitalflussperioden, Vorzeichenkonventionen der Investitionsausgaben und gegebenenfalls Nettofinanzschulden sauber ergänzt und geprüft werden.

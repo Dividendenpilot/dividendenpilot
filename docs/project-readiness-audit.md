@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · Code- und Test-HEAD: `259e400047249b71b0591e84d2569297ae1dc42c`.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · Anwendungs-/Migrationscode: `259e400047249b71b0591e84d2569297ae1dc42c`; zusätzlicher Attributions-Regressionsschutz: `eb48cd4956916424cddb50e91eb610e789f87d14`; aktueller Dokumentations-HEAD: `3c47d07d103ab79873723b206c8a0665eb45d564`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-6v15as2l4-dividendenpilot1.vercel.app), Commit `259e400047249b71b0591e84d2569297ae1dc42c`.
-- **Automatisierte Regressionstests:** 101 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51821365274](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51821365274)).
+- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-ee8gsswjv-dividendenpilot1.vercel.app), Branch-HEAD `3c47d07d103ab79873723b206c8a0665eb45d564`.
+- **Automatisierte Regressionstests:** 103 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51821791893](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51821791893), Testcommit `eb48cd4956916424cddb50e91eb610e789f87d14`).
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -73,7 +73,7 @@ Daraus folgt: Datenstatus und Quellen müssen auf der öffentlichen Website sich
 - Interne Worker mit `verify_jwt=false` kontrollieren zusätzlich ein privates `x-worker-secret` über Supabase Vault.
 - Die lokale `supabase/config.toml` wurde auf die elf aktuell deployten Edge Functions abgestimmt. Ein Regressionstest prüft die exakte Liste und die jeweilige JWT-Einstellung.
 - Die Supabase Advisor-Warnungen zu öffentlichen, begrenzten SECURITY-DEFINER-Such-RPCs und Erweiterungen im `public`-Schema sind bekannt. Die direkten Tabellengrant-Prüfungen ergaben keine anon/authenticated-Leserechte.
-- Die Anbieterbedingungen des kostenlosen Sparcero-Personal-Plans sind an Betreiberstruktur und Umsatz gebunden. Vor kommerziellem Betrieb, Änderungen der Betreiberstruktur oder Überschreiten der dokumentierten Grenze muss die passende öffentliche Datenlizenz neu geprüft werden. Keine kostenpflichtige Lizenz wurde gebucht.
+- Der kostenlose Sparcero-Personal-Plan für US-IEX ist nur zulässig, wenn das Projekt von einer Einzelperson (nicht einer Firma) betrieben wird und unter 500 USD Monatsumsatz bleibt. Personal-Starter/Growth heben diese Grenze nicht auf. Bei einer Gesellschaftsbetreibung oder Erreichen der Umsatzgrenze ist Business/Enterprise nötig; kein Upgrade wurde gebucht. Die separate EU-/UK-MiFID-II-Ausnahme gilt nicht automatisch für US-IEX. Die konkrete deutsche Betreiberform ist vor kommerzieller Vermarktung schriftlich mit Sparcero zu klären. Details und aktuelle offizielle Preise: `docs/market-data-provider-selection.md`.
 
 Hinweis zum Konfigurationsabgleich: Das Repository deklariert jetzt alle elf aktuell deployten Edge Functions explizit mit ihrem Live-`verify_jwt`-Modus. Die sechs internen Worker mit deaktivierter Supabase-JWT-Prüfung validieren weiterhin separat das private Worker-Secret aus Vault. Dies wird automatisiert gegen `supabase/config.toml` und die Worker-Quellen geprüft.
 

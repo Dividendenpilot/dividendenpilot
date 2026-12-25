@@ -89,6 +89,7 @@ test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent",
   assert.match(html, /Ziel-KGV nach 5 Jahren/);
   assert.match(html, /Renditeforderung p\.a\./);
   assert.match(html, /Sicherheitsmarge/);
+  assert.match(html, /KGV auf zwei Dezimalstellen gerundet/);
   assert.match(html, /nicht automatisch gespeichert/);
 });
 

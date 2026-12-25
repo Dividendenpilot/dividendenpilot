@@ -432,22 +432,98 @@ footer{margin-top:20px}
 }
 
 @media(max-width:700px){.watchlist-grid{grid-template-columns:1fr}.watchlist-panel{padding:15px}.watchlist-item{align-items:flex-start;flex-direction:column}.watchlist-item-actions{width:100%;justify-content:flex-start}.watchlist-heading{flex-direction:column}}
+
+/* Einsteigerführung und verständliche Kennzahl-Erklärungen */
+.beginner-start{padding:0 0 20px}
+.beginner-start-shell{padding:23px;background:linear-gradient(145deg,#102f22,#091e16);border:1px solid #315740;border-radius:20px;box-shadow:0 18px 50px #00000018}
+.beginner-start-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:17px}
+.beginner-kicker{display:block;color:#9be9b0;font-size:10px;font-weight:850;letter-spacing:1.6px}
+.beginner-start-heading h2{margin:4px 0 4px;font-size:23px;letter-spacing:-.4px}
+.beginner-start-heading p{margin:0;color:#a9c1b2;font-size:13px;max-width:660px}
+.beginner-no-account{flex:0 0 auto;padding:7px 10px;border:1px solid #3c7250;border-radius:999px;color:#c3f4d0;background:#0b2419;font-size:11px;font-weight:750}
+.beginner-start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.beginner-step{min-width:0;padding:16px;background:#071d16;border:1px solid #294b39;border-radius:14px}
+.beginner-step-number{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#173d29;color:#a3efb1;font-size:11px;font-weight:850}
+.beginner-step h3{margin:9px 0 5px;font-size:15px}
+.beginner-step p{min-height:58px;margin:0 0 12px;color:#a9c1b2;font-size:12px;line-height:1.55}
+.beginner-step a{color:#a3efb1;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.beginner-step a:hover{color:#d5f8dc}
+.beginner-start-footnote{margin:14px 0 0;color:#8fae9b;font-size:11px}
+.beginner-details{margin-top:12px;border:1px solid #315740;border-radius:12px;background:#081f16}
+.beginner-details summary{padding:12px 14px;color:#c3f4d0;font-size:13px;font-weight:750;cursor:pointer;list-style-position:inside}
+.beginner-details summary:hover{color:#fff}
+.beginner-details[open] summary{border-bottom:1px solid #294b39}
+.beginner-details-content{padding:4px 14px 12px;color:#b9cbbf;font-size:12px;line-height:1.6}
+.beginner-details-content p{margin:8px 0}
+.beginner-details-content p:last-child{margin-bottom:0}
+.calculator-details{margin-top:12px}
+.search-beginner-details{margin-top:12px}
+.beginner-glossary{margin-top:20px}
+.beginner-glossary h3{margin:0 0 10px;font-size:18px}
+.beginner-glossary .beginner-details{margin-top:8px}
+.field .unit{display:block;margin-top:5px;line-height:1.45}
+@media(max-width:760px){
+ .beginner-start-grid{grid-template-columns:1fr}
+ .beginner-step p{min-height:0}
+ .beginner-start-heading{flex-direction:column}
+ .beginner-no-account{align-self:flex-start}
+}
+@media(max-width:480px){
+ .beginner-start-shell{padding:16px;border-radius:16px}
+ .beginner-start-heading h2{font-size:21px}
+ .beginner-step{padding:14px}
+}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#dividendenkalender">Kalender</a><a href="#meinportfolio">Mein Depot</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag"><span aria-hidden="true">✦</span> Analysieren statt raten</span><h1>Dividenden verstehen.<br>Mit <span>Plan</span> investieren.</h1><p class="lead">Prüfe Unternehmen anhand veröffentlichter Finanzberichte, verfolge Dividendenangaben und berechne deine persönlichen Szenarien.</p><div class="checks"><span>✓</span> Unternehmenszahlen aus SEC-Berichten<br><span>✓</span> Quartals- und Jahreswerte getrennt<br><span>✓</span> REIT-Kennzahlen mit Quellenhinweisen</div><a class="btn" href="#aktienfinder">Aktienanalyse starten <span aria-hidden="true">→</span></a><p class="hero-footnote">Keine Kursprognosen. Keine versprochenen Renditen. Fehlende Daten werden nicht erfunden.</p></div><div class="visual"><div class="visual-top"><span class="visual-kicker">LANGFRISTIG DENKEN</span><span class="visual-symbol" aria-hidden="true">↗</span></div><div class="chart-art" aria-hidden="true"><div class="chart-grid"></div><svg viewBox="0 0 480 190" role="presentation" aria-hidden="true"><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14" fill="none" stroke="#9be9b0" stroke-width="5" stroke-linecap="round"/><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14 L472 190 L8 190Z" fill="url(#chartFill)" opacity=".34"/><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be9b0"/><stop offset="1" stop-color="#9be9b0" stop-opacity="0"/></linearGradient></defs></svg></div><div class="visual-bottom"><div><small>Fokus</small><strong>Qualität & Kontinuität</strong></div><div><small>Datenbasis</small><strong>Unternehmensberichte</strong></div></div></div></section>
+<section class="beginner-start" aria-labelledby="beginnerStartHeading">
+  <div class="wrap">
+    <div class="beginner-start-shell">
+      <div class="beginner-start-heading">
+        <div>
+          <span class="beginner-kicker">DEIN EINSTIEG</span>
+          <h2 id="beginnerStartHeading">Neu bei Dividendenpilot?</h2>
+          <p>Du brauchst kein Vorwissen. Geh die drei Schritte in deinem Tempo durch – oder starte direkt bei dem Thema, das dich interessiert.</p>
+        </div>
+        <span class="beginner-no-account">Ohne Registrierung nutzbar</span>
+      </div>
+      <div class="beginner-start-grid">
+        <article class="beginner-step">
+          <span class="beginner-step-number">01</span>
+          <h3>Ein Ziel ausprobieren</h3>
+          <p>Rechne mit Beispielwerten und verändere Sparrate, Rendite und Ausschüttungsziel. So lernst du die Zusammenhänge kennen.</p>
+          <a href="#rechner">Zum Dividendenrechner <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="beginner-step">
+          <span class="beginner-step-number">02</span>
+          <h3>Ein Unternehmen verstehen</h3>
+          <p>Suche einen Namen oder Ticker. Lies nicht nur die Rendite, sondern auch Gewinn, Cashflow und Datenqualität.</p>
+          <a href="#aktienfinder">Zur Aktienanalyse <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="beginner-step">
+          <span class="beginner-step-number">03</span>
+          <h3>Termine im Blick behalten</h3>
+          <p>Sieh dir bestätigte Zahlungstage an. Mit einem CSV-Import kannst du später deinen persönlichen Kalender aufbauen.</p>
+          <a href="#dividendenkalender">Zum Dividendenkalender <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <p class="beginner-start-footnote">Dein persönliches Depot bleibt in diesem Browser. Es gibt aktuell keine Konten oder Cloud-Synchronisierung.</p>
+    </div>
+  </div>
+</section>
 <section class="section" id="rechner"><div class="wrap"><div class="head"><h2>Dein persönlicher Dividendenplan</h2><p>Spiele verschiedene Szenarien durch und finde heraus, wie dein Weg zum Ziel aussehen könnte.</p></div><div class="layout"><div class="card"><h3>Dividendenrechner</h3><p class="sub">Beispielwerte zum Start. Passe alle Annahmen an deine eigene Planung an.</p><div class="fields">
-<div class="field"><label for="capital">Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" max="1000000000000" value="25000"></div>
-<div class="field"><label for="yield">Dividendenrendite (%)</label><input id="yield" type="number" min=".1" max="100" step=".1" value="4"></div>
-<div class="field"><label for="saving">Monatliche Sparrate (€)</label><input id="saving" type="number" min="0" max="1000000000000" value="250"></div>
-<div class="field"><label for="goal">Dividendenziel pro Monat (€ brutto)</label><input id="goal" type="number" min="1" max="1000000000" value="1000"></div>
-<div class="field"><label for="return">Gesamtrendite pro Jahr (%)</label><input id="return" type="number" min="-99" max="50" step=".1" value="6"><span class="unit">Kursentwicklung + reinvestierte Ausschüttungen</span></div>
-<div class="field"><label for="tax">Steuerannahme (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="26.375"><span class="unit">Vereinfacht, ohne Kirchensteuer</span></div></div></div>
-<div class="card" aria-live="polite"><div class="mainresult"><small>Geschätzter Weg zum Brutto-Dividendenziel</small><div class="big" id="years">–</div><small id="date">–</small></div><div class="metrics"><div class="metric"><small>Aktuelle Dividende / Monat</small><strong id="gross">–</strong></div><div class="metric"><small>Nach Steuer / Monat</small><strong id="net">–</strong></div><div class="metric"><small>Benötigtes Depotvermögen</small><strong id="needed">–</strong></div><div class="metric"><small>Fortschritt</small><strong id="pct">–</strong></div></div><div class="progress"><span id="bar"></span></div><p class="note" id="forecast">–</p><p class="note">Modellrechnung, keine Renditeprognose. Konstante Sparrate und angenommene jährliche Gesamtrendite, monatlich umgerechnet. Dividendenziel und Zielkapital sind brutto; Steuer wird nur bei der geschätzten aktuellen Netto-Ausschüttung abgezogen; die Gesamtrendite wird vor Steuern modelliert. Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt.</p></div></div></div></section>
+<div class="field"><label for="capital">Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" max="1000000000000" value="25000"><span class="unit">Der heutige Wert deiner Anlagen – nicht die Summe deiner Einzahlungen.</span></div>
+<div class="field"><label for="yield">Angenommene Dividendenrendite (%)</label><input id="yield" type="number" min=".1" max="100" step=".1" value="4"><span class="unit">4 % bedeutet rechnerisch etwa 4 € Jahresdividende je 100 € Anlagewert. Nicht garantiert.</span></div>
+<div class="field"><label for="saving">Monatliche Sparrate (€)</label><input id="saving" type="number" min="0" max="1000000000000" value="250"><span class="unit">Wie viel du jeden Monat zusätzlich investieren möchtest.</span></div>
+<div class="field"><label for="goal">Dividendenziel pro Monat (€ brutto)</label><input id="goal" type="number" min="1" max="1000000000" value="1000"><span class="unit">Brutto heißt: vor Steuern und Abgaben.</span></div>
+<div class="field"><label for="return">Gesamtrendite pro Jahr (%)</label><input id="return" type="number" min="-99" max="50" step=".1" value="6"><span class="unit">Kursentwicklung + reinvestierte Ausschüttungen. Eine Rechenannahme, keine Prognose.</span></div>
+<div class="field"><label for="tax">Steuerannahme (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="26.375"><span class="unit">Vereinfachte Planungsannahme, keine persönliche Steuerberechnung.</span></div></div></div>
+<div class="card" aria-live="polite"><div class="mainresult"><small>Geschätzter Weg zum Brutto-Dividendenziel</small><div class="big" id="years">–</div><small id="date">–</small></div><div class="metrics"><div class="metric"><small>Aktuelle Dividende / Monat</small><strong id="gross">–</strong></div><div class="metric"><small>Nach Steuer / Monat</small><strong id="net">–</strong></div><div class="metric"><small>Benötigtes Depotvermögen</small><strong id="needed">–</strong></div><div class="metric"><small>Fortschritt</small><strong id="pct">–</strong></div></div><div class="progress"><span id="bar"></span></div><p class="note" id="forecast">–</p><details class="beginner-details calculator-details"><summary>Wie liest du das Ergebnis?</summary><div class="beginner-details-content"><p><strong>Aktuelle Dividende:</strong> eine vereinfachte Schätzung aus Depotwert und angenommener Rendite. Sie ist nicht zwingend deine tatsächlich erhaltene Ausschüttung.</p><p><strong>Nach Steuer:</strong> dieselbe Schätzung abzüglich deiner eingegebenen Steuerannahme. Freibeträge und individuelle Steuersituationen fehlen.</p><p><strong>Benötigtes Depotvermögen:</strong> das rechnerische Kapital, das bei gleichbleibender Rendite dein monatliches Bruttoziel ermöglichen würde.</p><p><strong>Weg zum Ziel:</strong> eine Szenariorechnung. Schwankende Kurse, Dividendenkürzungen und Änderungen deiner Sparrate können das Ergebnis deutlich verändern.</p></div></details><p class="note">Modellrechnung, keine Renditeprognose. Konstante Sparrate und angenommene jährliche Gesamtrendite, monatlich umgerechnet. Dividendenziel und Zielkapital sind brutto; Steuer wird nur bei der geschätzten aktuellen Netto-Ausschüttung abgezogen; die Gesamtrendite wird vor Steuern modelliert. Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt.</p></div></div></div></section>
 <section class="section" id="dividendenkalender">
   <div class="wrap">
     <div class="head">
       <h2>Dein Dividenden-Wandkalender</h2>
-      <p>Alle bestätigten Zahlungstage auf einen Blick – übersichtlich nach Monaten sortiert.</p>
+      <p>Offiziell veröffentlichte Zahlungstage auf einen Blick – übersichtlich nach Monaten sortiert. Die Datenbank wird laufend ergänzt, ist aber noch nicht vollständig.</p>
     </div>
     <div class="calendar-shell">
       <div class="calendar-toolbar">
@@ -468,7 +544,7 @@ footer{margin-top:20px}
       </div>
       <p class="calendar-status" id="calendarStatus" role="status" aria-live="polite">Lade bestätigte Zahlungstermine …</p>
       <div class="calendar-grid" id="calendarGrid" aria-busy="true"></div>
-      <p class="calendar-note" id="calendarNote">Es werden ausschließlich offiziell veröffentlichte Zahlungstermine angezeigt. Leere Kalendertage bedeuten nicht, dass ein Unternehmen keine Dividende zahlt.</p>
+      <p class="calendar-note" id="calendarNote">Es werden ausschließlich offiziell veröffentlichte und erfasste Zahlungstermine angezeigt. Der Kalender ist noch nicht vollständig für alle 200 enthaltenen Unternehmen. Ein leerer Kalendertag bedeutet weder „keine Dividende“ noch „kein Anspruch“.</p>
     </div>
   </div>
 </section>
@@ -619,7 +695,7 @@ footer{margin-top:20px}
 <div class="wrap">
 <div class="head">
 <h2>Unternehmen gezielt analysieren</h2>
-<p>Suche aus tausenden Wertpapieren und öffne die verfügbaren Finanz- und Dividendenangaben.</p>
+<p>Suche in unserem Startuniversum aus derzeit 200 überwiegend US-amerikanischen Aktien und öffne die verfügbaren Finanz- und Dividendenangaben.</p>
 </div>
 
 <div class="card">
@@ -657,7 +733,7 @@ footer{margin-top:20px}
 <button class="search-filter-clear" id="applyPeValuePreset" type="button">KGV 8–12</button>
 <button class="search-filter-clear" id="resetSearchFilters" type="button">Filter zurücksetzen</button>
 </div>
-<p class="search-filter-help" id="searchFilterHelp">Kombiniere Suche, Sektor, Branche, Mindest-Dividendenrendite und KGV-Bereich. Die Rendite ist die annualisierte zuletzt gemeldete Rate, keine garantierte Zahlung. Sonderdividenden lassen sich mangels einheitlicher Kennzeichnung nicht bei allen Unternehmen sicher herausrechnen. Das KGV nutzt das letzte veröffentlichte Geschäftsjahres-EPS und wird nur bei frischen, passenden Kurs- und EPS-Daten berechnet.</p>
+<p class="search-filter-help" id="searchFilterHelp">Kombiniere Suche, Sektor, Branche, Mindest-Dividendenrendite und KGV-Bereich. Die Rendite ist die annualisierte zuletzt gemeldete Rate, keine garantierte Zahlung. Sonderdividenden lassen sich mangels einheitlicher Kennzeichnung nicht bei allen Unternehmen sicher herausrechnen. Das KGV nutzt das letzte veröffentlichte Geschäftsjahres-EPS und wird nur bei frischen, passenden Kurs- und EPS-Daten berechnet.</p><details class="beginner-details search-beginner-details"><summary>Dividendenrendite und KGV einfach erklärt</summary><div class="beginner-details-content"><p><strong>Dividendenrendite:</strong> Die annualisierte zuletzt gemeldete laufende Ausschüttung im Verhältnis zum Kurs. Beispiel: 4 € Jahresdividende bei 100 € Kurs entsprechen 4 %. Eine hohe Rendite kann auch entstehen, weil der Aktienkurs stark gefallen ist – sie ist kein Qualitätsurteil.</p><p><strong>KGV (Kurs-Gewinn-Verhältnis):</strong> Der Aktienkurs geteilt durch den Gewinn je Aktie (EPS) des letzten Geschäftsjahres. Ein KGV von 12 bedeutet vereinfacht, dass der Kurs dem Zwölffachen des Jahresgewinns je Aktie entspricht. Ein niedriges KGV kann günstig wirken, aber auch auf Probleme oder sinkende Gewinne hindeuten.</p><p><strong>Warum steht manchmal kein Wert da?</strong> Bei Verlusten, veralteten Kursen oder nicht passenden Berichtsdaten ist ein KGV bzw. eine Rendite nicht sinnvoll berechenbar. Fehlende Daten werden nicht als 0 % ausgegeben. Für Banken und REITs sind außerdem eigene Kennzahlen wichtig.</p><p><strong>Ein guter erster Schritt:</strong> Nutze Filter als Orientierung und prüfe anschließend die Unternehmensanalyse. Keine einzelne Kennzahl sagt dir allein, ob eine Aktie zu deinem Risiko und Anlageziel passt.</p></div></details>
 
 <p id="searchStatus" class="search-status" role="status" aria-live="polite">Gib einen Namen oder Ticker ein oder wähle einen Filter.</p>
 
@@ -673,7 +749,7 @@ footer{margin-top:20px}
 </div>
 </div>
 </section>
-<section class="section" id="wissen"><div class="wrap"><div class="head"><h2>So liest du die Analyse</h2><p>Die Daten werden nach Quelle und Zeitraum getrennt dargestellt, damit unterschiedliche Kennzahlen nicht miteinander verwechselt werden.</p></div><div class="features"><div class="feature"><span class="feature-index">01</span><h3>Finanzberichte</h3><p>Umsatz, Nettogewinn und operativer Cashflow stammen aus veröffentlichten SEC-Unternehmensdaten. Je nach Rechnungslegungsstandard können Quartals- oder Jahreswerte vorliegen.</p></div><div class="feature"><span class="feature-index">02</span><h3>Dividenden</h3><p>Erklärte Dividenden, vorgeschlagene Jahreswerte und tatsächlich erfasste monatliche Zahlungen werden als unterschiedliche Datentypen behandelt.</p></div><div class="feature"><span class="feature-index">03</span><h3>REIT-Kennzahlen</h3><p>FFO und AFFO ergänzen die klassische Analyse. Plausibilitätsprüfungen und hinterlegte Originalberichte helfen, Werte einzuordnen.</p></div></div><div class="method-note"><strong>Wichtig zur Datenqualität</strong><p>Ein fehlender Wert ist kein Nullwert. Nicht für jedes Unternehmen liegen alle Kennzahlen vor. Unternehmensberichte werden zeitverzögert veröffentlicht; aktuelle Börsenkurse und tagesaktuelle Dividendenrenditen sind derzeit nicht Teil der Analyse.</p></div></div></section></main>
+<section class="section" id="wissen"><div class="wrap"><div class="head"><h2>So liest du die Analyse</h2><p>Die Daten werden nach Quelle und Zeitraum getrennt dargestellt, damit unterschiedliche Kennzahlen nicht miteinander verwechselt werden.</p></div><div class="features"><div class="feature"><span class="feature-index">01</span><h3>Finanzberichte</h3><p>Umsatz, Nettogewinn und operativer Cashflow stammen aus veröffentlichten SEC-Unternehmensdaten. Je nach Rechnungslegungsstandard können Quartals- oder Jahreswerte vorliegen.</p></div><div class="feature"><span class="feature-index">02</span><h3>Dividenden</h3><p>Erklärte Dividenden, vorgeschlagene Jahreswerte und tatsächlich erfasste monatliche Zahlungen werden als unterschiedliche Datentypen behandelt.</p></div><div class="feature"><span class="feature-index">03</span><h3>REIT-Kennzahlen</h3><p>FFO und AFFO ergänzen die klassische Analyse. Plausibilitätsprüfungen und hinterlegte Originalberichte helfen, Werte einzuordnen.</p></div></div><div class="beginner-glossary"><h3>Die wichtigsten Begriffe</h3><details class="beginner-details"><summary>Dividende, Ex-Tag und Zahltag</summary><div class="beginner-details-content"><p>Eine <strong>Dividende</strong> ist eine Ausschüttung des Unternehmens an seine Aktionäre. Am <strong>Ex-Tag</strong> wird die Aktie ohne den Anspruch auf die angekündigte Ausschüttung gehandelt. Der <strong>Zahltag</strong> ist der Termin, an dem das Geld ausgezahlt werden soll. Wer anspruchsberechtigt ist, hängt von den geltenden Abwicklungsregeln und dem Ex-Tag ab – ein bloßer Eintrag im Kalender garantiert keine Zahlung an dich.</p></div></details><details class="beginner-details"><summary>TTM und annualisierte Dividendenrendite</summary><div class="beginner-details-content"><p><strong>TTM</strong> bedeutet „Trailing Twelve Months“: die Summe der erfassten Dividenden der letzten zwölf Monate. Die <strong>annualisierte laufende Rate</strong> rechnet dagegen eine zuletzt gemeldete regelmäßige Ausschüttung auf ein Jahr hoch. Beide Werte beantworten unterschiedliche Fragen und können voneinander abweichen. Eine Hochrechnung ist keine Zusage für künftige Zahlungen.</p></div></details><details class="beginner-details"><summary>KGV und EPS</summary><div class="beginner-details-content"><p><strong>EPS</strong> ist der Gewinn je Aktie. Das <strong>KGV</strong> setzt den Aktienkurs ins Verhältnis zum Gewinn je Aktie. Bei Verlusten ist es nicht sinnvoll als normale positive Bewertungskennzahl nutzbar. Unterschiedliche Geschäftsmodelle, Branchen und Bilanzierungsregeln erschweren direkte Vergleiche.</p></div></details><details class="beginner-details"><summary>FFO und AFFO bei REITs</summary><div class="beginner-details-content"><p><strong>REITs</strong> sind börsennotierte Immobiliengesellschaften. Abschreibungen können den bilanziellen Gewinn stark beeinflussen, obwohl Immobilienwerte und Mieteinnahmen anders verlaufen. Deshalb werden häufig <strong>FFO</strong> und <strong>AFFO</strong> herangezogen. AFFO versucht, wiederkehrende Investitionen und weitere Anpassungen zu berücksichtigen. Die Berechnung kann je Unternehmen variieren – immer die Definition und den Originalbericht prüfen.</p></div></details></div><div class="method-note"><strong>Wichtig zur Datenqualität</strong><p>Ein fehlender Wert ist kein Nullwert. Nicht für jedes Unternehmen liegen alle Kennzahlen vor. Unternehmensberichte werden zeitverzögert veröffentlicht; aktuelle Börsenkurse und tagesaktuelle Dividendenrenditen sind derzeit nicht Teil der Analyse. Dividendenpilot ist ein Analysewerkzeug und keine persönliche Anlageberatung.</p></div></div></section></main>
 <footer><div class="wrap footer-inner"><a class="brand footer-brand" href="#start">↗ Dividenden<b>pilot</b></a><p>Berichtsbasierte Unternehmensanalyse und persönliche Dividendenplanung.</p><span>© 2026 Dividendenpilot · Keine Anlageberatung. Daten können zeitverzögert oder unvollständig sein.</span><p class="data-credit">US stock data by Sparcero · Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the <a href="https://www.iexexchange.io/legal/hist-data-terms" target="_blank" rel="noopener noreferrer">IEX Historical Data Terms of Use</a>.</p></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

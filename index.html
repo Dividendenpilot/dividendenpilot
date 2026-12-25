@@ -459,7 +459,7 @@ async function loadCompanyAnalysis(item) {
         "apikey": SUPABASE_KEY,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ ticker, exchange })
+      body: JSON.stringify({ ticker, exchange, mvp_only: true })
     });
 
     let data;
@@ -960,7 +960,6 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
 function renderBankAnalysis(panel, bankMetrics) {
   if (!Array.isArray(bankMetrics) || !bankMetrics.length) return;
   const byQuarter = new Map();
-  const byMetric = new Map();
   bankMetrics
     .filter(row => row && row.quarter_end && row.metric_code && Number.isFinite(Number(row.metric_value)))
     .slice()

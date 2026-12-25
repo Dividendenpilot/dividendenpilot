@@ -40,7 +40,7 @@ test("Rohdatenabfrage ist auf das angeforderte Unternehmen und sinnvolle Einheit
   assert.match(queryBlock, /\.in\("unit", \["shares", "USD", "EUR", "GBP", "CAD", "CHF", "USD\/shares"/);
   assert.match(queryBlock, /\.limit\(200\)/);
   assert.match(queryBlock, /\.order\("period_end", \{ ascending: false \}\)/);
-  assert.match(queryBlock, /\.limit\(100\)/);
+  assert.match(queryBlock, /\.limit\(200\)/);
 });
 
 test("Analyse-API reicht Rohfakten mit Herkunftshinweis durch, berechnet aber keinen DCF-Wert", () => {

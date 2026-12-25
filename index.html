@@ -823,7 +823,7 @@ function getMatchedAnnualEpsFact(valuation, valuationFacts, currency) {
   const factTag = String(valuation?.pe_eps_fact_tag || "");
   const periodEnd = String(valuation?.pe_eps_period_end || "");
   if (!factTag || !periodEnd || !Array.isArray(valuationFacts)) return null;
-  const expectedUnit = String(currency || "").toUpperCase() + "/shares";
+  const expectedUnit = String(currency || "").toUpperCase() + "/SHARES";
   const matches = valuationFacts.filter(fact => {
     if (!fact || fact.fact_tag !== factTag || String(fact.period_end || "") !== periodEnd) return false;
     if (String(fact.unit || "").toUpperCase() !== expectedUnit || !fact.period_start) return false;

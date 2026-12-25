@@ -126,12 +126,12 @@ test("REITs, SEC-Banken, separat analysierte Finanzunternehmen und negative EPS 
   assert.match(html, /keine pauschale EPS-Bewertung angezeigt/);
   assert.match(html, /pe_data_status === "non_positive_eps"/);
   assert.match(html, /kein Fair Value geschätzt/);
-  assert.match(html, /renderFairValueModule\(panel, searchValuation, security, company, reitMetrics, bankMetrics\)/);
+  assert.match(html, /renderFairValueModule\(panel, searchValuation, security, company, reitMetrics, bankMetrics, data\.valuation_facts\)/);
 });
 
 test("Bewertungspreis und KGV stammen aus demselben Suchdatensatz", () => {
   assert.match(html, /const searchValuation = data\.search_valuation \|\| \{\}/);
   assert.match(html, /const currentPrice = Number\(valuation\?\.market_price\)/);
   assert.match(html, /const peRatio = Number\(valuation\?\.pe_ratio\)/);
-  assert.match(html, /const eps = currentPrice \/ peRatio/);
+  assert.match(html, /const eps = matchedEpsFact \? Number\(matchedEpsFact\.fact_value\) : currentPrice \/ peRatio/);
 });

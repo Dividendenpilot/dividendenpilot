@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
-const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261224140000_add_valuation_aware_search_filters.sql"),"utf8");
+const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261224130258_add_valuation_aware_search_filters.sql"),"utf8");
 const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224130909_add_sec_eps_based_pe_filters.sql"),"utf8");
 const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224133008_add_server_side_search_sorting.sql"),"utf8");
 const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224142633_handle_non_positive_annual_eps.sql"),"utf8");

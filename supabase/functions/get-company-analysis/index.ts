@@ -729,6 +729,44 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Raw source facts needed for a future, explicitly quality-gated FCF/DCF
+    // analysis. These are exposed as evidence only; no DCF value is inferred
+    // until share-count, currency, period and filing consistency are checked.
+    const valuationFactTags = [
+      "NetCashProvidedByUsedInOperatingActivities",
+      "CashFlowsFromUsedInOperatingActivities",
+      "PaymentsToAcquirePropertyPlantAndEquipment",
+      "AdditionsOtherThanThroughBusinessCombinationsPropertyPlantAndEquipment",
+      "EntityCommonStockSharesOutstanding",
+      "CommonStockSharesOutstanding",
+      "SharesOutstanding",
+      "WeightedAverageNumberOfSharesOutstandingBasic",
+      "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "CashAndCashEquivalentsAtCarryingValue",
+      "CashAndCashEquivalents",
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent",
+      "ShortTermBorrowings",
+      "BorrowingsCurrent",
+      "BorrowingsNoncurrent",
+    ];
+    const {
+      data: valuationFacts,
+      error: valuationFactsError,
+    } = await supabase
+      .from("company_facts")
+      .select("taxonomy,fact_tag,unit,period_start,period_end,fact_value,form,filed,accession_number,frame")
+      .eq("company_id", security.company_id)
+      .in("fact_tag", valuationFactTags)
+      .in("unit", ["shares", "USD", "EUR", "GBP", "CAD", "CHF"])
+      .order("period_end", { ascending: false })
+      .order("filed", { ascending: false })
+      .limit(100);
+
+    if (valuationFactsError) {
+      throw new Error(`Bewertungsdaten: ${valuationFactsError.message}`);
+    }
+
     // Separate industry metrics for banks; never merge these into generic revenue.
     let bankMetrics: any[] = [];
     if (["FITB", "GS", "RF"].includes(String(security.ticker || "").toUpperCase())) {
@@ -1082,6 +1120,8 @@ Deno.serve(async (req) => {
 
       fundamentals: fundamentals || [],
 
+      valuation_facts: valuationFacts || [],
+
       bank_metrics: bankMetrics,
 
       dividends: analysisDividends,
@@ -1137,6 +1177,7 @@ Deno.serve(async (req) => {
 
       sources: {
         fundamentals: "SEC CompanyFacts",
+        valuation_facts: "SEC CompanyFacts (Rohfakten, noch keine DCF-Bewertung)",
         dividends: "SEC CompanyFacts und Unternehmensberichte",
         market_quote: "Financial Modeling Prep Company Profile (kein separater Börsenzeitstempel)",
         reit_metrics:

@@ -18,6 +18,12 @@ Der bestehende SEC CompanyFacts-Importer speichert bereits Gewinn-, EPS-, Cashfl
 
 Der Importpfad speichert Taxonomie, Fact-Tag, Einheit, Start-/Enddatum, Formular, Filing-Datum und Accession Number. Instant-Fakten behalten `period_start = NULL`; Duration-Fakten behalten ihr Perioden-Startdatum.
 
+## Durchleitung in die Unternehmensanalyse vorbereitet
+
+Die Analyse-Edge-Function fragt künftig (nach Deployment) zusätzlich die relevanten Rohfakten für Cashflow, CAPEX, Aktienanzahl, liquide Mittel und ausgewählte Schulden-Tags aus `company_facts` ab. Die Antwort stellt diese unter `valuation_facts` mit Taxonomie, Fact-Tag, Einheit, Start-/Enddatum, Wert, Formular, Filing-Datum und Accession Number bereit.
+
+Diese Durchleitung ist bewusst **keine DCF-Berechnung**. Die Frontend-Logik muss zunächst aktuelle und passende Perioden, gleiche Währung, plausiblen FCF-Verlauf, Aktienklassen und eine geeignete Aktienanzahl auswählen. Nicht zusammenpassende Facts dürfen nicht zu einem Wert je Aktie kombiniert werden.
+
 ## Daten- und Modellgrenzen
 
 - Die SEC CompanyFacts API aggregiert Standard-Taxonomie-Fakten, die für das gesamte berichtende Unternehmen gelten. Segment-/klassenbezogene Dimensionen und unternehmensspezifische Erweiterungen sind nicht als vollständiger Kontext im CompanyFacts-Endpunkt enthalten. Die API selbst beschreibt diese Grenze ausdrücklich. Quelle: [SEC – EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).

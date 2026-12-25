@@ -208,3 +208,12 @@ test("The calculator explains the default German capital-income tax assumption a
   assert.match(html, /ohne Kirchensteuer/);
   assert.match(html, /Sparer-Pauschbetrag, Freistellungsauftrag, Quellensteuer, Verlustverrechnung/);
 });
+
+
+test("The calculator starts with the documented example scenario", () => {
+  for (const [field, value] of [["capital", "62000"], ["yield", "4.5"], ["saving", "2000"], ["goal", "2000"], ["return", "6"], ["tax", "26.375"]]) {
+    const pattern = new RegExp('id="' + field + '"[^>]*value="' + value.replace(".", "\\\\.") + '"');
+    assert.match(html, pattern);
+  }
+  assert.match(html, /Diese Zahlen sind ein veränderbares Beispielszenario/);
+});

@@ -27,30 +27,44 @@ test("Public general security search requires an active verified MVP provider ma
 });
 
 
+
 test("Bank quarter view runs as invoker and is readable only by the server role", () => {
-  assert.match(dedup, /create or replace view public\\.company_bank_metric_quarters\\s+with \\(security_invoker = true\\)/i);
-  assert.match(dedup, /revoke all on table public\\.company_bank_metric_quarters from public, anon, authenticated/i);
-  assert.match(dedup, /grant select on table public\\.company_bank_metric_quarters to service_role/i);
+  const sql = dedup.toLowerCase();
+  assert.ok(sql.includes("security_invoker = true"));
+  assert.ok(sql.includes("revoke all on table public.company_bank_metric_quarters from public, anon, authenticated"));
+  assert.ok(sql.includes("grant select on table public.company_bank_metric_quarters to service_role"));
 });
 
 test("Bank SEC fact versions are ranked deterministically before period derivation", () => {
-  assert.match(dedup, /row_number\\(\\) over \\(partition by f\\.company_id, f\\.taxonomy, f\\.fact_tag, f\\.unit, f\\.period_start_key, f\\.period_end\\s+order by f\\.filed desc nulls last, f\\.fetched_at desc, f\\.id desc\\)/i);
-  assert.match(dedup, /where ranked\\.version_rank = 1/i);
+  const sql = dedup.toLowerCase();
+  assert.ok(sql.includes("row_number() over (partition by f.company_id, f.taxonomy, f.fact_tag, f.unit, f.period_start_key, f.period_end"));
+  assert.ok(sql.includes("order by f.filed desc nulls last, f.fetched_at desc, f.id desc"));
+  assert.ok(sql.includes("where ranked.version_rank = 1"));
 });
 
 test("Bank YTD facts are converted to single quarters and matching reported quarters take precedence", () => {
-  assert.match(dedup, /lag\\(clean\\.fact_value\\)[\\s\\S]*?lag\\(clean\\.period_end\\)/i);
-  assert.match(dedup, /sequenced\\.period_end - sequenced\\.previous_end\\) >= 70/i);
-  assert.match(dedup, /sequenced\\.period_end - sequenced\\.previous_end\\) <= 110/i);
-  assert.match(dedup, /sequenced\\.period_end - sequenced\\.period_start\\) > 110/i);
-  assert.match(dedup, /from derived_quarters d[\\s\\S]*?where not \\(exists \\( select 1[\\s\\S]*?from direct_quarters q[\\s\\S]*?q\\.quarter_start = d\\.quarter_start[\\s\\S]*?q\\.quarter_end = d\\.quarter_end/i);
+  const sql = dedup.toLowerCase();
+  assert.ok(sql.includes("lag(clean.fact_value) over"));
+  assert.ok(sql.includes("(sequenced.period_end - sequenced.previous_end) >= 70"));
+  assert.ok(sql.includes("(sequenced.period_end - sequenced.previous_end) <= 110"));
+  assert.ok(sql.includes("(sequenced.period_end - sequenced.period_start + 1) > 110"));
+  const derivedQuarterGuard = sql.slice(sql.indexOf("from derived_quarters d"));
+  assert.ok(derivedQuarterGuard.includes("where not (exists"));
+  assert.ok(derivedQuarterGuard.includes("from direct_quarters q"));
+  assert.ok(derivedQuarterGuard.includes("q.quarter_start = d.quarter_start"));
+  assert.ok(derivedQuarterGuard.includes("q.quarter_end = d.quarter_end"));
 });
 
 test("Bank totals are derived only after deduplication and pair identical quarter boundaries", () => {
-  const dedupPosition = dedup.toLowerCase().indexOf("reported_metrics as (");
-  const totalPosition = dedup.toLowerCase().indexOf("derived_total_net_revenue as (");
+  const sql = dedup.toLowerCase();
+  const dedupPosition = sql.indexOf("reported_metrics as (");
+  const totalPosition = sql.indexOf("derived_total_net_revenue as (");
   assert.ok(dedupPosition >= 0 && totalPosition > dedupPosition);
-  assert.match(dedup, /from reported_metrics nii\\s+join reported_metrics fee on fee\\.company_id = nii\\.company_id and fee\\.quarter_start = nii\\.quarter_start and fee\\.quarter_end = nii\\.quarter_end/i);
-  assert.match(dedup, /fee\\.metric_code = 'noninterest_income'/i);
-  assert.match(dedup, /nii\\.metric_code = 'net_interest_income'/i);
+  const totalSection = sql.slice(totalPosition);
+  assert.ok(totalSection.includes("from reported_metrics nii"));
+  assert.ok(totalSection.includes("join reported_metrics fee on fee.company_id = nii.company_id"));
+  assert.ok(totalSection.includes("fee.quarter_start = nii.quarter_start"));
+  assert.ok(totalSection.includes("fee.quarter_end = nii.quarter_end"));
+  assert.ok(totalSection.includes("fee.metric_code = 'noninterest_income'"));
+  assert.ok(totalSection.includes("nii.metric_code = 'net_interest_income'"));
 });

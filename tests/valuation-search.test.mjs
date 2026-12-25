@@ -21,20 +21,20 @@ test("Valuation search returns annualized yield and SEC annual EPS based P/E",()
  assert.match(peMigration,/price\.price_date>=current_date-7/);
 });
 test("Yield calculation requires current status, fresh filing and fresh matching-currency price",()=>{
- assert.match(migration,/dividend_status\.status='current'/);
- assert.match(migration,/dividend\.filed>=current_date-548/);
- assert.match(migration,/price\.price_date>=current_date-7/);
- assert.match(migration,/dividend\.unit=price\.currency\|\|'\/shares'/);
- assert.match(migration,/price\.currency=s\.currency/);
+ assert.match(migration,/dividend_status\.status\s*=\s*'current'/);
+ assert.match(migration,/dividend\.filed\s*>=\s*current_date\s*-\s*548/);
+ assert.match(migration,/price\.price_date\s*>=\s*current_date\s*-\s*7/);
+ assert.match(migration,/dividend\.unit\s*=\s*price\.currency\s*\|\|\s*'\/shares'/);
+ assert.match(migration,/price\.currency\s*=\s*s\.currency/);
 });
 test("Minimum yield filter excludes unknown or stale yield values",()=>{
- assert.match(migration,/min_dividend_yield is null or/);
+ assert.match(migration,/min_dividend_yield\s+is\s+null\s+or/);
  assert.match(peMigration,/candidate_rows\.dividend_yield_annualized_pct>=min_dividend_yield/);
- assert.match(migration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
+ assert.match(migration,/limit\s+least\(greatest\(coalesce\(result_limit,\s*20\),\s*1\),\s*50\)/);
 });
 test("Public execution is revoked and intended read roles are granted",()=>{
  assert.match(migration,/revoke all on function public\.search_mvp_securities_with_valuation_filters/);
- assert.match(migration,/grant execute on function public\.search_mvp_securities_with_valuation_filters[\s\S]*to anon,authenticated,service_role/);
+ assert.match(migration,/grant execute on function public\.search_mvp_securities_with_valuation_filters[\s\S]*to anon,\s*authenticated,\s*service_role/);
 });
 test("UI offers dividend yield and KGV range filters",()=>{
  assert.match(html,/id="minDividendYield"/);

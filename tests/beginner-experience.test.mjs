@@ -113,3 +113,16 @@ test("The calculator labels its output as an estimate rather than an actual divi
   assert.match(html, /Geschätzte Brutto-Ausschüttung \/ Monat/);
   assert.doesNotMatch(html, /Aktuelle Dividende \/ Monat/);
 });
+
+
+test("The calculator lets users restore the original example scenario", () => {
+  assert.match(html, /id="resetCalculatorExample"/);
+  assert.match(html, /Zurück zu den Beispielwerten/);
+  assert.match(html, /id="calculatorFields"/);
+  assert.match(html, /\$\("resetCalculatorExample"\)\.addEventListener\("click"/);
+  for (const [field, value] of [["capital", "25000"], ["yield", "4"], ["saving", "250"], ["goal", "1000"], ["return", "6"], ["tax", "26.375"]]) {
+    assert.match(html, new RegExp(field + ': "' + value + '"'));
+  }
+  assert.match(html, /Object\.entries\(exampleValues\)/);
+  assert.match(html, /calc\(\);/);
+});

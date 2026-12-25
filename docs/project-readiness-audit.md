@@ -9,8 +9,8 @@
 - Entwicklungszweig: `improve/analysis-performance-and-ux`.
 - PR #1: offen, nicht gemergt, Ziel `main`; GitHub meldet den PR derzeit als zusammenführbar.
 - `main` und Entwicklungszweig sind getrennt. Der Production-Alias `dividendenpilot.vercel.app` zeigt weiterhin auf `main`.
-- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf Commit `a94a5534bd73b6d862b2f0b139db50a809cda5f0` wurde am 25.12.2026 mit HTTP 200 abgerufen. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
-- GitHub Actions auf diesem Stand: 79 Tests bestanden, 0 fehlgeschlagen. Die Tests umfassen Frontend-Syntax, Such-/Bewertungslogik, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und Supabase-Funktionskonfiguration.
+- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf dem exakten aktuellen Commit `9f720b3515f0f8c326990929c5f69518c314bc22` wurde am 25.12.2026 mit HTTP 200 abgerufen: https://dividendenpilot-gdlcf1hbd-dividendenpilot1.vercel.app. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
+- GitHub Actions auf diesem exakten Stand: 79 Tests bestanden, 0 fehlgeschlagen. Die Tests umfassen Frontend-Syntax, Such-/Bewertungslogik, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und die Konfiguration aller elf aktuell deployten Supabase-Edge-Functions.
 - Vor der Veröffentlichung bleibt ein vollständiger Browser-Klick-/Touch-Test auf einem frei zugänglichen Preview- bzw. Production-Ziel erforderlich. Automatisierte Regressionstests und ein HTTP-200-Abruf ersetzen keinen vollständigen End-to-End-Test.
 
 ## 2. Website-Funktionsumfang
@@ -57,6 +57,8 @@ Daraus folgt: Datenstatus und Quellen müssen auf der öffentlichen Website sich
 - Die lokale `supabase/config.toml` wurde auf die elf aktuell deployten Edge Functions abgestimmt. Ein Regressionstest prüft die exakte Liste und die jeweilige JWT-Einstellung.
 - Die Supabase Advisor-Warnungen zu öffentlichen, begrenzten SECURITY-DEFINER-Such-RPCs und Erweiterungen im `public`-Schema sind bekannt. Die direkten Tabellengrant-Prüfungen ergaben keine anon/authenticated-Leserechte.
 - Die Anbieterbedingungen des kostenlosen Sparcero-Personal-Plans sind an Betreiberstruktur und Umsatz gebunden. Vor kommerziellem Betrieb, Änderungen der Betreiberstruktur oder Überschreiten der dokumentierten Grenze muss die passende öffentliche Datenlizenz neu geprüft werden. Keine kostenpflichtige Lizenz wurde gebucht.
+
+Hinweis zum Konfigurationsabgleich: Das Repository deklariert jetzt alle elf aktuell deployten Edge Functions explizit mit ihrem Live-`verify_jwt`-Modus. Die sechs internen Worker mit deaktivierter Supabase-JWT-Prüfung validieren weiterhin separat das private Worker-Secret aus Vault. Dies wird automatisiert gegen `supabase/config.toml` und die Worker-Quellen geprüft.
 
 ## 5. Datenbank-Migrationshistorie – vor künftigen CLI-Migrationen klären
 

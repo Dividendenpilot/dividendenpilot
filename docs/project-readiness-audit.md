@@ -9,8 +9,8 @@
 - Entwicklungszweig: `improve/analysis-performance-and-ux`.
 - PR #1: offen, nicht gemergt, Ziel `main`; GitHub meldet den PR derzeit als zusammenführbar.
 - `main` und Entwicklungszweig sind getrennt. Der Production-Alias `dividendenpilot.vercel.app` zeigt weiterhin auf `main`.
-- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf dem exakten aktuellen Commit `9f720b3515f0f8c326990929c5f69518c314bc22` wurde am 25.12.2026 mit HTTP 200 abgerufen: https://dividendenpilot-gdlcf1hbd-dividendenpilot1.vercel.app. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
-- GitHub Actions auf diesem exakten Stand: 79 Tests bestanden, 0 fehlgeschlagen. Die Tests umfassen Frontend-Syntax, Such-/Bewertungslogik, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und die Konfiguration aller elf aktuell deployten Supabase-Edge-Functions.
+- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf dem validierten Code-Stand `10d67e9e4c42f4c05a67bd0ff1ff75911a0b1e22` wurde am 25.12.2026 von Vercel als READY bereitgestellt: https://dividendenpilot-1tdhm7ay7-dividendenpilot1.vercel.app. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
+- GitHub Actions auf diesem exakten Code-Stand: **85 Tests bestanden, 0 fehlgeschlagen** (Run 51774909035). Die Suite umfasst Frontend-Syntax, Such-/Bewertungslogik, Fair-Value-Rechenmodell und Ausschlüsse, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und Supabase-Konfiguration.
 - Vor der Veröffentlichung bleibt ein vollständiger Browser-Klick-/Touch-Test auf einem frei zugänglichen Preview- bzw. Production-Ziel erforderlich. Automatisierte Regressionstests und ein HTTP-200-Abruf ersetzen keinen vollständigen End-to-End-Test.
 
 ## 2. Website-Funktionsumfang
@@ -26,7 +26,7 @@ Bereits im Entwicklungszweig vorhanden:
 - Lokaler Trade-Republic- und Scalable-Capital-CSV-Import, manuelle Bestandskorrektur, Backup und Wiederherstellung.
 - Lokale Depotdaten verlassen den Browser nicht; aktuell gibt es keine Nutzerkonten und keine Cloud-Synchronisierung.
 
-Noch nicht Bestandteil des aktuellen MVP:
+Bewusste Grenzen und noch nicht enthaltene Plattformfunktionen:
 
 - Ein anpassbares EPS-basiertes Fair-Value-Modell ist nun in der Unternehmensanalyse integriert. Es ist ausdrücklich kein DCF-Modell und wird bei REITs, den drei separat modellierten Banken sowie fehlenden oder negativen EPS-/Kursdaten nicht ausgegeben. Die Methode und ihre Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
 - Die aktuelle SEC-CompanyFacts-Abdeckung reicht noch nicht für einen belastbaren DCF-Ausbau: Bei 200 aktiven Unternehmen liegen operative Cashflows für 199 und Investitionsausgaben für 149 vor (148 mit beidem); passende Aktienanzahl-Facts wurden in der geprüften Datenbasis für 0 Unternehmen gefunden. Details und Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
@@ -91,7 +91,17 @@ Die detaillierte Zuordnung der 48 lokalen SQL-Dateien zu den 63 Remote-Historien
 5. **Recht und Transparenz:** vollständige Datenschutzinformationen, Impressum und verständliche Datenquellen-/Risikohinweise für die konkrete Betreiber- und Nutzungssituation fertigstellen. Der aktuelle Footer-Hinweis „Keine Anlageberatung“ ersetzt diese Seiten nicht.
 6. **Release-Prozess:** nach Freigabe der Migrationen und End-to-End-Tests PR aktualisieren, Änderungen mit `main` abgleichen, finalen CI-Lauf durchführen und erst nach ausdrücklicher Freigabe in Production veröffentlichen.
 
-## 7. Zeitrahmen – Planungsannahme
+## 7. Letzte technische Verifikation – 25. Dezember 2026
+
+- Validierter Code-Stand: `10d67e9e4c42f4c05a67bd0ff1ff75911a0b1e22`.
+- Fair-Value-Modul ist in der Unternehmensanalyse integriert. Die Kurs-/KGV-Basis und SEC-Fact-Kennung werden angezeigt; das zurückgerechnete EPS ist wegen des auf zwei Dezimalstellen gerundeten KGV ausdrücklich als Näherung gekennzeichnet.
+- Die SEC-Fact-Kennung zeigt, ob verwässertes oder einfaches EPS genutzt wurde. Bei REITs, den separat modellierten Banken FITB/GS/RF sowie fehlenden oder nicht positiven EPS-/Kursdaten wird kein allgemeiner EPS-Fair-Value ausgegeben.
+- SEC-Datenprüfung für einen späteren DCF: operativer Cashflow 199/200, CAPEX 149/200, beide Datenarten 148/200, passende Aktienanzahl-Facts 0/200.
+- Migrationszuordnung und ISIN-RPC-Sonderfall sind in `docs/migration-reconciliation-audit.md` dokumentiert. Live-Datenbank und Migration-History blieben unverändert.
+- GitHub Actions auf dem Code-Stand: **85 Tests bestanden, 0 fehlgeschlagen**. Vercel-Preview: READY, siehe Vorschau-Link in Abschnitt 1.
+- PR #1 bleibt offen und ungemergt. `main`, Production und die Live-Supabase-Datenbank wurden nicht verändert. Keine kostenpflichtigen Dienste oder Upgrades wurden gebucht.
+
+## 8. Zeitrahmen – Planungsannahme
 
 - **Öffentliche Beta mit aktuellem Funktionsumfang:** ungefähr 2–3 fokussierte Arbeitswochen, sobald die Migrationshistorie sicher reconciled ist und die End-to-End-/Rechtsprüfung abgeschlossen werden kann. Das bedeutet bewusst: 200 US-Aktien, Teilabdeckung beim Dividendenkalender, lokaler Depotimport, keine Konten und keine Cloud-Synchronisierung.
 - **Erste ausgereifte Version mit eigenständiger Fair-Value-Bewertung:** eher 4–6 fokussierte Arbeitswochen ab jetzt, abhängig davon, wie tief die Bewertungsmodelle und ihre Datenabdeckung gehen sollen.

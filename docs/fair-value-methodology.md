@@ -24,27 +24,27 @@ Der Nutzer kann vier Annahmen anpassen:
 
 Der Prognosezeitraum beträgt zunächst fünf Jahre. Ausgehend vom letzten berichteten Jahres-EPS wird das EPS fortgeschrieben:
 
-[
-EPS_5 = EPS_0 	imes (1+g)^5
-]
+```text
+EPS_5 = EPS_0 * (1 + g)^5
+```
 
 Daraus ergibt sich ein rechnerischer Wert am Ende des fünften Jahres:
 
-[
-Kurs_5 = EPS_5 	imes KGV_Z
-]
+```text
+Kurs_5 = EPS_5 * KGV_Z
+```
 
 Dieser Endwert wird auf den heutigen Zeitpunkt abgezinst:
 
-[
-Fair Value = \frac{Kurs_5}{(1+r)^5}
-]
+```text
+Fair Value = Kurs_5 / (1 + r)^5
+```
 
 Der gesonderte Orientierungswert mit Sicherheitsmarge lautet:
 
-[
-Kaufzone = Fair Value 	imes (1-M)
-]
+```text
+Orientierungszone = Fair Value * (1 - M)
+```
 
 Die Sicherheitsmarge reduziert also nur den angezeigten Orientierungswert, nicht den Fair Value selbst. Die Oberfläche zeigt außerdem den rechnerischen Endwert nach fünf Jahren und den Abstand zwischen Fair Value und dem verwendeten aktuellen Kurs.
 

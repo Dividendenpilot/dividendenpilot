@@ -75,8 +75,8 @@ Die globale Methodiksektion erklärt Dividende, Ex-Tag, Zahltag, TTM, annualisie
 
 Die automatisierten Tests liegen in:
 
-- `tests/beginner-experience.test.mjs`: 25 Regressionstests für Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen, Beispielsuche, Filter-Reset, Datenqualitätskarten, lokale Speicherung und Tastaturnavigation.
-- `tests/portfolio-import.test.mjs`: 42 Tests und zusätzliche Prüfungen, dass veraltete oder laufende CSV-/Backup-Vorschauen vor einer Bestätigung zuverlässig ungültig werden und beide Importwege nach erfolgreichem Speichern einander entwerten.
+- `tests/beginner-experience.test.mjs`: 28 Regressionstests für Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen, Beispielsuche, Filter-Reset, Datenqualitätskarten, lokale Speicherung und Tastaturnavigation.
+- `tests/portfolio-import.test.mjs`: 41 Tests und zusätzliche Prüfungen, dass veraltete oder laufende CSV-/Backup-Vorschauen vor einer Bestätigung zuverlässig ungültig werden und beide Importwege nach erfolgreichem Speichern einander entwerten.
 - `tests/navigation-integrity.test.mjs`: eindeutige HTML-IDs und vorhandene interne Navigationsziele.
 - `tests/market-data-attribution.test.mjs`: Quellenhinweise für Kursdaten.
 
@@ -105,3 +105,8 @@ Die voreingestellten 26,375 % sind 25 % plus 5,5 % Solidaritätszuschlag auf die
 - Die offizielle Scalable-Seite bestätigt die PRIME+-Voraussetzung, aber der aktuelle Seiteninhalt legt den exakten Navigationspfad nicht maschinenlesbar offen. Deshalb behauptet die Dividendenpilot-Oberfläche keine garantierte Reihenfolge von Menüschritten, sondern verweist allgemein auf den Bereich „Transaktionen“ und weist auf mögliche Änderungen der Menüführung hin.
 
 Diese Hinweise beschreiben den aktuellen Stand der Anbieterinformationen; vor Veröffentlichung mit echten Nutzerdateien prüfen. Der unterstützte Import basiert auf dem CSV-Format, nicht auf PDF-Abrechnungen.
+
+- Zusätzliche Accessibility-Prüfung: `prefers-reduced-motion` wird respektiert; Animationen und smooth scrolling werden für Nutzer mit reduzierter Bewegungsvorgabe deaktiviert.
+- Der Rechner erläutert außerdem, dass die Sparrate in der Projektion jeweils am Monatsende eingerechnet wird und die angenommene Jahres-Gesamtrendite monatlich umgerechnet wird.
+- Der leere persönliche Depotbereich erklärt nun den ersten Schritt: CSV analysieren oder ein Wertpapier manuell hinzufügen.
+- Die lokale Browser-Speicherung wird ausdrücklich als nicht zusätzlich verschlüsselt gekennzeichnet.

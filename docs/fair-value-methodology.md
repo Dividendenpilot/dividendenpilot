@@ -9,7 +9,7 @@ Das erste Fair-Value-Modul ist ein nachvollziehbares, anpassbares Orientierungsm
 ## Datenbasis
 
 - Der Kurs und das KGV werden gemeinsam aus dem Such-RPC-Datensatz übernommen.
-- Das verwendete verwässerte SEC-Jahres-EPS wird rechnerisch als Kurs geteilt durch dieses KGV abgeleitet. Damit werden nicht zwei unterschiedliche Kursquellen miteinander vermischt. Da das vorhandene Such-KGV auf zwei Dezimalstellen gerundet wird, ist das zurückgerechnete EPS eine Näherung und kein unveränderter SEC-Rohwert. Die Oberfläche legt diese Rundung offen.
+- Das vom Such-RPC ausgewählte SEC-Jahres-EPS wird rechnerisch als Kurs geteilt durch dieses KGV abgeleitet. Der SQL-Selektor bevorzugt verwässertes EPS, kann bei fehlender verwässerter Angabe aber auf einfaches EPS zurückfallen. Die verwendete SEC-Fact-Kennung wird angezeigt. Damit werden nicht zwei unterschiedliche Kursquellen miteinander vermischt. Da das vorhandene Such-KGV auf zwei Dezimalstellen gerundet wird, ist das zurückgerechnete EPS eine Näherung und kein unveränderter SEC-Rohwert. Die Oberfläche legt Rundung und EPS-Typ offen.
 - Der Datenstichtag des Kurses und das Ende des SEC-Geschäftsjahres werden in der Oberfläche angezeigt.
 - Ein nicht positives EPS, ein fehlender oder nicht positiver Kurs sowie ein fehlendes bzw. nicht positives KGV führen zu keiner Bewertung. Es werden keine Ersatzwerte geschätzt.
 
@@ -52,7 +52,7 @@ Die Sicherheitsmarge reduziert also die angezeigte Kaufzone, nicht den Fair Valu
 
 - REITs werden ausgeschlossen, wenn REIT-Kennzahlen vorliegen oder die Branche eindeutig als REIT gekennzeichnet ist. Für sie sind FFO/AFFO, Verschuldung und Immobilienbewertungen zentraler.
 - Die drei gesondert modellierten Banken FITB, GS und RF werden bis zu einem bankenspezifischen Bewertungsansatz ausgeschlossen.
-- Unternehmen ohne positives verwässertes Jahres-EPS oder mit unzureichender Kurs-/KGV-Datenbasis erhalten keine EPS-basierte Bewertung.
+- Unternehmen ohne positives Jahres-EPS oder mit unzureichender Kurs-/KGV-Datenbasis erhalten keine EPS-basierte Bewertung.
 
 ## Grenzen und nächste Ausbaustufen
 

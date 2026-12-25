@@ -167,6 +167,6 @@ test("Company data quality is presented as separate understandable status cards"
   assert.match(html, /Status nicht dokumentiert/);
   assert.match(html, /Die Datenquelle stuft den erfassten Datenbestand als aktuell ein/);
   assert.match(html, /Fehlende Kennzahlen sind deshalb nicht automatisch als Nullwert/);
-  assert.match(html, /\.data-quality-grid\\{display:grid/);
-  assert.match(html, /@media\\(max-width:700px\\)\\{\.data-quality-grid\\{grid-template-columns:1fr/);
+  assert.ok(html.includes(".data-quality-grid{display:grid"));
+  assert.ok(html.includes("@media(max-width:700px){.data-quality-grid{grid-template-columns:1fr"));
 });

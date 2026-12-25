@@ -560,9 +560,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { ticker, exchange, include_iex_daily, mvp_only } = await req.json();
+    const { ticker, exchange, include_iex_daily } = await req.json();
     const useIexDaily = include_iex_daily === true;
-    const mvpOnly = mvp_only === true;
+    // This endpoint is public. A client-supplied flag is not an access boundary.
+    // Always restrict analysis to active, exactly verified MVP listings.
+    const mvpOnly = true;
 
     if (
       typeof ticker !== "string" ||
@@ -646,9 +648,8 @@ Deno.serve(async (req) => {
 
     const security = securities[0];
 
-    // The branch preview opts into the 200-stock MVP explicitly.
-    // The unchanged main frontend does not send mvp_only and retains its
-    // previous broader SEC search behavior. Provider mappings remain private.
+    // Enforce the curated MVP scope for every public caller. The publishable
+    // API key is intentionally public, so the request body cannot widen access.
     if (mvpOnly) {
       const {
         data: verifiedMvpMapping,

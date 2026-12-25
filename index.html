@@ -3114,6 +3114,8 @@ let portfolioDirectory = [];
 let portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
 let portfolioManualSelectedSecurityId = null;
 let portfolioPreviewState = null;
+let portfolioImportRequestId = 0;
+let portfolioImportInProgress = false;
 let portfolioBackupPreviewState = null;
 let currentDividendCalendarPayload = null;
 
@@ -3857,6 +3859,17 @@ function discardPortfolioImportPreview(message) {
   }
 }
 
+function invalidatePortfolioCsvAnalysis(message) {
+  const hasPreview = Boolean(portfolioPreviewState);
+  const wasInProgress = portfolioImportInProgress;
+  portfolioImportRequestId += 1;
+  portfolioImportInProgress = false;
+  $("portfolioAnalyzeButton").disabled = false;
+  if (hasPreview || wasInProgress) {
+    discardPortfolioImportPreview(message);
+  }
+}
+
 async function analyzePortfolioCsv() {
   const fileInput = $("portfolioCsvFile");
   const file = fileInput.files && fileInput.files[0];
@@ -3877,10 +3890,19 @@ async function analyzePortfolioCsv() {
     return;
   }
   const provider = $("portfolioBroker").value;
+  const requestId = ++portfolioImportRequestId;
+  portfolioImportInProgress = true;
   $("portfolioAnalyzeButton").disabled = true;
   status.textContent = "CSV-Datei wird ausschließlich lokal im Browser analysiert …";
   try {
     const rawText = await file.text();
+    if (
+      requestId !== portfolioImportRequestId ||
+      fileInput.files?.[0] !== file ||
+      $("portfolioBroker").value !== provider
+    ) {
+      return;
+    }
     const parsed = parseBrokerCsv(rawText, provider);
     const existing = new Set(portfolioData.transactions.map(item => item.id));
     const seenInFile = new Set();
@@ -3912,12 +3934,17 @@ async function analyzePortfolioCsv() {
     renderPortfolioImportPreview();
     status.textContent = "Datei analysiert: " + parsed.trades.length + " Käufe/Verkäufe erkannt. Die Datei wurde nicht hochgeladen.";
   } catch (error) {
+    if (requestId !== portfolioImportRequestId) return;
     status.classList.add("error");
     status.textContent = error instanceof Error ? error.message : String(error);
     $("portfolioPreview").hidden = true;
+    $("portfolioConfirmButton").disabled = true;
     portfolioPreviewState = null;
   } finally {
-    $("portfolioAnalyzeButton").disabled = false;
+    if (requestId === portfolioImportRequestId) {
+      portfolioImportInProgress = false;
+      $("portfolioAnalyzeButton").disabled = false;
+    }
   }
 }
 
@@ -4407,17 +4434,14 @@ $("portfolioCancelButton").addEventListener("click", () => {
   discardPortfolioImportPreview("Importvorschau abgebrochen. Dein bisheriges Portfolio wurde nicht verändert.");
 });
 $("portfolioCsvFile").addEventListener("change", () => {
-  if (portfolioPreviewState) {
-    discardPortfolioImportPreview("Die ausgewählte Datei hat sich geändert. Bitte analysiere die neue CSV-Datei erneut.");
-  }
+  invalidatePortfolioCsvAnalysis("Die ausgewählte Datei hat sich geändert. Bitte analysiere die neue CSV-Datei erneut.");
 });
 $("portfolioBroker").addEventListener("change", () => {
-  if (portfolioPreviewState) {
-    discardPortfolioImportPreview("Der Broker wurde geändert. Bitte analysiere die Datei erneut, damit das passende Format verwendet wird.");
-  }
+  invalidatePortfolioCsvAnalysis("Der Broker wurde geändert. Bitte analysiere die Datei erneut, damit das passende Format verwendet wird.");
 });
 $("portfolioClearButton").addEventListener("click", () => {
   if (!window.confirm("Möchtest du alle lokal gespeicherten Depotbuchungen und Zuordnungen dieses Browsers löschen?")) return;
+  invalidatePortfolioCsvAnalysis("Das lokale Portfolio wurde geändert. Eine laufende CSV-Analyse oder Vorschau wurde verworfen.");
   try {
     localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
     portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };

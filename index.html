@@ -1071,10 +1071,10 @@ function renderCompanyAnalysis(panel, data) {
   ]);
   if (fundamentalRows.length) {
     buildTable(panel, ["Quartalsende", "Umsatz", "Nettogewinn", "Operativer Cashflow", "Umsatzwachstum"], fundamentalRows);
-    renderBankAnalysis(panel, bankMetrics);
   } else {
     addTextElement(panel, "p", "analysis-note", "Für dieses Unternehmen sind noch keine SEC-Fundamentaldaten verfügbar. Die REIT-Auswertung kann dennoch anhand veröffentlichter FFO-/AFFO- und Dividendendaten erfolgen.");
   }
+  renderBankAnalysis(panel, bankMetrics);
 
   addTextElement(panel, "h4", "analysis-subhead", "Erklärte Dividenden – letzte Quartale");
   const dividendRows = dividends.slice(0, 8).map(row => [

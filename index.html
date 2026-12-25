@@ -473,6 +473,11 @@ footer{margin-top:20px}
  .beginner-start-heading h2{font-size:21px}
  .beginner-step{padding:14px}
 }
+
+.search-examples{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0 2px;color:#91ac9c;font-size:11px}
+.search-examples button{padding:5px 10px;border:1px solid #315740;border-radius:999px;background:#0a2419;color:#b4f2c5;font:700 11px system-ui;cursor:pointer}
+.search-examples button:hover,.search-examples button:focus-visible{border-color:#79dfa0;background:#143b27}
+@media(max-width:480px){.search-examples{gap:6px}.search-examples button{padding:6px 9px}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#start" aria-label="Dividendenpilot Startseite">↗ Dividenden<b>pilot</b></a><nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#rechner">Rechner</a><a href="#dividendenkalender">Kalender</a><a href="#meinportfolio">Mein Depot</a><a href="#aktienfinder">Aktienanalyse</a><a href="#wissen">Methodik</a></nav><a class="btn nav-cta" href="#aktienfinder">Aktien finden <span aria-hidden="true">→</span></a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag"><span aria-hidden="true">✦</span> Analysieren statt raten</span><h1>Dividenden verstehen.<br>Mit <span>Plan</span> investieren.</h1><p class="lead">Prüfe Unternehmen anhand veröffentlichter Finanzberichte, verfolge Dividendenangaben und berechne deine persönlichen Szenarien.</p><div class="checks"><span>✓</span> Unternehmenszahlen aus SEC-Berichten<br><span>✓</span> Quartals- und Jahreswerte getrennt<br><span>✓</span> REIT-Kennzahlen mit Quellenhinweisen</div><a class="btn" href="#aktienfinder">Aktienanalyse starten <span aria-hidden="true">→</span></a><p class="hero-footnote">Keine Kursprognosen. Keine versprochenen Renditen. Fehlende Daten werden nicht erfunden.</p></div><div class="visual"><div class="visual-top"><span class="visual-kicker">LANGFRISTIG DENKEN</span><span class="visual-symbol" aria-hidden="true">↗</span></div><div class="chart-art" aria-hidden="true"><div class="chart-grid"></div><svg viewBox="0 0 480 190" role="presentation" aria-hidden="true"><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14" fill="none" stroke="#9be9b0" stroke-width="5" stroke-linecap="round"/><path d="M8 158 C48 144 54 151 87 126 S135 132 165 103 S215 115 246 82 S295 99 324 64 S378 74 405 35 S452 42 472 14 L472 190 L8 190Z" fill="url(#chartFill)" opacity=".34"/><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be9b0"/><stop offset="1" stop-color="#9be9b0" stop-opacity="0"/></linearGradient></defs></svg></div><div class="visual-bottom"><div><small>Fokus</small><strong>Qualität & Kontinuität</strong></div><div><small>Datenbasis</small><strong>Unternehmensberichte</strong></div></div></div></section>
@@ -707,6 +712,7 @@ footer{margin-top:20px}
 
 <button class="btn search-button" id="searchButton" type="button"><span class="button-label">Suchen</span><span aria-hidden="true"> →</span></button>
 </div>
+<div class="search-examples" aria-label="Beispielsuchen"><span>Zum Ausprobieren:</span><button type="button" data-search-example="Microsoft">Microsoft</button><button type="button" data-search-example="VICI">VICI</button><button type="button" data-search-example="Coca-Cola">Coca-Cola</button></div>
 
 <div class="search-filters" aria-label="Aktien nach Sektor, Branche und Sortierung filtern">
 <label class="search-filter" for="sectorFilter">
@@ -4364,6 +4370,12 @@ calendarYearSelect.value = String(new Date().getFullYear() + 1);
 calendarYearSelect.addEventListener("change", loadDividendCalendar);
 loadDividendCalendar();
 
+document.querySelectorAll("[data-search-example]").forEach(button => {
+  button.addEventListener("click", () => {
+    $("securitySearch").value = button.dataset.searchExample || "";
+    searchSecurities();
+  });
+});
 $("searchButton").addEventListener("click", searchSecurities);
 $("securitySearch").addEventListener("keydown", event => {
   if (event.key === "Enter") searchSecurities();

@@ -12,7 +12,7 @@ Voraussetzung ist Node.js 22. Im Repository-Stammverzeichnis:
 node --test tests/*.test.mjs
 ```
 
-Der Workflow kompiliert sämtliche Inline-Scripts aus `index.html` und führt Regressionstests für Trenddiagramme, Broker-CSV-Parser, Depotbestände, versionierte Depot-Backups, die lokale Merkliste sowie responsive Layouts und reduzierte Bewegung aus.
+Der Workflow kompiliert sämtliche Inline-Scripts aus `index.html` und führt Regressionstests für Trenddiagramme, Broker-CSV-Parser, Depotbestände, versionierte Depot-Backups, die lokale Merkliste sowie responsive Layouts und reduzierte Bewegung aus. Zusätzlich prüft `tests/supabase-config.test.mjs`, dass die JWT-Verifizierung für alle zwölf derzeit deployten Edge Functions explizit in `supabase/config.toml` festgelegt ist und die sechs intern aufrufbaren Worker weiterhin ihr privates `x-worker-secret` serverseitig kontrollieren.
 
 ## GitHub Actions
 

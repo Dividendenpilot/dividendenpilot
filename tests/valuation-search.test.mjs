@@ -135,3 +135,19 @@ test("Non-positive EPS is explained in the result card, detail analysis, and com
  assert.match(html,/Nicht aussagekräftig \(EPS ≤ 0\)/);
  assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
 });
+
+
+test("Invalid KGV range clears stale search cards before returning", () => {
+ const start=html.indexOf("async function searchSecurities()");
+ const end=html.indexOf("async function loadCompanyAnalysis(",start);
+ const source=html.slice(start,end);
+ const validation=source.indexOf("if (minPeRatio && maxPeRatio");
+ const resultsClear=source.indexOf("results.replaceChildren()",validation);
+ const panelHide=source.indexOf("panel.hidden = true",validation);
+ const message=source.indexOf("Der KGV-Mindestwert darf nicht über dem Höchstwert liegen",validation);
+ const returnIndex=source.indexOf("return;",message);
+ assert.ok(validation>=0 && resultsClear>validation);
+ assert.ok(panelHide>resultsClear);
+ assert.ok(message>panelHide);
+ assert.ok(returnIndex>message);
+});

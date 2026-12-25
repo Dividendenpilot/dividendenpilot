@@ -149,3 +149,11 @@ test("The glossary explains SEC as the source of delayed company filings", () =>
   assert.match(html, /US-Börsenaufsicht/);
   assert.match(html, /Diese Angaben stammen aus Berichten und sind deshalb nicht in Echtzeit/);
 });
+
+
+test("Keyboard users can skip the navigation and jump to the main content", () => {
+  assert.match(html, /class="skip-link" href="#mainContent">Zum Inhalt springen/);
+  assert.match(html, /<main id="mainContent">/);
+  assert.match(css, /\.skip-link:focus\{transform:translateY\(0\)/);
+  assert.match(css, /\.skip-link\{position:fixed/);
+});

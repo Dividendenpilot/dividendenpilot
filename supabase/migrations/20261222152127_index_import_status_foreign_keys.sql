@@ -1,3 +1,4 @@
+
 create index if not exists company_data_status_last_run_id_idx
   on public.company_data_status (last_run_id)
   where last_run_id is not null;

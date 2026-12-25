@@ -1,38 +1,79 @@
-# Wiederherstellung historischer Migrationen
+# Wiederherstellung und Abgleich historischer Migrationen
 
-**Stand: 25. Dezember 2026**  
-**Quelle:** Read-only aus `supabase_migrations.schema_migrations.statements` des Supabase-Projekts `wohbjgxoxxgwxffnjraa`.  
+**Stand:** 25. Dezember 2026  
+**Projekt:** `wohbjgxoxxgwxffnjraa`  
 **Branch:** `improve/analysis-performance-and-ux`  
+**Quelle der Remote-SQL-Texte:** `supabase_migrations.schema_migrations.statements` (read-only)
 
 ## Ergebnis
 
-Zwölf Migrationen, die in der Remote-Historie registriert waren, für die aber keine gleichnamige Datei im Entwicklungsbranch lag, konnten aus den in der Datenbank gespeicherten SQL-Statements rekonstruiert werden. Jede dieser zwölf Remote-Versionen enthält genau ein gespeichertes SQL-Statement. Die Dateien werden mit der exakten Remote-Versionsnummer und dem Remote-Namen angelegt.
+Die Remote-Migrationshistorie enthält 63 Einträge und 62 unterschiedliche Migrationsnamen. Im Entwicklungsbranch wurden nun SQL-Dateien für alle 63 Remote-Versionsnummern bereitgestellt. Die zwölf zuvor vollständig fehlenden Migrationen und sechs weitere Remote-Versionen, für die keine inhaltlich identische lokale Datei existierte, wurden aus den gespeicherten SQL-Statements rekonstruiert.
 
-Die wiederhergestellten Dateien sind Rekonstruktionen aus dem gespeicherten Migrationsprotokoll, keine byteidentischen Originaldateien aus Git. Das Protokoll speichert die ausgeführten SQL-Statements, nicht zwingend die ursprüngliche Kommentierung oder Formatierung einer lokalen Quelldatei.
+Die wiederhergestellten Dateien sind Rekonstruktionen aus dem Supabase-Migrationsprotokoll, keine byteidentischen Originaldateien aus Git. Das Protokoll speichert die ausgeführten SQL-Statements; ursprüngliche Kommentare oder Quelldatei-Formatierung können davon abweichen.
 
-| Remote-Version | Migrationsname | Gespeicherte Statements |
-|---|---|---:|
-| `20261222141955` | `add_sec_facts_job_orchestration` | 1 |
-| `20261222142034` | `secure_import_worker_and_function_search_path` | 1 |
-| `20261222142118` | `install_pg_net_and_pg_cron` | 1 |
-| `20261222142336` | `support_ifrs_fundamental_analysis_views` | 1 |
-| `20261222142445` | `include_annual_ifrs_periods_in_fundamentals` | 1 |
-| `20261222142600` | `avoid_reimporting_recently_current_companies` | 1 |
-| `20261222142700` | `increase_import_worker_http_timeout` | 1 |
-| `20261222142743` | `increase_worker_batch_to_ten` | 1 |
-| `20261222142814` | `restore_security_invoker_on_fundamental_views` | 1 |
-| `20261222142851` | `add_weekly_sec_freshness_and_status_tracking` | 1 |
-| `20261222142920` | `label_annual_vs_quarterly_fundamentals` | 1 |
-| `20261222143006` | `add_period_type_to_fundamental_analysis` | 1 |
+## Versionsabweichungen: inhaltlich identische Dateien
+
+Bei folgenden Migrationen stimmte der lokale SQL-Inhalt nach Normalisierung von Zeilenenden und äußeren Leerzeichen mit dem gespeicherten Remote-Statement überein. Die lokalen Dateien wurden deshalb auf die exakten Remote-Versionsnummern umbenannt:
+
+| Bisheriges Präfix | Remote-Präfix | Name |
+|---|---|---|
+| `20261222152000` | `20261222152127` | `index_import_status_foreign_keys` |
+| `20261222203000` | `20261222201027` | `support_sec_cash_paid_dividend_fallback` |
+| `20261224093000` | `20261224093011` | `add_dividend_newswire_monitor` |
+| `20261224093500` | `20261224093337` | `import_sec_reviewed_dividends` |
+| `20261224094000` | `20261224093457` | `add_oracle_dividend_and_close_review_queue` |
+| `20261224094500` | `20261224094342` | `supplement_dhr_ir_dividends_from_ir` |
+| `20261224100000` | `20261224095523` | `add_verified_stock_split_adjustments` |
+| `20261224100800` | `20261224095635` | `round_split_factors_and_flag_split_candidates` |
+| `20261224102000` | `20261224095736` | `tighten_split_candidate_review_threshold` |
+| `20261224103000` | `20261224100446` | `add_verified_revenue_tag_approvals` |
+| `20261224104500` | `20261224101309` | `review_known_price_anomalies` |
+| `20261224110000` | `20261224101951` | `add_bank_metric_history` |
+| `20261224111500` | `20261224102325` | `bank_metric_history_quarter_only` |
+| `20261224120000` | `20261224110017` | `add_sec_sic_company_classifications` |
+| `20261224120500` | `20261224110828` | `map_sec_sic_to_dividendenpilot_sectors` |
+| `20261224121000` | `20261224111023` | `add_mvp_search_with_sector_fields` |
+| `20261224150000` | `20261224133008` | `add_server_side_search_sorting` |
+| `20261224141000` | `20261224130909` | `add_sec_eps_based_pe_filters` |
+
+## Remote-Versionen mit abweichendem lokalem SQL-Inhalt
+
+Bei den folgenden fünf Namen unterschied sich die vorhandene lokale Datei vom gespeicherten Remote-Statement. Die lokale Variante blieb unverändert erhalten; die tatsächliche Remote-Version wurde separat wiederhergestellt:
+
+| Remote-Version | Lokale Variante | Name |
+|---|---|---|
+| `20261222153834` | `20261222154000` | `index_provider_candidate_security_id` |
+| `20261222155616` | `20261222155545` | `fix_market_data_enqueue_idempotency` |
+| `20261224113052` | `20261224123000` | `add_german_sic_industry_labels_and_search_v2` |
+| `20261224113812` | `20261224130000` | `add_sector_and_industry_search_filters` |
+| `20261224130258` | `20261224140000` | `add_valuation_aware_search_filters` |
+
+Die fünf lokalen Varianten sind noch keine Freigabe zur Anwendung. Sie müssen anhand ihres Inhalts, ihrer abhängigen Funktionen und des Live-Schema-Zustands als verworfene Entwürfe oder eigenständige Folgeänderungen klassifiziert werden.
+
+## Doppelte EPS-Migration in Remote
+
+Die Remote-Historie enthält zwei unterschiedliche SQL-Statements mit demselben Namen:
+
+- `20261224130737_add_sec_eps_based_pe_filters.sql` (ältere Version; 7.025 Zeichen)
+- `20261224130909_add_sec_eps_based_pe_filters.sql` (spätere Version; 6.491 Zeichen)
+
+Die bisherige lokale Datei `20261224141000_add_sec_eps_based_pe_filters.sql` stimmte mit der späteren Remote-Version `20261224130909` überein und wurde auf diesen Präfix umbenannt. Die ältere Remote-Version `20261224130737` wurde separat aus dem Ledger wiederhergestellt.
+
+## Lokale Migrationen außerhalb der 63 Remote-Einträge
+
+- Die fünf oben genannten inhaltlich abweichenden lokalen Varianten.
+- `20261223153500_add_public_mvp_isin_directory.sql`: lokale Datei ohne passenden Remote-Historieneintrag; die Live-Funktion ist vorhanden, ihre Herkunft bleibt ungeklärt.
+- `20261225120000_bank_metric_quarter_dedup.sql` und `20261225130000_scope_public_security_search_to_verified_mvp.sql`: vorbereitete Release-Migrationen, bislang nicht angewendet.
+
+Diese acht Dateien bleiben gesonderte lokale Fälle und dürfen nicht automatisch angewendet werden.
 
 ## Sicherheitsgrenzen
 
-- Es wurden ausschließlich die Migrationsmetadaten und gespeicherten SQL-Statements gelesen.
-- Keine SQL-Statements aus diesen Dateien wurden ausgeführt.
-- Keine Einträge in `supabase_migrations` wurden verändert oder repariert.
+- Es wurden nur Remote-Metadaten und gespeicherte SQL-Statements gelesen.
+- Keine SQL-Statements wurden ausgeführt und keine Einträge in `supabase_migrations` geändert.
 - Kein `db push`, keine Migration-Reparatur, kein DDL und kein Edge-Function-Deployment.
-- `main` und Production bleiben unverändert.
+- `main` und Production blieben unverändert.
 
-## Noch offene Reconciliation
+## Nächster sicherer Schritt
 
-Die übrigen lokalen Dateien mit gleichem Namen, aber abweichendem Zeitpräfix müssen inhaltlich gegen ihre Remote-Statements geprüft werden. Der doppelte Remote-Eintrag `add_sec_eps_based_pe_filters` (Versionen `20261224130737` und `20261224130909`) enthält zwei unterschiedliche SQL-Statements und ist separat zu klären. Die lokale ISIN-Verzeichnis-Migration ohne Remote-Historieneintrag sowie die zwei vorbereiteten, noch nicht angewendeten Release-Migrationen bleiben ebenfalls getrennte Fälle.
+Die fünf lokalen Varianten sowie die ISIN-Migration und die zwei geplanten Release-Migrationen einzeln überprüfen. Erst danach kann eine saubere Liste der noch ausstehenden Änderungen erstellt werden. Ein Datenbank-Deploy bleibt eine separate, explizit freizugebende Handlung.

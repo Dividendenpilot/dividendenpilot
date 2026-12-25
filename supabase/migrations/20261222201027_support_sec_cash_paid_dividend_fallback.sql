@@ -1,3 +1,4 @@
+
 CREATE OR REPLACE VIEW public.company_dividend_quarters
 WITH (security_invoker = true)
 AS

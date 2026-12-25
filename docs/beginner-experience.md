@@ -32,12 +32,13 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 - Ein ausklappbarer Erklärbereich trennt Brutto, Netto, Zielkapital und modellierten Weg zum Ziel.
 - Die Modellgrenzen nennen ausdrücklich die konstante Dividendenrendite, mögliche Kurs- und Ausschüttungsänderungen, Steuern, Gebühren und nicht berücksichtigte Faktoren.
 - Ein Knopf stellt die ursprünglichen Beispielwerte wieder her.
+- Die Modellrechnung weist ausdrücklich darauf hin, dass auch die Dividendenrendite konstant angenommen wird und tatsächliche Kurse und Ausschüttungen steigen oder fallen können.
 
 ### 3. Unternehmenssuche als lernbarer Einstieg
 
 - Die Oberfläche benennt das Startuniversum transparent als derzeit 200 überwiegend US-amerikanische Aktien.
 - Drei Ein-Klick-Beispielsuchen (Microsoft, VICI und Coca-Cola) senken die Einstiegshürde.
-- Beispielsuchen setzen alte Filter zurück, damit ein früherer Suchzustand nicht zu unerwarteten leeren Ergebnissen führt.
+- Beispielsuchen setzen alte Filter und die Sortierung zurück, damit ein früherer Suchzustand nicht zu unerwarteten leeren Ergebnissen führt.
 - Rendite und KGV werden in Alltagssprache erklärt, einschließlich des Risikos einer optisch hohen Rendite nach einem Kursrückgang.
 - Es wird erklärt, warum ein KGV bei negativen Gewinnen oder unpassenden Daten fehlen kann.
 - Ein fehlender Wert wird nicht als 0 % ausgegeben.
@@ -57,13 +58,13 @@ Die drei Karten sind direkt mit den jeweiligen Website-Bereichen verknüpft. Es 
 
 ### 6. Begriffe in der Analyse
 
-Die globale Methodiksektion erklärt Dividende, Ex-Tag, Zahltag, TTM, annualisierte laufende Rate, EPS, KGV, FFO und AFFO. In der Unternehmensanalyse steht zusätzlich ein kontextnaher Erklärbereich für TTM, annualisierte Rate, Berichtsperioden, Datenstatus und branchenspezifische Kennzahlen bereit.
+Die globale Methodiksektion erklärt Dividende, Ex-Tag, Zahltag, TTM, annualisierte laufende Rate, EPS, KGV, FFO, AFFO und die SEC als Quelle veröffentlichter US-Unternehmensberichte. In der Unternehmensanalyse steht zusätzlich ein kontextnaher Erklärbereich für TTM, annualisierte Rate, Berichtsperioden, Datenstatus und branchenspezifische Kennzahlen bereit.
 
 ## Regressionstests und Abnahmekriterien
 
 Die automatisierten Tests liegen in:
 
-- `tests/beginner-experience.test.mjs`: Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen und responsives Verhalten.
+- `tests/beginner-experience.test.mjs`: 16 Regressionstests für Einstiegsführung, Beispielwerte, Begriffe, Kalendergrenzen, CSV-/Depotinformationen, Beispielsuche, Filter-Reset und responsives Verhalten.
 - `tests/navigation-integrity.test.mjs`: eindeutige HTML-IDs und vorhandene interne Navigationsziele.
 - `tests/market-data-attribution.test.mjs`: Quellenhinweise für Kursdaten.
 

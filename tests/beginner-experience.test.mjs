@@ -170,3 +170,11 @@ test("Company data quality is presented as separate understandable status cards"
   assert.ok(html.includes(".data-quality-grid{display:grid"));
   assert.ok(html.includes("@media(max-width:700px){.data-quality-grid{grid-template-columns:1fr"));
 });
+
+
+test("The portfolio privacy note explains local device storage and regular backups", () => {
+  assert.match(html, /Dein Portfolio wird auf diesem Gerät in diesem Browser gespeichert/);
+  assert.match(html, /Wenn du Browserdaten oder den Website-Speicher löschst, kann das Portfolio verloren gehen/);
+  assert.match(html, /Erstelle deshalb regelmäßig ein Backup und bewahre es sicher auf/);
+  assert.match(html, /Die JSON-Datei ist nicht verschlüsselt/);
+});

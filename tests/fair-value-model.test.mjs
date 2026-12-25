@@ -90,6 +90,9 @@ test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent",
   assert.match(html, /Renditeforderung p\.a\./);
   assert.match(html, /Sicherheitsmarge/);
   assert.match(html, /KGV auf zwei Dezimalstellen gerundet/);
+  assert.match(html, /epsBasisLabel/);
+  assert.match(html, /SEC-Tag/);
+  assert.match(html, /einfaches SEC-Jahres-EPS/);
   assert.match(html, /nicht automatisch gespeichert/);
 });
 

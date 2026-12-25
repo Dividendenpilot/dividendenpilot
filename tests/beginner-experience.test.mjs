@@ -231,3 +231,9 @@ test("The CSV help links directly to the brokers' official export instructions",
   assert.ok(html.includes('href="https://www.youtube.com/watch?v=JYUAaoFqKUQ"'));
   assert.ok(html.includes('href="https://help.scalable.capital/kontoverwaltung-f3197dc7/kann-ich-informationen-zu-meinen-transaktionen-exportier-4c3e0a38?'));
 });
+
+
+test("The calculator explains when monthly savings enter the projection", () => {
+  assert.match(html, /Die monatliche Sparrate wird jeweils am Monatsende eingerechnet/);
+  assert.match(html, /Die Gesamtrendite wird monatlich aus deiner Jahresannahme umgerechnet/);
+});

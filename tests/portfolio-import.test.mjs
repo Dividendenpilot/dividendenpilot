@@ -835,8 +835,8 @@ test("Backupvorschau wird beim Dateitausch und beim Abbrechen deaktiviert", () =
   const invalidationStart = html.indexOf("function invalidatePortfolioBackupAnalysis(");
   const analysisStart = html.indexOf("async function analyzePortfolioBackup()", invalidationStart);
   const invalidation = html.slice(invalidationStart, analysisStart);
-  assert.match(invalidation, /portfolioBackupRestoreButton").disabled = true/);
-  assert.match(invalidation, /portfolioBackupPreview").hidden = true/);
+  assert.ok(invalidation.includes('$("portfolioBackupRestoreButton").disabled = true;'));
+  assert.ok(invalidation.includes('$("portfolioBackupPreview").hidden = true;'));
 });
 
 

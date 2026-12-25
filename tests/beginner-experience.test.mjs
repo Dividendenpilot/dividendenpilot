@@ -100,3 +100,16 @@ test("Manual holdings and backups explain when and how to use them safely", () =
   assert.match(html, /Die JSON-Datei ist nicht verschlüsselt/);
   assert.match(html, /Lokales Portfolio ersetzen/);
 });
+
+
+test("Company analysis offers beginner explanations for its main financial terms", () => {
+  assert.match(html, /Kennzahlen einfach erklärt/);
+  assert.match(html, /\["EPS und KGV", "EPS ist der Gewinn je Aktie/);
+  assert.match(html, /\["Datenstatus aktuell", "Die Quelle stuft den erfassten Datenbestand als aktuell ein/);
+  assert.match(html, /\["FFO und AFFO", "Bei Immobiliengesellschaften ergänzen diese Kennzahlen/);
+});
+
+test("The calculator labels its output as an estimate rather than an actual dividend payment", () => {
+  assert.match(html, /Geschätzte Brutto-Ausschüttung \/ Monat/);
+  assert.doesNotMatch(html, /Aktuelle Dividende \/ Monat/);
+});

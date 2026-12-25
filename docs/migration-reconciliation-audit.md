@@ -273,3 +273,23 @@ Weitere aktuelle Advisor-Befunde:
 tests/public-data-scope-and-bank-dedup.test.mjs wurde um vier zusätzliche Regressionstests erweitert. Zusätzlich schützt tests/market-data-attribution.test.mjs die sichtbare Sparcero-/IEX-Attribution, den IEX-Terms-Link und die Hinweise auf den einzelnen, unbereinigten Handelsplatzfeed. Sie prüfen nun auch den Invoker-Modus und die Service-Role-Rechte der Bank-View, das deterministische Ranking der SEC-Fact-Versionen, die YTD-Quartalsableitung mit Vorrang passender Direktquartale sowie die Berechnung des Gesamtbankertrags erst nach der Deduplizierung mit identischen Quartalsgrenzen. Der Code-/Testcommit 259e400047249b71b0591e84d2569297ae1dc42c sowie die nachfolgenden Testhärtungen bestehen den vollständigen GitHub-Actions-Lauf 51821791893 mit 103/103 Tests und 0 Fehlern. Der zusätzliche Attributions-Regressionsschutz wurde in Commit eb48cd4956916424cddb50e91eb610e789f87d14 ergänzt. Die Vercel-Preview des aktuellen Dokumentations-HEAD 3c47d07d103ab79873723b206c8a0665eb45d564 ist READY: https://dividendenpilot-ee8gsswjv-dividendenpilot1.vercel.app. Die nachfolgenden Dokumentationsänderungen verändern keine Produktlogik oder SQL-Dateien.
 
 **Unverändert:** Diese Prüfung verwendete ausschließlich Leseabfragen und eine nicht gespeicherte CTE-Simulation. Keine Migration, kein DDL, keine Ledger-Reparatur, kein Edge-Function-Deployment, kein Backfill, kein Merge nach main und keine Production-Promotion wurden ausgeführt.
+
+
+## 14. Frontend-/Edge-Function-Vertrag gegen das Live-Schema · 25.12.2026
+
+Die tatsächlich im Feature-Branch aufgerufenen RPCs wurden aus index.html und supabase/functions/get-company-analysis/index.ts ausgelesen und read-only mit pg_proc im Live-Projekt verglichen.
+
+| Aufruf | Live-Signatur | Ergebnis |
+|---|---|---|
+| get_mvp_search_filter_options | keine Argumente; TABLE(sector text, industry_de text) | passt |
+| search_mvp_securities_with_valuation_filters_v4 | search_text, sector_filter, industry_filter, min_dividend_yield, min_pe_ratio, max_pe_ratio, result_limit, sort_by | Argumentnamen und Reihenfolge passen |
+| list_mvp_securities | keine Argumente; acht Verzeichnisfelder | passt |
+| dp_get_company_fundamentals | p_company_id uuid, p_limit integer; Fundamentaldaten-Tabelle | Argumentnamen und Reihenfolge passen |
+
+Die Frontendaufrufe der acht Filterparameter verwenden dieselben Bezeichner wie die Live-RPC. Der Analyse-Edge-Handler sendet p_company_id und p_limit exakt wie die Live-Funktion definiert. Für die verwendeten vier RPCs wurden keine Signaturabweichungen festgestellt.
+
+Zusätzlich wurden die expliziten SELECT-Projektionen des Analyse-Edge-Handlers in diesen Live-Tabellen gegen information_schema.columns geprüft: securities, provider_symbols, companies, company_data_status, company_facts, company_bank_metric_quarters, company_dividend_declarations, reit_metrics, reit_dividends, reit_dividend_payments, company_dividend_announcements, daily_prices und security_market_quotes. **Alle 122 erwarteten Spalten existieren; die read-only Abfrage fand keine fehlende Spalte.** company_dividend_analysis wird an dieser Stelle bewusst mit SELECT * geladen und ist daher nicht Teil dieser 122 explizit abgefragten Spalten.
+
+Auch die für die Analyse gelesene Bank-View besitzt live dieselben 15 Spalten wie von der vorbereiteten Deduplizierung erwartet. Die Prüfung deckt Schema-/Namenskompatibilität ab, ersetzt aber keine interaktiven Browser- oder echten Benutzerdatei-Tests.
+
+**Unverändert:** Ausschließlich Katalog- und Leseabfragen. Keine Live-Schemaänderung, Migration, Edge-Function-Veröffentlichung oder Änderung von Daten.

@@ -1,7 +1,7 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller Dokumentations-HEAD `57d0835f44865f7cec55ade372c8573320791ea6`; Produkt-/Test-HEAD `d21367c7c356d3bb8d490567b70a28405da84572`. Die Dokumentationsänderungen nach dem Produkt-/Test-HEAD ändern keine Laufzeitlogik.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller Dokumentations-HEAD `97cf1c7eb5603639fc8e2d5cd3dd27a45c225688`; Produkt-/Test-HEAD `0e33c3b81dbee71444eaeefdf2ae9ee511d835c5`. Die Dokumentationsänderungen nach dem Produkt-/Test-HEAD ändern keine Laufzeitlogik.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
 - **Letzte READY-Preview:** https://dividendenpilot-8dmxcq7xu-dividendenpilot1.vercel.app · Commit `9896dc3829e954b4e9288bd039f46596bfe35bfe`. Dieser Build enthält die Einsteigerführung und die aktualisierten Rechner-Standardwerte samt Steuererklärung. Die spätere asynchrone CSV-/Backup-Vorschauabsicherung, die manuellen Bestand-Invalidierungen und die offiziellen Broker-Hilfelinks sind im Preview noch nicht enthalten. Die aktuelle Branch-Version ist CI-geprüft; die Vercel-Preview wurde wegen des kostenlosen Deployment-Tageskontingents noch nicht aktualisiert.
 - **Automatisierte Regressionstests:** **143 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51860373461](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51860373461), aktueller Dokumentations-HEAD; Produkt-/Testcode unverändert seit `d21367c7c356d3bb8d490567b70a28405da84572`). `tests/beginner-experience.test.mjs` enthält 25 Einsteiger-Regressionstests; `tests/portfolio-import.test.mjs` deckt 42 Portfolio-/Importfälle einschließlich asynchroner CSV-/Backup-Race-Conditions und Invalidierung nach manuellen Bestandskorrekturen ab. Die Gesamtsuite prüft Rechnerannahmen, Datenqualitätskarten, lokale Portfolio-Retention, Tastaturzugang, Filter- und Suchzustände, Quellenhinweise, IDs, Formularlabels und Navigation.
@@ -219,7 +219,7 @@ Umgesetzt:
 - Die CSV-Hilfe verlinkt direkt auf das offizielle Trade-Republic-Transaktionsexport-Video und die Scalable-Capital-CSV-Exporthilfe. PDF-Kontoauszüge werden ausdrücklich von CSV-Transaktionsdateien unterschieden; die Scalable-Menüfolge wird nicht als dauerhaft garantiert dargestellt.
 - Der Erklärbereich innerhalb der Unternehmensanalyse umfasst nun außerdem KGV/EPS, Datenstatus und branchenspezifische FFO-/AFFO-Kennzahlen.
 
-Die Abnahmekriterien sind in docs/beginner-experience.md festgehalten. Die 25 Einsteiger-Regressionstests ergänzen die bestehenden Frontend-Prüfungen; insgesamt bestanden zuletzt 143/143 Tests (Run 51860034706). Die Testreihe schützt die neue Einstiegsführung, statusklare Datenkarten, sichere Importvorschauen, die offiziellen Broker-Exportlinks, Steuerannahmen und lokale Depotverwaltung.
+Die Abnahmekriterien sind in docs/beginner-experience.md festgehalten. Die 28 Einsteiger-Regressionstests ergänzen die bestehenden Frontend-Prüfungen; insgesamt bestanden zuletzt 146/146 Tests (Run 51860902338). Die Testreihe schützt die neue Einstiegsführung, statusklare Datenkarten, sichere Importvorschauen, die offiziellen Broker-Exportlinks, Steuerannahmen und lokale Depotverwaltung.
 
 **Unverändert:** Keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach main, keine Production-Promotion und kein kostenpflichtiges Upgrade wurden ausgeführt.
 
@@ -266,3 +266,10 @@ Die rechtlichen Quellen und Grenzen sind in docs/beginner-experience.md festgeha
 Der aktuelle Branch-Dokumentations-HEAD 57d0835f44865f7cec55ade372c8573320791ea6 wurde mit 143/143 automatisierten Tests erfolgreich geprüft (Run 51860373461). Der Lauf prüft denselben Produkt-/Testcode wie der vorangehende Code-Run 51860034706. Die Einsteiger-Suite enthält 25 Regressionstests; die Portfolio-/Import-Suite 42 Tests. Die letzte READY-Preview steht noch auf 9896dc3829e954b4e9288bd039f46596bfe35bfe; sie enthält die Rechner-Standardwerte und Steuererklärung, aber nicht die späteren asynchronen CSV-/Backup-Guards, die Validierung nach manuellen Bestandänderungen und die offiziellen Broker-Hilfelinks. Es wurde kein kostenpflichtiges Vercel-Upgrade angefordert oder gebucht.
 
 **Unverändert:** Keine Live-Supabase-Änderung, keine Migration, kein Edge-Function-Deployment, kein Merge nach main und keine Production-Promotion wurden ausgeführt.
+
+## 11. Weitere Einsteiger- und Barrierefreiheitsverbesserungen
+
+- Die CSV-Hilfe verlinkt auf die offiziellen Brokerinformationen und erklärt den Unterschied zwischen einer Trade-Republic-CSV und einem PDF-Kontoauszug.
+- Der persönliche Depotbereich erklärt den ersten Schritt bei leerem Portfolio: CSV-Vorschau oder manuelle Bestandserfassung.
+- Für Nutzer mit aktivierter Betriebssystemoption „Bewegung reduzieren“ werden Animationen und smooth scrolling abgeschaltet.
+- Die lokale Browser-Speicherung wird ausdrücklich als nicht zusätzlich verschlüsselt gekennzeichnet.

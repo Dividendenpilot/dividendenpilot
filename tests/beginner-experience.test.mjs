@@ -244,3 +244,11 @@ test("The privacy note clearly says local browser portfolio storage is not encry
   assert.match(html, /keine automatische Synchronisierung/);
   assert.match(html, /kann das Portfolio verloren gehen/);
 });
+
+
+test("An empty personal portfolio gives concrete first steps", () => {
+  assert.match(html, /Hier ist noch nichts eingetragen/);
+  assert.match(html, /eine CSV von Trade Republic oder Scalable Capital analysieren/);
+  assert.match(html, /unter „Manuell hinzufügen“ ein Wertpapier auswählen/);
+  assert.match(html, /Erst nach der Vorschau wird dein Depot lokal gespeichert/);
+});

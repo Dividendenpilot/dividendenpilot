@@ -440,6 +440,7 @@ test("CSV-Vorschau kann manuelle Zuordnungen auch ohne neue Buchungen speichern"
     portfolioData: existing,
     hasPortfolioImportChanges: api.hasPortfolioImportChanges,
     samePortfolioMap: api.samePortfolioMap,
+    invalidatePortfolioBackupAnalysis() {},
     $(key) { return elements[key]; },
     persistLocalPortfolio(next) { persisted.push(plain(next)); },
     renderPortfolioCurrent() { renders++; }

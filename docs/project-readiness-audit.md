@@ -1,5 +1,16 @@
 # Dividendenpilot – Release-Readiness-Audit
 
+**Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · HEAD vor diesem Dokumentationsupdate: `7cc3376a751f71b3bf6c2870b857b16558f8b5b4`.
+- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen und nicht gemergt. PR #2 und PR #4 wurden mit ihren SQL-Änderungen in PR #1 konsolidiert und geschlossen; der ältere redundante PR #3 ist ebenfalls geschlossen.
+- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-2k56aqcc7-dividendenpilot1.vercel.app). Sie ist keine Production-Veröffentlichung.
+- **Automatisierte Regressionstests:** 97 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51789781628](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51789781628)).
+- **Neueste Sicherheitskorrektur:** `get-company-analysis` erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig bei jedem öffentlichen Aufruf. Der öffentliche Aktienfinder-Legacy-RPC ist in einer neuen, noch nicht angewendeten Migration ebenfalls auf verifizierte MVP-Zuordnungen begrenzt.
+- **Datenbankquellen:** Die drei vorher nur auf `main` vorhandenen Umsatz-/Bankmigrationen wurden bytegenau in den Feature-Branch übernommen. Zwei neue Migrationen bereinigen Bankquartal-Duplikate und begrenzen die Legacy-Suche; beide sind noch nicht angewendet.
+- **Release-Grenzen:** `main`, Production und Live-Supabase sind unverändert. Keine Migration, kein Edge-Function-Deployment, kein Backfill, keine Production-Promotion und kein kostenpflichtiges Upgrade wurde ausgeführt.
+
+Die folgenden Detailabschnitte dokumentieren den ursprünglichen Audit-Stand und die fachlichen Hintergründe. Wo ältere Commit-SHAs, Testzahlen oder Preview-URLs genannt werden, sind sie historische Momentaufnahmen und werden durch den aktuellen Prüfstand oben ersetzt.
+
 **Prüfstand: 25. Dezember 2026**  
 **Zweck:** Sachlicher Projektstatus vor der ersten öffentlichen MVP-Veröffentlichung. Dieses Dokument ist eine Bestandsaufnahme, keine Freigabe für Merge, Datenbankänderungen oder Production-Deployment.
 

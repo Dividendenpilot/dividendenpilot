@@ -22,6 +22,9 @@ test("DEI- und US-GAAP-Taxonomien enthalten die offiziellen Share-Count-Tags", (
   assert.match(whitelist, /"WeightedAverageNumberOfDilutedSharesOutstanding"/);
   assert.match(whitelist, /"CommonStockSharesOutstanding"/);
   assert.match(whitelist, /"SharesOutstanding"/);
+  assert.match(whitelist, /"ShortTermBorrowings"/);
+  assert.match(whitelist, /"BorrowingsCurrent"/);
+  assert.match(whitelist, /"BorrowingsNoncurrent"/);
 });
 
 test("Share-Count-Fakten laufen durch denselben generischen SEC-Importpfad", () => {

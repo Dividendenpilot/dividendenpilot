@@ -33,8 +33,31 @@
 .reit-dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:0 0 13px}
 .reit-green{background:#45d483;box-shadow:0 0 12px #45d48366}.reit-yellow{background:#f2c14e;box-shadow:0 0 12px #f2c14e66}.reit-red{background:#ef6868;box-shadow:0 0 12px #ef686866}.reit-grey{background:#9aa9a0}
 .reit-rating strong{font-size:18px}.reit-rating p{color:#a9c1b2;font-size:13px;margin:6px 0 0}.reit-rating ul{margin:10px 0 0;padding-left:19px;color:#dceee2;font-size:13px}.reit-rating li{margin:4px 0}
+
+.calendar-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.calendar-toolbar select{background:#071b14;border:1px solid #365745;border-radius:10px;color:#fff;padding:12px 14px;font:inherit}
+.calendar-summary{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 20px}
+.calendar-summary span{background:#0d281f;border:1px solid #294b39;border-radius:10px;padding:9px 13px;color:#dceee2;font-size:13px}
+.calendar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.calendar-month{background:#0a241a;border:1px solid #294b39;border-radius:14px;padding:13px;min-width:0}
+.calendar-month h3{margin:0 0 10px;font-size:16px;color:#d9f6e2}
+.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-weekday,.calendar-day{min-width:0;text-align:center;font-size:11px}
+.calendar-weekday{color:#8eaa99;padding:4px 0}
+.calendar-day{min-height:44px;background:#102d21;border-radius:6px;padding:4px 1px;color:#dceee2}
+.calendar-day.empty{background:transparent}
+.calendar-day.has-event{background:#17452e;outline:1px solid #4d9d69;color:#fff}
+.calendar-day-number{display:block;font-weight:700;font-size:12px}
+.calendar-event-count{display:block;color:#9ce7b2;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-events{margin-top:9px;border-top:1px solid #294b39;padding-top:7px}
+.calendar-event{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:4px 0;color:#dceee2}
+.calendar-event strong{color:#9ce7b2;white-space:nowrap}
+.calendar-note{font-size:12px;color:#a9c1b2;margin-top:16px}
+@media(max-width:850px){.calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.calendar-grid{grid-template-columns:1fr}.calendar-month{padding:12px}.calendar-day{min-height:40px}}
+
 </style></head><body>
-<header><div class="wrap nav"><a class="brand" href="#">↗ Dividenden<b>pilot</b></a><nav><a href="#start">Startseite</a><a href="#rechner">Rechner</a><a href="#wissen">Wissen</a></nav><a class="btn" href="#rechner">Rechner nutzen →</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#">↗ Dividenden<b>pilot</b></a><nav><a href="#start">Startseite</a><a href="#rechner">Rechner</a><a href="#aktienfinder">Aktienfinder</a><a href="#dividendenkalender">Kalender</a><a href="#wissen">Wissen</a></nav><a class="btn" href="#rechner">Rechner nutzen →</a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag">✦ Dein Partner für finanzielle Freiheit</span><h1>Dein Weg zur<br>finanziellen <span>Freiheit.</span></h1><p class="lead">Plane deine Dividenden, berechne deine Ziele und lass dein Geld langfristig für dich arbeiten.</p><div class="checks">✓ Smarter Dividendenrechner<br>✓ Verständliche Planung statt komplizierter Tabellen<br>✓ Für langfristigen Vermögensaufbau</div><a class="btn" href="#rechner">Jetzt Dividendenrechner starten →</a></div><div class="visual"><div class="plant">🌱　↗</div><div class="coins"><div class="coin"></div><div class="coin"></div><div class="coin"></div><div class="coin"></div></div><b>Kleine Schritte. Große Ziele.</b></div></section>
 <section class="section" id="rechner"><div class="wrap"><div class="head"><h2>Dein persönlicher Dividendenplan</h2><p>Spiele verschiedene Szenarien durch und finde heraus, wie dein Weg zum Ziel aussehen könnte.</p></div><div class="layout"><div class="card"><h3>Dividendenrechner</h3><p class="sub">Passe die Werte an – die Berechnung aktualisiert sich automatisch.</p><div class="fields">
 <div class="field"><label>Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" value="62000"></div>
@@ -71,6 +94,33 @@ Gib einen Namen oder ein Börsenkürzel ein.
 
 <div id="searchResults"></div>
 <div id="analysisPanel" class="card analysis-panel" hidden aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="dividendenkalender">
+<div class="wrap">
+<div class="head">
+<h2>Dein Dividendenkalender</h2>
+<p>Alle bestätigten Zahlungstermine übersichtlich im Jahreskalender – Monat für Monat.</p>
+</div>
+<div class="card">
+<div class="calendar-toolbar">
+<label for="calendarYear">Kalenderjahr</label>
+<select id="calendarYear" aria-label="Kalenderjahr">
+<option value="2026">2026</option>
+<option value="2027" selected>2027</option>
+<option value="2028">2028</option>
+<option value="2029">2029</option>
+<option value="2030">2030</option>
+<option value="2031">2031</option>
+</select>
+<button class="btn" id="calendarLoadButton" type="button">Kalender laden</button>
+</div>
+<p id="calendarStatus" class="sub" aria-live="polite">Lade bestätigte Zahlungstermine …</p>
+<div id="calendarSummary" class="calendar-summary" hidden></div>
+<div id="calendarGrid" class="calendar-grid" aria-live="polite"></div>
+<p class="calendar-note">Es werden ausschließlich offiziell hinterlegte Zahlungstermine angezeigt. Fehlende Termine werden nicht aus historischen Mustern oder Dividendenfrequenzen geschätzt. Die Angaben können sich durch spätere Unternehmensmitteilungen ändern.</p>
 </div>
 </div>
 </section>
@@ -140,7 +190,119 @@ calc();
 // Supabase-Projekt: Der Publishable Key ist für die Verwendung im Browser vorgesehen.
 const SUPABASE_URL = "https://wohbjgxoxxgwxffnjraa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_f0tuhXUOTBl1eZ9iXt379g_CKdsA_Wt";
+
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function renderDividendCalendar(year, events) {
+  const grid = $("calendarGrid");
+  const summary = $("calendarSummary");
+  grid.replaceChildren();
+  summary.replaceChildren();
+  const byDate = new Map();
+  events.forEach(event => {
+    const date = String(event.payment_date || "");
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
+    if (!byDate.has(date)) byDate.set(date, []);
+    byDate.get(date).push(event);
+  });
+  const companyCount = new Set(events.map(event => event.company_id).filter(Boolean)).size;
+  const summaryItems = [
+    events.length + " bestätigte Zahlungstermine",
+    companyCount + " Unternehmen"
+  ];
+  summaryItems.forEach(value => {
+    const item = document.createElement("span");
+    item.textContent = value;
+    summary.appendChild(item);
+  });
+  summary.hidden = false;
+  const weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  const monthFormatter = new Intl.DateTimeFormat("de-DE", {month:"long",year:"numeric",timeZone:"UTC"});
+  for (let month = 0; month < 12; month++) {
+    const first = new Date(Date.UTC(year, month, 1));
+    const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const mondayOffset = (first.getUTCDay() + 6) % 7;
+    const card = document.createElement("section");
+    card.className = "calendar-month";
+    addTextElement(card, "h3", "", monthFormatter.format(first));
+    const days = document.createElement("div");
+    days.className = "calendar-days";
+    weekdays.forEach(day => addTextElement(days, "div", "calendar-weekday", day));
+    for (let blank = 0; blank < mondayOffset; blank++) {
+      const empty = document.createElement("div");
+      empty.className = "calendar-day empty";
+      empty.setAttribute("aria-hidden", "true");
+      days.appendChild(empty);
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateKey = year + "-" + String(month + 1).padStart(2,"0") + "-" + String(day).padStart(2,"0");
+      const dayEvents = byDate.get(dateKey) || [];
+      const cell = document.createElement("div");
+      cell.className = "calendar-day" + (dayEvents.length ? " has-event" : "");
+      const number = addTextElement(cell, "span", "calendar-day-number", String(day));
+      if (dayEvents.length) {
+        const count = addTextElement(cell, "span", "calendar-event-count", dayEvents.length + (dayEvents.length === 1 ? " Termin" : " Termine"));
+        cell.title = dayEvents.map(event => (event.ticker || event.company_name) + ": " + formatNumber(event.dividend_per_share,4) + " " + event.currency).join("\n");
+        cell.setAttribute("aria-label", dateKey + ": " + dayEvents.length + " Zahlungstermine");
+      }
+      days.appendChild(cell);
+    }
+    card.appendChild(days);
+    const monthEvents = events.filter(event => String(event.payment_date).slice(0,7) === year + "-" + String(month + 1).padStart(2,"0"));
+    if (monthEvents.length) {
+      const list = document.createElement("div");
+      list.className = "calendar-events";
+      monthEvents.forEach(event => {
+        const row = document.createElement("div");
+        row.className = "calendar-event";
+        const dateLabel = formatDate(event.payment_date);
+        const name = (event.ticker || event.company_name || "Unternehmen") + " · " + dateLabel;
+        addTextElement(row, "span", "", name);
+        addTextElement(row, "strong", "", formatNumber(event.dividend_per_share,4) + " " + (event.currency || ""));
+        list.appendChild(row);
+      });
+      card.appendChild(list);
+    }
+    grid.appendChild(card);
+  }
+}
+
+async function loadDividendCalendar() {
+  const year = Number($("calendarYear").value);
+  const status = $("calendarStatus");
+  const button = $("calendarLoadButton");
+  const grid = $("calendarGrid");
+  const summary = $("calendarSummary");
+  button.disabled = true;
+  status.textContent = "Bestätigte Zahlungstermine für " + year + " werden geladen …";
+  grid.replaceChildren();
+  summary.hidden = true;
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/get-dividend-calendar", {
+      method: "POST",
+      headers: {"apikey": SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({year})
+    });
+    let data;
+    try { data = await response.json(); }
+    catch (_) { throw new Error("Die Kalender-API hat keine gültige Antwort geliefert."); }
+    if (!response.ok || !data.success) throw new Error(data.error || ("API-Fehler " + response.status));
+    const events = Array.isArray(data.events) ? data.events : [];
+    renderDividendCalendar(year, events);
+    status.textContent = events.length
+      ? events.length + " bestätigte Zahlungstermine für " + year + "."
+      : (data.data_note || "Für dieses Jahr sind noch keine bestätigten Zahlungstermine hinterlegt.");
+  } catch (error) {
+    status.textContent = "Der Kalender konnte nicht geladen werden: " + (error instanceof Error ? error.message : "Unbekannter Fehler");
+    console.error("get-dividend-calendar:", error);
+  } finally {
+    button.disabled = false;
+  }
+}
+$("calendarLoadButton").addEventListener("click", loadDividendCalendar);
+$("calendarYear").addEventListener("change", loadDividendCalendar);
+loadDividendCalendar();
+
 
 function formatNumber(value, digits = 2) {
   if (value === null || value === undefined || value === "") return "–";

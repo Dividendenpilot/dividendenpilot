@@ -786,3 +786,33 @@ test("CSV-Vorschau wird verworfen, sobald Datei oder Broker nach der Analyse ge�
   assert.match(html, /discardPortfolioImportPreview\("Die ausgewählte Datei hat sich geändert/);
   assert.match(html, /discardPortfolioImportPreview\("Der Broker wurde geändert/);
 });
+
+
+test("Backupvorschau wird beim Dateitausch und beim Abbrechen deaktiviert", () => {
+  const start = html.indexOf("function cancelPortfolioBackupRestore()");
+  const end = html.indexOf("async function initializePortfolio()", start);
+  assert.ok(start >= 0 && end > start);
+  const elements = {
+    portfolioBackupPreview: { hidden: false },
+    portfolioBackupRestoreButton: { disabled: false },
+    portfolioBackupFile: { value: "backup.json" },
+    portfolioBackupAnalyzeButton: { disabled: false }
+  };
+  const sandbox = {
+    portfolioBackupPreviewState: { data: { transactions: [{ id: "old" }] } },
+    $(id) { return elements[id]; }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    html.slice(start, end) + "\nglobalThis.cancelBackupApi = { cancelPortfolioBackupRestore };",
+    sandbox,
+    { filename: "index.html:cancel-backup-preview" }
+  );
+  sandbox.cancelBackupApi.cancelPortfolioBackupRestore();
+  assert.equal(sandbox.portfolioBackupPreviewState, null);
+  assert.equal(elements.portfolioBackupPreview.hidden, true);
+  assert.equal(elements.portfolioBackupRestoreButton.disabled, true);
+  assert.equal(elements.portfolioBackupFile.value, "");
+  assert.equal(elements.portfolioBackupAnalyzeButton.disabled, true);
+  assert.match(html, /portfolioBackupFile"\)\.addEventListener\("change", \(\) => \{[\s\S]*?portfolioBackupRestoreButton"\)\.disabled = true/);
+});

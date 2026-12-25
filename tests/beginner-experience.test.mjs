@@ -192,3 +192,11 @@ test("The calculator separates dividend yield from total return", () => {
   assert.match(html, /Die Gesamtrendite umfasst zusätzlich Kursveränderungen/);
   assert.match(html, /Eine Gesamtrendite von 6 % bedeutet deshalb nicht automatisch 6 % Dividendenrendite/);
 });
+
+
+test("The broker CSV guide gives clear current export locations and a menu-version caveat", () => {
+  assert.match(html, /Trade Republic: in der App unter „Kontoauszüge“ → „Transaktionsexport“/);
+  assert.match(html, /Scalable Capital: im Broker unter „Transaktionen“ → „Exportieren“ → CSV/);
+  assert.match(html, /laut aktueller Hilfeseite für PRIME\+/);
+  assert.match(html, /Menübezeichnungen können sich je nach App-Version ändern/);
+});

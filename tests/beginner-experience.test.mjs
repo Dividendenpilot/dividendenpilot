@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = html.match(/<style[^>]*>([\\s\\S]*?)<\\/style>/i)?.[1] || "";
+const css = html.match(/<style[^>]*>([\s\S]*?)<\/style>/i)?.[1] || "";
 
 test("New visitors get a clear three-step entry point without needing an account", () => {
   const start = html.indexOf('id="beginnerStartHeading"');
@@ -21,7 +21,7 @@ test("New visitors get a clear three-step entry point without needing an account
 });
 
 test("The stock universe is described honestly as a curated 200-stock starting universe", () => {
-  assert.match(html, /Startuniversum aus derzeit 200 überwiegend US-amerikanischen Aktien/);
+  assert.match(html, /Startuniversum mit derzeit 200 überwiegend US-amerikanischen Aktien/);
   assert.doesNotMatch(html, /Suche aus tausenden Wertpapieren/);
 });
 
@@ -35,7 +35,7 @@ test("Calculator inputs explain the meaning of the assumptions in plain German",
 });
 
 test("Calculator results explain gross/net values and the limits of the projection", () => {
-  assert.match(html, /<summary>Wie liest du das Ergebnis\?<\\/summary>/);
+  assert.match(html, /<summary>Wie liest du das Ergebnis\?<\/summary>/);
   assert.match(html, /eine vereinfachte Schätzung aus Depotwert und angenommener Rendite/);
   assert.match(html, /Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt/);
 });
@@ -56,20 +56,20 @@ test("The glossary explains TTM, annualization, ex-date, payment date and REIT m
   assert.match(html, /Die wichtigsten Begriffe/);
   assert.match(html, /Trailing Twelve Months/);
   assert.match(html, /annualisierte laufende Rate/);
-  assert.match(html, /Am <strong>Ex-Tag<\\/strong>/);
-  assert.match(html, /Der <strong>Zahltag<\\/strong>/);
-  assert.match(html, /<strong>AFFO<\\/strong>/);
+  assert.match(html, /Am <strong>Ex-Tag<\/strong>/);
+  assert.match(html, /Der <strong>Zahltag<\/strong>/);
+  assert.match(html, /<strong>AFFO<\/strong>/);
   assert.match(html, /keine persönliche Anlageberatung/);
 });
 
 test("Beginner guidance remains responsive and keyboard-operable", () => {
-  assert.match(css, /\.beginner-start-grid\\{display:grid/);
-  assert.match(css, /@media\\(max-width:760px\\)/);
+  assert.match(css, /\.beginner-start-grid\{display:grid/);
+  assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /\.beginner-step a:hover/);
   assert.match(css, /\.beginner-details summary/);
-  assert.match(css, /:focus-visible\\{outline:3px solid/);
-  const links = [...html.matchAll(/<a\\b([^>]*)href="#([^"]+)"([^>]*)>/g)];
-  const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]));
+  assert.match(css, /:focus-visible\{outline:3px solid/);
+  const links = [...html.matchAll(/<a\b([^>]*)href="#([^"]+)"([^>]*)>/g)];
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
   for (const link of links) assert.ok(ids.has(link[2]), "missing target for #" + link[2]);
 });
 
@@ -79,7 +79,7 @@ test("First-time visitors can run example searches with one tap", () => {
   assert.match(html, /data-search-example="Microsoft"/);
   assert.match(html, /data-search-example="VICI"/);
   assert.match(html, /data-search-example="Coca-Cola"/);
-  assert.match(html, /querySelectorAll\("\\[data-search-example\\]"/);
+  assert.match(html, /querySelectorAll\("\[data-search-example\]"/);
   assert.match(html, /button\.dataset\.searchExample/);
   assert.match(html, /\$\("securitySearch"\)\.value = button\.dataset\.searchExample/);
 });

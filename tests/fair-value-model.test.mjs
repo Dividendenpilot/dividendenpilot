@@ -25,17 +25,27 @@ const getMatchedAnnualEpsFact = sandbox.fairValueTestApi.getMatchedAnnualEpsFact
 test("Exaktes Jahres-EPS wird nur bei passendem Tag, Zeitraum und derselben Währung genutzt", () => {
   const valuation = {
     pe_eps_fact_tag: "EarningsPerShareDiluted",
-    pe_eps_period_end: "2025-09-27"
+    pe_eps_period_end: "2024-12-31"
   };
   const facts = [
-    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.12, filed: "2025-11-01" },
-    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.15, filed: "2025-11-15" },
-    { fact_tag: "EarningsPerShareBasic", unit: "USD/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.30, filed: "2025-11-20" },
-    { fact_tag: "EarningsPerShareDiluted", unit: "EUR/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.50, filed: "2025-11-21" },
-    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2025-06-29", period_end: "2025-09-27", fact_value: 1.65, filed: "2025-11-22" }
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.12, filed: "2025-11-01" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.15, filed: "2025-11-15" },
+    { fact_tag: "EarningsPerShareBasic", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.30, filed: "2025-11-20" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "EUR/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.50, filed: "2025-11-21" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2025-06-29", period_end: "2024-12-31", fact_value: 1.65, filed: "2025-11-22" }
   ];
+  const annualDays = Math.round(
+    (Date.parse("2024-12-31T00:00:00Z") - Date.parse("2024-01-01T00:00:00Z")) / 86400000
+  ) + 1;
+  assert.equal(annualDays, 366);
+  assert.equal(String(facts[0].unit).toUpperCase(), "USD/SHARES");
   const matched = getMatchedAnnualEpsFact(valuation, facts, "USD");
-  assert.ok(matched);
+  assert.ok(matched, "Kein Match: " + JSON.stringify({
+    tag: valuation.pe_eps_fact_tag,
+    periodEnd: valuation.pe_eps_period_end,
+    currency: "USD",
+    firstFact: facts[0]
+  }));
   assert.equal(matched.fact_value, 6.15);
   assert.equal(getMatchedAnnualEpsFact(valuation, facts, "EUR"), null);
   assert.equal(getMatchedAnnualEpsFact({ ...valuation, pe_eps_period_end: "2025-09-28" }, facts, "USD"), null);

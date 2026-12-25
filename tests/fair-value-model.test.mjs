@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+const start = html.indexOf("function calculateEpsFairValue(");
+const end = html.indexOf("function renderFairValueModule(", start);
+assert.ok(start >= 0 && end > start, "Das reine EPS-Fair-Value-Modell muss vor dem Renderer definiert sein.");
+
+const sandbox = {};
+vm.createContext(sandbox);
+vm.runInContext(
+  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { calculateEpsFairValue };",
+  sandbox,
+  { filename: "index.html:fair-value-model" }
+);
+const calculate = sandbox.fairValueTestApi.calculateEpsFairValue;
+
+test("Fair Value diskontiert den EPS-Projektionswert mit dem Ziel-KGV", () => {
+  const result = calculate({
+    eps: 5,
+    currentPrice: 100,
+    growthPct: 5,
+    targetPe: 15,
+    discountRatePct: 10,
+    marginOfSafetyPct: 20,
+    years: 5
+  });
+  const expectedProjectedEps = 5 * Math.pow(1.05, 5);
+  const expectedTerminalValue = expectedProjectedEps * 15;
+  const expectedFairValue = expectedTerminalValue / Math.pow(1.10, 5);
+
+  assert.ok(result);
+  assert.ok(Math.abs(result.projectedEps - expectedProjectedEps) < 1e-10);
+  assert.ok(Math.abs(result.terminalValue - expectedTerminalValue) < 1e-10);
+  assert.ok(Math.abs(result.fairValue - expectedFairValue) < 1e-10);
+  assert.ok(Math.abs(result.buyZone - expectedFairValue * 0.8) < 1e-10);
+  assert.ok(Math.abs(result.upsidePct - (expectedFairValue / 100 - 1) * 100) < 1e-10);
+});
+
+test("Sicherheitsmarge verändert nur die Kaufzone, nicht den Fair Value", () => {
+  const base = {
+    eps: 3.2,
+    currentPrice: 70,
+    growthPct: 4,
+    targetPe: 14,
+    discountRatePct: 9,
+    years: 5
+  };
+  const withoutMargin = calculate({ ...base, marginOfSafetyPct: 0 });
+  const withMargin = calculate({ ...base, marginOfSafetyPct: 25 });
+
+  assert.ok(withoutMargin && withMargin);
+  assert.equal(withoutMargin.fairValue, withMargin.fairValue);
+  assert.ok(Math.abs(withMargin.buyZone - withMargin.fairValue * 0.75) < 1e-10);
+});
+
+test("Ungültige, nicht positive oder unrealistische Eingaben werden abgelehnt", () => {
+  const valid = {
+    eps: 4,
+    currentPrice: 80,
+    growthPct: 5,
+    targetPe: 15,
+    discountRatePct: 10,
+    marginOfSafetyPct: 20,
+    years: 5
+  };
+  assert.equal(calculate({ ...valid, eps: 0 }), null);
+  assert.equal(calculate({ ...valid, currentPrice: -1 }), null);
+  assert.equal(calculate({ ...valid, targetPe: 0 }), null);
+  assert.equal(calculate({ ...valid, growthPct: 31 }), null);
+  assert.equal(calculate({ ...valid, discountRatePct: 0 }), null);
+  assert.equal(calculate({ ...valid, marginOfSafetyPct: 61 }), null);
+  assert.equal(calculate({ ...valid, years: 5.5 }), null);
+  assert.equal(calculate({ ...valid, eps: Number.NaN }), null);
+  assert.equal(calculate(null), null);
+});
+
+test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent", () => {
+  assert.match(html, /Fair Value – EPS-Bewertungsmodell/);
+  assert.match(html, /SEC-EPS bis/);
+  assert.match(html, /Datenbasis: Kurs/);
+  assert.match(html, /EPS-Wachstum p\.a\./);
+  assert.match(html, /Ziel-KGV nach 5 Jahren/);
+  assert.match(html, /Renditeforderung p\.a\./);
+  assert.match(html, /Sicherheitsmarge/);
+  assert.match(html, /nicht automatisch gespeichert/);
+});
+
+test("REITs, separat modellierte Banken und negative EPS erhalten keine allgemeine Bewertung", () => {
+  assert.match(html, /if \(isReit\)/);
+  assert.match(html, /bankMetrics\) && bankMetrics\.length > 0/);
+  assert.match(html, /pe_data_status === "non_positive_eps"/);
+  assert.match(html, /kein Fair Value geschätzt/);
+  assert.match(html, /renderFairValueModule\(panel, searchValuation, security, company, reitMetrics, bankMetrics\)/);
+});
+
+test("Bewertungspreis und KGV stammen aus demselben Suchdatensatz", () => {
+  assert.match(html, /const searchValuation = data\.search_valuation \|\| \{\}/);
+  assert.match(html, /const currentPrice = Number\(valuation\?\.market_price\)/);
+  assert.match(html, /const peRatio = Number\(valuation\?\.pe_ratio\)/);
+  assert.match(html, /const eps = currentPrice \/ peRatio/);
+});

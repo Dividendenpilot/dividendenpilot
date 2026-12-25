@@ -206,14 +206,16 @@ test("The calculator explains the default German capital-income tax assumption a
   assert.match(html, /voreingestellte Wert von 26,375 %/);
   assert.match(html, /25 % Kapitalertragsteuer plus Solidaritätszuschlag/);
   assert.match(html, /ohne Kirchensteuer/);
-  assert.match(html, /Sparer-Pauschbetrag, Freistellungsauftrag, Quellensteuer, Verlustverrechnung/);
+  assert.match(html, /Sparer-Pauschbetrag \(derzeit 1\.000 € bzw\. 2\.000 € bei Zusammenveranlagung\), Freistellungsauftrag, Quellensteuer, Verlustverrechnung/);
 });
 
 
 test("The calculator starts with the documented example scenario", () => {
   for (const [field, value] of [["capital", "62000"], ["yield", "4.5"], ["saving", "2000"], ["goal", "2000"], ["return", "6"], ["tax", "26.375"]]) {
-    const pattern = new RegExp('id="' + field + '"[^>]*value="' + value.replace(".", "\\\\.") + '"');
-    assert.match(html, pattern);
+    const fieldStart = html.indexOf('id="' + field + '"');
+    const fieldEnd = html.indexOf("</div>", fieldStart);
+    assert.ok(fieldStart >= 0 && fieldEnd > fieldStart, "missing calculator field " + field);
+    assert.ok(html.slice(fieldStart, fieldEnd).includes('value="' + value + '"'), "wrong default for " + field);
   }
   assert.match(html, /Diese Zahlen sind ein veränderbares Beispielszenario/);
 });

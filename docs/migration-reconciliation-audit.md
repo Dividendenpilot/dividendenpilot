@@ -214,3 +214,62 @@ Die beiden vorbereiteten Release-Migrationen wurden gegen den aktuellen Live-Sch
 Der GitHub-Actions-Lauf 51792951179 für Commit `2fc9146128593e33d1432794c134fe99841805ac` ist erfolgreich abgeschlossen. Der Job `JavaScript syntax and frontend regression tests` meldet `success`. Die zuvor dokumentierten 97/97 Tests bleiben der letzte hier konkret bezifferte Testumfang.
 
 **Unverändert:** Keine Live-Migration, kein DDL, keine Ledger-Reparatur, kein Edge-Function-Deployment, kein Backfill, kein Merge nach `main` und keine Production-Promotion. Die beiden Release-Migrationen bleiben ausschließlich vorbereitet.
+
+
+## 13. Vertiefte read-only Prüfung der vorbereiteten Release-Migrationen und öffentlichen RPCs · 25.12.2026
+
+### Bankkennzahlen: Simulation gegen die Live-View
+
+Die SELECT-Abfrage der vorbereiteten Migration 20261225120000_bank_metric_quarter_dedup.sql wurde read-only als CTE ausgeführt und direkt mit public.company_bank_metric_quarters verglichen. Das DDL der Migration wurde nicht ausgeführt.
+
+| Kennzahl | Live-View | vorbereitete Auswahl |
+|---|---:|---:|
+| Zeilen FITB / GS / RF zusammen | 1.208 | 1.174 |
+| Eindeutige Kombinationen Unternehmen / Kennzahl / Quartalsende | 1.174 | 1.174 |
+| Doppelte Ausgabekombinationen | 34 | 0 |
+| Fehlende Kandidatenschlüssel gegenüber Live | – | 0 |
+| Kandidatenwert ohne identischen Live-Wert | – | 0 |
+
+Die 1.174 ausgewählten Datensätze verteilen sich auf FITB 418, GS 352 und RF 404. Je Unternehmen bleiben sechs Kennzahltypen. Alle Werte der vorbereiteten Auswahl existieren bereits identisch in mindestens einer Live-Zeile; die Änderung entfernt in dieser Simulation ausschließlich überzählige Zeilen und verändert keinen der ausgewählten Zahlenwerte.
+
+Die 34 Duplikatgruppen entstehen, weil für dasselbe Unternehmen, dieselbe Kennzahl und dasselbe Quartalsende SEC-Einträge mit leicht abweichendem Quartalsbeginn gespeichert sind. Bei den geprüften Beispielen weicht der Beginn meist um einen Kalendertag ab; die gemeldeten Kennzahlwerte sind gleich. Die vorbereitete Regel wählt deterministisch die jüngste Einreichung und verwendet die kürzere Periodendauer nur als nachgelagertes Sortierkriterium. Für die verwendete SEC-Normalisierung wurden keine kollidierenden period_start_key-Gruppen mit unterschiedlichen echten Startdaten gefunden.
+
+Die Sicht wurde außerdem auf dieselben 15 Ausgabespalten und Datentypen wie die aktuelle Live-View geprüft. security_invoker = true ist bereits live gesetzt. service_role besitzt SELECT auf View und benötigten Basistabellen; anon und authenticated besitzen auf der View sowie auf den verwendeten Bank-Fact-/Freigabetabellen kein direktes SELECT. Der Analyse-Edge-Handler liest genau diese View serverseitig mit service_role und begrenzt die Rückgabe auf 72 Zeilen. Die vorbereitete View widerruft öffentliche Leserechte erneut und gewährt SELECT nur an service_role.
+
+### Öffentliche Legacy-Suche
+
+Die vorbereitete Migration 20261225130000_scope_public_security_search_to_verified_mvp.sql wurde mit der Live-Signatur von public.search_securities(text, integer) verglichen. Eingabeparameter, Rückgabespalten und Datentypen stimmen überein. Die bestehende Funktion ist SECURITY DEFINER, verwendet ein leeres search_path und ist für anon, authenticated und service_role ausführbar; eine separate PUBLIC-EXECUTE-Freigabe besteht nicht. CREATE OR REPLACE FUNCTION behält die bestehenden direkten ACLs bei.
+
+Ein konkreter read-only Vergleich für den Suchbegriff „Apple“ ergab:
+
+- Live-Funktion heute: fünf Treffer (AAPL, APLE, MLP, PNXP und PTIV).
+- Mit dem vorbereiteten Filter: ein Treffer (AAPL / Apple Inc.).
+
+Der vorbereitete Filter lässt ausschließlich aktive Wertpapiere mit einer aktiven, exakt als verified gekennzeichneten sparcero_iex-Provider-Zuordnung durch. Er begrenzt die Suchlänge auf 80 Zeichen und das Ergebnis auf höchstens 50 Treffer. Diese Begrenzung ist noch nicht live wirksam, da die Migration weiterhin unapplied ist.
+
+### Inventar der öffentlichen SECURITY-DEFINER-RPCs
+
+Der aktuelle Security Advisor meldet elf für anon und authenticated ausführbare SECURITY-DEFINER-Funktionen. Die read-only Katalogprüfung ergab:
+
+- Alle elf Funktionen sind stabile SQL-Funktionen und haben search_path = "" in ihrer Funktionskonfiguration.
+- Zehn Funktionen – die Filteroptionen, das MVP-Verzeichnis und die acht MVP-Such-/Filtervarianten – beschränken die Daten auf aktive, verifizierte sparcero_iex-Zuordnungen. Sie lesen nur Unternehmens-, Wertpapier-, Kurs- und veröffentlichte Fundamentaldaten, die für die öffentliche Suche bestimmt sind.
+- Die verbleibende Funktion search_securities ist die oben beschriebene Legacy-Suche ohne MVP-Mapping-Prüfung. Genau diese Funktion wird durch die vorbereitete Migration begrenzt.
+- Die neun Suchfunktionen mit Ergebnislimit begrenzen dieses auf höchstens 50 Zeilen. Die acht bereits MVP-begrenzten Suchvarianten haben derzeit keine zusätzliche maximale Suchtextlänge; das ist ein möglicher späterer Härtungspunkt, aber in der geprüften MVP-Datenmenge kein Hinweis auf eine zusätzliche Datenfreigabe.
+- Die Ausführungsrechte für anon und authenticated sind für diese read-only öffentlichen Suchendpunkte beabsichtigt. Es wurden keine Schreibfunktionen in diesem Advisor-Befund gefunden.
+
+Der Advisor-Befund ist damit nicht automatisch eine Sicherheitslücke. Entscheidend bleiben die einzelne Funktionsdefinition, das leere search_path, die begrenzten Rückgabedaten und die nachgewiesene Zuordnung zum öffentlichen MVP.
+
+### RLS- und Advisor-Abgleich
+
+Der Security Advisor meldet 25 RLS-aktivierte Tabellen ohne Policy. Für sämtliche 25 Tabellen wurden die direkten Rechte von anon und authenticated auf SELECT, INSERT, UPDATE und DELETE geprüft; alle waren entzogen. Auch die fünf im selben Abgleich betrachteten RLS-Tabellen mit vorhandenen Policies hatten keine direkten Tabellenrechte für diese Rollen. Die Tabellen ohne Policy sind deshalb in diesem Zugriffsmuster nicht öffentlich über direkte Data-API-Abfragen lesbar; die privilegierte Nutzung erfolgt serverseitig.
+
+Weitere aktuelle Advisor-Befunde:
+- Zwei Warnungen für Erweiterungen im Schema public (pg_trgm und pg_net). Keine Verschiebung wurde vorgenommen, weil dies einen gesonderten Abhängigkeits-/Migrationsplan erfordert.
+- Sieben als derzeit ungenutzt markierte Indizes. Keiner wurde gelöscht; die Advisor-Markierung allein belegt nicht, dass ein Index für geplante Funktionen entbehrlich ist.
+- Der Health Advisor meldete keine Findings.
+
+### Automatisierte Absicherung
+
+tests/public-data-scope-and-bank-dedup.test.mjs wurde um vier zusätzliche Regressionstests erweitert. Sie prüfen nun auch den Invoker-Modus und die Service-Role-Rechte der Bank-View, das deterministische Ranking der SEC-Fact-Versionen, die YTD-Quartalsableitung mit Vorrang passender Direktquartale sowie die Berechnung des Gesamtbankertrags erst nach der Deduplizierung mit identischen Quartalsgrenzen. Der zugehörige GitHub-Actions-Lauf wird nach dem Commit separat dokumentiert.
+
+**Unverändert:** Diese Prüfung verwendete ausschließlich Leseabfragen und eine nicht gespeicherte CTE-Simulation. Keine Migration, kein DDL, keine Ledger-Reparatur, kein Edge-Function-Deployment, kein Backfill, kein Merge nach main und keine Production-Promotion wurden ausgeführt.

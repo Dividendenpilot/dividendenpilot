@@ -9,7 +9,7 @@ Das erste Fair-Value-Modul ist ein nachvollziehbares, anpassbares Orientierungsm
 ## Datenbasis
 
 - Der Kurs und das KGV werden gemeinsam aus dem Such-RPC-Datensatz übernommen.
-- Das vom Such-RPC ausgewählte SEC-Jahres-EPS wird rechnerisch als Kurs geteilt durch dieses KGV abgeleitet. Der SQL-Selektor bevorzugt verwässertes EPS, kann bei fehlender verwässerter Angabe aber auf einfaches EPS zurückfallen. Die verwendete SEC-Fact-Kennung wird angezeigt. Damit werden nicht zwei unterschiedliche Kursquellen miteinander vermischt. Da das vorhandene Such-KGV auf zwei Dezimalstellen gerundet wird, ist das zurückgerechnete EPS eine Näherung und kein unveränderter SEC-Rohwert. Die Oberfläche legt Rundung und EPS-Typ offen.
+- Wenn die Analyse-API den exakt passenden SEC-EPS-Rohwert (Fact-Tag, Berichtsende, Jahresdauer und Währung) liefert, nutzt das Modell diesen unverändert. Nur wenn diese Rohfakt-Zuordnung fehlt, wird EPS näherungsweise aus Kurs und KGV zurückgerechnet. Der SQL-Selektor bevorzugt verwässertes EPS, kann bei fehlender verwässerter Angabe aber auf einfaches EPS zurückfallen. Die verwendete SEC-Fact-Kennung wird angezeigt. Damit werden nicht zwei unterschiedliche Kursquellen miteinander vermischt. Da das vorhandene Such-KGV auf zwei Dezimalstellen gerundet wird, ist das zurückgerechnete EPS eine Näherung und kein unveränderter SEC-Rohwert. Die Oberfläche legt Rundung und EPS-Typ offen.
 - Der Datenstichtag des Kurses und das Ende des SEC-Geschäftsjahres werden in der Oberfläche angezeigt.
 - Ein nicht positives EPS, ein fehlender oder nicht positiver Kurs sowie ein fehlendes bzw. nicht positives KGV führen zu keiner Bewertung. Es werden keine Ersatzwerte geschätzt.
 
@@ -72,3 +72,6 @@ Eine read-only Abfrage der aktiven 200 MVP-Unternehmen ergab für die aktuell ge
 | Passender expliziter Aktienanzahl-Fact aus den geprüften Standard-Tags | 0 / 200 |
 
 Diese Zählung belegt nur das Vorhandensein mindestens eines passenden Facts, nicht die Vollständigkeit oder Periodenkonsistenz einer mehrjährigen FCF-Reihe. Besonders fehlt aktuell eine verwendbare Aktienanzahl pro Unternehmen. Ein verlässlicher FCF je Aktie und daraus resultierender DCF-Wert lässt sich damit nicht flächendeckend ableiten. Vor einem DCF-Ausbau müssten Aktienanzahl, passende Kapitalflussperioden, Vorzeichenkonventionen der Investitionsausgaben und gegebenenfalls Nettofinanzschulden sauber ergänzt und geprüft werden.
+
+
+Die Rohdatenabfrage umfasst die SEC-EPS-Tags `EarningsPerShareDiluted`, `EarningsPerShareBasic`, `DilutedEarningsLossPerShare` und `BasicEarningsLossPerShare`. Die UI wählt ausschließlich den vom Such-RPC verwendeten Fact-Tag mit identischem Periodenende, gleicher Aktienwährung und einer Jahresdauer von 350–380 Tagen; bei mehreren Filing-Versionen gewinnt das jüngste Filing-Datum. So wird keine Quartalszahl und kein abweichender Fact-Tag in die EPS-Bewertung gemischt.

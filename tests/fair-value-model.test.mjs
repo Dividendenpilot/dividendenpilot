@@ -8,18 +8,38 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-const start = html.indexOf("function calculateEpsFairValue(");
+const start = html.indexOf("function getMatchedAnnualEpsFact(");
 const end = html.indexOf("function renderFairValueModule(", start);
 assert.ok(start >= 0 && end > start, "Das reine EPS-Fair-Value-Modell muss vor dem Renderer definiert sein.");
 
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
-  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { calculateEpsFairValue };",
+  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue };",
   sandbox,
   { filename: "index.html:fair-value-model" }
 );
 const calculate = sandbox.fairValueTestApi.calculateEpsFairValue;
+const getMatchedAnnualEpsFact = sandbox.fairValueTestApi.getMatchedAnnualEpsFact;
+
+test("Exaktes Jahres-EPS wird nur bei passendem Tag, Zeitraum und derselben Währung genutzt", () => {
+  const valuation = {
+    pe_eps_fact_tag: "EarningsPerShareDiluted",
+    pe_eps_period_end: "2025-09-27"
+  };
+  const facts = [
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.12, filed: "2025-11-01" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.15, filed: "2025-11-15" },
+    { fact_tag: "EarningsPerShareBasic", unit: "USD/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.30, filed: "2025-11-20" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "EUR/shares", period_start: "2024-09-29", period_end: "2025-09-27", fact_value: 6.50, filed: "2025-11-21" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2025-06-29", period_end: "2025-09-27", fact_value: 1.65, filed: "2025-11-22" }
+  ];
+  const matched = getMatchedAnnualEpsFact(valuation, facts, "USD");
+  assert.ok(matched);
+  assert.equal(matched.fact_value, 6.15);
+  assert.equal(getMatchedAnnualEpsFact(valuation, facts, "EUR"), null);
+  assert.equal(getMatchedAnnualEpsFact({ ...valuation, pe_eps_period_end: "2025-09-28" }, facts, "USD"), null);
+});
 
 test("Fair Value diskontiert den EPS-Projektionswert mit dem Ziel-KGV", () => {
   const result = calculate({

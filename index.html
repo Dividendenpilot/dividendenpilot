@@ -819,6 +819,26 @@ function formatFinancialPeriod(row) {
     : "Quartal bis " + end;
 }
 
+function getMatchedAnnualEpsFact(valuation, valuationFacts, currency) {
+  const factTag = String(valuation?.pe_eps_fact_tag || "");
+  const periodEnd = String(valuation?.pe_eps_period_end || "");
+  if (!factTag || !periodEnd || !Array.isArray(valuationFacts)) return null;
+  const expectedUnit = String(currency || "").toUpperCase() + "/shares";
+  const matches = valuationFacts.filter(fact => {
+    if (!fact || fact.fact_tag !== factTag || String(fact.period_end || "") !== periodEnd) return false;
+    if (String(fact.unit || "").toUpperCase() !== expectedUnit || !fact.period_start) return false;
+    const startMs = Date.parse(String(fact.period_start) + "T00:00:00Z");
+    const endMs = Date.parse(String(fact.period_end) + "T00:00:00Z");
+    const durationDays = Math.round((endMs - startMs) / 86400000) + 1;
+    const value = Number(fact.fact_value);
+    return Number.isFinite(startMs) && Number.isFinite(endMs) &&
+      durationDays >= 350 && durationDays <= 380 &&
+      Number.isFinite(value) && value > 0;
+  });
+  matches.sort((a, b) => String(b.filed || "").localeCompare(String(a.filed || "")));
+  return matches[0] || null;
+}
+
 function calculateEpsFairValue(input) {
   if (!input || typeof input !== "object") return null;
   const eps = Number(input.eps);
@@ -856,7 +876,7 @@ function calculateEpsFairValue(input) {
   };
 }
 
-function renderFairValueModule(panel, valuation, security, company, reitMetrics, bankMetrics) {
+function renderFairValueModule(panel, valuation, security, company, reitMetrics, bankMetrics, valuationFacts = []) {
   const section = document.createElement("section");
   section.className = "fair-value-section";
   addTextElement(section, "h4", "", "Fair Value – EPS-Bewertungsmodell");
@@ -896,21 +916,28 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
   }
 
   const currency = valuation.market_price_currency || security?.currency || "USD";
-  const eps = currentPrice / peRatio;
+  const matchedEpsFact = getMatchedAnnualEpsFact(valuation, valuationFacts, currency);
+  const eps = matchedEpsFact ? Number(matchedEpsFact.fact_value) : currentPrice / peRatio;
   const period = valuation.pe_eps_period_end || "Berichtszeitraum nicht angegeben";
-  const epsFactTag = String(valuation.pe_eps_fact_tag || "");
+  const epsFactTag = String(matchedEpsFact?.fact_tag || valuation.pe_eps_fact_tag || "");
   const epsBasisLabel = /Diluted/i.test(epsFactTag)
     ? "verwässertes SEC-Jahres-EPS"
     : /Basic/i.test(epsFactTag)
       ? "einfaches SEC-Jahres-EPS"
       : "SEC-Jahres-EPS";
+  const epsSourceLabel = matchedEpsFact
+    ? "SEC-Rohwert" + (matchedEpsFact.filed ? ", Filing " + formatDate(matchedEpsFact.filed) : "")
+    : "Näherung aus Kurs/KGV";
+  const peNote = matchedEpsFact
+    ? "KGV nur als Datenqualitäts-/Aktualitätsfilter; Fair Value nutzt den passenden SEC-EPS-Rohwert."
+    : "KGV auf zwei Dezimalstellen gerundet; EPS deshalb nur eine Näherung.";
   addTextElement(section, "p", "fair-value-source",
     "Datenbasis: Kurs " + formatNumber(currentPrice, 2) + " " + currency +
     " (Stand " + (valuation.market_price_date ? formatDate(valuation.market_price_date) : "nicht angegeben") +
-    ") und daraus abgeleitetes " + epsBasisLabel + " von " + formatNumber(eps, 4) + " " + currency +
-    " je Aktie (Näherung aus Kurs/KGV) · SEC-EPS bis " + period +
+    ") und " + epsBasisLabel + " von " + formatNumber(eps, 4) + " " + currency +
+    " je Aktie (" + epsSourceLabel + ") · SEC-EPS bis " + period +
     (epsFactTag ? " · SEC-Tag " + epsFactTag : "") +
-    " · KGV " + formatNumber(peRatio, 2) + " (KGV auf zwei Dezimalstellen gerundet).");
+    " · KGV " + formatNumber(peRatio, 2) + " (" + peNote + ").");
 
   const controls = document.createElement("div");
   controls.className = "fair-value-controls";
@@ -2392,7 +2419,7 @@ function renderCompanyAnalysis(panel, data) {
   });
   if (overview.querySelector(".analysis-metric-group")) panel.appendChild(overview);
 
-  renderFairValueModule(panel, searchValuation, security, company, reitMetrics, bankMetrics);
+  renderFairValueModule(panel, searchValuation, security, company, reitMetrics, bankMetrics, data.valuation_facts);
 
   addTextElement(panel, "h4", "analysis-subhead", "Finanzhistorie – letzte Berichtszeiträume");
   addTextElement(panel, "p", "analysis-section-intro", "Die Zeitreihe zeigt veröffentlichte Quartals- oder Geschäftsjahreswerte. Wachstumsangaben beziehen sich auf den jeweiligen Vorjahreszeitraum; fehlende Vergleichswerte bleiben leer.");

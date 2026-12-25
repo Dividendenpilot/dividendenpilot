@@ -24,7 +24,11 @@ test("Analyse-API fordert die relevanten SEC-FCF- und Aktienanzahl-Fakten an", (
     "EntityCommonStockSharesOutstanding",
     "CommonStockSharesOutstanding",
     "WeightedAverageNumberOfSharesOutstandingBasic",
-    "WeightedAverageNumberOfDilutedSharesOutstanding"
+    "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "EarningsPerShareDiluted",
+    "EarningsPerShareBasic",
+    "DilutedEarningsLossPerShare",
+    "BasicEarningsLossPerShare"
   ]) {
     assert.ok(queryBlock.includes(tag), `Fehlender Fact-Tag: ${tag}`);
   }
@@ -33,7 +37,8 @@ test("Analyse-API fordert die relevanten SEC-FCF- und Aktienanzahl-Fakten an", (
 test("Rohdatenabfrage ist auf das angeforderte Unternehmen und sinnvolle Einheiten begrenzt", () => {
   assert.match(queryBlock, /\.eq\("company_id", security\.company_id\)/);
   assert.match(queryBlock, /\.in\("fact_tag", valuationFactTags\)/);
-  assert.match(queryBlock, /\.in\("unit", \["shares", "USD", "EUR", "GBP", "CAD", "CHF"\]\)/);
+  assert.match(queryBlock, /\.in\("unit", \["shares", "USD", "EUR", "GBP", "CAD", "CHF", "USD\/shares"/);
+  assert.match(queryBlock, /\.limit\(200\)/);
   assert.match(queryBlock, /\.order\("period_end", \{ ascending: false \}\)/);
   assert.match(queryBlock, /\.limit\(100\)/);
 });

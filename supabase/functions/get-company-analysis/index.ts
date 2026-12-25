@@ -742,6 +742,10 @@ Deno.serve(async (req) => {
       "SharesOutstanding",
       "WeightedAverageNumberOfSharesOutstandingBasic",
       "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "EarningsPerShareDiluted",
+      "EarningsPerShareBasic",
+      "DilutedEarningsLossPerShare",
+      "BasicEarningsLossPerShare",
       "CashAndCashEquivalentsAtCarryingValue",
       "CashAndCashEquivalents",
       "LongTermDebtCurrent",
@@ -758,10 +762,10 @@ Deno.serve(async (req) => {
       .select("taxonomy,fact_tag,unit,period_start,period_end,fact_value,form,filed,accession_number,frame")
       .eq("company_id", security.company_id)
       .in("fact_tag", valuationFactTags)
-      .in("unit", ["shares", "USD", "EUR", "GBP", "CAD", "CHF"])
+      .in("unit", ["shares", "USD", "EUR", "GBP", "CAD", "CHF", "USD/shares", "EUR/shares", "GBP/shares", "CAD/shares", "CHF/shares"])
       .order("period_end", { ascending: false })
       .order("filed", { ascending: false })
-      .limit(100);
+      .limit(200);
 
     if (valuationFactsError) {
       throw new Error(`Bewertungsdaten: ${valuationFactsError.message}`);

@@ -157,3 +157,16 @@ test("Keyboard users can skip the navigation and jump to the main content", () =
   assert.match(css, /\.skip-link:focus\{transform:translateY\(0\)/);
   assert.match(css, /\.skip-link\{position:fixed/);
 });
+
+
+test("Company data quality is presented as separate understandable status cards", () => {
+  assert.match(html, /data-quality-grid/);
+  assert.match(html, /data-quality-card/);
+  assert.match(html, /Aktuell eingeordnet/);
+  assert.match(html, /Teilweise verfügbar/);
+  assert.match(html, /Status nicht dokumentiert/);
+  assert.match(html, /Die Datenquelle stuft den erfassten Datenbestand als aktuell ein/);
+  assert.match(html, /Fehlende Kennzahlen sind deshalb nicht automatisch als Nullwert/);
+  assert.match(css, /\.data-quality-grid\\{display:grid/);
+  assert.match(css, /@media\\(max-width:700px\\)\\{\.data-quality-grid\\{grid-template-columns:1fr/);
+});

@@ -3117,6 +3117,8 @@ let portfolioPreviewState = null;
 let portfolioImportRequestId = 0;
 let portfolioImportInProgress = false;
 let portfolioBackupPreviewState = null;
+let portfolioBackupRequestId = 0;
+let portfolioBackupInProgress = false;
 let currentDividendCalendarPayload = null;
 
 function readLocalPortfolio() {
@@ -4323,6 +4325,23 @@ async function exportPortfolioBackup() {
   }
 }
 
+function invalidatePortfolioBackupAnalysis(message) {
+  const hasPreview = Boolean(portfolioBackupPreviewState);
+  const wasInProgress = portfolioBackupInProgress;
+  portfolioBackupRequestId += 1;
+  portfolioBackupInProgress = false;
+  if (hasPreview || wasInProgress) {
+    portfolioBackupPreviewState = null;
+    $("portfolioBackupPreview").hidden = true;
+    $("portfolioBackupRestoreButton").disabled = true;
+    $("portfolioBackupAnalyzeButton").disabled = !($("portfolioBackupFile").files && $("portfolioBackupFile").files[0]);
+    if (message) {
+      $("portfolioBackupStatus").classList.remove("error");
+      $("portfolioBackupStatus").textContent = message;
+    }
+  }
+}
+
 async function analyzePortfolioBackup() {
   const fileInput = $("portfolioBackupFile");
   const file = fileInput.files && fileInput.files[0];
@@ -4337,10 +4356,16 @@ async function analyzePortfolioBackup() {
     status.textContent = "Die Backup-Datei ist größer als 10 MB.";
     return;
   }
+  const requestId = ++portfolioBackupRequestId;
+  portfolioBackupInProgress = true;
   $("portfolioBackupAnalyzeButton").disabled = true;
+  $("portfolioBackupRestoreButton").disabled = true;
   status.textContent = "Backup wird ausschließlich lokal im Browser geprüft …";
   try {
-    const restored = parsePortfolioBackup(await file.text());
+    const rawText = await file.text();
+    if (requestId !== portfolioBackupRequestId || fileInput.files?.[0] !== file) return;
+    const restored = parsePortfolioBackup(rawText);
+    if (requestId !== portfolioBackupRequestId || fileInput.files?.[0] !== file) return;
     portfolioBackupPreviewState = { data: restored, fileName: file.name };
     $("portfolioBackupTransactions").textContent = String(restored.transactions.length);
     $("portfolioBackupMappings").textContent = String(Object.keys(restored.manualMappings).length);
@@ -4354,12 +4379,17 @@ async function analyzePortfolioBackup() {
     $("portfolioBackupRestoreButton").disabled = false;
     status.textContent = "Backup geprüft. Die Wiederherstellung erfolgt erst nach deiner ausdrücklichen Bestätigung.";
   } catch (error) {
+    if (requestId !== portfolioBackupRequestId) return;
     portfolioBackupPreviewState = null;
     $("portfolioBackupPreview").hidden = true;
+    $("portfolioBackupRestoreButton").disabled = true;
     status.classList.add("error");
     status.textContent = error instanceof Error ? error.message : String(error);
   } finally {
-    $("portfolioBackupAnalyzeButton").disabled = false;
+    if (requestId === portfolioBackupRequestId) {
+      portfolioBackupInProgress = false;
+      $("portfolioBackupAnalyzeButton").disabled = false;
+    }
   }
 }
 
@@ -4399,12 +4429,9 @@ function confirmPortfolioBackupRestore() {
 }
 
 function cancelPortfolioBackupRestore() {
-  portfolioBackupPreviewState = null;
-  $("portfolioBackupPreview").hidden = true;
-  $("portfolioBackupRestoreButton").disabled = true;
+  invalidatePortfolioBackupAnalysis("Wiederherstellung abgebrochen. Dein bisheriges Portfolio wurde nicht verändert.");
   $("portfolioBackupFile").value = "";
   $("portfolioBackupAnalyzeButton").disabled = true;
-  $("portfolioBackupStatus").textContent = "Wiederherstellung abgebrochen. Dein bisheriges Portfolio wurde nicht verändert.";
 }
 
 async function initializePortfolio() {
@@ -4455,12 +4482,10 @@ $("portfolioClearButton").addEventListener("click", () => {
 });
 $("portfolioBackupExportButton").addEventListener("click", exportPortfolioBackup);
 $("portfolioBackupFile").addEventListener("change", () => {
-  portfolioBackupPreviewState = null;
-  $("portfolioBackupPreview").hidden = true;
-  $("portfolioBackupRestoreButton").disabled = true;
+  invalidatePortfolioBackupAnalysis("Die Backup-Datei wurde geändert. Bitte prüfe die neue Datei erneut.");
   $("portfolioBackupAnalyzeButton").disabled = !($("portfolioBackupFile").files && $("portfolioBackupFile").files[0]);
-  $("portfolioBackupStatus").textContent = "";
   $("portfolioBackupStatus").classList.remove("error");
+  if (!portfolioBackupInProgress) $("portfolioBackupStatus").textContent = "";
 });
 $("portfolioBackupAnalyzeButton").addEventListener("click", analyzePortfolioBackup);
 $("portfolioBackupRestoreButton").addEventListener("click", confirmPortfolioBackupRestore);

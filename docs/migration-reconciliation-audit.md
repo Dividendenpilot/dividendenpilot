@@ -170,3 +170,14 @@ Der ausführbare Migrationsordner enthält jetzt genau 65 SQL-Dateien: 63 passen
 - `20261225130000_scope_public_security_search_to_verified_mvp.sql`
 
 Die sechs archivierten Dateien wurden weder ausgeführt noch gelöscht; ihre Blob-Inhalte wurden unverändert übernommen. Keine Änderung an Live-Supabase, Migrationsledger, `main` oder Production.
+
+
+## 11. Verifikation nach Archivierung und Testkorrektur · 25.12.2026
+
+- Branch-HEAD: `39d6557a990c74689feaf0374021c0ca12c23cd5`.
+- `supabase/migrations/`: 65 SQL-Dateien, davon 63 exakt passende Remote-Versionen und genau zwei vorbereitete Release-Migrationen.
+- Sechs nicht registrierte lokale Varianten sind unverändert in `docs/migration-reconciliation/archive/` gesichert und liegen nicht mehr im ausführbaren Migrationsordner.
+- Test `tests/valuation-search.test.mjs` referenziert jetzt die registrierte Migration `20261224130258_add_valuation_aware_search_filters.sql`; Assertions akzeptieren die Formatierung der kanonischen SQL-Quelle.
+- GitHub Actions: 97/97 Tests erfolgreich, 0 fehlgeschlagen (Run [51792865652](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51792865652)).
+- Vercel Preview: READY, https://dividendenpilot-ch9mvs974-dividendenpilot1.vercel.app.
+- Keine Live-Migration, kein DDL, keine Ledger-Reparatur, kein Edge-Function-Deployment, kein Merge und keine Production-Promotion.

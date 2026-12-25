@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · HEAD der Code-/Archivänderung: `af5b5c14a016fde7581c94ca3557ac766c4cc3cb`; dieses Dokumentationsupdate erzeugt einen neuen Commit.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · Aktueller Code- und Test-HEAD: `39d6557a990c74689feaf0374021c0ca12c23cd5`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen und ungemergt.
-- **Aktuelle Preview:** Preview-Build für den aktuellen Branch-HEAD wird nach dem Dokumentationscommit geprüft. Der zuvor geprüfte Code-Commit `af5b5c14a016fde7581c94ca3557ac766c4cc3cb` hatte eine READY-Preview.
-- **Automatisierte Regressionstests:** letzter bestätigter Lauf 82 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51791606875](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51791606875)); neuer Lauf für die Quarantäneänderung wird geprüft.
+- **Aktuelle Preview:** [Vercel Preview – READY](https://dividendenpilot-ch9mvs974-dividendenpilot1.vercel.app), Commit `39d6557a990c74689feaf0374021c0ca12c23cd5`.
+- **Automatisierte Regressionstests:** 97 bestanden, 0 fehlgeschlagen (GitHub Actions Run [51792865652](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51792865652)).
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten sind unverändert in `docs/migration-reconciliation/archive/` quarantänisiert.
 - **Rekonstruktionshinweis:** Fehlende bzw. abweichende Remote-Migrationsquellen wurden aus gespeicherten SQL-Statements des Supabase-Migrationsprotokolls wiederhergestellt. Das sind rekonstruierte Statement-Dateien, nicht zwingend byteidentische frühere Git-Originale.
 - **Sicherheitskorrekturen im Branch:** `get-company-analysis` erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig. Die Legacy-Aktiensuche ist mit einer vorbereiteten Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt.

@@ -861,20 +861,24 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
   section.className = "fair-value-section";
   addTextElement(section, "h4", "", "Fair Value – EPS-Bewertungsmodell");
   addTextElement(section, "p", "fair-value-intro",
-    "Eine nachvollziehbare Orientierungsrechnung auf Basis des zuletzt gemeldeten verwässerten Jahres-EPS. Du kannst alle Modellannahmen verändern; es handelt sich nicht um ein Kursziel des Datenanbieters.");
+    "Eine nachvollziehbare Orientierungsrechnung auf Basis des zuletzt gemeldeten SEC-Jahres-EPS. Du kannst alle Modellannahmen verändern; es handelt sich nicht um ein Kursziel des Datenanbieters.");
 
   const industryText = [company?.industry, company?.industry_de, company?.sector].filter(Boolean).join(" ");
   const isReit = (Array.isArray(reitMetrics) && reitMetrics.length > 0) ||
-    /\\breit\\b|real estate investment trust/i.test(industryText);
+    /\breit\b|real estate investment trust/i.test(industryText);
   if (isReit) {
     addTextElement(section, "p", "fair-value-status",
       "Für REITs wird dieses EPS-Modell bewusst nicht angewendet. Bei Immobiliengesellschaften sind FFO/AFFO, Verschuldung und Immobilienbewertungen aussagekräftiger; dafür bleibt die separate REIT-Analyse maßgeblich.");
     panel.appendChild(section);
     return;
   }
-  if (Array.isArray(bankMetrics) && bankMetrics.length > 0) {
-    addTextElement(section, "p", "fair-value-status",
-      "Für Banken wird dieses allgemeine EPS-Modell noch nicht freigeschaltet. Bankenspezifische Kennzahlen und Bewertungsansätze müssen getrennt berücksichtigt werden.");
+  const hasBankMetrics = Array.isArray(bankMetrics) && bankMetrics.length > 0;
+  const isBankingBusiness = /bank/i.test(industryText);
+  if (hasBankMetrics || isBankingBusiness) {
+    const bankMessage = hasBankMetrics
+      ? "Für dieses Unternehmen sind separate Bankkennzahlen hinterlegt. Das allgemeine EPS-Modell wird nicht zusätzlich angewendet."
+      : "Dieses Unternehmen ist in der offiziellen SEC-Branchenklassifikation als Bank eingestuft. Da aktuell keine vollständige eigene Bankkennzahlen-Analyse hinterlegt ist, wird keine pauschale EPS-Bewertung angezeigt.";
+    addTextElement(section, "p", "fair-value-status", bankMessage);
     panel.appendChild(section);
     return;
   }

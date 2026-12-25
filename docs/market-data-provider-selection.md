@@ -96,3 +96,38 @@ Die Freigabe ist für `sparcero_iex` **aktiviert** (`enabled=true`, `external_di
 ## Nächster Entscheidungspunkt
 
 Der kostenlose Sparcero-Feed ist technisch für die ersten 200 US-Symbole validiert und der Ein-Jahres-Backfill ist abgeschlossen. Weiterhin offen: Datenvolumen im Free-Tarif beobachten, Historie bei Bedarf in sicheren Tageskontingenten erweitern, europäische MiFID-II-Listings ergänzen und die Free-Plan-Bedingungen erneut prüfen, sobald Eigentümerstruktur oder Einnahmen sich ändern. Kein kostenpflichtiger Tarif ohne Zustimmung.
+
+## Nachtrag Lizenzprüfung anhand der offiziellen Bedingungen · 25. Dezember 2026
+
+Die aktuellen offiziellen Sparcero-Preise und Nutzungsbedingungen wurden erneut geprüft. Dieser Nachtrag ersetzt für den US-IEX-Feed ältere Preis-/Lizenzformulierungen weiter oben, falls sie davon abweichen.
+
+### US-IEX: Grenze des kostenlosen Personal-Tarifs
+
+- Der Free Personal Plan kostet 0 USD und enthält für US-IEX bis zu 1.000 API-Anfragen sowie 50 MB pro UTC-Tag.
+- Die Personal-Pläne (Free, Starter und Growth) sind nur für „small projects“ vorgesehen. Die veröffentlichte Definition verlangt gleichzeitig, dass das Projekt von einer einzelnen natürlichen Person und nicht von einer Firma betrieben wird und unter 500 USD monatlichen Verkäufen bzw. Einnahmen bleibt.
+- Sobald eine der beiden Bedingungen nicht mehr erfüllt ist – etwa durch Betrieb über eine Gesellschaft oder durch Erreichen der Umsatzgrenze – ist ein Business-/Enterprise-Tarif erforderlich. Ein Wechsel von Free auf einen bezahlten Personal-Tarif löst diese Betreiber-/Umsatzgrenze nicht.
+- Die Preisseite nennt Commercial Starter mit 49 USD/Monat und Commercial Growth mit 99 USD/Monat; Enterprise beginnt bei 199 USD/Monat. Das sind veröffentlichte Einstiegspreise, keine individuell bestätigte Lizenzofferte für jeden konkreten Markt-/Redistributionsfall.
+- Alle Tarife außer Enterprise erfordern sichtbare Sparcero-Attribution. Für historische IEX-Daten gilt zusätzlich der eigene IEX-Quellenhinweis samt Terms-Link.
+
+**Wichtig für Dividendenpilot:** Die MiFID-II-Lizenz für EU-/UK-Handelsplätze ist eine eigene Datenlizenz. Ihre Sonderregel, wonach der Small-Project-Umsatz-/Betreiber-Test nicht gilt, bezieht sich nicht automatisch auf den separaten US-IEX-Feed. Für die US-Kursdaten bleibt die Small-Project-Regel maßgeblich. Eine spätere Nutzung von EU-MiFID-Daten hebt die US-IEX-Bedingungen nicht auf.
+
+### Bereits umgesetzte Anzeigehinweise
+
+Der Feature-Branch enthält im Website-Footer bereits:
+- den sichtbaren Hinweis US stock data by Sparcero;
+- den IEX-Text „Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the“;
+- den direkt verlinkten Hinweis IEX Historical Data Terms of Use.
+
+Die Unternehmensanalyse weist außerdem ausdrücklich darauf hin, dass der Feed nur IEX-Trades abbildet, nicht den konsolidierten US-Markt, und dass historische Tagesdaten nicht um Splits oder Dividenden bereinigt sind. Ein Regressionstest schützt diese Quellenhinweise und Einschränkungen vor versehentlicher Entfernung.
+
+### Entscheidung und offene Betreiberklärung
+
+Für den aktuellen kleinen MVP kann der Free Personal Plan weiterhin passen, **sofern** die tatsächliche Betreiberstruktur die veröffentlichte Definition einer einzelnen Person (nicht Firma) erfüllt und die Einnahmen unter 500 USD pro Monat bleiben. Die genaue Einordnung einer möglichen deutschen Gewerbe-/Unternehmensstruktur sollte vor einer öffentlichen Vermarktung bei Sparcero schriftlich geklärt werden. Die Website ist technisch attribuiert; diese Attribution allein ersetzt jedoch keine passende Lizenz.
+
+Es wurde kein kostenpflichtiger Tarif gebucht und keine Tarifänderung vorgenommen. Vor einem Business-/Enterprise-Wechsel ist eine ausdrückliche Freigabe erforderlich.
+
+Offizielle Quellen (erneut geprüft am 25.12.2026):
+- Sparcero Preise: https://sparcero.com/pricing/
+- Sparcero Nutzungsbedingungen / Definition „small project“: https://sparcero.com/terms-and-conditions/
+- US-IEX-Feed, Kontingent, Verzögerung und Attribution: https://sparcero.com/documentation/us-stocks-iex/
+- Separate EU-/UK-MiFID-II-Datenlizenz: https://sparcero.com/mifid-ii-data-licence/

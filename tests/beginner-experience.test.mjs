@@ -206,7 +206,7 @@ test("The calculator explains the default German capital-income tax assumption a
   assert.match(html, /voreingestellte Wert von 26,375 %/);
   assert.match(html, /25 % Kapitalertragsteuer plus Solidaritätszuschlag/);
   assert.match(html, /ohne Kirchensteuer/);
-  assert.match(html, /Sparer-Pauschbetrag \(derzeit 1\.000 € bzw\. 2\.000 € bei Zusammenveranlagung\), Freistellungsauftrag, Quellensteuer, Verlustverrechnung/);
+  assert.ok(html.includes("Der Sparer-Pauschbetrag (derzeit 1.000 € bzw. 2.000 € bei Zusammenveranlagung), Freistellungsauftrag, Quellensteuer, Verlustverrechnung"));
 });
 
 

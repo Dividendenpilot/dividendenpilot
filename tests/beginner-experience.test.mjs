@@ -38,6 +38,8 @@ test("Calculator results explain gross/net values and the limits of the projecti
   assert.match(html, /<summary>Wie liest du das Ergebnis\?<\/summary>/);
   assert.match(html, /eine vereinfachte Schätzung aus Depotwert und angenommener Rendite/);
   assert.match(html, /Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt/);
+  assert.match(html, /gleichbleibende Dividendenrendite/);
+  assert.match(html, /In der Realität können Kurse und Ausschüttungen steigen oder fallen/);
 });
 
 test("Screener terms explain annualized yield, P/E, missing data and high-yield risk", () => {

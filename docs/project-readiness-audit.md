@@ -216,6 +216,7 @@ Umgesetzt:
 - Ausklappbare Erklärungen erläutern annualisierte Dividendenrendite, KGV, EPS, TTM, Ex-Tag, Zahltag sowie FFO/AFFO und weisen auf die Risiken auffällig hoher Renditen und auf fehlende Daten hin.
 - Der öffentliche Kalender weist sichtbar auf seine Teilabdeckung hin und erklärt, dass ein leerer Kalendertag weder Null-Dividende noch fehlenden Anspruch bedeutet.
 - Der lokale CSV-Import ist als Drei-Schritte-Vorschau-/Bestätigungsprozess erklärt; manuelle Bestandskorrekturen und die nicht verschlüsselte Backup-Datei werden ebenfalls erläutert.
+- Die CSV-Hilfe verlinkt direkt auf das offizielle Trade-Republic-Transaktionsexport-Video und die Scalable-Capital-CSV-Exporthilfe. PDF-Kontoauszüge werden ausdrücklich von CSV-Transaktionsdateien unterschieden; die Scalable-Menüfolge wird nicht als dauerhaft garantiert dargestellt.
 - Der Erklärbereich innerhalb der Unternehmensanalyse umfasst nun außerdem KGV/EPS, Datenstatus und branchenspezifische FFO-/AFFO-Kennzahlen.
 
 Die Abnahmekriterien sind in docs/beginner-experience.md festgehalten. Die 25 Einsteiger-Regressionstests ergänzen die bestehenden Frontend-Prüfungen; insgesamt bestanden zuletzt 143/143 Tests (Run 51860034706). Die Testreihe schützt die neue Einstiegsführung, statusklare Datenkarten, sichere Importvorschauen, die offiziellen Broker-Exportlinks, Steuerannahmen und lokale Depotverwaltung.
@@ -241,6 +242,8 @@ Der aktuelle Branch sichert diese Abläufe mit Request-IDs und Identitätsvergle
 - Beim Backup gilt derselbe Request-ID- und File-Objekt-Schutz. Eine neue Prüfung blendet die alte Vorschau vor dem Lesen aus.
 - CSV-Import und Backup-Wiederherstellung entwerten jeweils die Vorschau des anderen Importwegs erst nach erfolgreichem lokalem Speichern. Bei einem fehlgeschlagenen Speichervorgang bleibt die bisherige Vorschau bestehen.
 - Das manuelle Löschen des lokalen Portfolios invalidiert beide offenen/importierenden Vorgänge.
+- Manuelle Bestandskorrekturen und das Zurücksetzen einer solchen Korrektur invalidieren eine alte Backup-Vorschau ebenfalls – jeweils erst nach erfolgreichem lokalem Speichern.
+- Eine neue CSV-Analyse oder Backup-Prüfung blendet die alte Vorschau vor dem erneuten Datei-Lesen aus; ein Datei-/Brokerwechsel während des asynchronen Lesevorgangs kann keine alte Antwort mehr wieder sichtbar machen.
 
 Die Regressionstests prüfen die Hilfsfunktionen in isolierten Laufzeit-Mocks und zusätzlich die Reihenfolge der asynchronen Guards. Das ersetzt keine echten Broker-Exporttests, deckt aber die identifizierte Klasse von veralteten Vorschauzuständen ab.
 
@@ -260,6 +263,6 @@ Die rechtlichen Quellen und Grenzen sind in docs/beginner-experience.md festgeha
 
 ### Test- und Preview-Status
 
-Der geprüfte Produkt-/Test-HEAD d21367c7c356d3bb8d490567b70a28405da84572 wurde mit 143/143 automatisierten Tests erfolgreich geprüft (Run 51860034706). Die letzte READY-Preview steht noch auf 9896dc3829e954b4e9288bd039f46596bfe35bfe; sie enthält die Rechner-Standardwerte und Steuererklärung, aber nicht die spätere asynchrone CSV-/Backup-Importabsicherung, manuellen Bestandsschutzmaßnahmen und offiziellen Broker-Hilfelinks. Es wurde kein kostenpflichtiges Vercel-Upgrade angefordert oder gebucht.
+Der geprüfte Produkt-/Test-HEAD d21367c7c356d3bb8d490567b70a28405da84572 wurde mit 143/143 automatisierten Tests erfolgreich geprüft (Run 51860034706). Die Einsteiger-Suite enthält 25 Regressionstests; die Portfolio-/Import-Suite 42 Tests. Die letzte READY-Preview steht noch auf 9896dc3829e954b4e9288bd039f46596bfe35bfe; sie enthält die Rechner-Standardwerte und Steuererklärung, aber nicht die späteren asynchronen CSV-/Backup-Guards, die Validierung nach manuellen Bestandänderungen und die offiziellen Broker-Hilfelinks. Es wurde kein kostenpflichtiges Vercel-Upgrade angefordert oder gebucht.
 
 **Unverändert:** Keine Live-Supabase-Änderung, keine Migration, kein Edge-Function-Deployment, kein Merge nach main und keine Production-Promotion wurden ausgeführt.

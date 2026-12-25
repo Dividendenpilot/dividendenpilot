@@ -112,3 +112,13 @@ Die detaillierte Zuordnung der 48 lokalen SQL-Dateien zu den 63 Remote-Historien
 - **Späterer Plattformumfang mit Nutzerkonten, Synchronisierung, breiterem Aktien-/ETF-Universum und Monetarisierung:** separates Folgeprojekt über mehrere weitere Iterationen; nicht Teil der obigen Beta-Schätzung.
 
 Das sind Planungsbereiche, keine Zusage eines bestimmten Veröffentlichungstags. Die größte vermeidbare Verzögerung wäre eine unklare Datenbank-Migrationshistorie oder ein lizenzrechtlich nicht abgedeckter Kursdatenbetrieb. Dieses Dokument ist eine Arbeitsgrundlage und keine Veröffentlichungsgenehmigung.
+
+## 8. Ergänzende Prüfung und Quellabgleich · 25. Dezember 2026
+
+- Der aktuelle Feature-Branch erzwingt die verifizierte 200er-MVP-Zuordnung für **jeden** öffentlichen Aufruf der Analyse-Edge-Function serverseitig. Ein Client-Flag kann diese Grenze nicht mehr aufheben.
+- Die drei SQL-Quellen für issuer-spezifische Umsatzfreigaben und Bankkennzahlen, die zuvor nur auf `main` lagen, wurden bytegenau in den Feature-Branch übernommen. Zwei weitere vorbereitete Migrationen beheben Bankquartals-Duplikate und begrenzen die öffentliche Legacy-Aktiensuche. Keine dieser Migrationen wurde auf Produktion ausgeführt.
+- Zusätzliche Regressionstests decken die serverseitige Analysegrenze, die öffentliche Legacy-Suche und die Bankquartals-Deduplizierung ab.
+- Die Live-Prüfung bestätigt 200/200 positive und höchstens sieben Tage alte MVP-Kurse.
+- Die read-only Simulation der Bankkennzahlen-Auswahl ergibt 1.174 eindeutige KPI-Quartale; 202 Quartale mit Nettozinsertrag und zinsunabhängigen Erträgen sind vollständig paarbar.
+- Die drei Entwürfe für Einzelarbeiten am Kalender-/Bank- und Daten-Scope wurden in den Haupt-PR konsolidiert; der ältere redundante Kalender-PR wurde geschlossen.
+- **Freigabesperren bleiben bestehen:** Keine Migration auf Produktion, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade ohne gesonderte Freigabe.

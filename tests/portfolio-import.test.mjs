@@ -760,6 +760,7 @@ test("CSV-Vorschau wird verworfen, sobald Datei oder Broker nach der Analyse ge�
   const nodes = {
     portfolioPreview: { hidden: false },
     portfolioConfirmButton: { disabled: false },
+    portfolioAnalyzeButton: { disabled: true },
     portfolioImportStatus: {
       textContent: "",
       classList: { remove() {}, add() {} }
@@ -767,24 +768,29 @@ test("CSV-Vorschau wird verworfen, sobald Datei oder Broker nach der Analyse ge�
   };
   const sandbox = {
     portfolioPreviewState: { fileName: "alt.csv" },
+    portfolioImportRequestId: 3,
+    portfolioImportInProgress: true,
     $(id) { return nodes[id]; }
   };
   vm.createContext(sandbox);
   vm.runInContext(
-    html.slice(start, end) + "\nglobalThis.discardApi = { discardPortfolioImportPreview };",
+    html.slice(start, end) + "\nglobalThis.discardApi = { invalidatePortfolioCsvAnalysis };",
     sandbox,
     { filename: "index.html:discard-stale-portfolio-preview" }
   );
-  sandbox.discardApi.discardPortfolioImportPreview("Neue CSV bitte erneut analysieren.");
+  sandbox.discardApi.invalidatePortfolioCsvAnalysis("Neue CSV bitte erneut analysieren.");
+  assert.equal(sandbox.portfolioImportRequestId, 4);
+  assert.equal(sandbox.portfolioImportInProgress, false);
   assert.equal(sandbox.portfolioPreviewState, null);
   assert.equal(nodes.portfolioPreview.hidden, true);
   assert.equal(nodes.portfolioConfirmButton.disabled, true);
+  assert.equal(nodes.portfolioAnalyzeButton.disabled, false);
   assert.equal(nodes.portfolioImportStatus.textContent, "Neue CSV bitte erneut analysieren.");
 
   assert.match(html, /portfolioCsvFile[^\n]*addEventListener|\$\("portfolioCsvFile"\)\.addEventListener\("change"/);
   assert.match(html, /\$\("portfolioBroker"\)\.addEventListener\("change"/);
-  assert.match(html, /discardPortfolioImportPreview\("Die ausgewählte Datei hat sich geändert/);
-  assert.match(html, /discardPortfolioImportPreview\("Der Broker wurde geändert/);
+  assert.match(html, /invalidatePortfolioCsvAnalysis\("Die ausgewählte Datei hat sich geändert/);
+  assert.match(html, /invalidatePortfolioCsvAnalysis\("Der Broker wurde geändert/);
 });
 
 

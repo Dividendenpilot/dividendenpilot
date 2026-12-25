@@ -751,3 +751,38 @@ test("Auswahl einer gespeicherten Nullkorrektur zeigt 0 und aktiviert CSV-Wieder
   assert.equal(elements.portfolioManualQuantity.value, "");
   assert.equal(elements.portfolioManualResetButton.disabled, true);
 });
+
+
+test("CSV-Vorschau wird verworfen, sobald Datei oder Broker nach der Analyse geändert wird", () => {
+  const start = html.indexOf("function discardPortfolioImportPreview(");
+  const end = html.indexOf("async function analyzePortfolioCsv()", start);
+  assert.ok(start >= 0 && end > start);
+  const nodes = {
+    portfolioPreview: { hidden: false },
+    portfolioConfirmButton: { disabled: false },
+    portfolioImportStatus: {
+      textContent: "",
+      classList: { remove() {}, add() {} }
+    }
+  };
+  const sandbox = {
+    portfolioPreviewState: { fileName: "alt.csv" },
+    $(id) { return nodes[id]; }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    html.slice(start, end) + "\nglobalThis.discardApi = { discardPortfolioImportPreview };",
+    sandbox,
+    { filename: "index.html:discard-stale-portfolio-preview" }
+  );
+  sandbox.discardApi.discardPortfolioImportPreview("Neue CSV bitte erneut analysieren.");
+  assert.equal(sandbox.portfolioPreviewState, null);
+  assert.equal(nodes.portfolioPreview.hidden, true);
+  assert.equal(nodes.portfolioConfirmButton.disabled, true);
+  assert.equal(nodes.portfolioImportStatus.textContent, "Neue CSV bitte erneut analysieren.");
+
+  assert.match(html, /portfolioCsvFile[^\n]*addEventListener|\$\("portfolioCsvFile"\)\.addEventListener\("change"/);
+  assert.match(html, /\$\("portfolioBroker"\)\.addEventListener\("change"/);
+  assert.match(html, /discardPortfolioImportPreview\("Die ausgewählte Datei hat sich geändert/);
+  assert.match(html, /discardPortfolioImportPreview\("Der Broker wurde geändert/);
+});

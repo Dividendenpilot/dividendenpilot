@@ -235,7 +235,7 @@ test("The CSV help links directly to the brokers' official export instructions",
 
 test("The calculator explains when monthly savings enter the projection", () => {
   assert.match(html, /Die monatliche Sparrate wird jeweils am Monatsende eingerechnet/);
-  assert.match(html, /Die Gesamtrendite wird monatlich aus deiner Jahresannahme umgerechnet/);
+  assert.match(html, /die Gesamtrendite wird monatlich aus deiner Jahresannahme umgerechnet/);
 });
 
 

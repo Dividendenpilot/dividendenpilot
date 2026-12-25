@@ -647,6 +647,7 @@ test("Bestandskorrektur speichert 0 und die Rücksetzfunktion stellt den CSV-Bes
     portfolioPreviewState: stagedPreview,
     $(key) { return elements[key]; },
     persistLocalPortfolio(next) { persisted.push(plain(next)); },
+    invalidatePortfolioBackupAnalysis() {},
     renderPortfolioCurrent() { renders++; },
     buildPortfolioPositions(_transactions, _mappings, _overrides) {
       return [{ security: vici, quantity: 2.5 }];

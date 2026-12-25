@@ -51,7 +51,7 @@ Die Sicherheitsmarge reduziert also nur den angezeigten Orientierungswert, nicht
 ## Bewusste Ausschlüsse
 
 - REITs werden ausgeschlossen, wenn REIT-Kennzahlen vorliegen oder die Branche eindeutig als REIT gekennzeichnet ist. Für sie sind FFO/AFFO, Verschuldung und Immobilienbewertungen zentraler.
-- Die drei gesondert modellierten Banken FITB, GS und RF werden bis zu einem bankenspezifischen Bewertungsansatz ausgeschlossen.
+- Alle Unternehmen, deren offizielle SEC-Branchenklassifikation eine Bank ausweist, werden ausgeschlossen. Das betrifft insbesondere klassische Geschäftsbanken wie BAC, C, JPM, KEY, PNC, RF, STT, USB, WFC und FITB. Zusätzlich werden die drei Titel mit separat hinterlegten Bankkennzahlen FITB, GS und RF nicht doppelt mit dem allgemeinen EPS-Modell bewertet. Für Banken ohne eigene Detailanalyse wird ausdrücklich auf die fehlende Abdeckung hingewiesen.
 - Unternehmen ohne positives Jahres-EPS oder mit unzureichender Kurs-/KGV-Datenbasis erhalten keine EPS-basierte Bewertung.
 
 ## Grenzen und nächste Ausbaustufen

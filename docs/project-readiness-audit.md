@@ -28,7 +28,7 @@ Bereits im Entwicklungszweig vorhanden:
 
 Bewusste Grenzen und noch nicht enthaltene Plattformfunktionen:
 
-- Ein anpassbares EPS-basiertes Fair-Value-Modell ist nun in der Unternehmensanalyse integriert. Es ist ausdrücklich kein DCF-Modell und wird bei REITs, den drei separat modellierten Banken sowie fehlenden oder negativen EPS-/Kursdaten nicht ausgegeben. Die Methode und ihre Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
+- Ein anpassbares EPS-basiertes Fair-Value-Modell ist nun in der Unternehmensanalyse integriert. Es ist ausdrücklich kein DCF-Modell und wird bei REITs, allen laut SEC-Branche als Banken klassifizierten Unternehmen, den drei Titeln mit separaten Bankkennzahlen FITB/GS/RF sowie fehlenden oder negativen EPS-/Kursdaten nicht ausgegeben. Die Methode und ihre Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
 - Die aktuelle SEC-CompanyFacts-Abdeckung reicht noch nicht für einen belastbaren DCF-Ausbau: Bei 200 aktiven Unternehmen liegen operative Cashflows für 199 und Investitionsausgaben für 149 vor (148 mit beidem); passende Aktienanzahl-Facts wurden in der geprüften Datenbasis für 0 Unternehmen gefunden. Details und Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
 - Es gibt keine Kontoerstellung, Login, geräteübergreifende Synchronisierung, Broker-Live-Verbindung oder Bezahlfunktion.
 - Das Suchuniversum umfasst zunächst 200 überwiegend US-amerikanische Aktien, nicht mehrere tausend globale Aktien, ETFs und europäische Listings.

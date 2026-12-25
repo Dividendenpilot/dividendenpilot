@@ -98,9 +98,12 @@ test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent",
   assert.match(html, /nicht automatisch gespeichert/);
 });
 
-test("REITs, separat modellierte Banken und negative EPS erhalten keine allgemeine Bewertung", () => {
+test("REITs, SEC-Banken, separat analysierte Finanzunternehmen und negative EPS werden ausgeschlossen", () => {
   assert.match(html, /if \(isReit\)/);
-  assert.match(html, /bankMetrics\) && bankMetrics\.length > 0/);
+  assert.ok(html.includes(String.fromCharCode(47, 92, 98, 114, 101, 105, 116, 92, 98) + "|real estate investment trust/i"));
+  assert.match(html, /const isBankingBusiness = \/bank\/i\.test\(industryText\)/);
+  assert.match(html, /if \(hasBankMetrics \|\| isBankingBusiness\)/);
+  assert.match(html, /keine pauschale EPS-Bewertung angezeigt/);
   assert.match(html, /pe_data_status === "non_positive_eps"/);
   assert.match(html, /kein Fair Value geschätzt/);
   assert.match(html, /renderFairValueModule\(panel, searchValuation, security, company, reitMetrics, bankMetrics\)/);

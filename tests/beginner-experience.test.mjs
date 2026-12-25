@@ -184,3 +184,11 @@ test("An empty stock search gives concrete next steps instead of a dead end", ()
   assert.match(html, /Keine passenden Wertpapiere gefunden\. Prüfe die Schreibweise, versuche einen kürzeren Suchbegriff/);
   assert.match(html, /klicke oben auf ein Beispiel, um die Filter zurückzusetzen/);
 });
+
+
+test("The calculator separates dividend yield from total return", () => {
+  assert.match(html, /Dividendenrendite und Gesamtrendite/);
+  assert.match(html, /Die Dividendenrendite beschreibt nur die Ausschüttung im Verhältnis zum Depotwert/);
+  assert.match(html, /Die Gesamtrendite umfasst zusätzlich Kursveränderungen/);
+  assert.match(html, /Eine Gesamtrendite von 6 % bedeutet deshalb nicht automatisch 6 % Dividendenrendite/);
+});

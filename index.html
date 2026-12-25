@@ -4372,6 +4372,7 @@ function confirmPortfolioBackupRestore() {
 function cancelPortfolioBackupRestore() {
   portfolioBackupPreviewState = null;
   $("portfolioBackupPreview").hidden = true;
+  $("portfolioBackupRestoreButton").disabled = true;
   $("portfolioBackupFile").value = "";
   $("portfolioBackupAnalyzeButton").disabled = true;
   $("portfolioBackupStatus").textContent = "Wiederherstellung abgebrochen. Dein bisheriges Portfolio wurde nicht verändert.";
@@ -4430,6 +4431,7 @@ $("portfolioBackupExportButton").addEventListener("click", exportPortfolioBackup
 $("portfolioBackupFile").addEventListener("change", () => {
   portfolioBackupPreviewState = null;
   $("portfolioBackupPreview").hidden = true;
+  $("portfolioBackupRestoreButton").disabled = true;
   $("portfolioBackupAnalyzeButton").disabled = !($("portfolioBackupFile").files && $("portfolioBackupFile").files[0]);
   $("portfolioBackupStatus").textContent = "";
   $("portfolioBackupStatus").classList.remove("error");

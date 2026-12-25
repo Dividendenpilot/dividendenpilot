@@ -27,9 +27,6 @@ verify_jwt = false
 verify_jwt = false
 
 # These functions use the standard Supabase JWT verification layer.
-[functions.import-sec-companies]
-verify_jwt = true
-
 [functions.import-sec-facts]
 verify_jwt = true
 

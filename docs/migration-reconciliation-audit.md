@@ -174,7 +174,7 @@ Im ausführbaren `supabase/migrations/`-Ordner verbleiben genau zwei zusätzlich
 
 Die beiden Remote-Einträge `20261224130737` und `20261224130909` für `add_sec_eps_based_pe_filters` bleiben als zwei separate Historieneinträge erhalten. Die erste Datei wurde aus dem älteren gespeicherten Statement rekonstruiert; die zweite entspricht der vorherigen lokalen Datei, deren Inhalt mit dem späteren Remote-Statement übereinstimmte.
 
-**Wichtig:** Die wiederhergestellten Dateien sind Rekonstruktionen aus den in der Datenbank gespeicherten ausgeführten SQL-Statements und keine byteidentischen Originaldateien aus früheren Git-Commits. Die Versionsdateinamen sind jetzt vollständig zugeordnet, aber die acht zusätzlichen lokalen Dateien sind noch nicht abschließend fachlich klassifiziert. Insbesondere sind die zwei neuen Release-Migrationen nicht angewendet.
+**Wichtig:** Die wiederhergestellten Dateien sind Rekonstruktionen aus den in der Datenbank gespeicherten ausgeführten SQL-Statements und keine byteidentischen Originaldateien aus früheren Git-Commits. Die Versionsdateinamen sind vollständig zugeordnet. Die acht zusätzlichen lokalen Release-Dateien sind im aktuellen Nachtrag einzeln klassifiziert; keine davon wurde angewendet.
 
 **Unverändert:** Kein `db push`, keine Migration-Reparatur, keine Änderung an `supabase_migrations`, kein DDL, kein Edge-Function-Deployment, kein Backfill, kein Merge nach `main` und keine Production-Promotion. Die Prüfung dieses Abschnitts war read-only.
 
@@ -342,4 +342,4 @@ Die fünfte Seed-Datei ergänzt vier offiziell deklarierte Zahlungen. Best Buy: 
 
 Die zusätzliche Caterpillar-Migration korrigiert nur den bereits bestehenden Eintrag für 1,63 USD, Record Date 22.01.2027, Zahlung 19.02.2027 und ergänzt den durch die offizielle Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung schützt bereits korrekte Werte und erzeugt keine neue Ankündigung.
 
-Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der CI-Lauf 51932604471 besteht mit 169/169 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
+Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51932767798 besteht mit 168/168 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.

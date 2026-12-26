@@ -37,12 +37,12 @@
 <header><div class="wrap nav"><a class="brand" href="#">↗ Dividenden<b>pilot</b></a><nav><a href="#start">Startseite</a><a href="#rechner">Rechner</a><a href="#wissen">Wissen</a></nav><a class="btn" href="#rechner">Rechner nutzen →</a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag">✦ Dein Partner für finanzielle Freiheit</span><h1>Dein Weg zur<br>finanziellen <span>Freiheit.</span></h1><p class="lead">Plane deine Dividenden, berechne deine Ziele und lass dein Geld langfristig für dich arbeiten.</p><div class="checks">✓ Smarter Dividendenrechner<br>✓ Verständliche Planung statt komplizierter Tabellen<br>✓ Für langfristigen Vermögensaufbau</div><a class="btn" href="#rechner">Jetzt Dividendenrechner starten →</a></div><div class="visual"><div class="plant">🌱　↗</div><div class="coins"><div class="coin"></div><div class="coin"></div><div class="coin"></div><div class="coin"></div></div><b>Kleine Schritte. Große Ziele.</b></div></section>
 <section class="section" id="rechner"><div class="wrap"><div class="head"><h2>Dein persönlicher Dividendenplan</h2><p>Spiele verschiedene Szenarien durch und finde heraus, wie dein Weg zum Ziel aussehen könnte.</p></div><div class="layout"><div class="card"><h3>Dividendenrechner</h3><p class="sub">Passe die Werte an – die Berechnung aktualisiert sich automatisch.</p><div class="fields">
-<div class="field"><label>Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" value="62000"></div>
-<div class="field"><label>Dividendenrendite (%)</label><input id="yield" type="number" min=".1" step=".1" value="4.5"></div>
-<div class="field"><label>Monatliche Sparrate (€)</label><input id="saving" type="number" min="0" value="2000"></div>
-<div class="field"><label>Dividendenziel pro Monat (€ brutto)</label><input id="goal" type="number" min="1" value="2000"></div>
-<div class="field"><label>Gesamtrendite pro Jahr (%)</label><input id="return" type="number" min="-99" max="50" step=".1" value="6"><span class="unit">Kursentwicklung + reinvestierte Ausschüttungen</span></div>
-<div class="field"><label>Steuerannahme (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="26.375"><span class="unit">Vereinfacht, ohne Kirchensteuer</span></div></div></div>
+<div class="field"><label for="capital">Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" value="62000"></div>
+<div class="field"><label for="yield">Dividendenrendite (%)</label><input id="yield" type="number" min=".1" step=".1" value="4.5"></div>
+<div class="field"><label for="saving">Monatliche Sparrate (€)</label><input id="saving" type="number" min="0" value="2000"></div>
+<div class="field"><label for="goal">Dividendenziel pro Monat (€ brutto)</label><input id="goal" type="number" min="1" value="2000"></div>
+<div class="field"><label for="return">Gesamtrendite pro Jahr (%)</label><input id="return" type="number" min="-99" max="50" step=".1" value="6"><span class="unit">Kursentwicklung + reinvestierte Ausschüttungen</span></div>
+<div class="field"><label for="tax">Steuerannahme (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="26.375"><span class="unit">Vereinfacht, ohne Kirchensteuer</span></div></div></div>
 <div class="card" aria-live="polite"><div class="mainresult"><small>Geschätzter Weg zum Brutto-Dividendenziel</small><div class="big" id="years">–</div><small id="date">–</small></div><div class="metrics"><div class="metric"><small>Aktuelle Dividende / Monat</small><strong id="gross">–</strong></div><div class="metric"><small>Nach Steuer / Monat</small><strong id="net">–</strong></div><div class="metric"><small>Benötigtes Depotvermögen</small><strong id="needed">–</strong></div><div class="metric"><small>Fortschritt</small><strong id="pct">–</strong></div></div><div class="progress"><span id="bar"></span></div><p class="note" id="forecast">–</p><p class="note">Modellrechnung, keine Renditeprognose. Konstante Sparrate und angenommene jährliche Gesamtrendite, monatlich umgerechnet. Dividendenziel und Zielkapital sind brutto; Steuer wird nur bei der geschätzten aktuellen Netto-Ausschüttung abgezogen. Freibetrag, Vorabpauschale, Quellensteuer, Gebühren und Kursschwankungen sind nicht berücksichtigt.</p></div></div></div></section>
   <section class="section" id="aktienfinder">
 <div class="wrap">
@@ -92,8 +92,11 @@ function calc() {
   let r = (+$("return").value || 0) / 100;
   let t = Math.min(100, Math.max(0, +$("tax").value || 0)) / 100;
 
-  if (y <= 0 || g <= 0 || r <= -1) {
+  if (![c, y, s, g, r, t].every(Number.isFinite) || y <= 0 || g <= 0 || r <= -1) {
     $("years").textContent = "Eingaben prüfen";
+    $("date").textContent = "Bitte gültige Werte für Rendite und Dividendenziel eingeben.";
+    ["gross", "net", "needed", "pct", "forecast"].forEach(id => $(id).textContent = "–");
+    $("bar").style.width = "0%";
     return;
   }
 
@@ -119,8 +122,8 @@ function calc() {
     $("years").textContent = m < 12
       ? m + " Monate"
       : (m / 12).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Jahre";
-    let d = new Date();
-    d.setMonth(d.getMonth() + m);
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() + m, 1);
     $("date").textContent = "Voraussichtlich im Jahr " + d.getFullYear() + " – bei gleichbleibenden Annahmen.";
   } else {
     $("years").textContent = "Nicht erreicht";

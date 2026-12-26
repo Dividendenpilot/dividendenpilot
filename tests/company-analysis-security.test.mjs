@@ -66,6 +66,7 @@ test("SEC-Jahres-EPS hat ein eigenes Zeitfenster und wird nicht vom allgemeinen 
   assert.match(epsQuery, /\.gte\("filed", valuationFactsCutoff\)/);
   assert.match(epsQuery, /\.gte\("period_end", valuationFactsCutoff\)/);
   assert.match(epsQuery, /\.not\("period_start", "is", null\)/);
+  assert.match(epsQuery, /\.not\("fact_value", "is", null\)/);
   assert.match(epsQuery, /\.limit\(50\)/);
   assert.match(epsQuery, /const combinedValuationFacts = \[/);
   assert.match(source.slice(responseStart, responseStart + 80), /valuation_facts: combinedValuationFacts/);

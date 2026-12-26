@@ -2,10 +2,10 @@
 
 **Aktueller Prüfstand: 26. Dezember 2026**
 
-- **Entwicklungszweig:** `improve/analysis-performance-and-ux`, aktueller geprüfter Daten-/Test-HEAD `8615ff39719ca5e293db697386edd9366833d86a`; der Frontend-Code enthält weiterhin die Kalender-Retry-Aktion und UTC-Jahresgrenzen.
+- **Entwicklungszweig:** `improve/analysis-performance-and-ux`, aktueller geprüfter Test-HEAD `8a9a73a841f7db4f729b073f14a9ad8d9247ab5b`; die jüngsten Änderungen ergänzen vollständige TR-/Scalable-CSV-Testfixtures.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-cocr0r03u-dividendenpilot1.vercel.app · Deployment `dpl_9CKDtAqqV6BZHnFcfrSyHjQisfZL`, Branch-HEAD `8615ff39719ca5e293db697386edd9366833d86a`. HTTP 200 geprüft.
-- **Automatisierte Regressionstests:** **162 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51931141389](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51931141389), Node.js 22 mit gepinnten Node-24-kompatiblen Actions). Zusätzlich zum Nike-Seed decken die Tests jetzt VICI, Regions Financial und Fifth Third samt vorsichtiger Behandlung nicht bestätigter Ex-Tage ab.
+- **Letzte READY-Preview:** https://dividendenpilot-cocr0r03u-dividendenpilot1.vercel.app · Deployment `dpl_9CKDtAqqV6BZHnFcfrSyHjQisfZL`, Produkt-/Seed-Stand `8615ff39719ca5e293db697386edd9366833d86a`. HTTP 200 geprüft. Der aktuelle Branch-HEAD unterscheidet sich hiervon nur durch zusätzliche Testfixtures.
+- **Automatisierte Regressionstests:** **164 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51931572599](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51931572599), Node.js 22 mit gepinnten Node-24-kompatiblen Actions). Zusätzlich zu Kalender, Datenbank-Scope und Dividenden-Seeds prüfen zwei neue Broker-Fixtures vollständige TR-/Scalable-CSV-Layouts und das Ignorieren von Cash-Dividenden im Positionsimport.
 - **Migrationsbestand:** 67 SQL-Dateien im ausführbaren Ordner: 63/63 Remote-Historienversionen plus vier vorbereitete, noch nicht angewendete Release-Migrationen: Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Aktiensuche, NIKE-Seed sowie eine Dreifach-Seed-Migration für VICI, RF und FITB.
 - **Zusätzliche Januar-2027-Dividenden:** NKE (0,41 USD am 04.01.2027), RF (0,30 USD am 04.01.2027), VICI (0,46 USD am 07.01.2027) und FITB (0,42 USD am 15.01.2027) sind durch offizielle IR-Unterlagen bestätigt. VICI hat zusätzlich einen offiziell ausgewiesenen Ex-Tag 16.12.2026; bei RF und FITB bleiben die nicht eindeutig bestätigten Ex-Tage NULL. Für alle vier Unternehmen ergab eine read-only Live-Prüfung bisher null Dividendendatensätze; die Seed-Migrationen sind idempotent vorbereitet und nicht ausgeführt. Nach Anwendung beider Seed-Migrationen würde der Live-Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 38 Unternehmen / 37 zukünftige Zahlungszeilen steigen.
 - **Bankkennzahlen:** Read-only Simulation der vorbereiteten Deduplizierung: 1.208 Live-Zeilen werden zu 1.174 eindeutigen Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle 1.174 ausgewählten Werte existieren bereits identisch in der aktuellen Live-View.
@@ -373,4 +373,16 @@ Die Kalenderabdeckung wurde um drei zusätzliche, offiziell angekündigte Stamma
 Eine read-only Live-Prüfung ergab, dass VICI, RF und FITB aktive, verifizierte NYSE-MVP-Zuordnungen besitzen und für keines dieser Unternehmen bereits ein Dividendenankündigungsdatensatz vorhanden ist. Die Migration `20261226100000_add_confirmed_january_2027_dividend_announcements.sql` filtert zusätzlich auf aktive, verifizierte `sparcero_iex`-Zuordnungen und verwendet `ON CONFLICT DO NOTHING`.
 
 Die drei neuen Seeds ergänzen die zuvor vorbereitete Nike-Zahlung. Zusammen könnten beide Seed-Migrationen den aktuellen Live-Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 38 Unternehmen / 37 zukünftige Zahlungszeilen erweitern. **Die vierte Release-Migration wurde nicht angewendet; Live-Supabase und die öffentliche Website bleiben unverändert.** Der Regressionstest `January 2027 dividend seeds cover VICI, Regions and Fifth Third with only sourced dates` ist Teil des erfolgreichen CI-Laufs 51931141389 (162/162).
+
+
+## 20. Vollständige Broker-CSV-Fixtures und Dividendenabgrenzung · 26.12.2026
+
+Die Import-Regressionstests enthalten jetzt zwei vollständige, synthetische Exportfixtures entlang der dokumentierten Broker-Spaltenlayouts:
+
+- **Trade Republic:** 23 Spalten; Kauf, Teilverkauf, Cash-Dividende, Kapitalmaßnahme und Zinsbuchung. Erwartet werden zwei Bestandsbuchungen; Dividenden, Zinsen und Kapitalmaßnahme werden nicht als zusätzliche Aktienkäufe gezählt.
+- **Scalable Capital:** 14 Spalten; ausgeführter Kauf, ausgeführter Verkauf, offener Auftrag, Aktiensplit und Dividendenbuchung. Nur die beiden ausgeführten Trades verändern den Bestand; offene Aufträge, Dividenden und Kapitalmaßnahmen werden nicht als normale Käufe/Verkäufe verarbeitet.
+- Die UI erklärt ausdrücklich, dass sonstige Buchungen einschließlich Cash-Dividenden nicht in die Stückzahlberechnung einfließen. Kapitalmaßnahmen werden separat als noch nicht verrechnet ausgewiesen.
+- **Grenze:** Dies sind synthetische Fixtures, die die erwarteten Exportfelder und Importregeln absichern. Sie ersetzen keine Prüfung realer, aktuell aus den jeweiligen Brokerkonten exportierter Dateien.
+
+Der aktuelle Branch-Testlauf `51931572599` ist mit **164/164 Tests erfolgreich**. In der vorangegangenen Testiteration wurden die Zeilenumbrüche der neuen CSV-Fixtures korrigiert; beide Broker-Tests bestehen jetzt.
 

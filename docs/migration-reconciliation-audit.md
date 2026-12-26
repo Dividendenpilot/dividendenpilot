@@ -342,4 +342,14 @@ Die fünfte Seed-Datei ergänzt vier offiziell deklarierte Zahlungen. Best Buy: 
 
 Die zusätzliche Caterpillar-Migration korrigiert nur den bereits bestehenden Eintrag für 1,63 USD, Record Date 22.01.2027, Zahlung 19.02.2027 und ergänzt den durch die offizielle Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung schützt bereits korrekte Werte und erzeugt keine neue Ankündigung.
 
-Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51934069457 auf PR-HEAD `58b4ada8c0feadb573690c93bdbf409978b4a25d` besteht mit 172/172 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
+Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51945874451 auf PR-HEAD `fc9afcdfe40d860782f2c73372a63afa9468233b` besteht mit 174/174 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
+
+
+## Ergänzung · Öffentlicher Such-Scope im Live-Projekt · 26.12.2026
+
+Der read-only Vergleich der Live-RPCs hat bestätigt:
+- `public.search_securities('a', 50)` gibt 50 aktive Wertpapiere zurück; 48 davon besitzen kein aktives, verifiziertes `sparcero_iex`-Mapping.
+- `public.search_mvp_securities('a', 50)` gibt ebenfalls 50 Treffer zurück; 0 davon liegen außerhalb des verifizierten MVP.
+- Live existieren 10.333 aktive Wertpapiere bei 200 aktiven, verifizierten MVP-Zuordnungen. Direkte `SELECT`-Rechte auf die 40 Public-Relationen sind für `anon` und `authenticated` entzogen.
+
+Das Frontend verwendet bereits `search_mvp_securities_with_valuation_filters_v4` und `list_mvp_securities`; die alte Legacy-RPC ist aber weiterhin öffentlich ausführbar. Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` bleibt ein zwingender Release-Blocker vor einer breiten öffentlichen Freigabe. Sie wurde nicht ausgeführt. Der aktuelle vollständige Testlauf 51945874451 besteht mit 174/174.

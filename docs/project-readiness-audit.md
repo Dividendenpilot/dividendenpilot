@@ -4,8 +4,8 @@
 
 - **Entwicklungszweig:** `improve/analysis-performance-and-ux`, aktueller geprüfter Produkt-/Frontend-HEAD `ad7114086569d21a27929629a919d6074342cf67`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-gna5y551z-dividendenpilot1.vercel.app · Deployment `dpl_6EzuoqJf871vMnkeJZFh7L14jPRj`, Branch-HEAD `ad7114086569d21a27929629a919d6074342cf67`. Status READY.
-- **Automatisierte Regressionstests:** **160 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51930643857](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51930643857)). Abgedeckt sind unter anderem Such-/Vergleichs-Races, öffentliche API-/MVP-Grenzen, Depotimport/Backup, Kalender-Ladefehler, sichtbarer Kalender-Retry, UTC-Jahresgrenzen, Währungsvalidierung, echte ISO-Kalendertage samt Schaltjahrregeln und der Nike-Dividendenseed.
+- **Letzte READY-Preview:** https://dividendenpilot-moc15h7u3-dividendenpilot1.vercel.app · Dokumentations-HEAD `a7a1ff3fcd3c03fdf6033ed134eb5a922797722a`, Produkt-/Frontend-HEAD `ad7114086569d21a27929629a919d6074342cf67`. HTTP 200 geprüft; Kalender-Retry und UTC-Jahresgrenzen sind im ausgelieferten HTML vorhanden.
+- **Automatisierte Regressionstests:** **160 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51930724450](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51930724450), Node-22-Testlauf unter Node-24-kompatiblen Action-Runtimes). Abgedeckt sind unter anderem Such-/Vergleichs-Races, öffentliche API-/MVP-Grenzen, Depotimport/Backup, Kalender-Ladefehler, sichtbarer Kalender-Retry, UTC-Jahresgrenzen, Währungsvalidierung, echte ISO-Kalendertage samt Schaltjahrregeln und der Nike-Dividendenseed.
 - **Migrationsbestand:** 66 SQL-Dateien im ausführbaren Ordner: 63/63 Remote-Historienversionen plus drei vorbereitete, noch nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Aktiensuche und bestätigte Nike-Zahlung).
 - **Nike-Dividende:** Die offizielle NIKE-IR-Dividendenhistorie bestätigt für die Ankündigung vom 19.11.2026 einen Ex-Tag und Record Date am 01.12.2026, 0,41 USD je Aktie sowie die Zahlung am 04.01.2027. Die Seed-Migration und ihr Regressionstest sind vorbereitet; Live-Supabase wurde nicht verändert. Der Live-Kalender bleibt deshalb bei 34 Unternehmen / 33 zukünftigen Zahlungszeilen.
 - **Bankkennzahlen:** Read-only Simulation der vorbereiteten Deduplizierung: 1.208 Live-Zeilen werden zu 1.174 eindeutigen Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle 1.174 ausgewählten Werte existieren bereits identisch in der aktuellen Live-View.
@@ -350,3 +350,14 @@ Die Auswahl bietet nun das Vorjahr (mindestens 2020), das aktuelle UTC-Jahr und 
 Für den Produkt-/Frontend-Stand `ad7114086569d21a27929629a919d6074342cf67` sind **160/160 Regressionstests erfolgreich**; die Vercel-Preview steht auf `READY`.
 
 **Release-Grenzen bleiben unverändert:** kein Merge nach `main`, keine Production-Promotion, keine Live-Supabase-Änderung und kein kostenpflichtiges Upgrade.
+
+## 18. GitHub-Actions-Runtimes aktualisiert · 26.12.2026
+
+Der Frontend-Validierungsworkflow nutzt jetzt fest gepinnte, aktuelle Node-24-kompatible Releases:
+- `actions/checkout@v7.0.1` — Commit `3d3c42e5aac5ba805825da76410c181273ba90b1`.
+- `actions/setup-node@v7.2.0` — Commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`.
+
+Der Testprozess selbst bleibt ausdrücklich auf Node.js 22 festgelegt. `persist-credentials: false` verhindert, dass der reine Lesetest den Checkout-Token nach dem Abruf im Git-Kontext behält; `package-manager-cache: false` deaktiviert nicht benötigtes automatisches npm-Caching.
+
+Für den PR-Merge-Lauf `51930724450` wurden **160/160 Regressionstests erfolgreich** ausgeführt. Die bisherigen Node-20-Abkündigungswarnungen der alten Action-Versionen traten mit den neuen Runtimes nicht mehr auf. Die Actions-Versionen und ihre Release-Tags wurden vor dem Update gegen die offiziellen GitHub-Repositories geprüft.
+

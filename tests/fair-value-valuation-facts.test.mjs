@@ -38,6 +38,24 @@ test("Fair Value uses the matching positive SEC annual diluted EPS fact", () => 
   assert.equal(match, fact);
 });
 
+test("Fair Value findet den Jahreswert auch dann, wenn jüngere Quartalsfakten zuerst im API-Array stehen", () => {
+  const quarter = validAnnualFact({
+    period_start: "2026-06-28",
+    period_end: "2026-09-26",
+    fact_value: 2.35,
+    filed: "2026-10-28",
+    form: "10-Q"
+  });
+  const annual = validAnnualFact();
+  const priorYear = validAnnualFact({
+    period_start: "2024-09-29",
+    period_end: "2025-09-27",
+    fact_value: 7.46,
+    filed: "2026-11-03"
+  });
+  assert.equal(getMatchedAnnualEpsFact(valuation, [quarter, priorYear, annual], "USD"), annual);
+});
+
 test("Fair Value selects the newest filing for the same annual fact and period", () => {
   const older = validAnnualFact({ fact_value: 8.90, filed: "2026-10-30" });
   const newer = validAnnualFact({ fact_value: 8.98, filed: "2026-11-03" });

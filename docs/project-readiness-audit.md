@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 26. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Produkt-/Test-Commit `f7f1b6b9618db59a515b9cc7081649895655456c`.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Produkt-/Test-Commit `b5de87da38414d2ba1031072a6e26d203b5c5567`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-du3vmta72-dividendenpilot1.vercel.app · Deployment `dpl_Exm8SGWb2U79qTrEMybM8gY82LJu`, Commit `f7f1b6b9618db59a515b9cc7081649895655456c`. Der Preview enthält auch die neu behobene Suchsteuerung bei parallel laufenden/ungültigen Folgeanfragen.
-- **Automatisierte Regressionstests:** **148 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51927656283](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51927656283), Commit `f7f1b6b9618db59a515b9cc7081649895655456c`). `tests/search-concurrency.test.mjs` ergänzt zwei echte Laufzeittests für ungültige KGV-Folgeanfragen und leere Folgeanfragen während einer laufenden RPC-Suche. Insgesamt umfasst die Einsteiger-Suite 28 und die Portfolio-/Import-Suite 41 Tests.
+- **Letzte READY-Preview:** https://dividendenpilot-79axzhrrm-dividendenpilot1.vercel.app · Deployment `dpl_BAyvfKK6Yu3xTxEfT5ajxNEEve2m`, Commit `b5de87da38414d2ba1031072a6e26d203b5c5567`. Der Preview enthält die Korrekturen für Suchanfragen und für laufende Unternehmensvergleiche bei zwischenzeitlich geänderter Auswahl.
+- **Automatisierte Regressionstests:** **149 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51928163595](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51928163595), Commit `b5de87da38414d2ba1031072a6e26d203b5c5567`). `tests/search-concurrency.test.mjs` enthält drei echte Laufzeittests für ungültige KGV-Folgeanfragen, leere Folgeanfragen und Auswahländerungen während eines laufenden Vergleichs. Insgesamt umfasst die Einsteiger-Suite 28 und die Portfolio-/Import-Suite 41 Tests.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -281,7 +281,9 @@ Bei der Aktienfinder-Suche werden Filteränderungen automatisch als neue Anfrage
 
 Die Suchfunktion besitzt deshalb jetzt eine Request-ID-gebundene Wiederherstellung des Knopfzustands. Sowohl die beiden frühen Validierungs-/Leerlaufpfade als auch der reguläre Abschluss verwenden dieselbe Funktion. Alte Anfragen können weiterhin keine Ergebnisse überschreiben oder den Zustand der neueren Anfrage verändern.
 
-`tests/search-concurrency.test.mjs` simuliert beide Abläufe mit einer tatsächlich noch offenen RPC-Promise: (1) ungültiger KGV-Bereich während einer laufenden Suche und (2) leere Folgeanfrage während einer laufenden Suche. Der Test prüft jeweils den Ladezustand vor und nach dem verspäteten Abschluss der alten Anfrage.
+`tests/search-concurrency.test.mjs` simuliert drei Abläufe mit tatsächlich noch offenen Promises: (1) ungültiger KGV-Bereich während einer laufenden Suche, (2) leere Folgeanfrage während einer laufenden Suche und (3) Abwahl eines Unternehmens, während zwei Unternehmensanalysen für einen Vergleich noch geladen werden. Im dritten Fall werden die alten Antworten bewusst verspätet zurückgegeben; sie dürfen die Ergebnisfläche der inzwischen geänderten Auswahl nicht mehr füllen.
+
+Bei jeder tatsächlichen Änderung der Vergleichsauswahl wird die laufende Vergleichsanfrage über eine neue Request-ID entwertet und die alte Lade-/Ergebnisfläche geleert. Ein alter `Promise.all`-Abschluss kann damit keinen Vergleich für eine nicht mehr aktuelle Auswahl anzeigen.
 
 
 ## 13. Aktueller Supabase-Sicherheits- und Live/Branch-Abgleich · 26.12.2026

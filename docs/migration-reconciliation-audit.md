@@ -361,7 +361,7 @@ Das Frontend verwendet bereits `search_mvp_securities_with_valuation_filters_v4`
 
 ## Ergänzung · Drei doppelte main-Migrationsversionen · 26.12.2026
 
-Ein Vergleich mit den drei Commits, um die `main` neuer ist als der Feature-Branch, ergab drei neue Dateipfade mit exakt identischem Blob-SHA zu älteren Feature-Branch-/Remote-Migrationen:
+Ein Vergleich mit den drei Commits, um die `main` neuer ist als der Feature-Branch, ergab drei neue Dateipfade mit exakt identischem Blob-SHA zu älteren Feature-Branch-/Remote-Migrationen. GitHub weist PR #1 zusätzlich mit **660 Commits, 132 geänderten Dateien, 21.234 Ergänzungen und 109 Löschungen** aus; der Compare-Status lautet `diverged` (660 ahead, 3 behind). Obwohl `mergeable: true` gemeldet wird, ist der Review- und Integrationsumfang außergewöhnlich groß. Vor einer Freigabe sollte die Arbeit in fachlich überschaubare Pakete konsolidiert oder in kleinere PRs getrennt werden. Es wurde keine Branch-Aufteilung, Synchronisierung oder Zusammenführung vorgenommen:
 
 - `main:20261224103000_add_verified_revenue_tag_approvals.sql` = `20261224100446_add_verified_revenue_tag_approvals.sql` (Blob `76dbc120a4f97d4d06a6966394b10f84609110b2`).
 - `main:20261224110000_add_bank_metric_history.sql` = `20261224101951_add_bank_metric_history.sql` (Blob `a62daa4d7020fe6c5db9ab32a80f0e479a879324`).
@@ -386,7 +386,7 @@ Three files added by the latest three commits on `main` have the exact same Git 
 
 Live migration history includes only the older versions. The later main paths are not applied. The approval migrations use `ON CONFLICT DO UPDATE SET approved_at = now()`, so re-running them would refresh two sets of approval timestamps despite no content change. The quarter-only migration re-creates the same view.
 
-**Merge blocker:** The branch is three commits behind main. Do not synchronize/merge and then run the current 8-file rollout as-is. The combined tree would expose three additional pending duplicate versions (11 rather than 8). Reconcile those paths first, preserving the already-applied older versions as canonical. No `migration repair`, direct ledger modification, or unreviewed migration push.
+**Merge blocker:** PR #1 currently contains 660 commits and 132 changed files (+21,234 / −109); GitHub marks it `diverged` (660 ahead, 3 behind) but technically mergeable. Treat the size of the review/integration scope as a separate blocker: consolidate the work into reviewable packages or split it before a routine merge. The branch is three commits behind main, and an unprepared sync would expose three additional pending duplicate migration versions (12 rather than the current 9). Reconcile those paths first, preserving the already-applied older versions as canonical. No `migration repair`, direct ledger modification, branch split, or unreviewed migration push.
 
 The current branch remains at 72 SQL files (63 live versions + nine intentional release migrations). CI 51958197088 on PR-HEAD `4b1c1f9166931ce1d94e307587dc13c930e5cbf7` passes with 191/191 Node tests and a successful Deno check. No migration or merge was performed.
 

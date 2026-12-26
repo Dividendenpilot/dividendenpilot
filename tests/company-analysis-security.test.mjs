@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const source = fs.readFileSync(
+  path.join(root, "supabase/functions/get-company-analysis/index.ts"),
+  "utf8"
+);
+
+test("Öffentliche Analyse kann den MVP-Scope nicht per Request-Body deaktivieren", () => {
+  const request = source.match(/const\s*\{\s*ticker\s*,\s*exchange\s*,\s*include_iex_daily\s*\}\s*=\s*await\s+req\.json\(\)/);
+  assert.ok(request, "Request-Body darf nur Ticker, Börsenplatz und IEX-Option lesen.");
+  assert.doesNotMatch(request[0], /mvp_only/i);
+  assert.match(source, /const\s+mvpOnly\s*=\s*true\s*;/);
+  assert.match(source, /client-supplied flag is not an access boundary/i);
+});
+
+test("Öffentliche Unternehmensanalyse verlangt eine aktive und exakt verifizierte IEX-MVP-Zuordnung", () => {
+  const start = source.indexOf("if (mvpOnly)");
+  const end = source.indexOf("const quoteCurrency", start);
+  assert.ok(start >= 0 && end > start, "MVP-Zuordnungsprüfung muss vor der Analyseausgabe liegen.");
+  const guard = source.slice(start, end);
+  assert.match(guard, /\.from\("provider_symbols"\)/);
+  assert.match(guard, /\.eq\("provider",\s*"sparcero_iex"\)/);
+  assert.match(guard, /\.eq\("security_id",\s*security\.id\)/);
+  assert.match(guard, /\.eq\("active",\s*true\)/);
+  assert.match(guard, /\.eq\("mapping_status",\s*"verified"\)/);
+  assert.match(guard, /\.maybeSingle\(\)/);
+  assert.match(guard, /if\s*\(!verifiedMvpMapping\)/);
+  assert.match(guard, /freigegebenen 200-Aktien-MVP/);
+});
+
+test("Öffentliche Edge-Function-Authentifizierung akzeptiert nur Projekt-Publishable-/Legacy-Anon-Keys", () => {
+  const start = source.indexOf("function getAllowedClientApiKeys()");
+  const end = source.indexOf("\nfunction response", start);
+  assert.ok(start >= 0 && end > start, "Client-Key-Allowlist muss als eigene Funktion vorliegen.");
+  const allowlist = source.slice(start, end);
+  assert.match(allowlist, /SUPABASE_PUBLISHABLE_KEYS/);
+  assert.match(allowlist, /SUPABASE_ANON_KEY/);
+  assert.doesNotMatch(allowlist, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(source, /const suppliedApiKey = req\.headers\.get\("apikey"\)/);
+  assert.match(source, /if \(!suppliedApiKey \|\| !allowedApiKeys\.has\(suppliedApiKey\)\)/);
+  assert.match(source, /Nicht autorisiert\./);
+});

@@ -1,0 +1,153 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261224130258_add_valuation_aware_search_filters.sql"),"utf8");
+const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224130909_add_sec_eps_based_pe_filters.sql"),"utf8");
+const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224133008_add_server_side_search_sorting.sql"),"utf8");
+const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224142633_handle_non_positive_annual_eps.sql"),"utf8");
+
+test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
+ assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);
+ assert.match(peMigration,/EarningsPerShareDiluted/);
+ assert.match(peMigration,/DilutedEarningsLossPerShare/);
+ assert.match(peMigration,/pe_ratio numeric/);
+ assert.match(peMigration,/\(f\.period_end-f\.period_start\+1\) between 350 and 380/);
+ assert.match(peMigration,/f\.filed>=current_date-548/);
+ assert.match(peMigration,/f\.period_end>=current_date-548/);
+ assert.match(peMigration,/price\.price_date>=current_date-7/);
+});
+test("Yield calculation requires current status, fresh filing and fresh matching-currency price",()=>{
+ assert.match(migration,/dividend_status\.status\s*=\s*'current'/);
+ assert.match(migration,/dividend\.filed\s*>=\s*current_date\s*-\s*548/);
+ assert.match(migration,/price\.price_date\s*>=\s*current_date\s*-\s*7/);
+ assert.match(migration,/dividend\.unit\s*=\s*price\.currency\s*\|\|\s*'\/shares'/);
+ assert.match(migration,/price\.currency\s*=\s*s\.currency/);
+});
+test("Minimum yield filter excludes unknown or stale yield values",()=>{
+ assert.match(migration,/min_dividend_yield\s+is\s+null\s+or/);
+ assert.match(peMigration,/candidate_rows\.dividend_yield_annualized_pct>=min_dividend_yield/);
+ assert.match(migration,/limit\s+least\(greatest\(coalesce\(result_limit,\s*20\),\s*1\),\s*50\)/);
+});
+test("Public execution is revoked and intended read roles are granted",()=>{
+ assert.match(migration,/revoke all on function public\.search_mvp_securities_with_valuation_filters/);
+ assert.match(migration,/grant execute on function public\.search_mvp_securities_with_valuation_filters[\s\S]*to anon,\s*authenticated,\s*service_role/);
+});
+test("UI offers dividend yield and KGV range filters",()=>{
+ assert.match(html,/id="minDividendYield"/);
+ assert.match(html,/option value="3">Ab 3 %/);
+ assert.match(html,/option value="4">Ab 4 %/);
+ assert.match(html,/option value="5">Ab 5 %/);
+ assert.match(html,/id="minPeRatio"/);
+ assert.match(html,/id="maxPeRatio"/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/min_pe_ratio: minPeRatio \? Number\(minPeRatio\) : null/);
+ assert.match(html,/max_pe_ratio: maxPeRatio \? Number\(maxPeRatio\) : null/);
+});
+test("Comparison limits selections to three and handles 2-3 separate currency analyses",()=>{
+ assert.match(html,/selectedComparisonItems\.length < 3/);
+ assert.match(html,/Promise\.all\(selectedComparisonItems\.map/);
+ assert.match(html,/comparisonValue\(e\.data\.market_quote\.price,e\.data\.market_quote\.currency\)/);
+ assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
+});
+test("Search clears and applies the yield filter through the valuation RPC",()=>{
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/min_dividend_yield: minDividendYield \? Number\(minDividendYield\) : null/);
+ assert.match(html,/\$\("minDividendYield"\)\.value = ""/);
+ assert.match(html,/\$\("minPeRatio"\)\.value = ""/);
+ assert.match(html,/\$\("maxPeRatio"\)\.value = ""/);
+});
+
+test("KGV filter excludes missing EPS and supports an inclusive numeric range",()=>{
+ assert.match(peMigration,/min_pe_ratio is null or \(candidate_rows\.pe_ratio is not null and candidate_rows\.pe_ratio>=min_pe_ratio\)/);
+ assert.match(peMigration,/max_pe_ratio is null or \(candidate_rows\.pe_ratio is not null and candidate_rows\.pe_ratio<=max_pe_ratio\)/);
+ assert.match(html,/Der KGV-Mindestwert darf nicht über dem Höchstwert liegen/);
+});
+test("KGV output discloses the annual EPS period and REIT limitation",()=>{
+ assert.match(html,/pe_eps_period_end/);
+ assert.match(html,/letzte veröffentlichte Geschäftsjahres-EPS/);
+ assert.match(html,/Bei REITs sind FFO\/AFFO meist aussagekräftiger/);
+});
+
+test("Search sorting supports yield descending and KGV ascending with missing metrics last",()=>{
+ assert.match(html,/currentSearchSort === "yield" \|\| currentSearchSort === "pe"/);
+ assert.match(html,/currentSearchSort === "yield" \? -1 : 1/);
+ assert.match(html,/if \(!aValid\) return 1/);
+ assert.match(html,/if \(!bValid\) return -1/);
+ assert.match(html,/option value="yield">Höchste Dividendenrendite/);
+ assert.match(html,/option value="pe">Niedrigstes KGV/);
+});
+test("KGV 8–12 preset applies both bounds without changing other filters",()=>{
+ assert.match(html,/id="applyPeValuePreset"/);
+ assert.match(html,/\$\("minPeRatio"\)\.value = "8"/);
+ assert.match(html,/\$\("maxPeRatio"\)\.value = "12"/);
+});
+test("Search cards disclose closing-price date and dividend-rate caveat",()=>{
+ assert.match(html,/Letzter Schlusskurs:/);
+ assert.match(html,/market_price_date/);
+ assert.match(html,/Sonderdividenden können mangels einheitlicher Kennzeichnung/);
+ assert.match(html,/Dividendenrendite \(annualisiert\):/);
+});
+
+test("Search sorting is applied server-side before the 50-result limit",()=>{
+ assert.match(sortedMigration,/search_mvp_securities_with_valuation_filters_v3/);
+ assert.match(sortedMigration,/sort_by text default 'relevance'/);
+ assert.match(sortedMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
+ assert.match(sortedMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
+ assert.match(sortedMigration,/then lower\(coalesce\(candidate_rows\.company_name,candidate_rows\.security_name\)\) end asc nulls last/);
+ assert.match(sortedMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
+ assert.match(latestEpsMigration,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(latestEpsMigration,/sort_by text default 'relevance'/);
+ assert.match(latestEpsMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
+ assert.match(latestEpsMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
+ assert.match(latestEpsMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/sort_by: currentSearchSort \|\| "relevance"/);
+ assert.match(html,/currentSearchSort = \$\("searchSort"\)\.value \|\| "relevance";\s*searchSecurities\(\);/);
+});
+
+test("Company analysis explains missing, unknown and unsupported data quality states",()=>{
+ assert.match(html,/Für diesen Datenbereich liegt noch kein dokumentierter Qualitätsstatus vor/);
+ assert.match(html,/Die Datenquelle stuft den erfassten Datenbestand als aktuell ein/);
+ assert.match(html,/Das bestätigt nicht, dass jede einzelne Kennzahl vorhanden ist/);
+ assert.match(html,/Datenabdeckung und Aktualität konnten bisher nicht zuverlässig eingestuft werden/);
+ assert.match(html,/kein verwendbarer Datensatz verfügbar/);
+ assert.match(html,/Letzter erfolgreicher Datenabruf:/);
+ assert.match(html,/quality\.last_success_at/);
+});
+
+test("Latest annual EPS including losses prevents a stale positive KGV",()=>{
+ assert.match(latestEpsMigration,/search_mvp_securities_with_valuation_filters_v4/);
+ const selector=latestEpsMigration.slice(latestEpsMigration.indexOf("left join lateral (\n  select f.fact_value"),latestEpsMigration.indexOf(") eps on true"));
+ assert.match(selector,/f\.fact_value is not null/);
+ assert.doesNotMatch(selector,/f\.fact_value>0/);
+ assert.match(selector,/order by f\.period_end desc,f\.filed desc/);
+ assert.match(latestEpsMigration,/when eps\.fact_value<=0[\s\S]*then 'non_positive_eps'/);
+ assert.match(latestEpsMigration,/revoke all on function public\.search_mvp_securities_with_valuation_filters_v4/);
+});
+
+test("Non-positive EPS is explained in the result card, detail analysis, and comparison",()=>{
+ assert.match(html,/item\.pe_data_status === "non_positive_eps"/);
+ assert.match(html,/Das letzte Geschäftsjahr weist ein nicht positives EPS aus/);
+ assert.match(html,/Nicht aussagekräftig \(EPS ≤ 0\)/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+});
+
+
+test("Invalid KGV range clears stale search cards before returning", () => {
+ const start=html.indexOf("async function searchSecurities()");
+ const end=html.indexOf("async function loadCompanyAnalysis(",start);
+ const source=html.slice(start,end);
+ const validation=source.indexOf("if (minPeRatio && maxPeRatio");
+ const resultsClear=source.indexOf("results.replaceChildren()",validation);
+ const panelHide=source.indexOf("panel.hidden = true",validation);
+ const message=source.indexOf("Der KGV-Mindestwert darf nicht über dem Höchstwert liegen",validation);
+ const returnIndex=source.indexOf("return;",message);
+ assert.ok(validation>=0 && resultsClear>validation);
+ assert.ok(panelHide>resultsClear);
+ assert.ok(message>panelHide);
+ assert.ok(returnIndex>message);
+});

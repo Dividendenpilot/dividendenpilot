@@ -1,0 +1,37 @@
+project_id = "wohbjgxoxxgwxffnjraa"
+
+# Public read-only API endpoints; application-level rate limits and data scope apply.
+[functions.get-company-analysis]
+verify_jwt = false
+
+[functions.get-dividend-calendar]
+verify_jwt = false
+
+# Internal workers authenticate through the private x-worker-secret header.
+[functions.dp-market-data-worker]
+verify_jwt = false
+
+[functions.dp-sec-facts-worker]
+verify_jwt = false
+
+[functions.dp-sec-classification-import]
+verify_jwt = false
+
+[functions.dp-sec-taxonomy-probe]
+verify_jwt = false
+
+[functions.dp-sec-dividend-monitor-worker]
+verify_jwt = false
+
+[functions.dp-dividend-newswire-monitor]
+verify_jwt = false
+
+# These functions use the standard Supabase JWT verification layer.
+[functions.import-sec-facts]
+verify_jwt = true
+
+[functions.get-stock-data]
+verify_jwt = true
+
+[functions.dp-fmp-probe]
+verify_jwt = true

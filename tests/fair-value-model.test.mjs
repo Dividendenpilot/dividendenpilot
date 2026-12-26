@@ -1,0 +1,149 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+const start = html.indexOf("function getMatchedAnnualEpsFact(");
+const end = html.indexOf("function renderFairValueModule(", start);
+assert.ok(start >= 0 && end > start, "Das reine EPS-Fair-Value-Modell muss vor dem Renderer definiert sein.");
+
+const sandbox = {};
+vm.createContext(sandbox);
+vm.runInContext(
+  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue };",
+  sandbox,
+  { filename: "index.html:fair-value-model" }
+);
+const calculate = sandbox.fairValueTestApi.calculateEpsFairValue;
+const getMatchedAnnualEpsFact = sandbox.fairValueTestApi.getMatchedAnnualEpsFact;
+
+test("Exaktes Jahres-EPS wird nur bei passendem Tag, Zeitraum und derselben Währung genutzt", () => {
+  const valuation = {
+    pe_eps_fact_tag: "EarningsPerShareDiluted",
+    pe_eps_period_end: "2024-12-31"
+  };
+  const facts = [
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.12, filed: "2025-11-01" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.15, filed: "2025-11-15" },
+    { fact_tag: "EarningsPerShareBasic", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.30, filed: "2025-11-20" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "EUR/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.50, filed: "2025-11-21" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2025-06-29", period_end: "2024-12-31", fact_value: 1.65, filed: "2025-11-22" }
+  ];
+  const annualDays = Math.round(
+    (Date.parse("2024-12-31T00:00:00Z") - Date.parse("2024-01-01T00:00:00Z")) / 86400000
+  ) + 1;
+  assert.equal(annualDays, 366);
+  assert.equal(String(facts[0].unit).toUpperCase(), "USD/SHARES");
+  const matched = getMatchedAnnualEpsFact(valuation, facts, "USD");
+  assert.ok(matched, "Kein Match: " + JSON.stringify({
+    tag: valuation.pe_eps_fact_tag,
+    periodEnd: valuation.pe_eps_period_end,
+    currency: "USD",
+    firstFact: facts[0]
+  }));
+  assert.equal(matched.fact_value, 6.15);
+  const euroMatched = getMatchedAnnualEpsFact(valuation, facts, "EUR");
+  assert.ok(euroMatched);
+  assert.equal(euroMatched.fact_value, 6.50);
+  assert.equal(getMatchedAnnualEpsFact({ ...valuation, pe_eps_period_end: "2025-09-28" }, facts, "USD"), null);
+});
+
+test("Fair Value diskontiert den EPS-Projektionswert mit dem Ziel-KGV", () => {
+  const result = calculate({
+    eps: 5,
+    currentPrice: 100,
+    growthPct: 5,
+    targetPe: 15,
+    discountRatePct: 10,
+    marginOfSafetyPct: 20,
+    years: 5
+  });
+  const expectedProjectedEps = 5 * Math.pow(1.05, 5);
+  const expectedTerminalValue = expectedProjectedEps * 15;
+  const expectedFairValue = expectedTerminalValue / Math.pow(1.10, 5);
+
+  assert.ok(result);
+  assert.ok(Math.abs(result.projectedEps - expectedProjectedEps) < 1e-10);
+  assert.ok(Math.abs(result.terminalValue - expectedTerminalValue) < 1e-10);
+  assert.ok(Math.abs(result.fairValue - expectedFairValue) < 1e-10);
+  assert.ok(Math.abs(result.buyZone - expectedFairValue * 0.8) < 1e-10);
+  assert.ok(Math.abs(result.upsidePct - (expectedFairValue / 100 - 1) * 100) < 1e-10);
+});
+
+test("Sicherheitsmarge verändert nur die Kaufzone, nicht den Fair Value", () => {
+  const base = {
+    eps: 3.2,
+    currentPrice: 70,
+    growthPct: 4,
+    targetPe: 14,
+    discountRatePct: 9,
+    years: 5
+  };
+  const withoutMargin = calculate({ ...base, marginOfSafetyPct: 0 });
+  const withMargin = calculate({ ...base, marginOfSafetyPct: 25 });
+
+  assert.ok(withoutMargin && withMargin);
+  assert.equal(withoutMargin.fairValue, withMargin.fairValue);
+  assert.ok(Math.abs(withMargin.buyZone - withMargin.fairValue * 0.75) < 1e-10);
+});
+
+test("Ungültige, nicht positive oder unrealistische Eingaben werden abgelehnt", () => {
+  const valid = {
+    eps: 4,
+    currentPrice: 80,
+    growthPct: 5,
+    targetPe: 15,
+    discountRatePct: 10,
+    marginOfSafetyPct: 20,
+    years: 5
+  };
+  assert.equal(calculate({ ...valid, eps: 0 }), null);
+  assert.equal(calculate({ ...valid, currentPrice: -1 }), null);
+  assert.equal(calculate({ ...valid, targetPe: 0 }), null);
+  assert.equal(calculate({ ...valid, growthPct: 31 }), null);
+  assert.equal(calculate({ ...valid, discountRatePct: 0 }), null);
+  assert.equal(calculate({ ...valid, marginOfSafetyPct: 61 }), null);
+  assert.equal(calculate({ ...valid, years: 5.5 }), null);
+  assert.equal(calculate({ ...valid, eps: Number.NaN }), null);
+  assert.equal(calculate(null), null);
+});
+
+test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent", () => {
+  assert.match(html, /Fair Value – EPS-Bewertungsmodell/);
+  assert.match(html, /SEC-EPS bis/);
+  assert.match(html, /Datenbasis: Kurs/);
+  assert.match(html, /EPS-Wachstum p\.a\./);
+  assert.match(html, /Ziel-KGV nach 5 Jahren/);
+  assert.match(html, /Renditeforderung p\.a\./);
+  assert.match(html, /Sicherheitsmarge/);
+  assert.match(html, /Orientierungszone mit Sicherheitsmarge/);
+  assert.match(html, /valuation\.pe_eps_fact_tag/);
+  assert.match(html, /KGV auf zwei Dezimalstellen gerundet/);
+  assert.match(html, /epsBasisLabel/);
+  assert.match(html, /SEC-Tag/);
+  assert.match(html, /einfaches SEC-Jahres-EPS/);
+  assert.match(html, /nicht automatisch gespeichert/);
+});
+
+test("REITs, SEC-Banken, separat analysierte Finanzunternehmen und negative EPS werden ausgeschlossen", () => {
+  assert.match(html, /if \(isReit\)/);
+  assert.ok(html.includes(String.fromCharCode(47, 92, 98, 114, 101, 105, 116, 92, 98) + "|real estate investment trust/i"));
+  assert.match(html, /const isBankingBusiness = \/bank\/i\.test\(industryText\)/);
+  assert.match(html, /if \(hasBankMetrics \|\| isBankingBusiness\)/);
+  assert.match(html, /keine pauschale EPS-Bewertung angezeigt/);
+  assert.match(html, /pe_data_status === "non_positive_eps"/);
+  assert.match(html, /kein Fair Value geschätzt/);
+  assert.match(html, /renderFairValueModule\(panel, searchValuation, security, company, reitMetrics, bankMetrics, data\.valuation_facts\)/);
+});
+
+test("Bewertungspreis und KGV stammen aus demselben Suchdatensatz", () => {
+  assert.match(html, /const searchValuation = data\.search_valuation \|\| \{\}/);
+  assert.match(html, /const currentPrice = Number\(valuation\?\.market_price\)/);
+  assert.match(html, /const peRatio = Number\(valuation\?\.pe_ratio\)/);
+  assert.match(html, /const eps = matchedEpsFact \? Number\(matchedEpsFact\.fact_value\) : currentPrice \/ peRatio/);
+});

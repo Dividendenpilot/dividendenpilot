@@ -1,0 +1,457 @@
+# Dividendenpilot – Release-Readiness-Audit
+
+**Aktueller Prüfstand: 26. Dezember 2026**
+
+- **Entwicklungszweig:** `improve/analysis-performance-and-ux`; aktueller PR-HEAD `cd81179d6a68110260e051366f0e279550996193` (DOM-sicheres Leeren des persönlichen Kalendercontainers plus Regressionstest).
+- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
+- **Letzte READY-Preview:** https://dividendenpilot-7jfx6sber-dividendenpilot1.vercel.app · Deployment `dpl_Dmf3tnGXtHGrsUT3Je8SsSV9Yajy`, gebaut aus `5f230b552899b63f0ae776d7e6e93f08c95041ad`. HTTP 200 und ausgelieferter HTML-Stand geprüft: CSV-Hinweis zu Dividendenbuchungen, Kalender-Retry und UTC-Jahresauswahl sind enthalten. Diese Preview liegt noch vor dem jüngsten rein technischen `replaceChildren()`-Cleanup. Kein Tarifupgrade und kein Production-Deployment wurden ausgelöst.
+- **Automatisierte Regressionstests:** **173 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51934478169](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51934478169), PR-HEAD `cd81179d6a68110260e051366f0e279550996193`, Node.js 22 mit gepinnten Node-24-kompatiblen Actions). Enthalten sind TR-/Scalable-CSV-Fixtures, elf kommende Dividendenankündigungen, die bedingte Caterpillar-Datenkorrektur, Medtronic-Ex-Tag, Release-Runbook-Freigabegrenze und DOM-sicheres Leeren des persönlichen Kalenders.
+- **Migrationsbestand:** 71 SQL-Dateien im ausführbaren Ordner: 63/63 Remote-Historienversionen plus acht vorbereitete, noch nicht angewendete Release-Migrationen. Enthalten sind zwei Datenbank-/Suchänderungen, fünf idempotente Dividendenseeds (NKE; VICI/RF/FITB; AFL; MO/BXP; BBY/MDT/LOW/TJX) und die bedingte Caterpillar-Ex-Tag-Korrektur.
+- **Zusätzliche Januar-/März-2027-Dividenden:** NKE (0,41 USD am 04.01.2027), RF (0,30 USD am 04.01.2027), VICI (0,46 USD am 07.01.2027), FITB (0,42 USD am 15.01.2027), MO (1,11 USD am 11.01.2027), BXP (0,70 USD am 28.01.2027), AFL (0,64 USD am 01.03.2027), BBY (0,96 USD am 05.01.2027), MDT (0,72 USD am 15.01.2027), LOW (1,25 USD am 03.02.2027) und TJX (0,48 USD am 04.03.2027) sind durch offizielle IR-Unterlagen bestätigt. Die offizielle Medtronic-Dividendenhistorie bestätigt zusätzlich Ex-Tag 23.12.2026 (gleich Record Date); die geprüften Ex-Tage bleiben nur bei BBY, LOW, TJX, RF, FITB und BXP mangels expliziter Bestätigung NULL. Die Live-Prüfungen bestätigen für alle elf Zusatzunternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine vorhandenen Ziel-Ankündigungen. Nach Anwendung aller fünf Seed-Dateien würde der Live-Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 45 Unternehmen / 44 zukünftige Zahlungszeilen steigen.
+- **Bankkennzahlen:** Read-only Simulation der vorbereiteten Deduplizierung: 1.208 Live-Zeilen werden zu 1.174 eindeutigen Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle 1.174 ausgewählten Werte existieren bereits identisch in der aktuellen Live-View.
+- **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration begrenzt die fünf aktuellen Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL. Sie ist noch nicht angewendet.
+- **Sicherheitsprüfung:** Alle elf öffentlichen SECURITY-DEFINER-RPCs verwenden ein leeres `search_path`; zehn sind bereits auf aktive, verifizierte MVP-Zuordnungen begrenzt. Bei 30 geprüften RLS-Tabellen bestehen keine direkten Tabellenrechte für `anon` oder `authenticated`.
+- **Kalenderqualität:** Fehlende Währungen werden nicht als USD ausgegeben, ungültige Beträge nicht summiert und Zahlungstermine nur akzeptiert, wenn sie echte ISO-Kalendertage sind. Die Schaltjahrregeln sind getestet.
+- **Release-Grenzen:** `main`, Production und Live-Supabase sind unverändert. Keine Migration, kein DDL, kein Edge-Function-Deployment, kein Backfill, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade wurde ausgeführt.
+- **Noch offen vor einer öffentlichen Veröffentlichung:** vollständige Browser-Klick-/Touch-Abnahme, Tests mit je einer echten, aktuell aus den Nutzerkonten exportierten und vorher anonymisierten TR-/Scalable-CSV-Datei, eigenständige Impressum-/Datenschutzseiten sowie die getrennte Freigabe und Veröffentlichung der erforderlichen Backend-Migrationen/Edge-Function. Die Live-Edge-Function `get-company-analysis` steht noch auf Version 28; der Entwicklungszweig erzwingt die MVP-Begrenzung serverseitig, die Live-Version nimmt sie dagegen noch aus dem Request-Body. Die Vorschau verwendet deshalb für Fair Value weiterhin den transparent gekennzeichneten Kurs/KGV-Fallback.
+
+Die folgenden Detailabschnitte dokumentieren den ursprünglichen Audit-Stand und die fachlichen Hintergründe. Wo ältere Commit-SHAs, Testzahlen oder Preview-URLs genannt werden, sind sie historische Momentaufnahmen und werden durch den aktuellen Prüfstand oben ersetzt.
+
+**Prüfstand: 25. Dezember 2026**  
+**Zweck:** Sachlicher Projektstatus vor der ersten öffentlichen MVP-Veröffentlichung. Dieses Dokument ist eine Bestandsaufnahme, keine Freigabe für Merge, Datenbankänderungen oder Production-Deployment.
+
+## 1. GitHub und Release-Zustand
+
+- Repository: `Dividendenpilot/dividendenpilot`.
+- Entwicklungszweig: `improve/analysis-performance-and-ux`.
+- PR #1: offen, nicht gemergt, Ziel `main`; GitHub meldet den PR derzeit als zusammenführbar.
+- `main` und Entwicklungszweig sind getrennt. Der Production-Alias `dividendenpilot.vercel.app` zeigt weiterhin auf `main`.
+- Der Entwicklungszweig besitzt einen eigenen READY-Preview-Deployment. Die Vorschau auf dem validierten Code-Stand `247bd559e3794f943223c1acf3e24fcad50e602f` wurde am 25.12.2026 von Vercel als READY bereitgestellt: https://dividendenpilot-518138wni-dividendenpilot1.vercel.app. Das ist eine Preview, keine Veröffentlichung auf der Hauptdomain.
+- GitHub Actions auf diesem exakten Code-Stand: **93 Tests bestanden, 0 fehlgeschlagen** (Run 51777504841). Die Suite umfasst Frontend-Syntax, Such-/Bewertungslogik, Fair-Value-Mathematik und SEC-EPS-Abgleich, SEC-Fact-Importer und Analyse-API, Charts, Rechner, Depotimport, Backups, Responsive-Layout, Watchlist und Supabase-Konfiguration.
+- Vor der Veröffentlichung bleibt ein vollständiger Browser-Klick-/Touch-Test auf einem frei zugänglichen Preview- bzw. Production-Ziel erforderlich. Automatisierte Regressionstests und ein HTTP-200-Abruf ersetzen keinen vollständigen End-to-End-Test.
+
+## 2. Website-Funktionsumfang
+
+Bereits im Entwicklungszweig vorhanden:
+
+- Deutscher, responsiver Premium-Dark-Green-Webauftritt.
+- Dividendenrechner und 12-Monats-Unternehmenskalender.
+- Persönlicher Dividendenkalender auf Basis lokaler Depotbestände.
+- Aktien-/Unternehmenssuche mit Freitext, Sektor- und Branchenfilter, Dividendenrendite- und KGV-Filtern sowie serverseitiger Sortierung.
+- Unternehmensanalyse mit Finanzberichten, Quartals-/Jahresabgrenzung, Dividenden-TTM und annualisierter Rate, Trenddiagrammen, Unternehmensvergleich und Watchlist.
+- REIT-Kennzahlen inklusive AFFO-bezogener Metriken.
+- Lokaler Trade-Republic- und Scalable-Capital-CSV-Import, manuelle Bestandskorrektur, Backup und Wiederherstellung.
+- Lokale Depotdaten verlassen den Browser nicht; aktuell gibt es keine Nutzerkonten und keine Cloud-Synchronisierung.
+
+Bewusste Grenzen und noch nicht enthaltene Plattformfunktionen:
+
+- Ein anpassbares EPS-basiertes Fair-Value-Modell ist nun in der Unternehmensanalyse integriert. Es ist ausdrücklich kein DCF-Modell und wird bei REITs, allen laut SEC-Branche als Banken klassifizierten Unternehmen, den drei Titeln mit separaten Bankkennzahlen FITB/GS/RF sowie fehlenden oder negativen EPS-/Kursdaten nicht ausgegeben. Die Methode und ihre Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
+- Die aktuelle SEC-CompanyFacts-Abdeckung reicht noch nicht für einen belastbaren DCF-Ausbau: Bei 200 aktiven Unternehmen liegen operative Cashflows für 199 und Investitionsausgaben für 149 vor (148 mit beidem); passende Aktienanzahl-Facts wurden in der geprüften Datenbasis für 0 Unternehmen gefunden. Details und Grenzen sind in `docs/fair-value-methodology.md` dokumentiert.
+- Die Share-Count-Fact-Tags sind im SEC-Importer nun im Code vorbereitet, aber noch nicht live importiert.
+- Die Analyse-API ist im Branch zusätzlich vorbereitet, die passenden SEC-Rohfakten für Cashflow, CAPEX, Aktienanzahl, Cash und ausgewählte Schulden-Tags als `valuation_facts` durchzureichen; daraus wird ausdrücklich noch kein DCF-Wert berechnet. Die Fair-Value-Oberfläche nutzt künftig nach Möglichkeit außerdem den exakt passenden SEC-EPS-Rohwert; die Kurs/KGV-Rückrechnung bleibt ein offengelegter Fallback. Die Whitelist-Erweiterung und die Sicherheitsgrenzen sind in `docs/sec-share-count-import.md` dokumentiert; bestehende Tabellen und Live-Funktionen blieben unverändert.
+- Es gibt keine Kontoerstellung, Login, geräteübergreifende Synchronisierung, Broker-Live-Verbindung oder Bezahlfunktion.
+- Das Suchuniversum umfasst zunächst 200 überwiegend US-amerikanische Aktien, nicht mehrere tausend globale Aktien, ETFs und europäische Listings.
+- Der persönliche Kalender kann nur für eindeutig zugeordnete Wertpapiere und bereits bestätigte Zahlungstermine verlässliche Bruttosummen anzeigen.
+
+## 3. Live-Datenstand und Abdeckung
+
+Die Live-Datenbankprüfung vom 25.12.2026 ergab:
+
+- 200 aktive, verifizierte MVP-Listings aus 200 unterschiedlichen Unternehmen.
+- 50.400 Tageskursdatensätze für 200 Wertpapiere, vom 22.12.2025 bis 23.12.2026. Die Daten stammen aus einem einzelnen IEX-Handelsplatz-Feed; das ist kein konsolidierter Marktfeed.
+- Fundamentaldaten: 197/200 `current`, 3/200 `partial` (FITB, GS, RF). Für die drei Banken gibt es zusätzlich einen separaten, als solchen gekennzeichneten Bankkennzahlenblock.
+- Dividendenhistorien: 192/200 `current`, 8/200 `partial` (AMP, BXP, DHR, HSY, INTC, IR, LEN, SLB). Teilweise veraltete oder nicht standardisierte SEC-Historien werden nicht als vollständig aktuell ausgegeben.
+- Unternehmenskalender: 32 bestätigte Zahlungstermine aus 32 Unternehmen für 2027; für 2026 sind zwei bestätigte Dezember-Termine hinterlegt. Das ist ausdrücklich eine Teilabdeckung, kein vollständiger Dividendenkalender aller 200 Unternehmen.
+- SEC-Dividendenmonitor: 200 Unternehmen in der Scan-Warteschlange; Kandidaten bleiben privat und benötigen manuelle Prüfung.
+- GlobeNewswire-Monitor: Cron aktiv, letzter Abruf HTTP 200; null passende Treffer im letzten 20-Meldungen-Fenster. Null Treffer ist kein Beweis, dass es keine Unternehmensmeldung gibt.
+- Marktpreis-Historie ist splitbereinigt nur über eine separate View für zwei bestätigte Kapitalmaßnahmen (APH und AMCR). Dividendenbereinigung und Total Return fehlen.
+
+Daraus folgt: Datenstatus und Quellen müssen auf der öffentlichen Website sichtbar und verständlich bleiben. Fehlende Historien oder Zahlungstermine dürfen nicht als Null-Dividende interpretiert werden.
+
+## 4. Supabase-Sicherheit und Betrieb
+
+- Supabase-Projekt `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`, Status `ACTIVE_HEALTHY`.
+- Die 29 geprüften öffentlichen Tabellen haben RLS aktiviert. Direkte SELECT-Rechte für `anon` und `authenticated` sind entzogen; privilegierter Zugriff erfolgt serverseitig.
+- Elf öffentliche, schreibgeschützte Such-/Verzeichnis-RPCs verwenden `SECURITY DEFINER` mit leerem `search_path`. Vier privilegierte Worker-/Queue-Funktionen sind nur für `service_role` ausführbar.
+- Interne Worker mit `verify_jwt=false` kontrollieren zusätzlich ein privates `x-worker-secret` über Supabase Vault.
+- Die lokale `supabase/config.toml` wurde auf die elf aktuell deployten Edge Functions abgestimmt. Ein Regressionstest prüft die exakte Liste und die jeweilige JWT-Einstellung.
+- Die Supabase Advisor-Warnungen zu öffentlichen, begrenzten SECURITY-DEFINER-Such-RPCs und Erweiterungen im `public`-Schema sind bekannt. Die direkten Tabellengrant-Prüfungen ergaben keine anon/authenticated-Leserechte.
+- Der kostenlose Sparcero-Personal-Plan für US-IEX ist nur zulässig, wenn das Projekt von einer Einzelperson (nicht einer Firma) betrieben wird und unter 500 USD Monatsumsatz bleibt. Personal-Starter/Growth heben diese Grenze nicht auf. Bei einer Gesellschaftsbetreibung oder Erreichen der Umsatzgrenze ist Business/Enterprise nötig; kein Upgrade wurde gebucht. Die separate EU-/UK-MiFID-II-Ausnahme gilt nicht automatisch für US-IEX. Die konkrete deutsche Betreiberform ist vor kommerzieller Vermarktung schriftlich mit Sparcero zu klären. Details und aktuelle offizielle Preise: `docs/market-data-provider-selection.md`.
+
+Hinweis zum Konfigurationsabgleich: Das Repository deklariert jetzt alle elf aktuell deployten Edge Functions explizit mit ihrem Live-`verify_jwt`-Modus. Die sechs internen Worker mit deaktivierter Supabase-JWT-Prüfung validieren weiterhin separat das private Worker-Secret aus Vault. Dies wird automatisiert gegen `supabase/config.toml` und die Worker-Quellen geprüft.
+
+## 5. Datenbank-Migrationshistorie – vor künftigen CLI-Migrationen klären
+
+Am 25.12.2026 wurden das lokale Migrationsverzeichnis des Entwicklungszweigs und die Remote-Migrationshistorie verglichen:
+
+| Prüfung | Ergebnis |
+|---|---:|
+| SQL-Migrationsdateien im Entwicklungszweig | 48 |
+| Einträge in der Remote-Migrationshistorie | 63 |
+| Gemeinsame Migrationsnamen (ohne Zeitpräfix) | 47 |
+| Nur lokal gefundener Migrationsname | 1 |
+| Nur remote gefundene Migrationsnamen | 15 |
+| Exakt übereinstimmende Versionspräfixe | 27 |
+| Lokale Versionspräfixe ohne exakten Remote-Treffer | 21 |
+| Remote-Versionspräfixe ohne exakte lokale Datei | 36 |
+
+Nur die Namensähnlichkeit reicht nicht aus, um festzustellen, ob ein DDL-Schritt bereits angewendet wurde. Die drei zusätzlichen Commits auf `main` enthalten unter anderem die Migrationen für issuer-spezifische Umsatzfreigaben und Bankkennzahlen; die Remote-Historie führt diese unter eigenen Versionsnummern.
+
+**Wichtige Betriebsregel:** Bis zu einer vollständigen Zuordnung von Dateiinhalten, Versionsnummern und Remote-Historie darf kein pauschales `supabase db push`, keine automatische Migration-Reparatur und kein erneutes Anwenden vermeintlich fehlender Migrationen erfolgen. Zuerst muss eine nachvollziehbare Baseline-/Reconciliation-Lösung vorbereitet und geprüft werden. Dieses Audit hat die Live-Datenbank nicht verändert.
+
+Die detaillierte Zuordnung der 48 lokalen SQL-Dateien zu den 63 Remote-Historieneinträgen, einschließlich der 20 abweichenden Versionspräfixe, der fehlenden Namen und des live vorhandenen ISIN-RPCs, steht in docs/migration-reconciliation-audit.md. Die Prüfung hat die Live-Datenbank nicht verändert.
+
+## 6. Noch offene Release-Arbeit
+
+1. **Migrationen final freigeben:** Die Versions-/Namenszuordnung ist 63/63 hergestellt; einige Quellen sind aber Rekonstruktionen statt ursprünglicher Git-Dateien, und der Ursprung des live vorhandenen ISIN-RPC bleibt ungeklärt. Die zwei neuen Release-Migrationen müssen fachlich freigegeben werden. Bis dahin kein pauschales db push und keine Migration-Reparatur.
+2. **Bewertung vertiefen:** das erste EPS-Modell mit echten Unternehmensfällen und Plausibilitätschecks prüfen; später Cashflow-/DCF-Modelle nur dort ergänzen, wo Investitionsausgaben, freier Cashflow und Aktienanzahl konsistent verfügbar sind. Sektorgrenzen und Annahmen sichtbar halten.
+3. **Datenqualität:** die acht partiellen Dividendenhistorien transparent halten; fehlende Daten nur aus belastbaren Quellen ergänzen; Kurs- und Kapitalmaßnahmenhinweise klar anzeigen.
+4. **Reale Nutzungstests:** mindestens eine echte, vom Nutzer exportierte Trade-Republic- und Scalable-Capital-CSV gegen die Parser prüfen; zusätzlich Browser-Klick-/Touch- und Kalender-Smoke-Tests durchführen.
+5. **Recht und Transparenz:** vollständige Datenschutzinformationen, Impressum und verständliche Datenquellen-/Risikohinweise für die konkrete Betreiber- und Nutzungssituation fertigstellen. Der aktuelle Footer-Hinweis „Keine Anlageberatung“ ersetzt diese Seiten nicht.
+6. **Release-Prozess:** nach Freigabe der Migrationen und End-to-End-Tests PR aktualisieren, Änderungen mit `main` abgleichen, finalen CI-Lauf durchführen und erst nach ausdrücklicher Freigabe in Production veröffentlichen.
+
+## 7. Letzte technische Verifikation – 25. Dezember 2026
+
+- Validierter Code-Stand: `247bd559e3794f943223c1acf3e24fcad50e602f`.
+- Fair-Value-Modul ist in der Unternehmensanalyse integriert. Es verwendet nach Möglichkeit den exakt zum KGV-Suchdatensatz passenden SEC-Jahres-EPS-Rohwert (Fact-Tag, Berichtsende, Jahresdauer 350–380 Tage und Währung); die Kurs/KGV-Rückrechnung bleibt ein offengelegter Fallback.
+- REITs, alle laut SEC-Branche als Banken klassifizierten Unternehmen, separat modellierte Finanzunternehmen FITB/GS/RF sowie fehlende oder nicht positive EPS-/Kursdaten erhalten keine allgemeine EPS-Bewertung.
+- Die SEC-Share-Count-Tags sind im Importer ergänzt und in der Analyse-API vorbereitet. Diese Backend-Änderungen sind **nur im Git-Branch**: Es gab weder Edge-Function-Deployment noch Reimport/Backfill. Die Analyse-API reicht Rohfakten für EPS, Cashflow, CAPEX, Aktienanzahl, Cash und ausgewählte Schulden-Tags als `valuation_facts` durch; daraus wird ausdrücklich noch kein DCF-Wert berechnet.
+- Live-Datenabdeckung vor diesem möglichen Backfill: operativer Cashflow 199/200, CAPEX 149/200, beide Datenarten 148/200, geeignete Aktienanzahl-Facts 0/200. Ein belastbarer DCF je Aktie bleibt deshalb offen.
+- Migrationszuordnung und ISIN-RPC-Sonderfall sind in `docs/migration-reconciliation-audit.md` dokumentiert. Live-Datenbank und Migration-History blieben unverändert.
+- GitHub Actions auf dem Code-Stand: **93 Tests bestanden, 0 fehlgeschlagen** (Run 51777504841).
+- Vercel-Preview: READY, https://dividendenpilot-518138wni-dividendenpilot1.vercel.app.
+- PR #1 bleibt offen und ungemergt. `main`, Production und die Live-Supabase-Datenbank wurden nicht verändert. Keine kostenpflichtigen Dienste oder Upgrades wurden gebucht.
+
+## 8. Zeitrahmen – Planungsannahme
+
+- **Öffentliche Beta mit aktuellem Funktionsumfang:** ungefähr 2–3 fokussierte Arbeitswochen, sobald die Migrationshistorie sicher reconciled ist und die End-to-End-/Rechtsprüfung abgeschlossen werden kann. Das bedeutet bewusst: 200 US-Aktien, Teilabdeckung beim Dividendenkalender, lokaler Depotimport, keine Konten und keine Cloud-Synchronisierung.
+- **Erste ausgereifte Version mit eigenständiger Fair-Value-Bewertung:** eher 4–6 fokussierte Arbeitswochen ab jetzt, abhängig davon, wie tief die Bewertungsmodelle und ihre Datenabdeckung gehen sollen.
+- **Späterer Plattformumfang mit Nutzerkonten, Synchronisierung, breiterem Aktien-/ETF-Universum und Monetarisierung:** separates Folgeprojekt über mehrere weitere Iterationen; nicht Teil der obigen Beta-Schätzung.
+
+Das sind Planungsbereiche, keine Zusage eines bestimmten Veröffentlichungstags. Die größte vermeidbare Verzögerung wäre eine unklare Datenbank-Migrationshistorie oder ein lizenzrechtlich nicht abgedeckter Kursdatenbetrieb. Dieses Dokument ist eine Arbeitsgrundlage und keine Veröffentlichungsgenehmigung.
+
+## 8. Ergänzende Prüfung und Quellabgleich · 25. Dezember 2026
+
+- Der aktuelle Feature-Branch erzwingt die verifizierte 200er-MVP-Zuordnung für **jeden** öffentlichen Aufruf der Analyse-Edge-Function serverseitig. Ein Client-Flag kann diese Grenze nicht mehr aufheben.
+- Die drei SQL-Quellen für issuer-spezifische Umsatzfreigaben und Bankkennzahlen, die zuvor nur auf `main` lagen, wurden bytegenau in den Feature-Branch übernommen. Zwei weitere vorbereitete Migrationen beheben Bankquartals-Duplikate und begrenzen die öffentliche Legacy-Aktiensuche. Keine dieser Migrationen wurde auf Produktion ausgeführt.
+- Zusätzliche Regressionstests decken die serverseitige Analysegrenze, die öffentliche Legacy-Suche und die Bankquartals-Deduplizierung ab.
+- Die Live-Prüfung bestätigt 200/200 positive und höchstens sieben Tage alte MVP-Kurse.
+- GitHub Actions auf Branch-HEAD `5e003a69771be8da144c2475616c15658cb1b0e5`: **97 Tests bestanden, 0 fehlgeschlagen** (Run [51789700221](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51789700221)). Vercel-Preview für diesen Commit: READY, https://dividendenpilot-hbdmrcbr8-dividendenpilot1.vercel.app.
+- Die read-only Simulation der Bankkennzahlen-Auswahl ergibt 1.174 eindeutige KPI-Quartale; 202 Quartale mit Nettozinsertrag und zinsunabhängigen Erträgen sind vollständig paarbar.
+- Die drei Entwürfe für Einzelarbeiten am Kalender-/Bank- und Daten-Scope wurden in den Haupt-PR konsolidiert; der ältere redundante Kalender-PR wurde geschlossen.
+- **Freigabesperren bleiben bestehen:** Keine Migration auf Produktion, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade ohne gesonderte Freigabe.
+
+
+### Lizenzstatus der US-Kursdaten · aktualisiert am 25.12.2026
+
+Der kostenlose Sparcero-Personal-Tarif erlaubt US-IEX-Daten nur für ein kleines Projekt, das von einer einzelnen Person und nicht von einer Firma betrieben wird und unter 500 USD Monatsumsatz bleibt. Personal-Starter/Growth heben diese Grenze nicht auf. Bei einer Gesellschaftsbetreibung oder Erreichen der Umsatzgrenze ist ein Business-/Enterprise-Tarif nötig; die veröffentlichte Preisseite nennt Commercial Starter ab 49 USD/Monat, Commercial Growth ab 99 USD/Monat und Enterprise ab 199 USD/Monat. Für den aktuellen MVP wurde kein Upgrade gebucht. Die separate EU-/UK-MiFID-II-Ausnahme gilt nicht automatisch für den hier verwendeten US-IEX-Feed.
+
+Die Website enthält bereits die sichtbare Sparcero-/IEX-Attribution samt Terms-Link und kennzeichnet IEX als einzelnen Handelsplatzfeed ohne Split-/Dividendenbereinigung. Ein Regressionstest schützt diese Pflichttexte. Vor kommerzieller Vermarktung muss die konkrete deutsche Betreiberform mit Sparcero geklärt werden; eine Attribution allein ersetzt keine Lizenz. Details: docs/market-data-provider-selection.md.
+
+
+## 6. Aktueller Live-Betriebscheck der Kursdaten · 25.12.2026
+
+Die aktuellen Kursdaten und Market-Data-Importjobs wurden read-only geprüft:
+
+- 200 aktive, verifizierte US-IEX-MVP-Listings aus 200 unterschiedlichen Unternehmen; alle 200 besitzen mindestens einen Kursdatensatz.
+- 50.400 Tageskurszeilen vom 22.12.2025 bis einschließlich 23.12.2026. Für alle 200 Wertpapiere ist 23.12.2026 der aktuellste gespeicherte Handelstag.
+- Alle 50.400 Zeilen sind mit der tatsächlichen Provider-Kennung sparcero_iex gekennzeichnet und in USD gespeichert. Es gibt keine fehlenden, nulligen oder nicht-positiven Schlusskurse.
+- 600/600 bisherige IEX-Importaufträge stehen auf succeeded; kein Auftrag enthält eine Fehlermeldung. Der letzte Joblauf wurde am 24.12.2026 um 18:04 UTC abgeschlossen und war bis zum 23.12.2026 terminiert.
+- Die Provider-Konfiguration für sparcero_iex ist in der Datenbank enabled und external_display_authorized; das ist ein technisches Freigabe-Gate und ersetzt nicht die separate Prüfung der rechtlichen Sparcero-Lizenz.
+- Fundamentaldaten: 197/200 current, 3/200 partial (FITB, GS, RF). Dividendenhistorien: 192/200 current, 8/200 partial. Die Teilstatus werden nicht künstlich zu „current“ hochgestuft.
+
+Dieser Abgleich bestätigt den Status der bereits vorhandenen Daten und Aufträge. Es wurde kein Job neu gestartet, keine Kursreihe nachgeladen und kein Datenbankwert verändert.
+
+
+## 7. Live-Edge-Function-Abgleich · 25.12.2026
+
+Die aktive Live-Funktion get-company-analysis ist Version 28 und hat verify_jwt=false. Der Branch hat dieselbe JWT-Einstellung, kontrolliert aber weiterhin den öffentlichen Supabase-API-Key explizit.
+
+Die read-only Gegenüberstellung der vollständigen Live-Datei mit supabase/functions/get-company-analysis/index.ts im Feature-Branch ergab drei relevante Funktionsunterschiede:
+
+1. **MVP-Grenze:** Live-Version 28 setzt mvpOnly aus dem Anfrageparameter mvp_only === true. Der Preview-Frontendcode sendet diesen Parameter bei Analyse- und Vergleichsanfragen ausdrücklich auf true, sodass normale Preview-Aufrufe auf das MVP begrenzt bleiben. Der Branch entfernt das Vertrauen in den Client-Parameter und setzt mvpOnly serverseitig immer auf true. Diese robuste serverseitige Grenze ist noch nicht live aktiv.
+2. **SEC-Rohfakten:** Der Branch liest zusätzlich eine begrenzte Menge von bis zu 200 passenden Rohfakten aus company_facts und gibt sie als valuation_facts zurück. Sie dienen als Evidenz zur Auswahl eines exakt passenden SEC-EPS-Werts; daraus wird weiterhin kein DCF-Wert berechnet. Live-Version 28 liefert dieses Feld noch nicht.
+3. **Fair-Value-Fallback in der Preview:** Da die Preview das Live-Edge-Endpoint aufruft, erhält die aktuelle Vorschau valuation_facts noch nicht. renderFairValueModule verwendet deshalb derzeit den transparent beschrifteten Näherungswert aus Kurs/KGV. Nach Freigabe und Deployment der Branch-Funktion kann ein passender SEC-EPS-Rohwert verwendet werden.
+
+Die Regressionstests prüfen im Branch, dass mvpOnly konstant true bleibt und die Eingabe mvp_only nicht mehr ausgewertet wird. Die Code-Differenz wurde vollständig geprüft; übrige Analysepfade sind weitgehend identisch.
+
+**Release-Gate:** Für die vollständige Wirkung müssen die neue Edge-Function-Version und die beiden vorbereiteten SQL-Migrationen getrennt geprüft und ausdrücklich freigegeben werden. Es wurde keine Edge Function deployed. Bis dahin bleibt die Live-Version 28 aktiv; die Preview-Frontend-Seite kann die neuen Backend-Rohfakten noch nicht anzeigen.
+
+
+## 8. Laufende Dividendenüberwachung und Kalenderabdeckung · 25.12.2026
+
+### SEC-Filing-Scanner
+
+Der SEC-Filing-Scanner hat 200 Unternehmen in der Scan-Warteschlange. Der Status queued bedeutet hier geplante Wiederholung, nicht automatisch Rückstau:
+
+- Alle 200 Jobs wurden am 25.12.2026 zwischen 09:10 und 09:30 UTC fehlerfrei gescannt.
+- Alle 200 haben next_attempt_at am 26.12.2026 zwischen 09:10 und 09:30 UTC. Kein Job war zum Prüfzeitpunkt fällig; keiner hatte einen Fehler oder einen erhöhten attempt_count.
+- Der aktive Worker ist Live-Version 4 und terminiert erfolgreiche Scans über NEXT_SCAN_HOURS = 24 Stunden. Teilfehler werden nach einer Stunde erneut versucht.
+- Der Minuten-Cron war in den letzten 24 Stunden 1.440/1.440 erfolgreich. Dass er bei noch nicht fälligen Jobs 0 Aufträge meldet, entspricht dem vorgesehenen Verhalten.
+- In den letzten erfassten Unternehmensunterlagen wurden 11 SEC-Filings gesehen und 0 neue Dividend-Kandidaten erzeugt. Bestehende Kandidaten sind getrennt nach geprüft/importiert/abgelehnt; ungeprüfte Kandidaten werden nicht öffentlich als bestätigte Ausschüttungen übernommen.
+
+### Newswire-Monitor
+
+- Der Fünf-Minuten-Cron ist aktiv und war in den letzten 24 Stunden 288/288 erfolgreich.
+- Letzter dokumentierter Feedabruf: HTTP 200, 20 Feed-Einträge, 0 Zuordnungen zu MVP-Unternehmen, 0 neue Kandidaten und kein Fehler.
+- Null Treffer bedeuten, dass der letzte Feed-Snapshot keine zuordenbare Dividendenmeldung enthielt; daraus folgt nicht, dass es keine relevanten Unternehmensmeldungen außerhalb dieses Snapshots gibt.
+
+### Bestätigte Dividendenankündigungen
+
+- Die Live-Tabelle enthält 34 bestätigte Zahlungsankündigungen aus 34 Unternehmen.
+- 33 Zahlungsdaten liegen nach dem Prüfdatum 25.12.2026; das nächste bestätigte Zahlungsdatum ist 31.12.2026, der letzte hinterlegte Termin 11.03.2027.
+- Vier Datensätze enthalten ein Ex-Datum; drei Ex-Daten liegen nach dem Prüfdatum, das nächste am 08.01.2027.
+- Das ist eine Teilabdeckung des 200-Unternehmen-MVP und kein vollständiger Dividendenkalender. Nicht bestätigte oder fehlende Zahlungstage werden nicht geschätzt.
+
+Der Status wurde ausschließlich lesend geprüft. Keine Scan-Jobs, Worker, Cron-Einträge, Kandidaten oder Ankündigungen wurden verändert.
+
+## 9. Einsteiger-Erlebnis und verständliche Produktführung · 25.12.2026
+
+Der Feature-Branch wurde auf neue Besucher ausgerichtet, ohne erfahrene Nutzer durch einen verpflichtenden Assistenten oder zusätzliche Registrierungsschritte auszubremsen.
+
+Umgesetzt:
+- Ein dreistufiger Schnellstart direkt nach dem Hero: Ziel ausprobieren, Unternehmen verstehen, Zahlungstage/Depotkalender verfolgen.
+- Der Dividendenrechner erklärt Depotwert, angenommene Rendite, Sparrate, Bruttoziel, Steuerannahme und seine Ergebnisfelder in Alltagssprache.
+- Die Ergebniskennzahl heißt ausdrücklich „Geschätzte Brutto-Ausschüttung / Monat“ statt so zu klingen, als sei das eine tatsächlich erhaltene Dividende.
+- Die Modellgrenzen benennen jetzt auch ausdrücklich die konstant angenommene Dividendenrendite und das mögliche Steigen/Fallen von Kursen und Ausschüttungen.
+- Ein „Zurück zu den Beispielwerten“-Button setzt die sechs Eingaben auf den Startfall zurück.
+- Die Aktiensuche benennt transparent das Startuniversum von derzeit 200 überwiegend US-amerikanischen Aktien und bietet Ein-Klick-Beispielsuchen für Microsoft, VICI und Coca-Cola. Beispielklicks setzen vorherige Filter zurück, sodass sie nicht zufällig leere Trefferlisten erzeugen.
+- Ausklappbare Erklärungen erläutern annualisierte Dividendenrendite, KGV, EPS, TTM, Ex-Tag, Zahltag sowie FFO/AFFO und weisen auf die Risiken auffällig hoher Renditen und auf fehlende Daten hin.
+- Der öffentliche Kalender weist sichtbar auf seine Teilabdeckung hin und erklärt, dass ein leerer Kalendertag weder Null-Dividende noch fehlenden Anspruch bedeutet.
+- Der lokale CSV-Import ist als Drei-Schritte-Vorschau-/Bestätigungsprozess erklärt; manuelle Bestandskorrekturen und die nicht verschlüsselte Backup-Datei werden ebenfalls erläutert.
+- Die CSV-Hilfe verlinkt direkt auf das offizielle Trade-Republic-Transaktionsexport-Video und die Scalable-Capital-CSV-Exporthilfe. PDF-Kontoauszüge werden ausdrücklich von CSV-Transaktionsdateien unterschieden; die Scalable-Menüfolge wird nicht als dauerhaft garantiert dargestellt.
+- Der Erklärbereich innerhalb der Unternehmensanalyse umfasst nun außerdem KGV/EPS, Datenstatus und branchenspezifische FFO-/AFFO-Kennzahlen.
+
+Die Abnahmekriterien sind in docs/beginner-experience.md festgehalten. Die 28 Einsteiger-Regressionstests ergänzen die bestehenden Frontend-Prüfungen; insgesamt bestanden zuletzt 146/146 Tests (Run 51860902338). Die Testreihe schützt die neue Einstiegsführung, statusklare Datenkarten, sichere Importvorschauen, die offiziellen Broker-Exportlinks, Steuerannahmen und lokale Depotverwaltung.
+
+**Unverändert:** Keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach main, keine Production-Promotion und kein kostenpflichtiges Upgrade wurden ausgeführt.
+
+
+### Vercel Preview – erneuter READY-Stand · 26.12.2026
+
+Das zuvor am 24.12. gemeldete kostenlose Tageskontingent-Limit hatte sich beim nächsten erfolgreichen Branch-Build nicht mehr ausgewirkt. Vercel meldete am 25.12. um 22:58 UTC eine READY-Preview aus Commit `0e33c3b81dbee71444eaeefdf2ae9ee511d835c5`: https://dividendenpilot-git-improve-analysis-pe-3113a5-dividendenpilot1.vercel.app. Damit sind die bis zu diesem Commit umgesetzten CSV-/Backup-Guards, Broker-Hilfelinks, manuelle Portfolio-Invalidierungen und Einsteigerverbesserungen auch in einer aktuellen Vorschau enthalten. Das vorherige HTTP-402-Ereignis bleibt als temporäre Kontingentgrenze dokumentiert; es wurde weder ein Tarif geändert noch ein Upgrade gebucht.
+
+## 10. Letzte Schutzmaßnahmen für CSV-/Backup-Import und Rechner · 25.12.2026
+
+### Asynchrone Importvorschauen
+
+Bei lokaler CSV-Analyse und Backup-Prüfung werden Dateien asynchron über file.text() gelesen. Ein Datei- oder Brokerwechsel während dieses Lesevorgangs könnte andernfalls dazu führen, dass eine verspätete Analyse noch eine veraltete Vorschau anzeigt und bestätigt werden kann.
+
+Der aktuelle Branch sichert diese Abläufe mit Request-IDs und Identitätsvergleich des tatsächlichen File-Objekts:
+
+- Vor erneuter CSV-Analyse wird eine alte Vorschau entfernt und die Bestätigung deaktiviert.
+- Nach dem asynchronen Lesevorgang wird geprüft, ob Request-ID, File-Objekt und Broker-Auswahl noch identisch sind. Andernfalls wird das Ergebnis verworfen.
+- Datei- oder Brokerwechsel invalidieren die laufende Analyse; eine verspätete Promise-Antwort darf den Zustand nicht wiederherstellen.
+- Beim Backup gilt derselbe Request-ID- und File-Objekt-Schutz. Eine neue Prüfung blendet die alte Vorschau vor dem Lesen aus.
+- CSV-Import und Backup-Wiederherstellung entwerten jeweils die Vorschau des anderen Importwegs erst nach erfolgreichem lokalem Speichern. Bei einem fehlgeschlagenen Speichervorgang bleibt die bisherige Vorschau bestehen.
+- Das manuelle Löschen des lokalen Portfolios invalidiert beide offenen/importierenden Vorgänge.
+- Manuelle Bestandskorrekturen und das Zurücksetzen einer solchen Korrektur invalidieren eine alte Backup-Vorschau ebenfalls – jeweils erst nach erfolgreichem lokalem Speichern.
+- Eine neue CSV-Analyse oder Backup-Prüfung blendet die alte Vorschau vor dem erneuten Datei-Lesen aus; ein Datei-/Brokerwechsel während des asynchronen Lesevorgangs kann keine alte Antwort mehr wieder sichtbar machen.
+
+Die Regressionstests prüfen die Hilfsfunktionen in isolierten Laufzeit-Mocks und zusätzlich die Reihenfolge der asynchronen Guards. Das ersetzt keine echten Broker-Exporttests, deckt aber die identifizierte Klasse von veralteten Vorschauzuständen ab.
+
+### Rechner-Standardwerte und Steuertransparenz
+
+Die Beispielwerte wurden wieder auf die geplanten Startannahmen gestellt:
+- 62.000 € aktuelles Depotvermögen
+- 4,5 % angenommene Dividendenrendite
+- 2.000 € monatliche Sparrate
+- 2.000 € monatliches Brutto-Ausschüttungsziel
+- 6 % angenommene jährliche Gesamtrendite
+- 26,375 % vereinfachte Steuerannahme
+
+Die UI unterscheidet Dividendenrendite von Gesamtrendite und erklärt die Steuerannahme als 25 % Kapitalertragsteuer plus 5,5 % Solidaritätszuschlag auf diese Steuer, ohne Kirchensteuer. Der Sparer-Pauschbetrag wird mit 1.000 € bzw. 2.000 € bei Zusammenveranlagung genannt; er wird im Modell nicht automatisch abgezogen. Auch Freistellungsauftrag, Quellensteuer, Vorabpauschale, Verlustverrechnung und die persönliche steuerliche Situation werden nicht berechnet. Die Eingabe bleibt editierbar.
+
+Die rechtlichen Quellen und Grenzen sind in docs/beginner-experience.md festgehalten. Der Rechnerwert ist eine Szenarioannahme und keine persönliche Steuerberechnung.
+
+### Test- und Preview-Status
+
+Der geprüfte Produkt-/Test-HEAD 0e33c3b81dbee71444eaeefdf2ae9ee511d835c5 wurde mit 146/146 automatisierten Tests erfolgreich geprüft (Run 51860902338). Die Einsteiger-Suite enthält 28 Regressionstests; die Portfolio-/Import-Suite 41 Tests. Die aktuelle READY-Preview steht auf Commit 0e33c3b81dbee71444eaeefdf2ae9ee511d835c5 und enthält auch die asynchronen CSV-/Backup-Guards, die Validierung manueller Bestandsänderungen und die offiziellen Broker-Hilfelinks. Es wurde kein kostenpflichtiges Vercel-Upgrade angefordert oder gebucht.
+
+**Unverändert:** Keine Live-Supabase-Änderung, keine Migration, kein Edge-Function-Deployment, kein Merge nach main und keine Production-Promotion wurden ausgeführt.
+
+## 11. Weitere Einsteiger- und Barrierefreiheitsverbesserungen
+
+- Die CSV-Hilfe verlinkt auf die offiziellen Brokerinformationen und erklärt den Unterschied zwischen einer Trade-Republic-CSV und einem PDF-Kontoauszug.
+- Der persönliche Depotbereich erklärt den ersten Schritt bei leerem Portfolio: CSV-Vorschau oder manuelle Bestandserfassung.
+- Für Nutzer mit aktivierter Betriebssystemoption „Bewegung reduzieren“ werden Animationen und smooth scrolling abgeschaltet.
+- Die lokale Browser-Speicherung wird ausdrücklich als nicht zusätzlich verschlüsselt gekennzeichnet.
+
+
+## 12. Suchanfragen bei schnellen Filteränderungen
+
+Bei der Aktienfinder-Suche werden Filteränderungen automatisch als neue Anfrage gestartet. Wenn während einer laufenden Suche ein Nutzer einen ungültigen KGV-Bereich einstellt oder alle Suchfelder leert, wird die ältere Anfrage durch eine Request-ID korrekt entwertet. Vor der Korrektur konnte jedoch ein UI-Zustandsfehler auftreten: Die alte Anfrage hatte den Suchknopf deaktiviert; die neue Anfrage endete vor dem `try/finally`-Block und stellte den Knopf nicht wieder her. Weil die ältere Anfrage inzwischen veraltet war, durfte auch deren `finally` den Zustand nicht mehr ändern. Der Suchknopf blieb dann dauerhaft deaktiviert.
+
+Die Suchfunktion besitzt deshalb jetzt eine Request-ID-gebundene Wiederherstellung des Knopfzustands. Sowohl die beiden frühen Validierungs-/Leerlaufpfade als auch der reguläre Abschluss verwenden dieselbe Funktion. Alte Anfragen können weiterhin keine Ergebnisse überschreiben oder den Zustand der neueren Anfrage verändern.
+
+`tests/search-concurrency.test.mjs` simuliert drei Abläufe mit tatsächlich noch offenen Promises: (1) ungültiger KGV-Bereich während einer laufenden Suche, (2) leere Folgeanfrage während einer laufenden Suche und (3) Abwahl eines Unternehmens, während zwei Unternehmensanalysen für einen Vergleich noch geladen werden. Im dritten Fall werden die alten Antworten bewusst verspätet zurückgegeben; sie dürfen die Ergebnisfläche der inzwischen geänderten Auswahl nicht mehr füllen.
+
+Bei jeder tatsächlichen Änderung der Vergleichsauswahl wird die laufende Vergleichsanfrage über eine neue Request-ID entwertet und die alte Lade-/Ergebnisfläche geleert. Das gilt auch für den Button „Filter zurücksetzen“, der die gesamte Vergleichsauswahl aufhebt. Ein alter `Promise.all`-Abschluss kann damit keinen Vergleich für eine nicht mehr aktuelle Auswahl anzeigen. Der zusätzliche Reset-Test prüft den vollständigen Auswahlwechsel von zwei Unternehmen auf null, bevor die alten Antworten eintreffen.
+
+
+## 13. Aktueller Supabase-Sicherheits- und Live/Branch-Abgleich · 26.12.2026
+
+Das Supabase-Projekt ist beim letzten Read-only-Check `ACTIVE_HEALTHY` (PostgreSQL 17, Region `eu-west-1`). Die Datenbank-Linterprüfung meldet weiterhin:
+- 11 `SECURITY DEFINER`-Funktionen, die für `anon` ausführbar sind, sowie dieselben 11 Funktionen für `authenticated`.
+- Zwei Erweiterungen im Schema `public`: `pg_net` und `pg_trgm`.
+
+Diese Lintermeldungen sind zunächst Prüfhinweise und keine pauschale Aufforderung, alle Rechte zu entziehen. Die drei vom aktuellen Frontend verwendeten RPCs (`get_mvp_search_filter_options`, `search_mvp_securities_with_valuation_filters_v4`, `list_mvp_securities`) sind für die registrierungsfreie öffentliche Suche erforderlich. Ein undifferenziertes Revoking würde die Website brechen. Vor einer späteren Live-Änderung müssen die elf RPCs einzeln nach aktuellem Frontend-/Edge-Function-Verbrauch klassifiziert und die veralteten öffentlichen Funktionssignaturen in einer vorbereiteten Migration gezielt eingeschränkt werden. Es wurde in diesem Arbeitsschritt keine SQL-Änderung an Live-Supabase vorgenommen.
+
+Ein weiterhin wichtiger Release-Unterschied bleibt bestehen: Die Branch-Version von `get-company-analysis` erzwingt `mvpOnly = true` serverseitig und liefert `valuation_facts` sowie `bank_metrics`. Die Live-Edge-Function steht noch auf Version 28, liest hingegen `mvp_only` aus dem öffentlichen Request-Body und enthält diese beiden Branch-Datenfelder nicht. Die Branch-Fassung darf erst nach gesonderter Freigabe und Prüfung als Edge-Function-Release live geschaltet werden; bis dahin können Preview- und Live-Analyseergebnisse voneinander abweichen.
+
+**Release-Grenzen bleiben unverändert:** keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade.
+
+
+## 14. Regressionstests für den öffentlichen Analyse-Endpunkt · 26.12.2026
+
+Die Branch-Version von `get-company-analysis` erzwingt die Begrenzung auf das kuratierte 200-Aktien-MVP serverseitig. Der Request-Body liefert nur Ticker, Börsenplatz und die Option für IEX-Tagesdaten; ein vom Client gesetztes `mvp_only`-Feld kann diese Grenze nicht ausschalten. Vor der Datenanalyse wird für den angefragten Titel eine aktive Zuordnung in `provider_symbols` verlangt: Provider `sparcero_iex`, passende `security_id`, `active = true` und `mapping_status = verified`. Ohne diese Zuordnung verweigert die Funktion die Analyse.
+
+Die Allowlist der öffentlichen Client-Schlüssel akzeptiert die Projekt-Publishable-Keys und – solange noch hinterlegt – den Legacy-Anon-Key, nicht jedoch den Service-Role-Key. Der privilegierte Schlüssel bleibt ausschließlich serverseitig.
+
+`tests/company-analysis-security.test.mjs` prüft diese drei Grenzen direkt gegen die tatsächliche Branch-Quelldatei. Damit wird ein späteres versehentliches Zurückkehren zur clientsteuerbaren MVP-Begrenzung früh erkannt. Die Tests bestätigen den Branch-Code; sie ändern oder deployen ausdrücklich nicht die noch ältere Live-Edge-Function Version 28.
+
+
+## 14. Zusätzliche bestätigte Dividendendeklaration · 26.12.2026
+
+Eine weitere Dividendendeklaration wurde gegen die offizielle Investor-Relations-Mitteilung von NIKE geprüft:
+
+- **NKE / NIKE, Inc.** – Ankündigung 19.11.2026, 0,41 USD je Aktie, quartalsweise, Record Date 01.12.2026, Zahlung am 04.01.2027.
+- Offizielle Dividendenhistorie (Ex-Tag, Betrag, Frequenz, Zahltag, Record Date, Ankündigung): https://investors.nike.com/stock-info/dividends
+- Erklärung vom 19.11.2026 (Betrag, Record Date, Zahltag): https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend
+- Die offizielle IR-Dividendenhistorie führt den Ex-Tag 01.12.2026 ausdrücklich auf. Die separate Erklärung bestätigt Betrag, Record Date und Auszahlung; der Ex-Tag wird somit nicht aus dem Record Date abgeleitet.
+- Eine read-only Prüfung ergab, dass NKE zu den 200 aktiven, verifizierten MVP-Unternehmen gehört und noch keine Ankündigung in `company_dividend_announcements` vorhanden ist.
+- Die vorbereitete, idempotente Seed-Migration liegt auf dem Feature-Branch unter `supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql`. Ein Regressionstest schützt Quelle, Beträge, bestätigte Daten, verifizierte Provider-Zuordnung und Konfliktverhalten.
+- **Release-Grenze:** Die Migration wurde nicht auf Live-Supabase angewendet. Der Live-Kalender bleibt bei 34 Unternehmen / 33 zukünftigen Zahlungszeilen, bis die Migration separat geprüft, freigegeben und ausgeführt wird. Nach erfolgreicher Anwendung wären es 35 Unternehmen / 34 zukünftige Zahlungszeilen.
+
+
+## 15. Persönlicher Kalender: Währung und Ereignisvalidierung · 26.12.2026
+
+Der persönliche Dividendenkalender gibt bei fehlendem oder ungültigem Währungscode nicht mehr automatisch USD aus. Gültige ISO-4217-Codes werden normalisiert; andernfalls zeigt die Oberfläche den Betrag mit dem Hinweis „Währung unbekannt“. Solche Zahlungen werden in der Währungssummen-Zeile separat gezählt und nicht mit USD oder einer anderen Währung addiert.
+
+Die Berechnung des persönlichen Kalenderwerts schließt außerdem nicht-endliche beziehungsweise nicht-positive Beträge und Ereignisse aus einem anderen Kalenderjahr aus. Sowohl im öffentlichen als auch im persönlichen Kalender müssen Zahlungstermine echte ISO-Kalendertage sein. Die Validierung berücksichtigt Monatslängen und Schaltjahre (z. B. ist der 29.02.1900 ungültig, der 29.02.2000 dagegen gültig).
+
+Die Regressionstests prüfen die Währungsnormalisierung und die Datumsvalidierung direkt gegen die tatsächlichen Frontend-Funktionen. Fehlende Währungen werden nicht stillschweigend als USD dargestellt.
+
+## 16. Kalender-Retry bei temporären API-Ausfällen · 26.12.2026
+
+Der öffentliche Dividendenkalender bietet bei einem Ladefehler nun einen sichtbaren Knopf „Kalender erneut laden“. Er erscheint nur nach einem fehlgeschlagenen Abruf, ist während eines laufenden Abrufs deaktiviert/ausgeblendet und verschwindet nach erfolgreichem Laden wieder. Der Knopf ruft dieselbe request-ID-geschützte Ladefunktion auf wie die Jahresauswahl.
+
+`tests/dividend-calendar.test.mjs` prüft, dass der Knopf bei einem API-Fehler eingeblendet und aktiviert wird, bei einem erfolgreichen Abruf verborgen bleibt und der Klick-Handler mit `loadDividendCalendar` verbunden ist.
+
+Der vollständige Frontend-Regressionslauf ist für Commit `3ade9d4b99af2528dc995a0d97f223daa5a3cf95` mit **159/159 Tests erfolgreich**. Die dazugehörige Vercel-Preview steht auf `READY`.
+
+**Release-Grenzen bleiben unverändert:** kein Merge nach `main`, keine Production-Promotion, keine Live-Supabase-Änderung und kein kostenpflichtiges Upgrade.
+## 17. Kalender-Jahresauswahl und UTC-Grenzen · 26.12.2026
+
+Die Jahresauswahl verwendet jetzt `getUTCFullYear()` und damit dieselbe Jahresbasis wie die öffentliche Kalender-Edge-Function. Vorher konnte in der ersten Stunde des neuen Jahres in Mitteleuropa lokal bereits das Folgejahr gelten, während die API wegen UTC noch das Vorjahr verwendete. Dadurch konnte am oberen Rand ein Jahr ausgewählt werden, das der Server noch zurückweist.
+
+Die Auswahl bietet nun das Vorjahr (mindestens 2020), das aktuelle UTC-Jahr und die folgenden fünf Jahre; vorausgewählt bleibt das nächste UTC-Kalenderjahr. `tests/dividend-calendar.test.mjs` simuliert ausdrücklich eine lokale Jahreszahl, die der UTC-Jahreszahl bereits voraus ist, und prüft zusätzlich die Mindestgrenze 2020.
+
+Für den Produkt-/Frontend-Stand `ad7114086569d21a27929629a919d6074342cf67` sind **160/160 Regressionstests erfolgreich**; die Vercel-Preview steht auf `READY`.
+
+**Release-Grenzen bleiben unverändert:** kein Merge nach `main`, keine Production-Promotion, keine Live-Supabase-Änderung und kein kostenpflichtiges Upgrade.
+
+## 18. GitHub-Actions-Runtimes aktualisiert · 26.12.2026
+
+Der Frontend-Validierungsworkflow nutzt jetzt fest gepinnte, aktuelle Node-24-kompatible Releases:
+- `actions/checkout@v7.0.1` — Commit `3d3c42e5aac5ba805825da76410c181273ba90b1`.
+- `actions/setup-node@v7.2.0` — Commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`.
+
+Der Testprozess selbst bleibt ausdrücklich auf Node.js 22 festgelegt. `persist-credentials: false` verhindert, dass der reine Lesetest den Checkout-Token nach dem Abruf im Git-Kontext behält; `package-manager-cache: false` deaktiviert nicht benötigtes automatisches npm-Caching.
+
+Für den PR-Merge-Lauf `51930724450` wurden **160/160 Regressionstests erfolgreich** ausgeführt. Die bisherigen Node-20-Abkündigungswarnungen der alten Action-Versionen traten mit den neuen Runtimes nicht mehr auf. Die Actions-Versionen und ihre Release-Tags wurden vor dem Update gegen die offiziellen GitHub-Repositories geprüft.
+
+
+## 19. Drei weitere offiziell bestätigte Januar-2027-Zahlungen · 26.12.2026
+
+Die Kalenderabdeckung wurde um drei zusätzliche, offiziell angekündigte Stammaktien-Dividenden erweitert:
+
+- **VICI Properties (VICI):** Ankündigung 03.12.2026; 0,46 USD je Aktie; Ex-Tag und Record Date 16.12.2026; Zahlung 07.01.2027. Primärquellen: [VICI-Dividendenhistorie](https://investors.viciproperties.com/stock-information/dividend-tax-info) und [offizielle Mitteilung vom 03.12.2026](https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-declares-regular-quarterly-dividend-25).
+- **Regions Financial (RF):** Ankündigung 14.10.2026; 0,30 USD je Stammaktie; Record Date 01.12.2026; Zahlung 04.01.2027. Ein Ex-Tag wurde in der geprüften Primärmitteilung nicht explizit bestätigt und bleibt deshalb NULL. Quelle: [offizielle Mitteilung](https://ir.regions.com/news-events/press-releases/news-details/2026/Regions-Financial-Corp--Declares-Quarterly-Common-and-Preferred-Stock-Dividends-99c582f64/default.aspx).
+- **Fifth Third Bancorp (FITB):** Ankündigung 08.12.2026; 0,42 USD je Stammaktie; Record Date 31.12.2026; Zahlung 15.01.2027. Ein Ex-Tag wurde in der geprüften Primärmitteilung nicht explizit bestätigt und bleibt deshalb NULL. Quelle: [offizielle Mitteilung](https://ir.53.com/news/news-details/2026/Fifth-Third-Bancorp-Announces-Cash-Dividends-8693e4ba1/default.aspx).
+
+Eine read-only Live-Prüfung ergab, dass VICI, RF und FITB aktive, verifizierte NYSE-MVP-Zuordnungen besitzen und für keines dieser Unternehmen bereits ein Dividendenankündigungsdatensatz vorhanden ist. Die Migration `20261226100000_add_confirmed_january_2027_dividend_announcements.sql` filtert zusätzlich auf aktive, verifizierte `sparcero_iex`-Zuordnungen und verwendet `ON CONFLICT DO NOTHING`.
+
+Die drei neuen Seeds ergänzen die zuvor vorbereitete Nike-Zahlung. Zusammen könnten beide Seed-Migrationen den aktuellen Live-Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 38 Unternehmen / 37 zukünftige Zahlungszeilen erweitern. **Die vierte Release-Migration wurde nicht angewendet; Live-Supabase und die öffentliche Website bleiben unverändert.** Der Regressionstest `January 2027 dividend seeds cover VICI, Regions and Fifth Third with only sourced dates` ist Teil des erfolgreichen CI-Laufs 51931141389 (162/162).
+
+
+## 20. Vollständige Broker-CSV-Fixtures und Dividendenabgrenzung · 26.12.2026
+
+Die Import-Regressionstests enthalten jetzt zwei vollständige, synthetische Exportfixtures entlang der dokumentierten Broker-Spaltenlayouts:
+
+- **Trade Republic:** 23 Spalten; Kauf, Teilverkauf, Cash-Dividende, Kapitalmaßnahme und Zinsbuchung. Erwartet werden zwei Bestandsbuchungen; Dividenden, Zinsen und Kapitalmaßnahme werden nicht als zusätzliche Aktienkäufe gezählt.
+- **Scalable Capital:** 14 Spalten; ausgeführter Kauf, ausgeführter Verkauf, offener Auftrag, Aktiensplit und Dividendenbuchung. Nur die beiden ausgeführten Trades verändern den Bestand; offene Aufträge, Dividenden und Kapitalmaßnahmen werden nicht als normale Käufe/Verkäufe verarbeitet.
+- Die UI erklärt ausdrücklich, dass sonstige Buchungen einschließlich Cash-Dividenden nicht in die Stückzahlberechnung einfließen. Kapitalmaßnahmen werden separat als noch nicht verrechnet ausgewiesen.
+- **Grenze:** Dies sind synthetische Fixtures, die die erwarteten Exportfelder und Importregeln absichern. Sie ersetzen keine Prüfung realer, aktuell aus den jeweiligen Brokerkonten exportierter Dateien.
+
+Der aktuelle Branch-Testlauf `51931572599` ist mit **164/164 Tests erfolgreich**. In der vorangegangenen Testiteration wurden die Zeilenumbrüche der neuen CSV-Fixtures korrigiert; beide Broker-Tests bestehen jetzt.
+
+## 21. Preview-Synchronisierung nach CSV-Hinweisänderung · 26.12.2026
+
+Der Branch enthält seit Commit `79db5263648e1ff69cfefbcc65a45a19a2a74cd4` einen präziseren Hinweis in der CSV-Importvorschau: Cash-Dividenden, Zinsen, Überweisungen und Kartenzahlungen verändern nicht die berechnete Aktien-Stückzahl. Dieser Hinweis ist durch die HTML-/Regressionstests abgesichert.
+
+Die letzte verfügbare READY-Preview ist weiterhin Deployment `dpl_9uRWSwXJG8yiho7qhT1pQntXRQ2a` (Commit `c451315e6523bf29ed4a36e34d37a9ddd5f07f8d`). HTTP 200 wurde bestätigt, aber der ausgelieferte HTML-Inhalt enthält noch den vorherigen Hinweis. Eine Suche nach einem Preview-Deployment für Commit `79db526...` ergab bisher keinen Deployment-Datensatz. Der neueste GitHub-Stand bleibt mit 164/164 Tests grün. Es wurde kein kostenpflichtiger Tarif geändert und keine Production-Version veröffentlicht.
+
+**Abnahmegrenze:** Der neue Hinweis gilt als im Branch implementiert und getestet, aber erst nach einer aktualisierten READY-Preview als ausgeliefert verifiziert. Synthetische Broker-Fixtures sind ebenfalls keine Abnahme echter, aus Nutzerkonten exportierter Dateien.
+
+
+## 22. Aflac-Ausschüttung für März 2027 · 26.12.2026
+
+Aflac Incorporated (NYSE: AFL) hat am 12.11.2026 die Dividende für das erste Quartal 2027 offiziell erklärt:
+
+- 0,64 USD je Stammaktie, quartalsweise.
+- Ex-Tag und Record Date: 17.02.2027.
+- Zahltag: 01.03.2027.
+- Primärquellen: [offizielle Mitteilung vom 12.11.2026](https://investors.aflac.com/press-releases/press-release-details/2026/Aflac-Incorporated-Announces-4-9-Increase-in-the-First-Quarter-2027-Dividend/default.aspx) und [offizielle Cash-Dividendenhistorie](https://investors.aflac.com/stock/cash-dividend-history/default.aspx).
+
+Eine read-only Live-Prüfung bestätigt AFL als aktive NYSE-Security mit aktiver, verifizierter `sparcero_iex`-Zuordnung. In `company_dividend_announcements` existiert aktuell noch kein Eintrag für AFL. Die idempotente Migration `20261226103000_add_aflac_march_2027_dividend_announcement.sql` liegt auf dem Feature-Branch und verwendet denselben verifizierten Mapping-Guard wie die übrigen Seeds.
+
+Zum damaligen Stand mit AFL waren fünf zusätzliche Unternehmen vorbereitet (39 Unternehmen / 38 zukünftige Zahlungszeilen nach Seed-Anwendung). Anschließend kamen Altria (MO) und BXP hinzu; der aktuelle Gesamtstand ist in Abschnitt 23 und in der Statusübersicht am Dokumentanfang mit 41 Unternehmen / 40 zukünftigen Zahlungszeilen ausgewiesen. **Die Aflac-, MO- und BXP-Migrationen wurden nicht angewendet; Live-Supabase bleibt unverändert.** Der Aflac-Test war im CI-Lauf 51931916626 enthalten (165/165); die späteren MO-/BXP-Tests sind im Lauf 51932068882 enthalten (166/166).
+
+
+## 23. Altria und BXP: zwei weitere Januar-2027-Dividenden · 26.12.2026
+
+Zwei weitere offizielle Stammaktien-Deklarationen wurden ergänzt:
+
+- **Altria Group (MO):** Ankündigung 16.12.2026; 1,11 USD je Aktie; Ex- und Record Date 28.12.2026; Zahlung 11.01.2027. Quelle: [offizielle Altria-Mitteilung](https://investor.altria.com/press-releases/news-details/2026/Altria-Declares-Regular-Quarterly-Dividend-of-1-11-Per-Share/default.aspx).
+- **BXP, Inc. (BXP):** Ankündigung 17.12.2026; 0,70 USD je Aktie; Record Date 31.12.2026; Zahlung 28.01.2027. Die geprüfte Erklärung nennt keinen Ex-Tag; dieser bleibt deshalb NULL. Quelle: [offizielle BXP-Mitteilung](https://investors.bxp.com/news-releases/news-release-details/bxp-declares-regular-quarterly-dividend-16).
+
+Eine read-only Live-Prüfung bestätigt für MO und BXP aktive, verifizierte NYSE-MVP-Zuordnungen und jeweils null vorhandene Dividendendatensätze. Die Seed-Migration `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql` filtert auf aktive, verifizierte `sparcero_iex`-Zuordnungen und nutzt `ON CONFLICT DO NOTHING`.
+
+Die fünf bisherigen und zwei neuen Unternehmen ergeben sieben zusätzliche zukünftige Zahlungstermine: Nach Anwendung aller vier Seed-Migrationen wären es 41 Unternehmen / 40 zukünftige Zahlungszeilen. **Die MO-/BXP-Migration wurde nicht angewendet; Live-Supabase bleibt unverändert.** CI-Lauf 51932068882 enthält den Regressionstest und besteht mit 166/166.
+
+## 24. Vier weitere bestätigte Zahlungen und Caterpillar-Ex-Tag · 26.12.2026
+
+Vier weitere Unternehmen haben die folgenden Zahlungen offiziell erklärt:
+
+- **Best Buy (BBY):** 0,96 USD je Aktie; angekündigt 25.11.2026; Record Date 15.12.2026; Zahlung 05.01.2027. [Offizielle Mitteilung](https://investors.bestbuy.com/News--Events/news/news-details/2026/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/default.aspx).
+- **Medtronic (MDT):** 0,72 USD je Aktie; angekündigt 03.12.2026; Ex- und Record Date 23.12.2026; Zahlung 15.01.2027. [Offizielle Mitteilung](https://news.medtronic.com/2026-12-03-Medtronic-announces-cash-dividend-for-third-quarter-of-fiscal-year-2027) und [offizielle Dividendenhistorie](https://investorrelations.medtronic.com/dividend-history).
+- **Lowe's (LOW):** 1,25 USD je Aktie; angekündigt 13.11.2026; Record Date 20.01.2027; Zahlung 03.02.2027. [Offizielle Mitteilung](https://corporate.lowes.com/newsroom/press-releases/lowes-companies-inc-declares-cash-dividend).
+- **TJX (TJX):** 0,48 USD je Aktie; angekündigt 08.12.2026; Record Date 11.02.2027; Zahlung 04.03.2027. [Offizielle Mitteilung](https://investor.tjx.com/news-releases/news-release-details/tjx-companies-inc-announces-quarterly-common-stock-dividend-78).
+
+Die geprüften Erklärungen nennen bei BBY, LOW und TJX keine Ex-Tage; diese Felder bleiben bewusst NULL und werden nicht aus Record Dates abgeleitet. Bei Medtronic ist der Ex-Tag 23.12.2026 durch die separate offizielle Dividendenhistorie bestätigt. Eine read-only Live-Prüfung bestätigte für alle vier Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und null bestehende Dividendendatensätze. Die Seed-Migration 20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql verwendet ausschließlich aktive, verifizierte Provider-Zuordnungen und ON CONFLICT DO NOTHING.
+
+Zusätzlich bestätigt Caterpillars offizielle Dividendenhistorie den Ex-Tag 22.01.2027 für die bereits vorhandene Zahlung über 1,63 USD mit Record Date 22.01.2027 und Zahltag 19.02.2027. Die vorhandene Live-Ankündigung hatte bislang ex_date NULL. Die separate Migration 20261226111500_correct_caterpillar_february_2027_ex_date.sql ergänzt nur diesen exakten Datensatz und nur dann, wenn der Ex-Tag vom bestätigten Datum abweicht. Sie erzeugt keinen neuen Dividendeneintrag.
+
+Der aktuelle CI-Lauf 51934478169 besteht mit 173/173 Tests. Alle fünf Seed-Migrationen und die Caterpillar-Korrektur bleiben unangewendet; Live-Supabase ist unverändert. Nach Anwendung aller fünf Seed-Migrationen würden 45 Unternehmen / 44 zukünftige Zahlungszeilen vorliegen.
+
+
+## 26. Kontrollierter Supabase-Rollout · 26.12.2026
+
+Das neue Runbook `docs/release-rollout-runbook.md` dokumentiert die spätere Veröffentlichung der acht vorbereiteten SQL-Migrationen und das anschließende gezielte Deployment der einzelnen Analyse-Edge-Function. Es enthält:
+- eine ausschließlich lesende Vorprüfung mit `supabase migration list --remote` und `supabase db push --dry-run --remote`;
+- die Erwartung von exakt acht ausstehenden Migrationen und 71 Versionen nach dem Rollout;
+- die Reihenfolge Datenbank zuerst, dann `get-company-analysis`;
+- Postchecks für Bank-View-Rechte, MVP-Suche, serverseitige MVP-Begrenzung, `valuation_facts` und die elf Dividendenseeds;
+- Stopp- und Rückfallregeln.
+
+**Freigabegrenze:** Das Runbook wurde nur dokumentiert. Kein Hosted-Befehl, keine Migration und kein Edge-Function-Deployment wurde ausgeführt. Live-Supabase bleibt unverändert.
+
+
+## 27. DOM-sicheres Leeren des persönlichen Kalenders · 26.12.2026
+
+Der persönliche Dividendenkalender entfernt seinen Inhalt nun durchgängig mit `replaceChildren()`; die letzte leere `innerHTML = ""`-Zuweisung wurde entfernt. Es wurden zuvor keine dynamischen Daten in diese Zuweisung geschrieben; die Änderung vereinheitlicht den DOM-Umgang und vermeidet HTML-String-APIs im Renderer.
+
+Ein Regressionstest in `tests/portfolio-import.test.mjs` prüft, dass der persönliche Kalender-Renderer `grid.replaceChildren()` verwendet und keine `innerHTML`-Zuweisung enthält. Ergebnis: CI-Lauf 51934478169 mit **173/173 Tests erfolgreich**.
+
+Die aktuell veröffentlichte READY-Preview enthält diesen letzten Cleanup noch nicht; die Preview muss vor einer Browserabnahme auf den aktuellen Branch-HEAD aktualisiert werden. Es wurde kein Production-Deployment ausgelöst.

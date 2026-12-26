@@ -1,0 +1,117 @@
+# Dividendenpilot – kontrollierter Release-Rollout
+
+**Stand:** 26. Dezember 2026  
+**Status:** Vorbereitung, keine Live-Freigabe.
+
+**Ausdrückliche Freigabe:** Jede mutierende Live-Aktion benötigt vor ihrer Ausführung eine separate, ausdrückliche Freigabe des Nutzers. Die Dokumentation oder ein grüner Testlauf gilt nicht als Freigabe.
+
+Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Datenbank- und Edge-Function-Änderungen. Es wurde kein hier beschriebener mutierender Befehl ausgeführt.
+
+## 1. Ausgangslage
+
+- Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
+- Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
+- Acht noch nicht angewendete SQL-Dateien:
+  1. `20261225120000_bank_metric_quarter_dedup.sql`
+  2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
+  3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`
+  4. `20261226100000_add_confirmed_january_2027_dividend_announcements.sql`
+  5. `20261226103000_add_aflac_march_2027_dividend_announcement.sql`
+  6. `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql`
+  7. `20261226111500_correct_caterpillar_february_2027_ex_date.sql`
+  8. `20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql`
+- Die fünf Seed-Migrationen ergänzen elf Unternehmen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
+- Live `get-company-analysis` ist Version 28. Der Branch erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig und liefert zusätzlich `valuation_facts` aus SEC CompanyFacts.
+
+## 2. Vorprüfung – ausschließlich lesend
+
+Vom freigegebenen Release-Commit ausführen:
+
+```bash
+git status --short --branch
+git rev-parse HEAD
+supabase migration list --remote
+supabase db push --dry-run --remote
+```
+
+Freigabekriterien:
+- Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
+- Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
+- Der Dry Run listet exakt die acht oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
+
+Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
+- Bank-View: 1.208 Live-Zeilen, simuliert 1.174 eindeutige Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle ausgewählten Werte existieren bereits.
+- Suche: `Apple` wird auf die verifizierte MVP-Zuordnung `AAPL` begrenzt.
+- Seed-Mappings: alle elf Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; ihre Zielankündigungen sind noch nicht vorhanden.
+- CAT: Der bestehende Datensatz mit Ankündigung 15.12.2026, 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 besitzt noch `ex_date IS NULL`.
+
+## 3. Freigabegrenze
+
+Die folgenden Schritte ändern die Live-Datenbank oder die gehostete Edge Function. Sie dürfen nur nach ausdrücklicher Freigabe ausgeführt werden.
+
+Die Supabase CLI v3 arbeitet standardmäßig lokal. Jede Hosted-Aktion muss deshalb `--remote` ausdrücklich angeben. `--yes` überspringt Bestätigungsdialoge und ist nur nach Freigabe zu verwenden.
+
+Nicht verwenden:
+- `supabase migration repair`
+- `supabase db push --include-all`
+- `supabase functions deploy --prune`
+- ungezielte Deployments aller Edge Functions
+- Production-Promotion oder Tarif-/Lizenz-Upgrades.
+
+## 4. Datenbankmigrationen
+
+Erst nach erfolgreicher Vorprüfung und ausdrücklicher Freigabe:
+
+```bash
+supabase db push --yes --remote
+```
+
+Der Push muss genau die acht vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
+
+Nach Erfolg:
+
+```bash
+supabase migration list --remote
+```
+
+Erwartung: 71 Einträge insgesamt – 63 bisherige Versionen plus acht neue.
+
+## 5. Gezielt die Analyse-Edge-Function deployen
+
+Erst nach erfolgreicher Datenbankmigration und bestandenen Datenbank-Postchecks:
+
+```bash
+supabase functions deploy get-company-analysis --yes --remote=wohbjgxoxxgwxffnjraa
+```
+
+Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration in `supabase/config.toml` muss `verify_jwt = false` für `get-company-analysis` beibehalten; der öffentliche `apikey`-Header wird in der Funktion weiterhin gegen die erlaubten Client-Keys geprüft. Kein zusätzlicher Wechsel des JWT-Modus.
+
+## 6. Postchecks
+
+1. **Migrationen:** 71/71 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
+3. **Öffentliche Suche:** `search_securities('Apple', 20)` liefert nur `AAPL` aus dem aktiven, verifizierten MVP.
+4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
+5. **Dividendendaten:** Die fünf Seeds ergänzen elf Unternehmen. Erwarteter Gesamtstand: 45 Unternehmen / 44 zukünftige Zahlungen. CAT bleibt ein einzelner Datensatz und erhält nur den Ex-Tag 22.01.2027.
+6. **Frontend:** Kalender, persönlicher Depotkalender und Datenqualitätsstatus funktionieren. Bei fehlenden Analyse-Rohdaten bleibt der Kurs/KGV-Fallback ausdrücklich als Näherung gekennzeichnet.
+
+## 7. Rückfall- und Stoppregeln
+
+- Für diese acht SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
+- Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
+- Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
+- Vor dem Edge-Function-Deployment Version 28 als Rückfallquelle sichern. Bei Fehlern ausschließlich diese Funktion auf den dokumentierten Vorstand zurücksetzen.
+- Bei fehlgeschlagenen Postchecks keine weiteren Freigaben, keine Production-Promotion und keinen Merge nach `main`.
+
+## 8. Aktueller Freigabestatus
+
+**Nicht ausgeführt.** Alle acht Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+
+## Offizielle Supabase-CLI-Referenzen
+
+- Migrationen vergleichen: https://supabase.com/docs/reference/cli/supabase-migration-list
+- Remote-Migrationen und Dry Run: https://supabase.com/docs/reference/cli/supabase-db-push
+- Edge Functions gezielt deployen: https://supabase.com/docs/guides/functions/deploy
+- CLI v3 – explizite Remote-Ziele und Bestätigungen bei Hosted-Änderungen: https://supabase.com/changelog/supabase-cli-v3

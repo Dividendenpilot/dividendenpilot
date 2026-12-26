@@ -23,6 +23,17 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 - Die fünf Seed-Migrationen ergänzen elf Unternehmen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
 - Live `get-company-analysis` ist Version 28. Der Branch erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig und liefert zusätzlich `valuation_facts` aus SEC CompanyFacts.
 
+### Öffentlicher Such-Scope – bestätigter Live-Befund
+
+- Live enthält die Datenbank 10.333 aktive Wertpapiere und 7.938 aktive Unternehmen. Davon besitzen genau 200 Wertpapiere/Unternehmen ein aktives, verifiziertes `sparcero_iex`-Mapping.
+- Die Website verwendet bereits `search_mvp_securities_with_valuation_filters_v4` für den Aktienfinder und `list_mvp_securities` für den Portfolio-Abgleich. Diese RPCs begrenzen ihre Ergebnisse auf aktive, verifizierte MVP-Mappings.
+- Die zusätzlich weiterhin öffentlich ausführbare Legacy-RPC `public.search_securities(search_text, result_limit)` ist live noch nicht auf den MVP begrenzt. Ihre aktuelle Definition verwendet zwar einen leeren `search_path`, begrenzt den Suchtext auf 80 Zeichen und die Ausgabe auf höchstens 50 Zeilen, prüft aber noch kein Provider-Mapping.
+- Read-only Vergleich mit `search_securities('a', 50)`: 50 Treffer, davon **48 außerhalb** des verifizierten MVP. Die parallele `search_mvp_securities('a', 50)` lieferte 50 Treffer, davon **0 außerhalb** des MVP.
+- Direkte `SELECT`-Rechte auf die 40 Relationen des `public`-Schemas sind für `anon` und `authenticated` vollständig entzogen. Die bestätigte Lücke betrifft daher die bewusst veröffentlichte Metadaten-RPC, nicht den direkten Tabellenzugriff.
+
+**Release-Blocker:** Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` muss vor einer breiten öffentlichen Freigabe angewendet und nachgeprüft werden. Bis dahin darf die Legacy-RPC nicht als MVP-begrenzt beschrieben werden. Die Website nutzt bereits die neueren MVP-RPCs, sodass der aktuelle Aktienfinder nicht auf diese Legacy-Funktion angewiesen ist.
+
+
 ## 2. Vorprüfung – ausschließlich lesend
 
 Vom freigegebenen Release-Commit ausführen:
@@ -42,7 +53,7 @@ Freigabekriterien:
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
 - Bank-View: 1.208 Live-Zeilen, simuliert 1.174 eindeutige Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle ausgewählten Werte existieren bereits.
-- Suche: `Apple` wird auf die verifizierte MVP-Zuordnung `AAPL` begrenzt.
+- Suche nach erfolgreichem Push: `search_securities('Apple', 20)` wird durch die neue Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt. Vor dem Push gilt der oben dokumentierte Legacy-RPC-Befund (48/50 außerhalb des MVP bei Suchtext `a`).
 - Seed-Mappings: alle elf Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; ihre Zielankündigungen sind noch nicht vorhanden.
 - CAT: Der bestehende Datensatz mit Ankündigung 15.12.2026, 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 besitzt noch `ex_date IS NULL`.
 
@@ -91,7 +102,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 1. **Migrationen:** 71/71 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
-3. **Öffentliche Suche:** `search_securities('Apple', 20)` liefert nur `AAPL` aus dem aktiven, verifizierten MVP.
+3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
 5. **Dividendendaten:** Die fünf Seeds ergänzen elf Unternehmen. Erwarteter Gesamtstand: 45 Unternehmen / 44 zukünftige Zahlungen. CAT bleibt ein einzelner Datensatz und erhält nur den Ex-Tag 22.01.2027.
 6. **Frontend:** Kalender, persönlicher Depotkalender und Datenqualitätsstatus funktionieren. Bei fehlenden Analyse-Rohdaten bleibt der Kurs/KGV-Fallback ausdrücklich als Näherung gekennzeichnet.

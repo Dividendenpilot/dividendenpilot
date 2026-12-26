@@ -84,7 +84,7 @@ Nach dem Stand dieses Dokuments wurde eine dritte vorbereitete Release-Migration
 `20261226094500_add_nike_january_2027_dividend_announcement.sql`.
 Sie seedet NIKEs offiziell bestätigte Quartalszahlung vom 04.01.2027 (0,41 USD je Aktie; Ex-Tag und Record Date 01.12.2026). Der Ex-Tag ist ausdrücklich in der offiziellen NIKE-IR-Dividendenhistorie aufgeführt; er wird nicht aus dem Record Date abgeleitet. Die Migration wurde nicht angewendet.
 
-Damit enthält `supabase/migrations/` aktuell 68 SQL-Dateien: 63 Remote-Historienversionen und fünf vorbereitete, noch nicht ausgeführte Release-Migrationen (Bank-Deduplizierung, öffentliche Suche und drei Dividendenseeds). Die Remote-Historie bleibt unverändert. Keine Migration wurde auf Live-Supabase angewendet.
+Damit enthält `supabase/migrations/` aktuell 69 SQL-Dateien: 63 Remote-Historienversionen und sechs vorbereitete, noch nicht ausgeführte Release-Migrationen (Bank-Deduplizierung, öffentliche Suche und vier Dividendenseeds). Die Remote-Historie bleibt unverändert. Keine Migration wurde auf Live-Supabase angewendet.
 
 
 ### Quellenpräzisierung · 26. Dezember 2026
@@ -106,3 +106,12 @@ Die Primärquellen sind in `docs/project-readiness-audit.md` und in der Migratio
 Zusätzlich zu NIKE, VICI, Regions Financial und Fifth Third ist Aflac (AFL) offiziell bestätigt: 0,64 USD je Aktie; angekündigt 12.11.2026; Ex-/Record Date 17.02.2027; Zahlung 01.03.2027. Quellen: die [offizielle Mitteilung](https://investors.aflac.com/press-releases/press-release-details/2026/Aflac-Incorporated-Announces-4-9-Increase-in-the-First-Quarter-2027-Dividend/default.aspx) und [Cash-Dividendenhistorie](https://investors.aflac.com/stock/cash-dividend-history/default.aspx).
 
 Die fünfte vorbereitete Release-Migration ist `20261226103000_add_aflac_march_2027_dividend_announcement.sql`. AFL hat eine aktive, verifizierte NYSE-`sparcero_iex`-Zuordnung; eine read-only Prüfung ergab null vorhandene Dividendendatensätze. Der Seed ist idempotent, wurde aber nicht auf Live-Supabase angewendet. Der CI-Testlauf 51931916626 besteht mit 165/165 Tests.
+
+
+### Altria- und BXP-Dividendenseed · 26. Dezember 2026
+
+Zusätzlich zu NKE, VICI, RF, FITB und AFL sind Altria (MO) und BXP offiziell bestätigt:
+- MO: 1,11 USD je Aktie; angekündigt 16.12.2026; Ex-/Record Date 28.12.2026; Zahlung 11.01.2027.
+- BXP: 0,70 USD je Aktie; angekündigt 17.12.2026; Record Date 31.12.2026; Zahlung 28.01.2027. Der Ex-Tag wird mangels expliziter Bestätigung nicht gesetzt.
+
+Die Primärquellen sind in `docs/project-readiness-audit.md` und in `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql` verlinkt. Eine read-only Prüfung bestätigte für beide aktive, verifizierte MVP-Mappings und keine bestehenden Dividendenankündigungen. Die Seed-Migration ist idempotent und wurde nicht angewendet.

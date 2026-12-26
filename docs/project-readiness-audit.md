@@ -475,6 +475,16 @@ Ein read-only Sicherheits- und API-Audit des Live-Supabase-Projekts hat eine ech
 
 Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Zusätzlich weist GitHub für PR #1 **660 Commits, 132 geänderte Dateien, 21.234 Ergänzungen und 109 Löschungen** aus; der Compare-Status lautet `diverged` mit 660 Commits ahead und drei behind. Das ist technisch mergefähig, aber ein sehr großer Review- und Integrationsumfang. Vor einer Freigabe sollte die Arbeit in fachliche Review-Pakete konsolidiert oder in kleinere PRs getrennt werden; ich habe keine Branch-Neuanlage, Umstrukturierung oder Zusammenführung ausgeführt.
 
+Die 132 geänderten Dateien verteilen sich auf:
+- 72 SQL-Migrationen (63 historische Remote-Versionen, neun vorbereitete Release-Dateien),
+- 9 Supabase-Edge-Functions,
+- 24 Regressionstestdateien,
+- 17 Projektdokumente,
+- 7 archivierte historische Migrationstexte außerhalb des ausführbaren Migrationsordners,
+- je eine GitHub-Workflowdatei, die Frontenddatei index.html und supabase/config.toml.
+
+Für einen späteren Review bietet sich eine Trennung nach Datenbank-/Migrationsbasis, Edge-Functions/SEC-Datenpfad, Dividendenkalender/Seeds, Frontend/Portfolio-UX und begleitenden Tests/Dokumentation an. Diese Gruppierung ist eine Vorbereitung, keine bereits erfolgte PR-Aufteilung.
+
 Die drei zusätzlichen SQL-Dateien auf `main` haben jeweils denselben Blob-SHA wie eine ältere, bereits in der Live-Remote-Migrationshistorie enthaltene Version im Feature-Branch:
 
 | Neue Datei auf `main` | Bereits angewendete Live-Version im Feature-Branch | Identischer Blob-SHA |

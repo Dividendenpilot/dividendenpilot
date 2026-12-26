@@ -2954,6 +2954,18 @@ function normalizeDividendCurrency(currency) {
   return /^[A-Z]{3}$/.test(code) ? code : "";
 }
 
+function isValidIsoCalendarDate(value) {
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1) return false;
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysPerMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysPerMonth[month - 1];
+}
+
 function formatDividendPerShare(value, currency) {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "–";
@@ -2973,7 +2985,8 @@ function formatDividendPerShare(value, currency) {
 
 function renderDividendCalendar(payload) {
   const year = Number(payload.year);
-  const events = Array.isArray(payload.events) ? payload.events : [];
+  const events = (Array.isArray(payload.events) ? payload.events : [])
+    .filter(event => isValidIsoCalendarDate(event && event.payment_date));
   const grid = $("calendarGrid");
   grid.replaceChildren();
   $("calendarPeriodHeading").textContent = "Kalenderjahr " + year;
@@ -3750,7 +3763,7 @@ function formatPortfolioQuantity(value) {
 
 function formatPortfolioCurrency(value, currency) {
   const code = normalizeDividendCurrency(currency);
-  if (!code) return formatNumber(value, 4) + " (Währung unbekannt)";
+  if (!code) return formatNumber(value, 2) + " (Währung unbekannt)";
   try {
     return new Intl.NumberFormat("de-DE", { style: "currency", currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0);
   } catch (_) {
@@ -4055,7 +4068,7 @@ function renderPersonalDividendCalendar(payload) {
       const quantity = quantityByCompany.get(String(event.company_id)) || 0;
       return { ...event, portfolio_quantity: quantity, portfolio_total: quantity * Number(event.dividend_per_share || 0) };
     })
-    .filter(event => event.portfolio_quantity > 0 && Number.isFinite(event.portfolio_total) && event.portfolio_total > 0 && String(event.payment_date || "").startsWith(String(year) + "-"));
+    .filter(event => event.portfolio_quantity > 0 && Number.isFinite(event.portfolio_total) && event.portfolio_total > 0 && isValidIsoCalendarDate(event.payment_date) && event.payment_date.startsWith(String(year) + "-"));
 
   const currencies = new Map();
   let unknownCurrencyCount = 0;

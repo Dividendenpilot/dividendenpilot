@@ -85,3 +85,21 @@ test("Release-Runbook warnt vor doppelten main-Migrationsversionen", () => {
   assert.match(runbook, /Synchronisierungs-\/Release-Blocker/);
   assert.match(runbook, /Keine `migration repair`/);
 });
+
+
+test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair-Value-Postchecks", () => {
+  assert.match(runbook, /Allgemeine Bewertungsrohwerte bleiben auf höchstens 200 Zeilen begrenzt/);
+  assert.match(runbook, /Eine zweite Abfrage lädt nur/);
+  assert.match(runbook, /security\.currency \+ '\/shares'/);
+  assert.match(runbook, /innerhalb des rollierenden 548-Tage-Fensters/);
+  assert.match(runbook, /das Limit beträgt 50/);
+  assert.match(runbook, /4\.990 passende EPS-Fakten/);
+  assert.match(runbook, /maximal 36 EPS-Fakten je Unternehmen/);
+  assert.match(runbook, /195 Unternehmen mit frischem Jahres-EPS exakt überein/);
+  assert.match(runbook, /0 Abweichungen/);
+  assert.match(runbook, /AAPL verwässertes SEC-EPS 8,98 USD/);
+  assert.match(runbook, /MSFT verwässertes SEC-EPS 17,95 USD/);
+  assert.match(runbook, /Die getrennte EPS-Abfrage liegt nur im Feature-Branch/);
+  assert.match(runbook, /unabhängig von der allgemeinen 200-Zeilen-Abfrage/);
+  assert.match(runbook, /Kurs\/KGV-Fallback/);
+});

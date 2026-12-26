@@ -342,7 +342,7 @@ Die fünfte Seed-Datei ergänzt vier offiziell deklarierte Zahlungen. Best Buy: 
 
 Die zusätzliche Caterpillar-Migration korrigiert nur den bereits bestehenden Eintrag für 1,63 USD, Record Date 22.01.2027, Zahlung 19.02.2027 und ergänzt den durch die offizielle Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung schützt bereits korrekte Werte und erzeugt keine neue Ankündigung.
 
-Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51947088458 auf PR-HEAD `6707cfa061905878b0075709d94e306146499f38` besteht mit 175/175 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
+Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51947326306 auf PR-HEAD `32ed391909467e189205d63733fb165d826548c7` besteht mit 175/175 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
 
 
 ## Ergänzung · Öffentlicher Such-Scope im Live-Projekt · 26.12.2026
@@ -352,7 +352,7 @@ Der read-only Vergleich der Live-RPCs hat bestätigt:
 - `public.search_mvp_securities('a', 50)` gibt ebenfalls 50 Treffer zurück; 0 davon liegen außerhalb des verifizierten MVP.
 - Live existieren 10.333 aktive Wertpapiere bei 200 aktiven, verifizierten MVP-Zuordnungen. Direkte `SELECT`-Rechte auf die 40 Public-Relationen sind für `anon` und `authenticated` entzogen.
 
-Das Frontend verwendet bereits `search_mvp_securities_with_valuation_filters_v4` und `list_mvp_securities`; die alte Legacy-RPC ist aber weiterhin öffentlich ausführbar. Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` bleibt ein zwingender Release-Blocker vor einer breiten öffentlichen Freigabe. Sie wurde nicht ausgeführt. Der aktuelle vollständige Testlauf 51945874451 besteht mit 174/174.
+Das Frontend verwendet bereits `search_mvp_securities_with_valuation_filters_v4` und `list_mvp_securities`; die alte Legacy-RPC ist aber weiterhin öffentlich ausführbar. Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` bleibt ein zwingender Release-Blocker vor einer breiten öffentlichen Freigabe. Sie wurde nicht ausgeführt. Der aktuelle vollständige Testlauf 51947326306 auf PR-HEAD `32ed391909467e189205d63733fb165d826548c7` besteht mit 175/175.
 
 
 ## Ergänzung · Drei doppelte main-Migrationsversionen · 26.12.2026
@@ -367,7 +367,7 @@ Die älteren Versionen sind in der Live-Remote-Historie verzeichnet; die drei ne
 
 Deshalb ist ein unvorbereiteter Sync/Merge von `main` ein Release-Blocker für Migrationen. Nach einem Merge würden im ausführbaren Ordner drei weitere, doppelte Pending-Versionen erscheinen (11 statt der bisher acht vorbereiteten Release-Dateien). Vor einem Live-Dry-Run muss der Versionskonflikt reconciled werden; keine `migration repair` und keine Ledger-Manipulation. Die aktuelle Remote-Historie bleibt bei 63 Einträgen, der Feature-Branch bei 71 SQL-Dateien (63 + acht ausstehende).
 
-Der Regressionstest `Release-Runbook warnt vor doppelten main-Migrationsversionen` ist Teil des erfolgreichen CI-Laufs 51946791035 (175/175). Keine Migration wurde angewendet.
+Der Regressionstest `Release-Runbook warnt vor doppelten main-Migrationsversionen` und die API-Signaturprüfung sind Teil des erfolgreichen CI-Laufs 51947326306 (175/175). Keine Migration wurde angewendet.
 
 
 ## Ergänzung · Duplicate main migration versions · 26.12.2026
@@ -384,4 +384,11 @@ Live migration history includes only the older versions. The later main paths ar
 
 **Merge blocker:** The branch is three commits behind main. Do not synchronize/merge and then run the current 8-file rollout as-is. The combined tree would expose three additional pending duplicate versions (11 rather than 8). Reconcile those paths first, preserving the already-applied older versions as canonical. No `migration repair`, direct ledger modification, or unreviewed migration push.
 
-The current branch remains at 71 SQL files (63 live versions + eight intentional release migrations). CI 51947088458 on PR-HEAD `6707cfa061905878b0075709d94e306146499f38` passes with 175/175 tests. No migration or merge was performed.
+The current branch remains at 71 SQL files (63 live versions + eight intentional release migrations). CI 51947326306 on PR-HEAD `32ed391909467e189205d63733fb165d826548c7` passes with 175/175 tests. No migration or merge was performed.
+
+
+## Ergänzung · Legacy-Such-RPC-Signatur · 26.12.2026
+
+Die Live-Funktion `public.search_securities(search_text text, result_limit integer)` liefert exakt die neun Spalten, die auch die vorbereitete Migration definiert: `security_id uuid, ticker text, exchange text, security_name text, company_name text, country text, currency text, listing_type text, data_source text`. Sie ist `STABLE SECURITY DEFINER`, verwendet ein leeres `search_path` und besitzt bereits `EXECUTE`-Rechte für `anon`, `authenticated` und `service_role`.
+
+Ein direkter Vergleich der Live-Katalogsignatur mit der vorbereiteten Datei ergab identische Argumente, Feldnamen und Datentypen. `CREATE OR REPLACE FUNCTION` ändert damit ausschließlich den Ergebnisscope, nicht den API-Vertrag oder die öffentliche Erreichbarkeit. Der Regressionstest prüft diese Kompatibilität; CI 51947326306 besteht mit 175/175.

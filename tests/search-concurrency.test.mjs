@@ -128,17 +128,17 @@ function createComparisonHarness() {
       return new Promise(resolve => pending.push(resolve));
     }
   };
-  const toggleStart = html.indexOf("function toggleComparisonItem(");
-  const toggleEnd = html.indexOf("function comparisonValue(", toggleStart);
+  const controlsStart = html.indexOf("function invalidateCompanyComparisonRequest()");
+  const controlsEnd = html.indexOf("function comparisonValue(", controlsStart);
   const compareStart = html.indexOf("async function runCompanyComparison()");
   const compareEnd = html.indexOf("function getSortedSearchResults(", compareStart);
-  assert.ok(toggleStart >= 0 && toggleEnd > toggleStart);
+  assert.ok(controlsStart >= 0 && controlsEnd > controlsStart);
   assert.ok(compareStart >= 0 && compareEnd > compareStart);
-  const source = html.slice(toggleStart, toggleEnd) + "\n" + html.slice(compareStart, compareEnd) +
-    "\nglobalThis.runComparison = runCompanyComparison; globalThis.removeFromComparison = toggleComparisonItem;";
+  const source = html.slice(controlsStart, controlsEnd) + "\n" + html.slice(compareStart, compareEnd) +
+    "\nglobalThis.runComparison = runCompanyComparison; globalThis.removeFromComparison = toggleComparisonItem; globalThis.clearSelection = clearCompanyComparisonSelection;";
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox);
-  return { sandbox, pending, results, run: sandbox.runComparison, remove: sandbox.removeFromComparison };
+  return { sandbox, pending, results, run: sandbox.runComparison, remove: sandbox.removeFromComparison, clearSelection: sandbox.clearSelection };
 }
 
 test("Änderungen an der Vergleichsauswahl entwerten einen laufenden Vergleich", async () => {
@@ -163,4 +163,28 @@ test("Änderungen an der Vergleichsauswahl entwerten einen laufenden Vergleich",
 
   assert.equal(harness.results.children.length, 0);
   assert.equal(harness.sandbox.selectedComparisonItems.length, 1);
+});
+
+
+test("Zurücksetzen der Vergleichsauswahl entwertet ebenfalls einen laufenden Vergleich", async () => {
+  const harness = createComparisonHarness();
+  const oldComparison = harness.run();
+  assert.equal(harness.pending.length, 2);
+  assert.equal(harness.results.children.length, 1);
+
+  harness.clearSelection();
+  assert.equal(harness.sandbox.selectedComparisonItems.length, 0);
+  assert.equal(harness.sandbox.activeComparisonRequest, 2);
+  assert.equal(harness.results.children.length, 0);
+
+  const response = {
+    ok: true,
+    async json() { return { success: true, market_quote: null, fundamentals: [] }; }
+  };
+  harness.pending[0](response);
+  harness.pending[1](response);
+  await oldComparison;
+
+  assert.equal(harness.results.children.length, 0);
+  assert.equal(harness.sandbox.selectedComparisonItems.length, 0);
 });

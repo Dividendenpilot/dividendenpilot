@@ -342,7 +342,7 @@ Die fünfte Seed-Datei ergänzt vier offiziell deklarierte Zahlungen. Best Buy: 
 
 Die zusätzliche Caterpillar-Migration korrigiert nur den bereits bestehenden Eintrag für 1,63 USD, Record Date 22.01.2027, Zahlung 19.02.2027 und ergänzt den durch die offizielle Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung schützt bereits korrekte Werte und erzeugt keine neue Ankündigung.
 
-Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51945874451 auf PR-HEAD `fc9afcdfe40d860782f2c73372a63afa9468233b` besteht mit 174/174 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
+Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51946791035 auf PR-HEAD `01fb11a95f6fd0ffe8dca5ad3a38637b3168fd69` besteht mit 175/175 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
 
 
 ## Ergänzung · Öffentlicher Such-Scope im Live-Projekt · 26.12.2026
@@ -353,3 +353,18 @@ Der read-only Vergleich der Live-RPCs hat bestätigt:
 - Live existieren 10.333 aktive Wertpapiere bei 200 aktiven, verifizierten MVP-Zuordnungen. Direkte `SELECT`-Rechte auf die 40 Public-Relationen sind für `anon` und `authenticated` entzogen.
 
 Das Frontend verwendet bereits `search_mvp_securities_with_valuation_filters_v4` und `list_mvp_securities`; die alte Legacy-RPC ist aber weiterhin öffentlich ausführbar. Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` bleibt ein zwingender Release-Blocker vor einer breiten öffentlichen Freigabe. Sie wurde nicht ausgeführt. Der aktuelle vollständige Testlauf 51945874451 besteht mit 174/174.
+
+
+## Ergänzung · Drei doppelte main-Migrationsversionen · 26.12.2026
+
+Ein Vergleich mit den drei Commits, um die `main` neuer ist als der Feature-Branch, ergab drei neue Dateipfade mit exakt identischem Blob-SHA zu älteren Feature-Branch-/Remote-Migrationen:
+
+- `main:20261224103000_add_verified_revenue_tag_approvals.sql` = `20261224100446_add_verified_revenue_tag_approvals.sql` (Blob `76dbc120a4f97d4d06a6966394b10f84609110b2`).
+- `main:20261224110000_add_bank_metric_history.sql` = `20261224101951_add_bank_metric_history.sql` (Blob `a62daa4d7020fe6c5db9ab32a80f0e479a879324`).
+- `main:20261224111500_bank_metric_history_quarter_only.sql` = `20261224102325_bank_metric_history_quarter_only.sql` (Blob `56ad6e6a6a182fe14f85a994f772c8988b0817e7`).
+
+Die älteren Versionen sind in der Live-Remote-Historie verzeichnet; die drei neueren Versionen nicht. Beide Approval-Migrationen würden bei erneuter Ausführung die vorhandenen `approved_at`-Zeitstempel aktualisieren, obwohl der SQL-Inhalt bereits unter den älteren Versionen angewendet wurde. Die Quartalsmigration ersetzt dieselbe View-Definition erneut.
+
+Deshalb ist ein unvorbereiteter Sync/Merge von `main` ein Release-Blocker für Migrationen. Nach einem Merge würden im ausführbaren Ordner drei weitere, doppelte Pending-Versionen erscheinen (11 statt der bisher acht vorbereiteten Release-Dateien). Vor einem Live-Dry-Run muss der Versionskonflikt reconciled werden; keine `migration repair` und keine Ledger-Manipulation. Die aktuelle Remote-Historie bleibt bei 63 Einträgen, der Feature-Branch bei 71 SQL-Dateien (63 + acht ausstehende).
+
+Der Regressionstest `Release-Runbook warnt vor doppelten main-Migrationsversionen` ist Teil des erfolgreichen CI-Laufs 51946791035 (175/175). Keine Migration wurde angewendet.

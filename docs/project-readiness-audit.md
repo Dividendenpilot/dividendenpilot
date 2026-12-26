@@ -306,3 +306,15 @@ Die Branch-Version von `get-company-analysis` erzwingt die Begrenzung auf das ku
 Die Allowlist der öffentlichen Client-Schlüssel akzeptiert die Projekt-Publishable-Keys und – solange noch hinterlegt – den Legacy-Anon-Key, nicht jedoch den Service-Role-Key. Der privilegierte Schlüssel bleibt ausschließlich serverseitig.
 
 `tests/company-analysis-security.test.mjs` prüft diese drei Grenzen direkt gegen die tatsächliche Branch-Quelldatei. Damit wird ein späteres versehentliches Zurückkehren zur clientsteuerbaren MVP-Begrenzung früh erkannt. Die Tests bestätigen den Branch-Code; sie ändern oder deployen ausdrücklich nicht die noch ältere Live-Edge-Function Version 28.
+
+
+## 14. Zusätzliche bestätigte Dividendendeklaration · 26.12.2026
+
+Eine weitere Dividendendeklaration wurde gegen die offizielle Investor-Relations-Mitteilung von NIKE geprüft:
+
+- **NKE / NIKE, Inc.** – Ankündigung 19.11.2026, 0,41 USD je Aktie, quartalsweise, Record Date 01.12.2026, Zahlung am 04.01.2027.
+- Primärquelle: https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend
+- Die Mitteilung nennt keinen Ex-Tag. Dieser bleibt deshalb bewusst NULL und wird nicht aus dem Record Date abgeleitet.
+- Eine read-only Prüfung ergab, dass NKE zu den 200 aktiven, verifizierten MVP-Unternehmen gehört und noch keine Ankündigung in `company_dividend_announcements` vorhanden ist.
+- Die vorbereitete, idempotente Seed-Migration liegt auf dem Feature-Branch unter `supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql`. Ein Regressionstest schützt Quelle, Beträge, bestätigte Daten, verifizierte Provider-Zuordnung und Konfliktverhalten.
+- **Release-Grenze:** Die Migration wurde nicht auf Live-Supabase angewendet. Der Live-Kalender bleibt bei 34 Unternehmen / 33 zukünftigen Zahlungszeilen, bis die Migration separat geprüft, freigegeben und ausgeführt wird. Nach erfolgreicher Anwendung wären es 35 Unternehmen / 34 zukünftige Zahlungszeilen.

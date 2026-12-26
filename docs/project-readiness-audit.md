@@ -406,7 +406,7 @@ Aflac Incorporated (NYSE: AFL) hat am 12.11.2026 die Dividende für das erste Qu
 
 Eine read-only Live-Prüfung bestätigt AFL als aktive NYSE-Security mit aktiver, verifizierter `sparcero_iex`-Zuordnung. In `company_dividend_announcements` existiert aktuell noch kein Eintrag für AFL. Die idempotente Migration `20261226103000_add_aflac_march_2027_dividend_announcement.sql` liegt auf dem Feature-Branch und verwendet denselben verifizierten Mapping-Guard wie die übrigen Seeds.
 
-Mit AFL steigt die Zahl der vorbereiteten zukünftigen Zahlungsankündigungen von vier auf fünf Unternehmen zusätzlich zum Live-Bestand: Nach Anwendung aller drei Seed-Dateien wären es 39 Unternehmen / 38 zukünftige Zahlungszeilen. **Die Aflac-Migration wurde nicht angewendet; Live-Supabase bleibt unverändert.** Der Regressionstest `Aflac March 2027 dividend seed uses officially confirmed dates and is idempotent` besteht im CI-Lauf 51931916626; der vollständige Lauf liegt bei 165/165.
+Zum damaligen Stand mit AFL waren fünf zusätzliche Unternehmen vorbereitet (39 Unternehmen / 38 zukünftige Zahlungszeilen nach Seed-Anwendung). Anschließend kamen Altria (MO) und BXP hinzu; der aktuelle Gesamtstand ist in Abschnitt 23 und in der Statusübersicht am Dokumentanfang mit 41 Unternehmen / 40 zukünftigen Zahlungszeilen ausgewiesen. **Die Aflac-, MO- und BXP-Migrationen wurden nicht angewendet; Live-Supabase bleibt unverändert.** Der Aflac-Test war im CI-Lauf 51931916626 enthalten (165/165); die späteren MO-/BXP-Tests sind im Lauf 51932068882 enthalten (166/166).
 
 
 ## 23. Altria und BXP: zwei weitere Januar-2027-Dividenden · 26.12.2026

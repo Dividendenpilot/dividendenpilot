@@ -37,6 +37,7 @@ function createCalendarContext(fetchImpl) {
     calendarYear: makeElement({ value: "2027" }),
     calendarStatus: makeElement(),
     calendarGrid: makeElement(),
+    calendarNote: makeElement(),
     portfolioCalendarGrid: makeElement(),
     portfolioCalendarYearLabel: makeElement(),
     portfolioDividendCount: makeElement(),

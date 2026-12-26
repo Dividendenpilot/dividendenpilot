@@ -23,6 +23,19 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 - Die fünf Seed-Migrationen ergänzen elf Unternehmen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
 - Live `get-company-analysis` ist Version 28. Der Branch erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig und liefert zusätzlich `valuation_facts` aus SEC CompanyFacts.
 
+### SEC-Jahres-EPS getrennt von allgemeinen Bewertungsrohwerten
+
+Die Branch-Version trennt die EPS-Rohfakten bewusst von Cashflow-, CapEx-, Schulden- und Aktienanzahl-Fakten:
+- Allgemeine Bewertungsrohwerte bleiben auf höchstens 200 Zeilen begrenzt; die EPS-Tags sind dort nicht mehr enthalten.
+- Eine zweite Abfrage lädt nur `EarningsPerShareDiluted`, `DilutedEarningsLossPerShare`, `EarningsPerShareBasic` und `BasicEarningsLossPerShare`.
+- Die EPS-Abfrage verlangt die Währung des Wertpapiers (`security.currency + '/shares'`), ein vorhandenes `period_start` und `fact_value` sowie `filed` und `period_end` innerhalb des rollierenden 548-Tage-Fensters. Sortierung erfolgt nach Berichtsende und Filing-Datum; das Limit beträgt 50.
+- Read-only Vollabgleich über den Live-MVP: 200 Unternehmen, 4.990 passende EPS-Fakten im Abfragefenster, maximal 36 EPS-Fakten je Unternehmen. Die bestehende KGV-RPC und die mit denselben Regeln ausgewählte Jahres-EPS-Menge stimmen für alle 195 Unternehmen mit frischem Jahres-EPS exakt überein (**0 Abweichungen**); 183 dieser KGV-Basen sind positiv.
+- Live-Beispiele für den späteren Postcheck: AAPL verwässertes SEC-EPS 8,98 USD, Geschäftsjahr bis 26.09.2026, 10-K vom 03.11.2026; MSFT verwässertes SEC-EPS 17,95 USD, Geschäftsjahr bis 30.06.2026, 10-K vom 29.07.2026.
+
+**Noch nicht live:** Die gehostete Funktion ist weiterhin Version 28. Die getrennte EPS-Abfrage liegt nur im Feature-Branch und muss bei späterer Freigabe mit der gezielten Funktion `get-company-analysis` ausgerollt werden. Der neue Abfragepfad wurde nicht in Supabase deployed.
+
+
+
 ### Öffentlicher Such-Scope – bestätigter Live-Befund
 
 - Live enthält die Datenbank 10.333 aktive Wertpapiere und 7.938 aktive Unternehmen. Davon besitzen genau 200 Wertpapiere/Unternehmen ein aktives, verifiziertes `sparcero_iex`-Mapping.
@@ -121,7 +134,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 1. **Migrationen:** 71/71 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
-4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
+4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
 5. **Dividendendaten:** Die fünf Seeds ergänzen elf Unternehmen. Erwarteter Gesamtstand: 45 Unternehmen / 44 zukünftige Zahlungen. CAT bleibt ein einzelner Datensatz und erhält nur den Ex-Tag 22.01.2027.
 6. **Frontend:** Kalender, persönlicher Depotkalender und Datenqualitätsstatus funktionieren. Bei fehlenden Analyse-Rohdaten bleibt der Kurs/KGV-Fallback ausdrücklich als Näherung gekennzeichnet.
 

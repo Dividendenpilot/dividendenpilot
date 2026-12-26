@@ -5,7 +5,7 @@
 - **Entwicklungszweig:** `improve/analysis-performance-and-ux`; PR #1 ist offen und mergefähig. Der jüngste vollständig geprüfte Stand enthält neun vorbereitete Migrationen und sieben zusätzliche Dividendenankündigungen; die Live-Datenbank bleibt unverändert.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und aktuell zusammenführbar. Der Feature-Branch liegt drei Commits hinter `main`. Vor einem Sync/Merge müssen drei bytegleiche, aber unterschiedlich versionierte SQL-Dateien auf `main` bereinigt bzw. eindeutig reconciled werden; es wurde keine automatische Synchronisierung oder Zusammenführung vorgenommen.
 - **Letzte READY-Preview:** https://dividendenpilot-8dizkt8hs-dividendenpilot1.vercel.app · Deployment `dpl_2F6CWSn7exLYyds3s9TTmQL1YTt5`, gebaut aus `1cc889546f4eb412eaaaaa5e9856b03726881bd4`. HTTP 200; geprüft: DOM-sicherer Kalender ohne `innerHTML`, CSV-Hinweis, Kalender-Retry und UTC-Jahresauswahl. Die Vorschau enthält den Website-Code; die separate Supabase-Edge-Function ist darin nicht live ausgeführt und bleibt auf Version 28. Kein Production-Deployment und kein Tarifupgrade.
-- **Automatisierte Regressionstests:** **191 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51957520212](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51957520212), zuletzt vollständig geprüfter Stand mit Node.js 22 und Deno 2.9.9 für den lokalen Edge-Function-Typecheck). Enthalten sind TR-/Scalable-CSV-Fixtures, 18 vorbereitete Dividendenankündigungen, DOM-Sicherheit, Legacy-Such-Scope, Such-Parität, Migrations-Duplikat-Schutz, API-Signatur-Kompatibilität sowie SEC-EPS-/Fair-Value-Tests.
+- **Automatisierte Regressionstests:** **191 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51957741486](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51957741486), zuletzt vollständig geprüfter Stand mit Node.js 22 und Deno 2.9.9 für den lokalen Edge-Function-Typecheck). Enthalten sind TR-/Scalable-CSV-Fixtures, 18 vorbereitete Dividendenankündigungen, DOM-Sicherheit, Legacy-Such-Scope, Such-Parität, Migrations-Duplikat-Schutz, API-Signatur-Kompatibilität sowie SEC-EPS-/Fair-Value-Tests.
 - **Migrationsbestand:** 72 SQL-Dateien im ausführbaren Ordner: 63/63 Remote-Historienversionen plus neun vorbereitete, noch nicht angewendete Release-Migrationen. Enthalten sind zwei Datenbank-/Suchänderungen, sechs idempotente Dividendenseeds (18 Unternehmen insgesamt) und die bedingte Caterpillar-Ex-Tag-Korrektur.
 - **Bestätigte Q1-2027-Dividenden:** Die bisherigen elf Ergänzungen bleiben vorbereitet. Eine sechste Seed-Migration ergänzt zusätzlich GIS (0,61 USD am 01.02.2027), CLX (1,25 USD am 12.02.2027), HRL (0,295 USD am 16.02.2027), EIX (0,93 USD am 31.01.2027), CAG (0,175 USD am 03.03.2027), KMB (1,28 USD am 05.01.2027) und CCI (1,0625 USD am 31.12.2026). Alle sieben sind durch offizielle Investor-Relations-Unterlagen bestätigt. KMB ist im MVP an der Nasdaq gelistet und besitzt ein aktives, verifiziertes Mapping; die anderen sechs neuen Unternehmen sind an der NYSE gelistet. Nur bei CCI ist der Ex-Tag 15.12.2026 ausdrücklich bestätigt und wird eingetragen; die übrigen sechs Ex-Tage bleiben NULL. Die read-only Live-Prüfung bestätigt für alle sieben aktive verifizierte Zuordnungen und null exakte Dubletten. Nach Anwendung aller sechs Seed-Dateien würde der öffentliche Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf **52 Unternehmen / 51 zukünftige Zahlungszeilen** steigen.
 - **Bankkennzahlen:** Read-only Simulation der vorbereiteten Deduplizierung: 1.208 Live-Zeilen werden zu 1.174 eindeutigen Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle 1.174 ausgewählten Werte existieren bereits identisch in der aktuellen Live-View.
@@ -433,7 +433,7 @@ Die geprüften Erklärungen nennen bei BBY, LOW und TJX keine Ex-Tage; diese Fel
 
 Zusätzlich bestätigt Caterpillars offizielle Dividendenhistorie den Ex-Tag 22.01.2027 für die bereits vorhandene Zahlung über 1,63 USD mit Record Date 22.01.2027 und Zahltag 19.02.2027. Die vorhandene Live-Ankündigung hatte bislang ex_date NULL. Die separate Migration 20261226111500_correct_caterpillar_february_2027_ex_date.sql ergänzt nur diesen exakten Datensatz und nur dann, wenn der Ex-Tag vom bestätigten Datum abweicht. Sie erzeugt keinen neuen Dividendeneintrag.
 
-Der aktuelle CI-Lauf 51957520212 besteht mit 191/191 Tests. Alle sechs Seed-Migrationen und die Caterpillar-Korrektur bleiben unangewendet; Live-Supabase ist unverändert. Nach Anwendung aller sechs Seed-Migrationen würden 52 Unternehmen / 51 zukünftige Zahlungszeilen vorliegen.
+Der aktuelle CI-Lauf 51957741486 besteht mit 191/191 Tests. Alle sechs Seed-Migrationen und die Caterpillar-Korrektur bleiben unangewendet; Live-Supabase ist unverändert. Nach Anwendung aller sechs Seed-Migrationen würden 52 Unternehmen / 51 zukünftige Zahlungszeilen vorliegen.
 
 
 ## 26. Kontrollierter Supabase-Rollout · 26.12.2026
@@ -485,7 +485,7 @@ Die read-only Remote-Migrationshistorie enthält ausschließlich die drei älter
 
 **Merge-Blocker:** Vor einem späteren Sync/Merge mit `main` müssen diese drei Dateiversionen aus dem ausführbaren Release-Bestand reconciled werden. Ein Merge ohne Bereinigung würde drei zusätzliche, doppelte Pending-Versionen erzeugen und den erwarteten Dry Run von neun auf zwölf Dateien erhöhen. Nicht ausführen, nicht per `migration repair` registrieren und nicht unbesehen pushen. Die drei älteren Remote-Versionen bleiben kanonisch. Der aktuelle Branch enthält weiterhin 72 SQL-Dateien (63 Remote-Versionen + neun bewusst vorbereitete Release-Dateien), und der Live-Migrationsledger ist unverändert.
 
-Der zusätzliche Regressionstest in `tests/release-rollout-runbook.test.mjs` schützt diese Warnung. CI-Lauf 51957520212 besteht mit **191/191 Tests** plus Deno-Typecheck. Es wurde kein Merge, keine Migration und keine Änderung an `main` ausgeführt.
+Der zusätzliche Regressionstest in `tests/release-rollout-runbook.test.mjs` schützt diese Warnung. CI-Lauf 51957741486 besteht mit **191/191 Tests** plus Deno-Typecheck. Es wurde kein Merge, keine Migration und keine Änderung an `main` ausgeführt.
 
 
 ## 30. SEC-Jahres-EPS separat abrufen · 26.12.2026
@@ -500,7 +500,7 @@ Der Feature-Branch trennt EPS jetzt in eine eigene Abfrage:
 
 **Beispiele aus dem Live-Schema:** AAPL verwässertes EPS 8,98 USD, Geschäftsjahr bis 26.09.2026, 10-K vom 03.11.2026; MSFT verwässertes EPS 17,95 USD, Geschäftsjahr bis 30.06.2026, 10-K vom 29.07.2026.
 
-**Noch nicht live:** Supabase `get-company-analysis` bleibt Version 28. Die neue getrennte EPS-Abfrage liegt nur im Feature-Branch; es wurde keine Edge Function deployed. CI-Lauf 51957520212 besteht mit **191/191 Node-Tests** und erfolgreichem Deno-Typecheck.
+**Noch nicht live:** Supabase `get-company-analysis` bleibt Version 28. Die neue getrennte EPS-Abfrage liegt nur im Feature-Branch; es wurde keine Edge Function deployed. CI-Lauf 51957741486 besteht mit **191/191 Node-Tests** und erfolgreichem Deno-Typecheck.
 
 
 ## 31. Deno-Typecheck für die Analyse-Edge-Function · 26.12.2026
@@ -509,6 +509,6 @@ Die bisherige CI führte Node-Regressionstests aus, prüfte die Supabase-Edge-Fu
 - Deno 2.9.9 wird über `denoland/setup-deno@v2.0.5` (fest gepinnter Commit-SHA) eingerichtet.
 - Vor den Node-Tests läuft `deno check supabase/functions/get-company-analysis/index.ts`.
 - Ein erster Versuch mit `--all` scheiterte ausschließlich an fehlenden WebAuthn-DOM-Typen in der transitiven Fremdabhängigkeit `@supabase/auth-js`; der lokale Code selbst war nicht die Fehlerquelle. Deshalb prüft CI den lokalen Edge-Function-Einstiegspunkt ohne das rekursive Typprüfen aller Remote-Abhängigkeiten.
-- Der fokussierte Deno-Check ist erfolgreich; GitHub Actions Run 51957520212 besteht mit **191/191 Node-Regressionstests** und abgeschlossenem Deno-Typecheck.
+- Der fokussierte Deno-Check ist erfolgreich; GitHub Actions Run 51957741486 besteht mit **191/191 Node-Regressionstests** und abgeschlossenem Deno-Typecheck.
 
 Damit ist der Branch-Code technisch geprüft. Die Live-Edge-Function bleibt Version 28; es wurde weiterhin kein Supabase-Deployment ausgeführt.

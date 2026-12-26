@@ -105,3 +105,27 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /unabhängig von der allgemeinen 200-Zeilen-Abfrage/);
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
+
+test("Release-Runbook führt alle neun ausstehenden Migrationen und sieben neue Q1-Dividenden korrekt auf", () => {
+  for (const migrationName of [
+    "20261225120000_bank_metric_quarter_dedup.sql",
+    "20261225130000_scope_public_security_search_to_verified_mvp.sql",
+    "20261226094500_add_nike_january_2027_dividend_announcement.sql",
+    "20261226100000_add_confirmed_january_2027_dividend_announcements.sql",
+    "20261226103000_add_aflac_march_2027_dividend_announcement.sql",
+    "20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql",
+    "20261226111500_correct_caterpillar_february_2027_ex_date.sql",
+    "20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql",
+    "20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"
+  ]) {
+    assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
+  }
+  assert.match(runbook, /Neun noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die sechs Seed-Migrationen ergänzen insgesamt 18 Unternehmen/);
+  assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
+  assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
+  assert.match(runbook, /52 Unternehmen \/ 51 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /72 Einträge insgesamt – 63 bisherige Versionen plus neun neue/);
+  assert.match(runbook, /72\/72 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die neun vorgeprüften Migrationen ausführen/);
+});

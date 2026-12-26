@@ -342,7 +342,7 @@ Die fünfte Seed-Datei ergänzt vier offiziell deklarierte Zahlungen. Best Buy: 
 
 Die zusätzliche Caterpillar-Migration korrigiert nur den bereits bestehenden Eintrag für 1,63 USD, Record Date 22.01.2027, Zahlung 19.02.2027 und ergänzt den durch die offizielle Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung schützt bereits korrekte Werte und erzeugt keine neue Ankündigung.
 
-Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51946929591 auf PR-HEAD `e5d7e42c89e645f549c235ec8a1ce0bbfa429029` besteht mit 175/175 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
+Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51947088458 auf PR-HEAD `6707cfa061905878b0075709d94e306146499f38` besteht mit 175/175 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
 
 
 ## Ergänzung · Öffentlicher Such-Scope im Live-Projekt · 26.12.2026
@@ -384,4 +384,4 @@ Live migration history includes only the older versions. The later main paths ar
 
 **Merge blocker:** The branch is three commits behind main. Do not synchronize/merge and then run the current 8-file rollout as-is. The combined tree would expose three additional pending duplicate versions (11 rather than 8). Reconcile those paths first, preserving the already-applied older versions as canonical. No `migration repair`, direct ledger modification, or unreviewed migration push.
 
-The current branch remains at 71 SQL files (63 live versions + eight intentional release migrations). CI 51946929591 passes with 175/175 tests. No migration or merge was performed.
+The current branch remains at 71 SQL files (63 live versions + eight intentional release migrations). CI 51947088458 on PR-HEAD `6707cfa061905878b0075709d94e306146499f38` passes with 175/175 tests. No migration or merge was performed.

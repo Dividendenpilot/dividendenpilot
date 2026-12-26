@@ -33,6 +33,8 @@ test("Release-Runbook listet alle acht vorbereiteten Migrationen in Zeitstempelr
 
 test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Push", () => {
   assert.ok(runbook.includes("supabase migration list --remote"));
+  assert.ok(runbook.includes("deno check supabase/functions/get-company-analysis/index.ts"));
+  assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
   assert.match(runbook, /exactly eight|genau die acht|exakt die acht/i);

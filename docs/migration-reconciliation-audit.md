@@ -9,15 +9,16 @@ Dieses Dokument hält den Befund zwischen den SQL-Dateien im Entwicklungszweig u
 
 ## Aktueller Nachtrag · 26. Dezember 2026
 
-Seit dem Prüfstand vom 25.12.2026 wurden fünf separat vorbereitete Release-Migrationen ergänzt:
+Seit dem Prüfstand vom 25.12.2026 wurden sechs separat vorbereitete Release-Migrationen ergänzt:
 
 - `20261226094500_add_nike_january_2027_dividend_announcement.sql` ergänzt NIKEs am 19.11.2026 angekündigte Quartalsdividende von 0,41 USD. Ex-Tag und Record Date 01.12.2026, Zahlung 04.01.2027.
 - `20261226100000_add_confirmed_january_2027_dividend_announcements.sql` ergänzt drei offizielle Stammaktien-Deklarationen: VICI 0,46 USD (Ex-/Record Date 16.12.2026, Zahlung 07.01.2027), Regions Financial 0,30 USD (Record Date 01.12.2026, Zahlung 04.01.2027) und Fifth Third 0,42 USD (Record Date 31.12.2026, Zahlung 15.01.2027). Nicht eindeutig bestätigte Ex-Tage von RF und FITB bleiben NULL.
 - `20261226103000_add_aflac_march_2027_dividend_announcement.sql` ergänzt Aflac (AFL): 0,64 USD je Aktie, angekündigt 12.11.2026, Ex- und Record Date 17.02.2027, Zahlung 01.03.2027.
-- Read-only Prüfungen bestätigen für alle fünf Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine bereits vorhandenen Ziel-Datensätze in `company_dividend_announcements`.
-- **Aktueller Dateistand:** 68 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus fünf vorbereitete, nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und drei idempotente Seed-Migrationen).
+- `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql` ergänzt Altria (MO): 1,11 USD (Ex-/Record Date 28.12.2026, Zahlung 11.01.2027) und BXP: 0,70 USD (Record Date 31.12.2026, Zahlung 28.01.2027); der nicht ausdrücklich bestätigte BXP-Ex-Tag bleibt NULL.
+- Read-only Prüfungen bestätigen für alle sieben Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine bereits vorhandenen Ziel-Datensätze in `company_dividend_announcements`.
+- **Aktueller Dateistand:** 69 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus sechs vorbereitete, nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und vier idempotente Seed-Migrationen).
 
-Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die fünf zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
+Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die sechs zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
 
 
 ## 1. Ergebnis des Vergleichs
@@ -322,3 +323,12 @@ Mit beiden Seed-Migrationen könnte sich der Live-Kalender von 34 Unternehmen / 
 Aflac (AFL) hat am 12.11.2026 eine Quartalsdividende von 0,64 USD je Aktie mit Ex- und Record Date 17.02.2027 und Zahltag 01.03.2027 offiziell erklärt. Die Daten sind durch die [offizielle Erklärung](https://investors.aflac.com/press-releases/press-release-details/2026/Aflac-Incorporated-Announces-4-9-Increase-in-the-First-Quarter-2027-Dividend/default.aspx) und die [offizielle Cash-Dividendenhistorie](https://investors.aflac.com/stock/cash-dividend-history/default.aspx) belegt.
 
 Die vorbereitete Datei `20261226103000_add_aflac_march_2027_dividend_announcement.sql` filtert auf aktive, verifizierte NYSE-`sparcero_iex`-Zuordnung und nutzt `ON CONFLICT DO NOTHING`. Eine read-only Prüfung ergab null bestehende Ankündigungsdatensätze für AFL. Der aktuelle CI-Lauf 51931916626 deckt den Seed mit ab; 165/165 Tests bestehen. Die Migration wurde nicht angewendet; Live-Supabase und Remote-Migrationshistorie sind unverändert.
+
+
+## Ergänzung · Altria und BXP · 26.12.2026
+
+Altria (MO) hat am 16.12.2026 eine Quartalsdividende von 1,11 USD je Aktie mit Ex- und Record Date 28.12.2026 sowie Zahltag 11.01.2027 beschlossen. [Die offizielle Mitteilung](https://investor.altria.com/press-releases/news-details/2026/Altria-Declares-Regular-Quarterly-Dividend-of-1-11-Per-Share/default.aspx) bestätigt alle Daten.
+
+BXP hat am 17.12.2026 eine Quartalsdividende von 0,70 USD je Aktie mit Record Date 31.12.2026 und Zahltag 28.01.2027 angekündigt. Die geprüfte [offizielle Mitteilung](https://investors.bxp.com/news-releases/news-release-details/bxp-declares-regular-quarterly-dividend-16) nennt keinen Ex-Tag, daher bleibt dieser NULL.
+
+Beide Unternehmen besitzen eine aktive, verifizierte NYSE-`sparcero_iex`-Zuordnung; eine read-only Prüfung ergab null bestehende Dividendendatensätze. Die Seed-Migration `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql` verwendet `ON CONFLICT DO NOTHING`. Nach Anwendung aller vier Seed-Migrationen würde der Live-Kalender 41 Unternehmen / 40 zukünftige Zahlungszeilen umfassen. Die Migration wurde nicht angewendet.

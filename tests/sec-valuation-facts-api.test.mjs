@@ -24,11 +24,7 @@ test("Analyse-API fordert die relevanten SEC-FCF- und Aktienanzahl-Fakten an", (
     "EntityCommonStockSharesOutstanding",
     "CommonStockSharesOutstanding",
     "WeightedAverageNumberOfSharesOutstandingBasic",
-    "WeightedAverageNumberOfDilutedSharesOutstanding",
-    "EarningsPerShareDiluted",
-    "EarningsPerShareBasic",
-    "DilutedEarningsLossPerShare",
-    "BasicEarningsLossPerShare"
+    "WeightedAverageNumberOfDilutedSharesOutstanding"
   ]) {
     assert.ok(queryBlock.includes(tag), `Fehlender Fact-Tag: ${tag}`);
   }
@@ -48,4 +44,25 @@ test("Analyse-API reicht Rohfakten mit Herkunftshinweis durch, berechnet aber ke
   assert.match(api, /SEC CompanyFacts \(Rohfakten, noch keine DCF-Bewertung\)/);
   assert.match(api, /no DCF value is inferred/i);
   assert.doesNotMatch(api, /dcf_fair_value|intrinsic_value_per_share/);
+});
+
+
+test("SEC-EPS wird separat, passend zur Wertpapierwährung und zum KGV-Zeitfenster geladen", () => {
+  const epsStart = api.indexOf("const valuationEpsFactTags = [");
+  const responseStart = api.indexOf("valuation_facts: combinedValuationFacts", epsStart);
+  assert.ok(epsStart > start && responseStart > epsStart, "Separater SEC-EPS-Abruf muss vor der API-Antwort liegen.");
+  const epsBlock = api.slice(epsStart, responseStart);
+  for (const tag of [
+    "EarningsPerShareDiluted",
+    "EarningsPerShareBasic",
+    "DilutedEarningsLossPerShare",
+    "BasicEarningsLossPerShare"
+  ]) {
+    assert.ok(epsBlock.includes(tag), `Fehlender EPS-Fact-Tag: ${tag}`);
+  }
+  assert.match(epsBlock, /\.eq\("unit", `\$\{epsFactCurrency\}\/shares`\)/);
+  assert.match(epsBlock, /\.gte\("filed", valuationFactsCutoff\)/);
+  assert.match(epsBlock, /\.gte\("period_end", valuationFactsCutoff\)/);
+  assert.match(epsBlock, /\.limit\(50\)/);
+  assert.match(api, /valuation_facts: combinedValuationFacts/);
 });

@@ -1060,3 +1060,48 @@ test("Öffentlicher und persönlicher Kalender zählen nur Zahlungstage des ausg
   assert.match(html, /filterCalendarEventsForYear\(payload && payload\.events, year\)/);
 });
 
+test("Trade-Republic-Import verarbeitet den vollständigen 23-Spalten-Export und ignoriert Cash-Dividenden", () => {
+  const csv = [
+    "datetime,date,account_type,category,type,asset_class,name,symbol,shares,price,amount,fee,tax,currency,original_amount,original_currency,fx_rate,description,transaction_id,counterparty_name,counterparty_iban,payment_reference,mcc_code",
+    '2026-01-10T09:00:00Z,2026-01-10,SECURITIES,TRADING,BUY,STOCK,VICI Properties,US9256521090,2,30.00,-60.00,1.00,0.00,USD,-61.00,USD,1.0000,"Buy order, monthly plan",tr-buy-full-1,,,,',
+    '2026-02-10T09:00:00Z,2026-02-10,SECURITIES,TRADING,SELL,STOCK,VICI Properties,US9256521090,-0.5,32.00,16.00,0.50,0.00,USD,15.50,USD,1.0000,"Partial sale",tr-sell-full-1,,,,',
+    '2026-02-11T08:00:00Z,2026-02-11,CASH,CASH,DIVIDEND,STOCK,VICI Properties,US9256521090,0,,0.46,0.00,0.00,USD,0.46,USD,1.0000,"Cash dividend",tr-dividend-full-1,,,,',
+    '2026-02-12T08:00:00Z,2026-02-12,SECURITIES,CORPORATE_ACTION,SHARES,STOCK,VICI Properties,US9256521090,0,,0.00,0.00,0.00,USD,0.00,USD,1.0000,"Stock split",tr-split-full-1,,,,',
+    '2026-02-13T08:00:00Z,2026-02-13,CASH,CASH,INTEREST_PAYMENT,CASH,Cash balance,,0,,0.12,0.00,0.00,USD,0.12,USD,1.0000,"Interest",tr-interest-full-1,,,,'
+  ].join("\\n");
+
+  const parsed = api.parseBrokerCsv(csv, "trade_republic");
+  assert.equal(parsed.rowCount, 5);
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].id, "trade_republic:tr-buy-full-1");
+  assert.equal(parsed.trades[0].isin, "US9256521090");
+  assert.equal(parsed.trades[0].sharesDelta, 2);
+  assert.equal(parsed.trades[1].sharesDelta, -0.5);
+  assert.equal(parsed.ignored, 3);
+  assert.equal(parsed.corporateActions, 1);
+  assert.equal(parsed.trades.some(trade => trade.id.includes("dividend")), false);
+  assert.match(html, /andere Buchungen \(z\. B\. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen\) wurden ignoriert/);
+});
+
+test("Scalable-Capital-Import verarbeitet das 14-Spalten-Exportlayout mit ausgeführten Trades", () => {
+  const csv = [
+    "date;time;status;reference;description;assetType;type;isin;shares;price;amount;fee;tax;currency",
+    "10.01.2026;09:15;Executed;sc-full-buy-1;VICI Properties;Security;Buy;US9256521090;1,5;30,00;45,00;0,00;0,00;EUR",
+    "12.01.2026;10:30;Executed;sc-full-sell-1;VICI Properties;Security;Sell;US9256521090;0,25;32,00;8,00;0,00;0,00;EUR",
+    "13.01.2026;11:00;Pending;sc-full-pending;VICI Properties;Security;Buy;US9256521090;1,00;31,00;31,00;0,00;0,00;EUR",
+    "14.01.2026;12:00;Executed;sc-full-split;VICI Properties;Security;Stock Split;US9256521090;0;0,00;0,00;0,00;0,00;EUR",
+    "15.01.2026;13:00;Executed;sc-full-dividend;VICI Properties;Security;Dividend;US9256521090;0;0,00;0,46;0,00;0,00;EUR"
+  ].join("\\n");
+
+  const parsed = api.parseBrokerCsv(csv, "scalable_capital");
+  assert.equal(parsed.rowCount, 5);
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].id, "scalable_capital:sc-full-buy-1");
+  assert.equal(parsed.trades[0].sharesDelta, 1.5);
+  assert.equal(parsed.trades[1].sharesDelta, -0.25);
+  assert.equal(parsed.trades[0].isin, "US9256521090");
+  assert.equal(parsed.ignored, 1);
+  assert.equal(parsed.corporateActions, 1);
+  assert.equal(parsed.unsupported, 2);
+});
+

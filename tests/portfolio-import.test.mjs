@@ -1105,3 +1105,12 @@ test("Scalable-Capital-Import verarbeitet das 14-Spalten-Exportlayout mit ausgef
   assert.equal(parsed.unsupported, 2);
 });
 
+
+test("Persönlicher Dividendenkalender leert seinen Container ohne HTML-String-Injection", () => {
+  const start = html.indexOf("function renderPersonalDividendCalendar(");
+  const end = html.indexOf("\nfunction ", start + 10);
+  assert.ok(start >= 0 && end > start, "Persönlicher Kalender-Renderer muss vorhanden sein.");
+  const renderer = html.slice(start, end);
+  assert.match(renderer, /grid\\.replaceChildren\\(\\)/);
+  assert.doesNotMatch(renderer, /\\.innerHTML\\s*=/);
+});

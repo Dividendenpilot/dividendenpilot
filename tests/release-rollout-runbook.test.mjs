@@ -67,3 +67,17 @@ test("Release-Runbook macht den ungescopten Legacy-Such-RPC als Release-Blocker 
   assert.match(runbook, /50\/50, 1\/1 und 1\/1 Treffer/);
   assert.match(runbook, /keine Abweichung im Ergebnis-Set/);
 });
+
+
+test("Release-Runbook warnt vor doppelten main-Migrationsversionen", () => {
+  assert.match(runbook, /20261224103000_add_verified_revenue_tag_approvals\.sql/);
+  assert.match(runbook, /20261224100446_add_verified_revenue_tag_approvals\.sql/);
+  assert.match(runbook, /20261224110000_add_bank_metric_history\.sql/);
+  assert.match(runbook, /20261224101951_add_bank_metric_history\.sql/);
+  assert.match(runbook, /20261224111500_bank_metric_history_quarter_only\.sql/);
+  assert.match(runbook, /20261224102325_bank_metric_history_quarter_only\.sql/);
+  assert.match(runbook, /identischer Blob-SHA/);
+  assert.match(runbook, /approved_at = now\(\)/);
+  assert.match(runbook, /Synchronisierungs-\/Release-Blocker/);
+  assert.match(runbook, /Keine `migration repair`/);
+});

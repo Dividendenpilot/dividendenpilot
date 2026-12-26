@@ -9,14 +9,14 @@ Dieses Dokument hält den Befund zwischen den SQL-Dateien im Entwicklungszweig u
 
 ## Aktueller Nachtrag · 26. Dezember 2026
 
-Seit dem Prüfstand vom 25.12.2026 wurde eine dritte, separat vorbereitete Seed-Migration ergänzt:
+Seit dem Prüfstand vom 25.12.2026 wurden vier separat vorbereitete Release-Migrationen ergänzt:
 
-- `supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql`
-- Sie ergänzt ausschließlich die am 19.11.2026 offiziell angekündigte NIKE-Quartalsdividende von 0,41 USD je Aktie. Die offizielle NIKE-IR-Dividendenhistorie bestätigt Ex-Tag 01.12.2026, Record Date 01.12.2026 und Zahlung 04.01.2027. Der Ex-Tag wird aus der offiziellen Tabelle übernommen, nicht aus dem Record Date abgeleitet.
-- Eine read-only Prüfung bestätigt, dass NKE zum aktiven, verifizierten 200er-MVP gehört und der Datensatz noch nicht in `company_dividend_announcements` vorhanden ist.
-- **Aktueller Dateistand:** 66 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus drei vorbereitete, nicht angewendete Release-Migrationen: `20261225120000_bank_metric_quarter_dedup.sql`, `20261225130000_scope_public_security_search_to_verified_mvp.sql` und die oben genannte NKE-Seed-Migration.
+- `supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql` ergänzt NIKEs am 19.11.2026 angekündigte Quartalsdividende von 0,41 USD. Die offizielle IR-Dividendenhistorie bestätigt Ex-Tag und Record Date 01.12.2026 sowie Zahlung 04.01.2027.
+- `supabase/migrations/20261226100000_add_confirmed_january_2027_dividend_announcements.sql` ergänzt drei weitere offizielle Stammaktien-Deklarationen: VICI 0,46 USD (Ex-/Record Date 16.12.2026, Zahlung 07.01.2027), Regions Financial 0,30 USD (Record Date 01.12.2026, Zahlung 04.01.2027) und Fifth Third 0,42 USD (Record Date 31.12.2026, Zahlung 15.01.2027). Nicht eindeutig bestätigte Ex-Tage von RF und FITB bleiben NULL.
+- Eine read-only Prüfung bestätigt für alle vier Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und jeweils null vorhandene Dividendendatensätze.
+- **Aktueller Dateistand:** 67 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus vier vorbereitete, nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und zwei idempotente Seed-Migrationen).
 
-Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die dritte Migration wurde nicht auf Live-Supabase angewendet. Die Seed-Datei verlinkt auf die offizielle IR-Dividendenhistorie und die zugehörige Erklärung vom 19.11.2026. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
+Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die vier zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
 
 
 ## 1. Ergebnis des Vergleichs
@@ -306,3 +306,11 @@ Zusätzlich wurden die expliziten SELECT-Projektionen des Analyse-Edge-Handlers 
 Auch die für die Analyse gelesene Bank-View besitzt live dieselben 15 Spalten wie von der vorbereiteten Deduplizierung erwartet. Die Prüfung deckt Schema-/Namenskompatibilität ab, ersetzt aber keine interaktiven Browser- oder echten Benutzerdatei-Tests.
 
 **Unverändert:** Ausschließlich Katalog- und Leseabfragen. Keine Live-Schemaänderung, Migration, Edge-Function-Veröffentlichung oder Änderung von Daten.
+
+## Ergänzung · Januar-2027-Kalenderdaten · 26.12.2026
+
+Die vier vorbereiteten Seeds bestehen jetzt aus NIKE plus VICI, RF und FITB. Die neue Dreifachmigration ist `20261226100000_add_confirmed_january_2027_dividend_announcements.sql`. Alle vier Datensätze verwenden eine aktive, verifizierte NYSE-`sparcero_iex`-Zuordnung; `ON CONFLICT (company_id, announcement_date, payment_date, frequency) DO NOTHING` schützt Wiederholungen.
+
+Die read-only Bestandsprüfung ergab für NKE, VICI, RF und FITB jeweils null bestehende Einträge in `company_dividend_announcements`. Bei VICI ist der Ex-Tag durch die offizielle Dividendenhistorie belegt. Bei RF und FITB bleiben Ex-Tage mangels expliziter Bestätigung bewusst NULL.
+
+Mit beiden Seed-Migrationen könnte sich der Live-Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 38 Unternehmen / 37 zukünftige Zahlungszeilen erweitern. Der CI-Lauf 51931141389 deckt die Seeds in 162/162 erfolgreichen Tests ab. Keine der Seed-Migrationen wurde angewendet; die Remote-Historie bleibt unverändert.

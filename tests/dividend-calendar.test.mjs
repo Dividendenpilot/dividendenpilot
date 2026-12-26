@@ -36,6 +36,7 @@ function createCalendarContext(fetchImpl) {
   const elements = {
     calendarYear: makeElement({ value: "2027" }),
     calendarStatus: makeElement(),
+    calendarRetryButton: makeElement({ hidden: true, disabled: true }),
     calendarGrid: makeElement(),
     calendarNote: makeElement(),
     portfolioCalendarGrid: makeElement(),
@@ -82,6 +83,9 @@ test("ein Kalender-Ladefehler entfernt alte persönliche Zahlungen statt das Vor
   assert.equal(elements.portfolioDividendCompanies.textContent, "–");
   assert.equal(elements.portfolioDividendTotal.textContent, "–");
   assert.match(elements.calendarStatus.textContent, /Vorübergehend nicht erreichbar/);
+  assert.equal(elements.calendarRetryButton.hidden, false);
+  assert.equal(elements.calendarRetryButton.disabled, false);
+  assert.match(html, /calendarRetryButton").addEventListener\("click", loadDividendCalendar\)/);
   assert.deepEqual(rendered, []);
   assert.equal(elements.calendarGrid.attributes["aria-busy"], "false");
 });
@@ -113,5 +117,7 @@ test("eine verspätete Antwort für ein älteres Kalenderjahr überschreibt kein
     { kind: "personal", year: 2027 }
   ]);
   assert.equal(elements.portfolioCalendarYearLabel.textContent, "Kalenderjahr 2027 · synchron mit dem Unternehmenskalender");
+  assert.equal(elements.calendarRetryButton.hidden, true);
+  assert.equal(elements.calendarRetryButton.disabled, true);
   assert.equal(elements.calendarGrid.attributes["aria-busy"], "false");
 });

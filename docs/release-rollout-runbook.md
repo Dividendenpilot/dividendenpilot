@@ -35,6 +35,22 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 **Release-Blocker:** Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` muss vor einer breiten öffentlichen Freigabe angewendet und nachgeprüft werden. Bis dahin darf die Legacy-RPC nicht als MVP-begrenzt beschrieben werden. Die Website nutzt bereits die neueren MVP-RPCs, sodass der aktuelle Aktienfinder nicht auf diese Legacy-Funktion angewiesen ist.
 
 
+## 1a. Synchronisierung mit `main` – doppelte SQL-Migrationen verhindern
+
+Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Die drei zusätzlichen SQL-Dateien auf `main` sind bytegenau identisch mit älteren Migrationen, die im Feature-Branch liegen und deren Versionen bereits in der Live-Historie geführt werden:
+
+| Auf `main` | Bereits angewendete Branch-/Remote-Version | identischer Blob-SHA |
+|---|---|---|
+| `20261224103000_add_verified_revenue_tag_approvals.sql` | `20261224100446_add_verified_revenue_tag_approvals.sql` | `76dbc120a4f97d4d06a6966394b10f84609110b2` |
+| `20261224110000_add_bank_metric_history.sql` | `20261224101951_add_bank_metric_history.sql` | `a62daa4d7020fe6c5db9ab32a80f0e479a879324` |
+| `20261224111500_bank_metric_history_quarter_only.sql` | `20261224102325_bank_metric_history_quarter_only.sql` | `56ad6e6a6a182fe14f85a994f772c8988b0817e7` |
+
+Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei späteren Versionen sind dort nicht vorhanden. Auch die resultierenden Tabellen und Views existieren bereits live. Für die beiden Approval-Migrationen würde die erneute Ausführung insbesondere `approved_at = now()` setzen und damit historische Freigabezeitpunkte auffrischen; die dritte Datei ersetzt die bereits gleiche Quartals-View erneut.
+
+**Synchronisierungs-/Release-Blocker:** Nach einer zukünftigen PR-Zusammenführung dürfen die drei späteren Dateien nicht zusätzlich als drei neue Live-Migrationen ausgeführt werden. Vor jedem Hosted-Dry-Run bzw. Push muss der ausführbare Migrationsordner mit der Remote-Historie erneut abgeglichen werden. Die spätere PR-Synchronisierung muss die drei Versionsduplikate ausdrücklich auflösen, sodass die bereits angewendeten älteren Versionen die kanonischen Einträge bleiben. Keine `migration repair`, keine manuelle Ledger-Änderung und kein ungezieltes `db push`.
+
+Aktueller Stand im noch nicht synchronisierten Feature-Branch: 63 Remote-Versionen plus die acht in Abschnitt 1 aufgeführten Release-Dateien. Der hier beschriebene Konflikt betrifft den zukünftigen Merge mit dem neueren `main`, nicht die aktuelle achtteilige Preview-/Release-Vorprüfung.
+
 ## 2. Vorprüfung – ausschließlich lesend
 
 Vom freigegebenen Release-Commit ausführen:

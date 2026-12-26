@@ -122,4 +122,4 @@ Die fünfte Dividendenseed-Migration 20261226120000_add_confirmed_jan_feb_mar_20
 
 Die Caterpillar-Migration 20261226111500_correct_caterpillar_february_2027_ex_date.sql ergänzt am exakten, bereits existierenden Datensatz für 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 den offiziell in der Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung ist auf den exakten Datensatz begrenzt und ändert keinen bereits korrekten Ex-Tag.
 
-Read-only Prüfungen bestätigten aktive, verifizierte NYSE-Mappings und keine bestehenden Ankündigungen für BBY, MDT, LOW und TJX; Caterpillar besitzt den vorhandenen Eintrag bereits, dessen Ex-Tag bisher NULL war. Keine dieser Migrationen wurde angewendet. GitHub Actions Run 51932604471 besteht mit 169/169 Tests.
+Read-only Prüfungen bestätigten aktive, verifizierte NYSE-Mappings und keine bestehenden Ankündigungen für BBY, MDT, LOW und TJX; Caterpillar besitzt den vorhandenen Eintrag bereits, dessen Ex-Tag bisher NULL war. Keine dieser Migrationen wurde angewendet. GitHub Actions Run 51932767798 besteht mit 168/168 Tests.

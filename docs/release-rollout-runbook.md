@@ -3,6 +3,8 @@
 **Stand:** 26. Dezember 2026  
 **Status:** Vorbereitung, keine Live-Freigabe.
 
+**Ausdrückliche Freigabe:** Jede mutierende Live-Aktion benötigt vor ihrer Ausführung eine separate, ausdrückliche Freigabe des Nutzers. Die Dokumentation oder ein grüner Testlauf gilt nicht als Freigabe.
+
 Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Datenbank- und Edge-Function-Änderungen. Es wurde kein hier beschriebener mutierender Befehl ausgeführt.
 
 ## 1. Ausgangslage

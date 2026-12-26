@@ -3,7 +3,7 @@
 **Aktueller Prüfstand: 26. Dezember 2026**
 
 - **Entwicklungszweig:** `improve/analysis-performance-and-ux`; PR #1 ist offen und mergefähig. Der jüngste vollständig geprüfte Stand enthält neun vorbereitete Migrationen und sieben zusätzliche Dividendenankündigungen; die Live-Datenbank bleibt unverändert.
-- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und aktuell zusammenführbar. Der Feature-Branch liegt drei Commits hinter `main`. Vor einem Sync/Merge müssen drei bytegleiche, aber unterschiedlich versionierte SQL-Dateien auf `main` bereinigt bzw. eindeutig reconciled werden; es wurde keine automatische Synchronisierung oder Zusammenführung vorgenommen.
+- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen und von GitHub technisch als mergefähig gemeldet, aber noch nicht zusammengeführt. Der Vergleich weist 660 Branch-Commits, 132 geänderte Dateien (+21.234 / −109 Zeilen) und drei Commits Rückstand auf `main` aus. Vor einem Merge müssen sowohl der ungewöhnlich große PR-Umfang konsolidiert bzw. fachlich aufgeteilt als auch drei bytegleiche, unterschiedlich versionierte SQL-Dateien reconciled werden. Es wurde keine Synchronisierung oder Zusammenführung vorgenommen.
 - **Letzte READY-Preview:** https://dividendenpilot-8dizkt8hs-dividendenpilot1.vercel.app · Deployment `dpl_2F6CWSn7exLYyds3s9TTmQL1YTt5`, gebaut aus `1cc889546f4eb412eaaaaa5e9856b03726881bd4`. HTTP 200; geprüft: DOM-sicherer Kalender ohne `innerHTML`, CSV-Hinweis, Kalender-Retry und UTC-Jahresauswahl. Die Vorschau enthält den Website-Code; die separate Supabase-Edge-Function ist darin nicht live ausgeführt und bleibt auf Version 28. Kein Production-Deployment und kein Tarifupgrade.
 - **Automatisierte Regressionstests:** **191 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51958197088](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51958197088), zuletzt vollständig geprüfter Stand mit Node.js 22 und Deno 2.9.9 für den lokalen Edge-Function-Typecheck). Enthalten sind TR-/Scalable-CSV-Fixtures, 18 vorbereitete Dividendenankündigungen, DOM-Sicherheit, Legacy-Such-Scope, Such-Parität, Migrations-Duplikat-Schutz, API-Signatur-Kompatibilität sowie SEC-EPS-/Fair-Value-Tests.
 - **Migrationsbestand:** 72 SQL-Dateien im ausführbaren Ordner: 63/63 Remote-Historienversionen plus neun vorbereitete, noch nicht angewendete Release-Migrationen. Enthalten sind zwei Datenbank-/Suchänderungen, sechs idempotente Dividendenseeds (18 Unternehmen insgesamt) und die bedingte Caterpillar-Ex-Tag-Korrektur.
@@ -473,7 +473,9 @@ Ein read-only Sicherheits- und API-Audit des Live-Supabase-Projekts hat eine ech
 
 ## 29. Merge-Synchronisierung: drei doppelte SQL-Migrationsdateien auf `main` · 26.12.2026
 
-Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Die drei zusätzlichen SQL-Dateien auf `main` haben jeweils denselben Blob-SHA wie eine ältere, bereits in der Live-Remote-Migrationshistorie enthaltene Version im Feature-Branch:
+Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Zusätzlich weist GitHub für PR #1 **660 Commits, 132 geänderte Dateien, 21.234 Ergänzungen und 109 Löschungen** aus; der Compare-Status lautet `diverged` mit 660 Commits ahead und drei behind. Das ist technisch mergefähig, aber ein sehr großer Review- und Integrationsumfang. Vor einer Freigabe sollte die Arbeit in fachliche Review-Pakete konsolidiert oder in kleinere PRs getrennt werden; ich habe keine Branch-Neuanlage, Umstrukturierung oder Zusammenführung ausgeführt.
+
+Die drei zusätzlichen SQL-Dateien auf `main` haben jeweils denselben Blob-SHA wie eine ältere, bereits in der Live-Remote-Migrationshistorie enthaltene Version im Feature-Branch:
 
 | Neue Datei auf `main` | Bereits angewendete Live-Version im Feature-Branch | Identischer Blob-SHA |
 |---|---|---|

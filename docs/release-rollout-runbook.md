@@ -72,6 +72,8 @@ Vom freigegebenen Release-Commit ausführen:
 ```bash
 git status --short --branch
 git rev-parse HEAD
+deno check supabase/functions/get-company-analysis/index.ts
+node --test tests/*.test.mjs
 supabase migration list --remote
 supabase db push --dry-run --remote
 ```

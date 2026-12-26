@@ -77,3 +77,11 @@ Diese acht Dateien bleiben gesonderte lokale Fälle und dürfen nicht automatisc
 ## Nächster sicherer Schritt
 
 Die fünf lokalen Varianten sowie die ISIN-Migration und die zwei geplanten Release-Migrationen einzeln überprüfen. Erst danach kann eine saubere Liste der noch ausstehenden Änderungen erstellt werden. Ein Datenbank-Deploy bleibt eine separate, explizit freizugebende Handlung.
+
+## Nachtrag · 26. Dezember 2026
+
+Nach dem Stand dieses Dokuments wurde eine dritte vorbereitete Release-Migration ergänzt:
+`20261226094500_add_nike_january_2027_dividend_announcement.sql`.
+Sie seedet ausschließlich NIKEs offiziell bestätigte Quartalszahlung vom 04.01.2027 (0,41 USD je Aktie; Record Date 01.12.2026). Der Ex-Tag bleibt mangels Bestätigung in der Primärmitteilung NULL. Die Migration wurde nicht angewendet.
+
+Damit enthält `supabase/migrations/` aktuell 66 SQL-Dateien: 63 Remote-Historienversionen und drei vorbereitete, noch nicht ausgeführte Release-Migrationen. Die beiden Bank-/Suchmigrationen aus dem ursprünglichen Prüfstand bleiben ebenfalls unverändert vorbereitet. Keine Migration wurde auf Live-Supabase angewendet; die Remote-Historie bleibt unverändert.

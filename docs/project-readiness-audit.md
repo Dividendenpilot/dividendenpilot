@@ -2,10 +2,10 @@
 
 **Aktueller Prüfstand: 26. Dezember 2026**
 
-- **Entwicklungszweig:** `improve/analysis-performance-and-ux`; aktueller PR-HEAD `cd81179d6a68110260e051366f0e279550996193` (DOM-sicheres Leeren des persönlichen Kalendercontainers plus Regressionstest).
+- **Entwicklungszweig:** `improve/analysis-performance-and-ux`; aktueller PR-HEAD `fc9afcdfe40d860782f2c73372a63afa9468233b` (Live-Such-Scope-Befund, Rollout-Runbook und Regressionstest ergänzt).
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-7jfx6sber-dividendenpilot1.vercel.app · Deployment `dpl_Dmf3tnGXtHGrsUT3Je8SsSV9Yajy`, gebaut aus `5f230b552899b63f0ae776d7e6e93f08c95041ad`. HTTP 200 und ausgelieferter HTML-Stand geprüft: CSV-Hinweis zu Dividendenbuchungen, Kalender-Retry und UTC-Jahresauswahl sind enthalten. Diese Preview liegt noch vor dem jüngsten rein technischen `replaceChildren()`-Cleanup. Kein Tarifupgrade und kein Production-Deployment wurden ausgelöst.
-- **Automatisierte Regressionstests:** **173 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51934478169](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51934478169), PR-HEAD `cd81179d6a68110260e051366f0e279550996193`, Node.js 22 mit gepinnten Node-24-kompatiblen Actions). Enthalten sind TR-/Scalable-CSV-Fixtures, elf kommende Dividendenankündigungen, die bedingte Caterpillar-Datenkorrektur, Medtronic-Ex-Tag, Release-Runbook-Freigabegrenze und DOM-sicheres Leeren des persönlichen Kalenders.
+- **Letzte READY-Preview:** https://dividendenpilot-kyi2owjm9-dividendenpilot1.vercel.app · Deployment `dpl_46Wow4EqY4RchphcBHWY5MtmpMFu`, gebaut aus `fc9afcdfe40d860782f2c73372a63afa9468233b`. HTTP 200; geprüft: DOM-sicherer Kalender-Renderer ohne `innerHTML`, CSV-Hinweis zu Dividendenbuchungen, Kalender-Retry und UTC-Jahresauswahl. Kein Production-Deployment und kein Tarifupgrade.
+- **Automatisierte Regressionstests:** **174 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51945874451](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51945874451), PR-HEAD `fc9afcdfe40d860782f2c73372a63afa9468233b`, Node.js 22 mit gepinnten Node-24-kompatiblen Actions). Enthalten sind TR-/Scalable-CSV-Fixtures, elf kommende Dividendenankündigungen, die bedingte Caterpillar-Datenkorrektur, Medtronic-Ex-Tag, DOM-Sicherheit, Rollout-Runbook und der Legacy-Such-Scope-Release-Blocker.
 - **Migrationsbestand:** 71 SQL-Dateien im ausführbaren Ordner: 63/63 Remote-Historienversionen plus acht vorbereitete, noch nicht angewendete Release-Migrationen. Enthalten sind zwei Datenbank-/Suchänderungen, fünf idempotente Dividendenseeds (NKE; VICI/RF/FITB; AFL; MO/BXP; BBY/MDT/LOW/TJX) und die bedingte Caterpillar-Ex-Tag-Korrektur.
 - **Zusätzliche Januar-/März-2027-Dividenden:** NKE (0,41 USD am 04.01.2027), RF (0,30 USD am 04.01.2027), VICI (0,46 USD am 07.01.2027), FITB (0,42 USD am 15.01.2027), MO (1,11 USD am 11.01.2027), BXP (0,70 USD am 28.01.2027), AFL (0,64 USD am 01.03.2027), BBY (0,96 USD am 05.01.2027), MDT (0,72 USD am 15.01.2027), LOW (1,25 USD am 03.02.2027) und TJX (0,48 USD am 04.03.2027) sind durch offizielle IR-Unterlagen bestätigt. Die offizielle Medtronic-Dividendenhistorie bestätigt zusätzlich Ex-Tag 23.12.2026 (gleich Record Date); die geprüften Ex-Tage bleiben nur bei BBY, LOW, TJX, RF, FITB und BXP mangels expliziter Bestätigung NULL. Die Live-Prüfungen bestätigen für alle elf Zusatzunternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine vorhandenen Ziel-Ankündigungen. Nach Anwendung aller fünf Seed-Dateien würde der Live-Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 45 Unternehmen / 44 zukünftige Zahlungszeilen steigen.
 - **Bankkennzahlen:** Read-only Simulation der vorbereiteten Deduplizierung: 1.208 Live-Zeilen werden zu 1.174 eindeutigen Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle 1.174 ausgewählten Werte existieren bereits identisch in der aktuellen Live-View.
@@ -433,7 +433,7 @@ Die geprüften Erklärungen nennen bei BBY, LOW und TJX keine Ex-Tage; diese Fel
 
 Zusätzlich bestätigt Caterpillars offizielle Dividendenhistorie den Ex-Tag 22.01.2027 für die bereits vorhandene Zahlung über 1,63 USD mit Record Date 22.01.2027 und Zahltag 19.02.2027. Die vorhandene Live-Ankündigung hatte bislang ex_date NULL. Die separate Migration 20261226111500_correct_caterpillar_february_2027_ex_date.sql ergänzt nur diesen exakten Datensatz und nur dann, wenn der Ex-Tag vom bestätigten Datum abweicht. Sie erzeugt keinen neuen Dividendeneintrag.
 
-Der aktuelle CI-Lauf 51934478169 besteht mit 173/173 Tests. Alle fünf Seed-Migrationen und die Caterpillar-Korrektur bleiben unangewendet; Live-Supabase ist unverändert. Nach Anwendung aller fünf Seed-Migrationen würden 45 Unternehmen / 44 zukünftige Zahlungszeilen vorliegen.
+Der aktuelle CI-Lauf 51945874451 besteht mit 174/174 Tests. Alle fünf Seed-Migrationen und die Caterpillar-Korrektur bleiben unangewendet; Live-Supabase ist unverändert. Nach Anwendung aller fünf Seed-Migrationen würden 45 Unternehmen / 44 zukünftige Zahlungszeilen vorliegen.
 
 
 ## 26. Kontrollierter Supabase-Rollout · 26.12.2026
@@ -455,3 +455,17 @@ Der persönliche Dividendenkalender entfernt seinen Inhalt nun durchgängig mit 
 Ein Regressionstest in `tests/portfolio-import.test.mjs` prüft, dass der persönliche Kalender-Renderer `grid.replaceChildren()` verwendet und keine `innerHTML`-Zuweisung enthält. Ergebnis: CI-Lauf 51934478169 mit **173/173 Tests erfolgreich**.
 
 Die aktuell veröffentlichte READY-Preview enthält diesen letzten Cleanup noch nicht; die Preview muss vor einer Browserabnahme auf den aktuellen Branch-HEAD aktualisiert werden. Es wurde kein Production-Deployment ausgelöst.
+
+
+## 28. Live-Such-RPC und öffentlicher MVP-Scope · 26.12.2026
+
+Ein read-only Sicherheits- und API-Audit des Live-Supabase-Projekts hat eine echte, aber eng begrenzte Scope-Lücke bestätigt:
+
+- Live liegen **10.333 aktive Wertpapiere** aus **7.938 Unternehmen** vor. Davon gehören genau **200 Wertpapiere/Unternehmen** durch ein aktives, verifiziertes `sparcero_iex`-Mapping zum kuratierten MVP; **10.133 aktive Wertpapiere** liegen außerhalb.
+- Die alte öffentlich ausführbare RPC `public.search_securities(search_text, result_limit)` ist live noch nicht auf verifizierte MVP-Mappings begrenzt. Sie nutzt einen leeren `search_path`, begrenzt den Suchtext auf 80 Zeichen und die Ausgabe auf 50 Treffer, enthält aber noch keinen Join/Existenzfilter auf `provider_symbols`.
+- Read-only Vergleich mit `search_securities('a', 50)`: **48 von 50 Ergebnissen außerhalb des MVP**. Die neuere `search_mvp_securities('a', 50)` lieferte **0 von 50 Ergebnissen außerhalb des MVP**.
+- Die Website verwendet bereits `search_mvp_securities_with_valuation_filters_v4` für die Aktienfinder-Suche und `list_mvp_securities` für den Depotabgleich. Die aktuelle Oberfläche ist daher schon auf die MVP-RPCs umgestellt; die Legacy-RPC bleibt jedoch für externe öffentliche API-Aufrufer erreichbar.
+- Direkte `SELECT`-Rechte auf alle **40 Relationen** des `public`-Schemas sind für `anon` und `authenticated` vollständig entzogen. Die bestätigte Lücke betrifft die bewusst veröffentlichte Wertpapier-Metadaten-RPC, nicht den direkten Tabellenzugriff.
+- Supabase Security Advisor: 25 RLS-Tabellen ohne Policies (Default-Deny zusammen mit entzogenen Tabellenrechten), zwei Extensions im `public`-Schema (Warnung), 11 öffentlich ausführbare `SECURITY DEFINER`-RPCs (10 bereits MVP-gefiltert, eine Legacy-RPC noch nicht). Performance Advisor meldet sieben derzeit ungenutzte Indizes als INFO; Health Advisor meldet keine Befunde.
+
+**Release-Blocker:** Die vorbereitete Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` muss vor einer breiten öffentlichen Freigabe angewendet und mit 0/50 Nicht-MVP-Treffern nachgeprüft werden. Sie ist Teil der acht vorbereiteten Release-Migrationen und wurde nicht ausgeführt. Live-Supabase und Production sind unverändert.

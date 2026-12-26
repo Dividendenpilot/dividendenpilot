@@ -2949,10 +2949,16 @@ function renderCompanyAnalysis(panel, data) {
 // Dividenden-Wandkalender: nur offiziell bestätigte Zahlungstage laden.
 let activeCalendarRequest = 0;
 
+function normalizeDividendCurrency(currency) {
+  const code = String(currency || "").trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(code) ? code : "";
+}
+
 function formatDividendPerShare(value, currency) {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "–";
-  const code = /^[A-Z]{3}$/.test(String(currency || "")) ? String(currency) : "USD";
+  const code = normalizeDividendCurrency(currency);
+  if (!code) return formatNumber(value, 4) + " (Währung unbekannt)";
   try {
     return new Intl.NumberFormat("de-DE", {
       style: "currency",
@@ -3743,7 +3749,8 @@ function formatPortfolioQuantity(value) {
 }
 
 function formatPortfolioCurrency(value, currency) {
-  const code = /^[A-Z]{3}$/.test(String(currency || "")) ? String(currency) : "USD";
+  const code = normalizeDividendCurrency(currency);
+  if (!code) return formatNumber(value, 4) + " (Währung unbekannt)";
   try {
     return new Intl.NumberFormat("de-DE", { style: "currency", currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0);
   } catch (_) {
@@ -4048,18 +4055,20 @@ function renderPersonalDividendCalendar(payload) {
       const quantity = quantityByCompany.get(String(event.company_id)) || 0;
       return { ...event, portfolio_quantity: quantity, portfolio_total: quantity * Number(event.dividend_per_share || 0) };
     })
-    .filter(event => event.portfolio_quantity > 0 && event.portfolio_total > 0);
+    .filter(event => event.portfolio_quantity > 0 && Number.isFinite(event.portfolio_total) && event.portfolio_total > 0 && String(event.payment_date || "").startsWith(String(year) + "-"));
 
   const currencies = new Map();
+  let unknownCurrencyCount = 0;
   calendarEvents.forEach(event => {
-    const currency = String(event.currency || "USD").toUpperCase();
+    const currency = normalizeDividendCurrency(event.currency);
+    if (!currency) { unknownCurrencyCount++; return; }
     currencies.set(currency, (currencies.get(currency) || 0) + event.portfolio_total);
   });
   $("portfolioDividendCount").textContent = String(calendarEvents.length);
   $("portfolioDividendCompanies").textContent = String(new Set(calendarEvents.map(event => event.company_id)).size);
-  $("portfolioDividendTotal").textContent = currencies.size
-    ? [...currencies.entries()].map(([currency, total]) => formatPortfolioCurrency(total, currency)).join(" · ")
-    : "–";
+  const totals = [...currencies.entries()].map(([currency, total]) => formatPortfolioCurrency(total, currency));
+  if (unknownCurrencyCount) totals.push(unknownCurrencyCount + " Zahlungen mit unbekannter Währung");
+  $("portfolioDividendTotal").textContent = totals.join(" · ") || "–";
   $("portfolioCalendarStatus").textContent = calendarEvents.length
     ? calendarEvents.length + " offiziell angekündigte Zahlungstermine für deine aktuell importierten Positionen."
     : "Für dein Depot sind in diesem Jahr noch keine offiziell bestätigten Zahlungstermine im aktuellen MVP-Datenbestand hinterlegt. Das bedeutet nicht, dass deine Aktien keine Dividenden zahlen.";

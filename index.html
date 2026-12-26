@@ -1393,6 +1393,11 @@ function toggleComparisonItem(item) {
     if (status) status.textContent = "Du kannst maximal drei Unternehmen gleichzeitig vergleichen.";
     return;
   }
+  // Ein bereits laufender Vergleich gehört zur vorherigen Auswahl und darf
+  // nach einer Änderung weder alte Ergebnisse anzeigen noch neue überschreiben.
+  activeComparisonRequest += 1;
+  const comparisonResults = $("comparisonResults");
+  if (comparisonResults) comparisonResults.replaceChildren();
   renderComparisonPanel();
   renderSearchResults();
 }

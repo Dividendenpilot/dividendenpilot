@@ -98,3 +98,69 @@ test("Eine leere Folgeanfrage entsperrt die Schaltfläche einer laufenden Suche"
   assert.equal(harness.elements.searchButton.disabled, false);
   assert.equal(harness.label.textContent, "Suchen");
 });
+
+
+function createComparisonHarness() {
+  const pending = [];
+  const results = {
+    children: [],
+    replaceChildren() { this.children = []; }
+  };
+  const selected = [
+    { security_id: "security-a", ticker: "AAA", exchange: "NYSE", company_name: "Unternehmen A" },
+    { security_id: "security-b", ticker: "BBB", exchange: "NASDAQ", company_name: "Unternehmen B" }
+  ];
+  const sandbox = {
+    activeComparisonRequest: 0,
+    selectedComparisonItems: selected,
+    SUPABASE_URL: "https://example.supabase.co",
+    SUPABASE_KEY: "public-test-key",
+    $: id => {
+      assert.equal(id, "comparisonResults");
+      return results;
+    },
+    addTextElement(target, tag, className, text) {
+      target.children.push({ tag, className, text });
+    },
+    renderComparisonPanel() {},
+    renderSearchResults() {},
+    fetch() {
+      return new Promise(resolve => pending.push(resolve));
+    }
+  };
+  const toggleStart = html.indexOf("function toggleComparisonItem(");
+  const toggleEnd = html.indexOf("function comparisonValue(", toggleStart);
+  const compareStart = html.indexOf("async function runCompanyComparison()");
+  const compareEnd = html.indexOf("function getSortedSearchResults(", compareStart);
+  assert.ok(toggleStart >= 0 && toggleEnd > toggleStart);
+  assert.ok(compareStart >= 0 && compareEnd > compareStart);
+  const source = html.slice(toggleStart, toggleEnd) + "\n" + html.slice(compareStart, compareEnd) +
+    "\nglobalThis.runComparison = runCompanyComparison; globalThis.removeFromComparison = toggleComparisonItem;";
+  vm.createContext(sandbox);
+  vm.runInContext(source, sandbox);
+  return { sandbox, pending, results, run: sandbox.runComparison, remove: sandbox.removeFromComparison };
+}
+
+test("Änderungen an der Vergleichsauswahl entwerten einen laufenden Vergleich", async () => {
+  const harness = createComparisonHarness();
+  const oldComparison = harness.run();
+  assert.equal(harness.pending.length, 2);
+  assert.equal(harness.results.children.length, 1);
+  assert.match(harness.results.children[0].text, /Lade aktuelle Unternehmensanalysen/);
+
+  harness.remove({ security_id: "security-b" });
+  assert.equal(harness.sandbox.selectedComparisonItems.length, 1);
+  assert.equal(harness.sandbox.activeComparisonRequest, 2);
+  assert.equal(harness.results.children.length, 0);
+
+  const response = {
+    ok: true,
+    async json() { return { success: true, market_quote: null, fundamentals: [] }; }
+  };
+  harness.pending[0](response);
+  harness.pending[1](response);
+  await oldComparison;
+
+  assert.equal(harness.results.children.length, 0);
+  assert.equal(harness.sandbox.selectedComparisonItems.length, 1);
+});

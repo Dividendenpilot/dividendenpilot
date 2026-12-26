@@ -118,8 +118,8 @@ Die Primärquellen sind in `docs/project-readiness-audit.md` und in `20261226110
 
 ### BBY-, MDT-, LOW- und TJX-Dividendenseed sowie Caterpillar-Korrektur · 26. Dezember 2026
 
-Die fünfte Dividendenseed-Migration 20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql ergänzt vier von den Emittenten offiziell erklärte Zahlungen: BBY 0,96 USD am 05.01.2027, MDT 0,72 USD am 15.01.2027, LOW 1,25 USD am 03.02.2027 und TJX 0,48 USD am 04.03.2027. Die passenden Record Dates und Primärquellen stehen in der Migration. Ex-Tage bleiben NULL, da sie in den geprüften Erklärungen nicht ausdrücklich genannt werden.
+Die fünfte Dividendenseed-Migration 20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql ergänzt vier von den Emittenten offiziell erklärte Zahlungen: BBY 0,96 USD am 05.01.2027, MDT 0,72 USD am 15.01.2027, LOW 1,25 USD am 03.02.2027 und TJX 0,48 USD am 04.03.2027. Die passenden Record Dates und Primärquellen stehen in der Migration. Medtronics separate offizielle Dividendenhistorie bestätigt Ex- und Record Date 23.12.2026; bei BBY, LOW und TJX bleiben Ex-Tage mangels expliziter Bestätigung NULL.
 
 Die Caterpillar-Migration 20261226111500_correct_caterpillar_february_2027_ex_date.sql ergänzt am exakten, bereits existierenden Datensatz für 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 den offiziell in der Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung ist auf den exakten Datensatz begrenzt und ändert keinen bereits korrekten Ex-Tag.
 
-Read-only Prüfungen bestätigten aktive, verifizierte NYSE-Mappings und keine bestehenden Ankündigungen für BBY, MDT, LOW und TJX; Caterpillar besitzt den vorhandenen Eintrag bereits, dessen Ex-Tag bisher NULL war. Keine dieser Migrationen wurde angewendet. GitHub Actions Run 51932767798 besteht mit 168/168 Tests.
+Read-only Prüfungen bestätigten aktive, verifizierte NYSE-Mappings und keine bestehenden Ankündigungen für BBY, MDT, LOW und TJX; Caterpillar besitzt den vorhandenen Eintrag bereits, dessen Ex-Tag bisher NULL war. Keine dieser Migrationen wurde angewendet. GitHub Actions Run 51933719666 besteht mit 172/172 Tests.

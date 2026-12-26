@@ -169,9 +169,10 @@ test("Best Buy, Medtronic, Lowe's and TJX 2027 dividend seeds use confirmed date
   assert.match(payments, /'BBY', DATE '2026-11-25', NULL::date, DATE '2026-12-15', DATE '2027-01-05'/);
   assert.match(payments, /0\.96::numeric, 'USD', 'quarterly'/);
   assert.match(payments, /investors\.bestbuy\.com\/News--Events\/news\/news-details\/2026\/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/);
-  assert.match(payments, /'MDT', DATE '2026-12-03', NULL::date, DATE '2026-12-23', DATE '2027-01-15'/);
+  assert.match(payments, /'MDT', DATE '2026-12-03', DATE '2026-12-23', DATE '2026-12-23', DATE '2027-01-15'/);
   assert.match(payments, /0\.72::numeric, 'USD', 'quarterly'/);
   assert.match(payments, /news\.medtronic\.com\/2026-12-03-Medtronic-announces-cash-dividend-for-third-quarter-of-fiscal-year-2027/);
+  assert.match(payments, /investorrelations\\.medtronic\\.com\\/dividend-history/);
   assert.match(payments, /'LOW', DATE '2026-11-13', NULL::date, DATE '2027-01-20', DATE '2027-02-03'/);
   assert.match(payments, /1\.25::numeric, 'USD', 'quarterly'/);
   assert.match(payments, /corporate\.lowes\.com\/newsroom\/press-releases\/lowes-companies-inc-declares-cash-dividend/);

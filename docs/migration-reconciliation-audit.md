@@ -9,7 +9,7 @@ Dieses Dokument hält den Befund zwischen den SQL-Dateien im Entwicklungszweig u
 
 ## Aktueller Nachtrag · 26. Dezember 2026
 
-Seit dem Prüfstand vom 25.12.2026 wurden acht separat vorbereitete Release-Migrationen ergänzt:
+Seit dem Prüfstand vom 25.12.2026 wurden neun separat vorbereitete Release-Migrationen ergänzt:
 
 - `20261226094500_add_nike_january_2027_dividend_announcement.sql` ergänzt NIKEs am 19.11.2026 angekündigte Quartalsdividende von 0,41 USD. Ex-Tag und Record Date 01.12.2026, Zahlung 04.01.2027.
 - `20261226100000_add_confirmed_january_2027_dividend_announcements.sql` ergänzt drei offizielle Stammaktien-Deklarationen: VICI 0,46 USD (Ex-/Record Date 16.12.2026, Zahlung 07.01.2027), Regions Financial 0,30 USD (Record Date 01.12.2026, Zahlung 04.01.2027) und Fifth Third 0,42 USD (Record Date 31.12.2026, Zahlung 15.01.2027). Nicht eindeutig bestätigte Ex-Tage von RF und FITB bleiben NULL.
@@ -19,9 +19,13 @@ Seit dem Prüfstand vom 25.12.2026 wurden acht separat vorbereitete Release-Migr
 - `20261226111500_correct_caterpillar_february_2027_ex_date.sql` ergänzt den offiziell bestätigten Ex-Tag 22.01.2027 für Caterpillars bereits vorhandene Zahlung von 1,63 USD, Record Date 22.01.2027 und Zahltag 19.02.2027. Die Migration aktualisiert nur einen exakt passenden Datensatz und nur bei abweichendem Ex-Tag.
 - `20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql` ergänzt BBY (0,96 USD, Zahlung 05.01.2027), MDT (0,72 USD, Ex-/Record Date 23.12.2026, Zahlung 15.01.2027), LOW (1,25 USD, Zahlung 03.02.2027) und TJX (0,48 USD, Zahlung 04.03.2027). Medtronics separate offizielle Dividendenhistorie bestätigt den Ex-Tag; bei BBY, LOW und TJX bleibt er mangels expliziter Bestätigung NULL.
 - Read-only Prüfungen bestätigen für die vier neuen Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine bestehenden Ziel-Datensätze.
-- **Aktueller Dateistand:** 71 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus acht vorbereitete, nicht angewendete Release-Migrationen (zwei Datenbank-/Suchänderungen, fünf Dividendenseeds und eine Caterpillar-Ex-Tag-Korrektur).
+- `20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql` ergänzt sieben offiziell deklarierte Zahlungstermine: GIS 0,61 USD am 01.02.2027 (Record Date 11.01.2027), CLX 1,25 USD am 12.02.2027 (Record Date 27.01.2027), HRL 0,295 USD am 16.02.2027 (Record Date 11.01.2027), EIX 0,93 USD am 31.01.2027 (Record Date 07.01.2027), CAG 0,175 USD am 03.03.2027 (Record Date 26.01.2027), KMB 1,28 USD am 05.01.2027 (Record Date 04.12.2026) und CCI 1,0625 USD am 31.12.2026 (Ex-/Record Date 15.12.2026). Die zugrunde liegenden offiziellen IR-Veröffentlichungen sind als Quellen in der Migration hinterlegt.
+- Die sieben neuen Securities sind jeweils aktiv und exakt mit `provider='sparcero_iex'`, `active=true` und `mapping_status='verified'` zugeordnet. KMB ist im MVP an der Nasdaq gelistet; die anderen sechs neuen Unternehmen sind an der NYSE gelistet. Read-only geprüft: sieben aktive Listings, sieben verifizierte Mappings, null exakte Ankündigungs-Dubletten und keine bereits vorhandenen künftigen Zahlungstermine.
+- Der Query-Plan nutzt `securities_ticker_idx` und `provider_symbols_security_idx`; der Mapping-Abgleich läuft über vorhandene Indizes. Ex-Tage bleiben für GIS, CLX, HRL, EIX, CAG und KMB NULL, weil in der geprüften Deklaration kein Ex-Tag ausdrücklich genannt wurde. Nur CCI übernimmt den ausdrücklich bestätigten Ex-Tag 15.12.2026.
+- Nach Anwendung aller sechs Dividendenseeds würden 18 zusätzliche bestätigte Zahlungen vorliegen und der Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 52 Unternehmen / 51 zukünftige Zahlungszeilen steigen.
+- **Aktueller Dateistand:** 72 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus neun vorbereitete, nicht angewendete Release-Migrationen (zwei Datenbank-/Suchänderungen, sechs Dividendenseeds und eine Caterpillar-Ex-Tag-Korrektur).
 
-Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die acht zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
+Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich historische Zustände vom 25.12.2026. Die neun zusätzlichen Release-Migrationen im aktuellen Stand wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
 
 
 ## 1. Ergebnis des Vergleichs
@@ -365,7 +369,7 @@ Ein Vergleich mit den drei Commits, um die `main` neuer ist als der Feature-Bran
 
 Die älteren Versionen sind in der Live-Remote-Historie verzeichnet; die drei neueren Versionen nicht. Beide Approval-Migrationen würden bei erneuter Ausführung die vorhandenen `approved_at`-Zeitstempel aktualisieren, obwohl der SQL-Inhalt bereits unter den älteren Versionen angewendet wurde. Die Quartalsmigration ersetzt dieselbe View-Definition erneut.
 
-Deshalb ist ein unvorbereiteter Sync/Merge von `main` ein Release-Blocker für Migrationen. Nach einem Merge würden im ausführbaren Ordner drei weitere, doppelte Pending-Versionen erscheinen (11 statt der bisher acht vorbereiteten Release-Dateien). Vor einem Live-Dry-Run muss der Versionskonflikt reconciled werden; keine `migration repair` und keine Ledger-Manipulation. Die aktuelle Remote-Historie bleibt bei 63 Einträgen, der Feature-Branch bei 71 SQL-Dateien (63 + acht ausstehende).
+Deshalb ist ein unvorbereiteter Sync/Merge von `main` ein Release-Blocker für Migrationen. Nach einem Merge würden im ausführbaren Ordner drei weitere, doppelte Pending-Versionen erscheinen (12 statt der bisher neun vorbereiteten Release-Dateien). Vor einem Live-Dry-Run muss der Versionskonflikt reconciled werden; keine `migration repair` und keine Ledger-Manipulation. Die aktuelle Remote-Historie bleibt bei 63 Einträgen, der Feature-Branch bei 72 SQL-Dateien (63 + neun ausstehende).
 
 Der Regressionstest `Release-Runbook warnt vor doppelten main-Migrationsversionen` und die API-Signaturprüfung sind Teil des erfolgreichen CI-Laufs 51956003875 (187/187 plus Deno-Typecheck). Keine Migration wurde angewendet.
 
@@ -384,7 +388,7 @@ Live migration history includes only the older versions. The later main paths ar
 
 **Merge blocker:** The branch is three commits behind main. Do not synchronize/merge and then run the current 8-file rollout as-is. The combined tree would expose three additional pending duplicate versions (11 rather than 8). Reconcile those paths first, preserving the already-applied older versions as canonical. No `migration repair`, direct ledger modification, or unreviewed migration push.
 
-The current branch remains at 71 SQL files (63 live versions + eight intentional release migrations). CI 51956003875 on PR-HEAD `a44a7f0b9f606b02c8ca8681e139dd02428907c1` passes with 187/187 Node tests and a successful Deno check. No migration or merge was performed.
+The current branch remains at 72 SQL files (63 live versions + nine intentional release migrations). No migration or merge was performed.
 
 
 ## Ergänzung · Legacy-Such-RPC-Signatur · 26.12.2026

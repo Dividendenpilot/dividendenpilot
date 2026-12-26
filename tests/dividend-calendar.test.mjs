@@ -53,7 +53,10 @@ function createCalendarContext(fetchImpl) {
     fetch: fetchImpl,
     $: id => elements[id],
     renderDividendCalendar: payload => rendered.push({ kind: "public", year: payload.year }),
-    renderPersonalDividendCalendar: payload => rendered.push({ kind: "personal", year: payload.year })
+    renderPersonalDividendCalendar: payload => {
+      rendered.push({ kind: "personal", year: payload.year });
+      elements.portfolioCalendarYearLabel.textContent = "Kalenderjahr " + payload.year + " · synchron mit dem Unternehmenskalender";
+    }
   };
   vm.createContext(context);
   vm.runInContext(calendarSource + "\nglobalThis.runCalendar = loadDividendCalendar;", context);

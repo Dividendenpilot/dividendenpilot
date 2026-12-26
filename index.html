@@ -154,6 +154,9 @@ footer{margin-top:20px}
 .calendar-summary span{display:block;color:#a9c1b2;font-size:12px;margin-top:3px}
 .calendar-status{min-height:22px;margin:14px 0;color:#c5d8cc;font-size:13px}
 .calendar-status.calendar-error{color:#ffb1a7}
+.calendar-retry{border:1px solid #6b9b78;background:#123526;color:#d9f6e1;border-radius:9px;padding:9px 13px;font:700 13px system-ui;cursor:pointer;margin:0 0 14px}
+.calendar-retry:hover,.calendar-retry:focus-visible{background:#1b5134;border-color:#9be9b0}
+.calendar-retry[hidden]{display:none}
 .calendar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:stretch}
 .calendar-month{min-width:0;background:linear-gradient(155deg,#0d281f,#081b14);border:1px solid #294b39;border-radius:16px;padding:15px;display:flex;flex-direction:column}
 .calendar-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -578,6 +581,7 @@ footer{margin-top:20px}
         <div><strong id="calendarCompanies">–</strong><span>Unternehmen</span></div>
       </div>
       <p class="calendar-status" id="calendarStatus" role="status" aria-live="polite">Lade bestätigte Zahlungstermine …</p>
+      <button type="button" class="calendar-retry" id="calendarRetryButton" hidden disabled>Kalender erneut laden</button>
       <div class="calendar-grid" id="calendarGrid" aria-busy="true"></div>
       <p class="calendar-note" id="calendarNote">Es werden ausschließlich offiziell veröffentlichte und erfasste Zahlungstermine angezeigt. Der Kalender ist noch nicht vollständig für alle 200 enthaltenen Unternehmen. Ein leerer Kalendertag bedeutet weder „keine Dividende“ noch „kein Anspruch“.</p>
     </div>
@@ -3135,6 +3139,8 @@ async function loadDividendCalendar() {
   const year = Number($("calendarYear").value);
   const status = $("calendarStatus");
   const grid = $("calendarGrid");
+  const retryButton = $("calendarRetryButton");
+  if (retryButton) { retryButton.hidden = true; retryButton.disabled = true; }
   status.classList.remove("calendar-error");
   status.textContent = "Lade offiziell bestätigte Zahlungstermine für " + year + " …";
   grid.replaceChildren();
@@ -3161,6 +3167,7 @@ async function loadDividendCalendar() {
     }
     if (requestId !== activeCalendarRequest) return;
     renderDividendCalendar(payload);
+    if (retryButton) { retryButton.hidden = true; retryButton.disabled = true; }
     currentDividendCalendarPayload = payload;
     renderPersonalDividendCalendar(payload);
   } catch (error) {
@@ -3174,6 +3181,7 @@ async function loadDividendCalendar() {
     status.classList.add("calendar-error");
     status.textContent = "Der Kalender konnte gerade nicht geladen werden: " +
       (error instanceof Error ? error.message : String(error));
+    if (retryButton) { retryButton.hidden = false; retryButton.disabled = false; }
     $("calendarNote").textContent = "Bitte später erneut laden. Es werden keine Zahlungstage geschätzt oder ergänzt.";
   } finally {
     if (requestId === activeCalendarRequest) grid.setAttribute("aria-busy", "false");
@@ -4593,6 +4601,7 @@ for (let year = firstCalendarYear; year <= lastCalendarYear; year++) {
 }
 calendarYearSelect.value = String(new Date().getFullYear() + 1);
 calendarYearSelect.addEventListener("change", loadDividendCalendar);
+$("calendarRetryButton").addEventListener("click", loadDividendCalendar);
 loadDividendCalendar();
 
 document.querySelectorAll("[data-search-example]").forEach(button => {

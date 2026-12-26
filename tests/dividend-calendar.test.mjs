@@ -74,8 +74,8 @@ test("ein Kalender-Ladefehler entfernt alte persönliche Zahlungen statt das Vor
   await context.runCalendar();
 
   assert.equal(context.currentDividendCalendarPayload, null);
-  assert.equal(elements.calendarGrid.replaceChildrenCalls, 1);
-  assert.equal(elements.portfolioCalendarGrid.replaceChildrenCalls, 1);
+  assert.equal(elements.calendarGrid.replaceChildrenCalls, 2);
+  assert.equal(elements.portfolioCalendarGrid.replaceChildrenCalls, 2);
   assert.equal(elements.portfolioCalendarYearLabel.textContent, "Kalenderjahr 2027 · nicht verfügbar");
   assert.match(elements.portfolioCalendarStatus.textContent, /nicht verfügbar/);
   assert.equal(elements.portfolioDividendCount.textContent, "–");

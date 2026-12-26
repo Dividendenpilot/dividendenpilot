@@ -85,7 +85,7 @@ test("ein Kalender-Ladefehler entfernt alte persönliche Zahlungen statt das Vor
   assert.match(elements.calendarStatus.textContent, /Vorübergehend nicht erreichbar/);
   assert.equal(elements.calendarRetryButton.hidden, false);
   assert.equal(elements.calendarRetryButton.disabled, false);
-  assert.match(html, /calendarRetryButton").addEventListener\("click", loadDividendCalendar\)/);
+  assert.ok(html.includes('$("calendarRetryButton").addEventListener("click", loadDividendCalendar)'));
   assert.deepEqual(rendered, []);
   assert.equal(elements.calendarGrid.attributes["aria-busy"], "false");
 });

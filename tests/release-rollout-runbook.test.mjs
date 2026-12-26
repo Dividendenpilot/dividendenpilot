@@ -16,10 +16,11 @@ const expectedMigrations = [
   "20261226103000_add_aflac_march_2027_dividend_announcement.sql",
   "20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql",
   "20261226111500_correct_caterpillar_february_2027_ex_date.sql",
-  "20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"
+  "20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql",
+  "20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"
 ];
 
-test("Release-Runbook listet alle acht vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle neun vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -37,7 +38,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly eight|genau die acht|exakt die acht/i);
+  assert.match(runbook, /exactly nine|genau die neun|exakt die neun/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });

@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const runbook = fs.readFileSync(path.join(root, "docs/release-rollout-runbook.md"), "utf8");
+const config = fs.readFileSync(path.join(root, "supabase/config.toml"), "utf8");
+
+const expectedMigrations = [
+  "20261225120000_bank_metric_quarter_dedup.sql",
+  "20261225130000_scope_public_security_search_to_verified_mvp.sql",
+  "20261226094500_add_nike_january_2027_dividend_announcement.sql",
+  "20261226100000_add_confirmed_january_2027_dividend_announcements.sql",
+  "20261226103000_add_aflac_march_2027_dividend_announcement.sql",
+  "20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql",
+  "20261226111500_correct_caterpillar_february_2027_ex_date.sql",
+  "20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"
+];
+
+test("Release-Runbook listet alle acht vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+  const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
+    .map(match => match[1]);
+  assert.deepEqual(numberedFiles, expectedMigrations);
+  for (const migration of expectedMigrations) {
+    assert.ok(
+      fs.existsSync(path.join(root, "supabase/migrations", migration)),
+      "Fehlende vorbereitete Migration: " + migration
+    );
+  }
+});
+
+test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Push", () => {
+  assert.ok(runbook.includes("supabase migration list --remote"));
+  assert.ok(runbook.includes("supabase db push --dry-run --remote"));
+  assert.ok(runbook.includes("supabase db push --yes --remote"));
+  assert.match(runbook, /exactly eight|genau die acht|exakt die acht/i);
+  assert.match(runbook, /supabase migration repair/);
+  assert.match(runbook, /supabase db push --include-all/);
+});
+
+test("Release-Runbook deployt nur die Analysefunktion und behält die veröffentlichte JWT-Konfiguration", () => {
+  assert.ok(runbook.includes("supabase functions deploy get-company-analysis --yes --remote=wohbjgxoxxgwxffnjraa"));
+  assert.match(config, /^\[functions\.get-company-analysis\]\s*\nverify_jwt = false$/m);
+  assert.match(runbook, /Kein `--prune`/);
+  assert.match(runbook, /kein.*automatischen Gesamt-Rollback/i);
+});
+
+test("Release-Runbook hält fest, dass keine Live-Änderung ausgeführt wurde", () => {
+  assert.match(runbook, /\*\*Nicht ausgeführt\.\*\*/);
+  assert.match(runbook, /Live-Supabase ist unverändert/);
+  assert.match(runbook, /ausdrückliche Freigabe/);
+});

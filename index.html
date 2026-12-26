@@ -2966,6 +2966,15 @@ function isValidIsoCalendarDate(value) {
   return day <= daysPerMonth[month - 1];
 }
 
+function filterCalendarEventsForYear(events, selectedYear) {
+  const year = Number(selectedYear);
+  if (!Number.isInteger(year) || year < 1 || year > 9999) return [];
+  return (Array.isArray(events) ? events : []).filter(event => {
+    const paymentDate = String(event && event.payment_date || "");
+    return isValidIsoCalendarDate(paymentDate) && Number(paymentDate.slice(0, 4)) === year;
+  });
+}
+
 function formatDividendPerShare(value, currency) {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "–";
@@ -2985,8 +2994,7 @@ function formatDividendPerShare(value, currency) {
 
 function renderDividendCalendar(payload) {
   const year = Number(payload.year);
-  const events = (Array.isArray(payload.events) ? payload.events : [])
-    .filter(event => isValidIsoCalendarDate(event && event.payment_date));
+  const events = filterCalendarEventsForYear(payload.events, year);
   const grid = $("calendarGrid");
   grid.replaceChildren();
   $("calendarPeriodHeading").textContent = "Kalenderjahr " + year;
@@ -4081,12 +4089,12 @@ function renderPersonalDividendCalendar(payload) {
     const key = String(position.security.company_id);
     quantityByCompany.set(key, (quantityByCompany.get(key) || 0) + position.quantity);
   });
-  const calendarEvents = (Array.isArray(payload && payload.events) ? payload.events : [])
+  const calendarEvents = filterCalendarEventsForYear(payload && payload.events, year)
     .map(event => {
       const quantity = quantityByCompany.get(String(event.company_id)) || 0;
       return { ...event, portfolio_quantity: quantity, portfolio_total: quantity * Number(event.dividend_per_share || 0) };
     })
-    .filter(event => event.portfolio_quantity > 0 && Number.isFinite(event.portfolio_total) && event.portfolio_total > 0 && isValidIsoCalendarDate(event.payment_date) && event.payment_date.startsWith(String(year) + "-"));
+    .filter(event => event.portfolio_quantity > 0 && Number.isFinite(event.portfolio_total) && event.portfolio_total > 0);
 
   const currencies = new Map();
   let unknownCurrencyCount = 0;

@@ -1036,3 +1036,27 @@ test("Kalenderdaten akzeptieren nur echte ISO-Tage einschließlich Schaltjahrreg
   assert.match(html, /\.filter\(event => isValidIsoCalendarDate\(event && event\.payment_date\)\)/);
   assert.match(html, /isValidIsoCalendarDate\(event\.payment_date\)/);
 });
+
+test("Öffentlicher und persönlicher Kalender zählen nur Zahlungstage des ausgewählten Jahres", () => {
+  const start = html.indexOf("function normalizeDividendCurrency(");
+  const end = html.indexOf("function renderDividendCalendar(", start);
+  assert.ok(start >= 0 && end > start);
+  const context = { Intl, formatNumber: (value, digits) => Number(value).toFixed(digits) };
+  vm.createContext(context);
+  vm.runInContext(html.slice(start, end), context);
+
+  const events = [
+    { payment_date: "2026-02-28" },
+    { payment_date: "2027-01-04" },
+    { payment_date: "2026-02-29" },
+    { payment_date: "2026-02-30" },
+    { payment_date: "2026-2-03" },
+    { payment_date: null }
+  ];
+  assert.deepEqual(Array.from(context.filterCalendarEventsForYear(events, 2026), event => event.payment_date), ["2026-02-28"]);
+  assert.deepEqual(Array.from(context.filterCalendarEventsForYear(events, 2027), event => event.payment_date), ["2027-01-04"]);
+  assert.deepEqual(Array.from(context.filterCalendarEventsForYear(events, 0), event => event.payment_date), []);
+  assert.match(html, /const events = filterCalendarEventsForYear\(payload\.events, year\)/);
+  assert.match(html, /filterCalendarEventsForYear\(payload && payload\.events, year\)/);
+});
+

@@ -1068,7 +1068,7 @@ test("Trade-Republic-Import verarbeitet den vollständigen 23-Spalten-Export und
     '2026-02-11T08:00:00Z,2026-02-11,CASH,CASH,DIVIDEND,STOCK,VICI Properties,US9256521090,0,,0.46,0.00,0.00,USD,0.46,USD,1.0000,"Cash dividend",tr-dividend-full-1,,,,',
     '2026-02-12T08:00:00Z,2026-02-12,SECURITIES,CORPORATE_ACTION,SHARES,STOCK,VICI Properties,US9256521090,0,,0.00,0.00,0.00,USD,0.00,USD,1.0000,"Stock split",tr-split-full-1,,,,',
     '2026-02-13T08:00:00Z,2026-02-13,CASH,CASH,INTEREST_PAYMENT,CASH,Cash balance,,0,,0.12,0.00,0.00,USD,0.12,USD,1.0000,"Interest",tr-interest-full-1,,,,'
-  ].join("\\n");
+  ].join("\n");
 
   const parsed = api.parseBrokerCsv(csv, "trade_republic");
   assert.equal(parsed.rowCount, 5);
@@ -1091,7 +1091,7 @@ test("Scalable-Capital-Import verarbeitet das 14-Spalten-Exportlayout mit ausgef
     "13.01.2026;11:00;Pending;sc-full-pending;VICI Properties;Security;Buy;US9256521090;1,00;31,00;31,00;0,00;0,00;EUR",
     "14.01.2026;12:00;Executed;sc-full-split;VICI Properties;Security;Stock Split;US9256521090;0;0,00;0,00;0,00;0,00;EUR",
     "15.01.2026;13:00;Executed;sc-full-dividend;VICI Properties;Security;Dividend;US9256521090;0;0,00;0,46;0,00;0,00;EUR"
-  ].join("\\n");
+  ].join("\n");
 
   const parsed = api.parseBrokerCsv(csv, "scalable_capital");
   assert.equal(parsed.rowCount, 5);

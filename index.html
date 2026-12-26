@@ -4097,7 +4097,7 @@ function renderPersonalDividendCalendar(payload) {
     $("portfolioCalendarStatus").textContent = hasSavedPortfolioData
       ? "Für deine aktuell gespeicherten Bestände wurde keine positive, eindeutig zugeordnete Position gefunden. Prüfe deine CSV-Historie, Wertpapierzuordnungen oder manuellen Bestandskorrekturen."
       : "Importiere eine CSV-Datei oder füge oben manuell Positionen hinzu, damit wir deine persönlichen Zahlungen anzeigen können.";
-    grid.innerHTML = "";
+    grid.replaceChildren();
     return;
   }
 

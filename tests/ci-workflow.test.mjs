@@ -18,7 +18,7 @@ test("CI verwendet eine gepinnte Deno-Version für den Supabase-Edge-Function-Ty
   assert.match(workflow, /deno-version: 2\.9\.9/);
   assert.match(
     workflow,
-    /deno check --all supabase\/functions\/get-company-analysis\/index\.ts/
+    /deno check supabase\/functions\/get-company-analysis\/index\.ts/
   );
 });
 

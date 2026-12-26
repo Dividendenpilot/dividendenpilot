@@ -797,6 +797,7 @@ Deno.serve(async (req) => {
         .in("fact_tag", valuationEpsFactTags)
         .eq("unit", `${epsFactCurrency}/shares`)
         .not("period_start", "is", null)
+        .not("fact_value", "is", null)
         .gte("filed", valuationFactsCutoff)
         .gte("period_end", valuationFactsCutoff)
         .order("period_end", { ascending: false })

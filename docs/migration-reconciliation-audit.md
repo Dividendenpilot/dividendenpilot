@@ -342,7 +342,7 @@ Die fünfte Seed-Datei ergänzt vier offiziell deklarierte Zahlungen. Best Buy: 
 
 Die zusätzliche Caterpillar-Migration korrigiert nur den bereits bestehenden Eintrag für 1,63 USD, Record Date 22.01.2027, Zahlung 19.02.2027 und ergänzt den durch die offizielle Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung schützt bereits korrekte Werte und erzeugt keine neue Ankündigung.
 
-Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51947801508 auf PR-HEAD `831b2ee290ba37164e4c26de2cc72c3480fb235e` besteht mit 175/175 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
+Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der aktuelle CI-Lauf 51955237200 auf PR-HEAD `c4f5d49f705e5bd2035568b5954e3a29946ff569` besteht mit 185/185 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.
 
 
 ## Ergänzung · Öffentlicher Such-Scope im Live-Projekt · 26.12.2026
@@ -352,7 +352,7 @@ Der read-only Vergleich der Live-RPCs hat bestätigt:
 - `public.search_mvp_securities('a', 50)` gibt ebenfalls 50 Treffer zurück; 0 davon liegen außerhalb des verifizierten MVP.
 - Live existieren 10.333 aktive Wertpapiere bei 200 aktiven, verifizierten MVP-Zuordnungen. Direkte `SELECT`-Rechte auf die 40 Public-Relationen sind für `anon` und `authenticated` entzogen.
 
-Das Frontend verwendet bereits `search_mvp_securities_with_valuation_filters_v4` und `list_mvp_securities`; die alte Legacy-RPC ist aber weiterhin öffentlich ausführbar. Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` bleibt ein zwingender Release-Blocker vor einer breiten öffentlichen Freigabe. Sie wurde nicht ausgeführt. Der aktuelle vollständige Testlauf 51947801508 auf PR-HEAD `831b2ee290ba37164e4c26de2cc72c3480fb235e` besteht mit 175/175.
+Das Frontend verwendet bereits `search_mvp_securities_with_valuation_filters_v4` und `list_mvp_securities`; die alte Legacy-RPC ist aber weiterhin öffentlich ausführbar. Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` bleibt ein zwingender Release-Blocker vor einer breiten öffentlichen Freigabe. Sie wurde nicht ausgeführt. Der aktuelle vollständige Testlauf 51955237200 auf PR-HEAD `c4f5d49f705e5bd2035568b5954e3a29946ff569` besteht mit 185/185.
 
 
 ## Ergänzung · Drei doppelte main-Migrationsversionen · 26.12.2026
@@ -367,7 +367,7 @@ Die älteren Versionen sind in der Live-Remote-Historie verzeichnet; die drei ne
 
 Deshalb ist ein unvorbereiteter Sync/Merge von `main` ein Release-Blocker für Migrationen. Nach einem Merge würden im ausführbaren Ordner drei weitere, doppelte Pending-Versionen erscheinen (11 statt der bisher acht vorbereiteten Release-Dateien). Vor einem Live-Dry-Run muss der Versionskonflikt reconciled werden; keine `migration repair` und keine Ledger-Manipulation. Die aktuelle Remote-Historie bleibt bei 63 Einträgen, der Feature-Branch bei 71 SQL-Dateien (63 + acht ausstehende).
 
-Der Regressionstest `Release-Runbook warnt vor doppelten main-Migrationsversionen` und die API-Signaturprüfung sind Teil des erfolgreichen CI-Laufs 51947576188 (175/175). Keine Migration wurde angewendet.
+Der Regressionstest `Release-Runbook warnt vor doppelten main-Migrationsversionen` und die API-Signaturprüfung sind Teil des erfolgreichen CI-Laufs 51955237200 (185/185). Keine Migration wurde angewendet.
 
 
 ## Ergänzung · Duplicate main migration versions · 26.12.2026
@@ -384,11 +384,24 @@ Live migration history includes only the older versions. The later main paths ar
 
 **Merge blocker:** The branch is three commits behind main. Do not synchronize/merge and then run the current 8-file rollout as-is. The combined tree would expose three additional pending duplicate versions (11 rather than 8). Reconcile those paths first, preserving the already-applied older versions as canonical. No `migration repair`, direct ledger modification, or unreviewed migration push.
 
-The current branch remains at 71 SQL files (63 live versions + eight intentional release migrations). CI 51947801508 on PR-HEAD `831b2ee290ba37164e4c26de2cc72c3480fb235e` passes with 175/175 tests. No migration or merge was performed.
+The current branch remains at 71 SQL files (63 live versions + eight intentional release migrations). CI 51955237200 on PR-HEAD `c4f5d49f705e5bd2035568b5954e3a29946ff569` passes with 185/185 tests. No migration or merge was performed.
 
 
 ## Ergänzung · Legacy-Such-RPC-Signatur · 26.12.2026
 
 Die Live-Funktion `public.search_securities(search_text text, result_limit integer)` liefert exakt die neun Spalten, die auch die vorbereitete Migration definiert: `security_id uuid, ticker text, exchange text, security_name text, company_name text, country text, currency text, listing_type text, data_source text`. Sie ist `STABLE SECURITY DEFINER`, verwendet ein leeres `search_path` und besitzt bereits `EXECUTE`-Rechte für `anon`, `authenticated` und `service_role`.
 
-Ein direkter Vergleich der Live-Katalogsignatur mit der vorbereiteten Datei ergab identische Argumente, Feldnamen und Datentypen. `CREATE OR REPLACE FUNCTION` ändert damit ausschließlich den Ergebnisscope, nicht den API-Vertrag oder die öffentliche Erreichbarkeit. Der Regressionstest prüft diese Kompatibilität; CI 51947801508 besteht mit 175/175.
+Ein direkter Vergleich der Live-Katalogsignatur mit der vorbereiteten Datei ergab identische Argumente, Feldnamen und Datentypen. `CREATE OR REPLACE FUNCTION` ändert damit ausschließlich den Ergebnisscope, nicht den API-Vertrag oder die öffentliche Erreichbarkeit. Der Regressionstest prüft diese Kompatibilität; CI 51955237200 besteht mit 185/185.
+
+
+## Ergänzung · Separater SEC-EPS-Abruf für Fair Value · 26.12.2026
+
+Der allgemeine `valuation_facts`-Abruf hatte SEC-EPS zusammen mit Cashflow-, CapEx-, Schulden- und Aktienanzahl-Fakten in einem 200-Zeilen-Limit. Ein Live-Audit zeigte, dass dadurch bei zwei MVP-Unternehmen passende Jahres-EPS-Fakten hinter Rang 200 lagen. Die Branch-Version trennt die Datenpfade jetzt:
+
+- Allgemeine Bewertungsfakten: maximal 200 Zeilen; EPS-Tags entfernt.
+- EPS-Fakten: eigene Abfrage für vier SEC-Tags, `unit = security.currency + '/shares'`, `period_start IS NOT NULL`, `fact_value IS NOT NULL`, `filed` und `period_end` im letzten 548-Tage-Fenster, Limit 50.
+- Read-only Vollabgleich: 4.990 passende EPS-Fakten im 200-Unternehmen-MVP; maximal 36 Fakten je Unternehmen. Von 195 Unternehmen mit frischem Jahres-EPS stimmen alle 195 Auswahlen mit der KGV-Suchfunktion überein (**0 Abweichungen**); 183 besitzen ein positives EPS.
+- Live-Beispiele: AAPL verwässertes EPS 8,98 USD bis 26.09.2026 (10-K vom 03.11.2026); MSFT verwässertes EPS 17,95 USD bis 30.06.2026 (10-K vom 29.07.2026).
+- Frontend-Tests prüfen die Zuordnung nach SEC-Tag, Berichtsende, Jahresdauer und Währung; Quartalswerte, Fremdwährungen, Null-/Negativwerte und unplausible Zeiträume werden nicht als passender SEC-Jahreswert verwendet. Der Kurs/KGV-Fallback bleibt ausdrücklich als Näherung bezeichnet.
+
+Die neue Abfrage ist nur im Feature-Branch. Live `get-company-analysis` bleibt Version 28; es wurde keine Edge Function deployed. CI 51955237200 auf PR-HEAD `c4f5d49f705e5bd2035568b5954e3a29946ff569` besteht mit **185/185 Tests**.

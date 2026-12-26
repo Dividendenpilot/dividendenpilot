@@ -44,7 +44,7 @@ test("Rohdatenabfrage ist auf das angeforderte Unternehmen und sinnvolle Einheit
 });
 
 test("Analyse-API reicht Rohfakten mit Herkunftshinweis durch, berechnet aber keinen DCF-Wert", () => {
-  assert.match(api, /valuation_facts: valuationFacts \|\| \[\]/);
+  assert.match(api, /valuation_facts: combinedValuationFacts/);
   assert.match(api, /SEC CompanyFacts \(Rohfakten, noch keine DCF-Bewertung\)/);
   assert.match(api, /no DCF value is inferred/i);
   assert.doesNotMatch(api, /dcf_fair_value|intrinsic_value_per_share/);

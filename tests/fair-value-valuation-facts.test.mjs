@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+const start = html.indexOf("function getMatchedAnnualEpsFact(");
+const end = html.indexOf("\nfunction calculateEpsFairValue(", start);
+assert.ok(start >= 0 && end > start, "EPS fact matcher must exist before the valuation calculator.");
+const matcherSource = html.slice(start, end);
+const getMatchedAnnualEpsFact = vm.runInNewContext("(" + matcherSource + ")");
+
+const valuation = {
+  pe_eps_fact_tag: "EarningsPerShareDiluted",
+  pe_eps_period_end: "2026-09-26"
+};
+
+function validAnnualFact(overrides = {}) {
+  return {
+    fact_tag: "EarningsPerShareDiluted",
+    unit: "USD/shares",
+    period_start: "2025-09-28",
+    period_end: "2026-09-26",
+    fact_value: 8.98,
+    filed: "2026-11-03",
+    form: "10-K",
+    ...overrides
+  };
+}
+
+test("Fair Value uses the matching positive SEC annual diluted EPS fact", () => {
+  const fact = validAnnualFact();
+  const match = getMatchedAnnualEpsFact(valuation, [fact], "USD");
+  assert.equal(match, fact);
+});
+
+test("Fair Value selects the newest filing for the same annual fact and period", () => {
+  const older = validAnnualFact({ fact_value: 8.90, filed: "2026-10-30" });
+  const newer = validAnnualFact({ fact_value: 8.98, filed: "2026-11-03" });
+  assert.equal(getMatchedAnnualEpsFact(valuation, [older, newer], "USD"), newer);
+});
+
+test("Fair Value rejects quarterly, wrong-period, wrong-tag and wrong-currency facts", () => {
+  const invalidFacts = [
+    validAnnualFact({ period_start: "2026-06-28", fact_value: 1.75, filed: "2026-10-28", form: "10-Q" }),
+    validAnnualFact({ period_end: "2026-09-27" }),
+    validAnnualFact({ fact_tag: "EarningsPerShareBasic" }),
+    validAnnualFact({ unit: "EUR/shares" }),
+    validAnnualFact({ unit: "USD" })
+  ];
+  for (const fact of invalidFacts) {
+    assert.equal(getMatchedAnnualEpsFact(valuation, [fact], "USD"), null);
+  }
+});
+
+test("Fair Value rejects non-positive, non-numeric and implausible-duration EPS facts", () => {
+  const invalidFacts = [
+    validAnnualFact({ fact_value: 0 }),
+    validAnnualFact({ fact_value: -1.25 }),
+    validAnnualFact({ fact_value: "not-a-number" }),
+    validAnnualFact({ period_start: "2026-01-01", period_end: "2026-09-26" }),
+    validAnnualFact({ period_start: "2025-09-01", period_end: "2026-09-26" })
+  ];
+  for (const fact of invalidFacts) {
+    assert.equal(getMatchedAnnualEpsFact(valuation, [fact], "USD"), null);
+  }
+});
+
+test("Fair Value does not choose an SEC fact without a tag, matching period or currency", () => {
+  assert.equal(getMatchedAnnualEpsFact({}, [validAnnualFact()], "USD"), null);
+  assert.equal(getMatchedAnnualEpsFact({ ...valuation, pe_eps_fact_tag: "" }, [validAnnualFact()], "USD"), null);
+  assert.equal(getMatchedAnnualEpsFact(valuation, [validAnnualFact()], "EUR"), null);
+});
+
+test("Fair Value labels a missing SEC raw fact as a rounded P/E approximation", () => {
+  assert.match(html, /const eps = matchedEpsFact \? Number\(matchedEpsFact\.fact_value\) : currentPrice \/ peRatio/);
+  assert.match(html, /Näherung aus Kurs\/KGV/);
+  assert.match(html, /KGV auf zwei Dezimalstellen gerundet; EPS deshalb nur eine Näherung\./);
+});

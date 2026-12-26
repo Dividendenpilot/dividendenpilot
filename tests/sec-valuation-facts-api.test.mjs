@@ -63,6 +63,7 @@ test("SEC-EPS wird separat, passend zur Wertpapierwährung und zum KGV-Zeitfenst
   assert.match(epsBlock, /\.eq\("unit", `\$\{epsFactCurrency\}\/shares`\)/);
   assert.match(epsBlock, /\.gte\("filed", valuationFactsCutoff\)/);
   assert.match(epsBlock, /\.gte\("period_end", valuationFactsCutoff\)/);
+  assert.match(epsBlock, /\.not\("fact_value", "is", null\)/);
   assert.match(epsBlock, /\.limit\(50\)/);
   assert.match(api, /valuation_facts: combinedValuationFacts/);
 });

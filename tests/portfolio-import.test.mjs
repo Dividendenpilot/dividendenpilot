@@ -1003,3 +1003,36 @@ test("Dividendenkalender erfindet keine USD-Währung und verwirft ungültige Bet
   assert.match(html, /unknownCurrencyCount\+\+/);
   assert.doesNotMatch(html, /String\(event\.currency \|\| "USD"\)/);
 });
+
+
+test("Kalenderdaten akzeptieren nur echte ISO-Tage einschließlich Schaltjahrregeln", () => {
+  const start = html.indexOf("function normalizeDividendCurrency(");
+  const end = html.indexOf("function renderDividendCalendar(", start);
+  assert.ok(start >= 0 && end > start);
+  const context = { Intl, formatNumber: (value, digits) => Number(value).toFixed(digits) };
+  vm.createContext(context);
+  vm.runInContext(html.slice(start, end), context);
+
+  assert.equal(context.isValidIsoCalendarDate("2024-02-29"), true);
+  assert.equal(context.isValidIsoCalendarDate("2000-02-29"), true);
+  assert.equal(context.isValidIsoCalendarDate("2028-02-29"), true);
+  assert.equal(context.isValidIsoCalendarDate("1900-02-29"), false);
+  assert.equal(context.isValidIsoCalendarDate("2026-02-29"), false);
+  assert.equal(context.isValidIsoCalendarDate("2026-02-31"), false);
+  assert.equal(context.isValidIsoCalendarDate("2026-13-01"), false);
+  assert.equal(context.isValidIsoCalendarDate("2026-00-10"), false);
+  assert.equal(context.isValidIsoCalendarDate("2026-1-01"), false);
+  assert.equal(context.isValidIsoCalendarDate(""), false);
+
+  const formatterStart = html.indexOf("function formatPortfolioCurrency(");
+  const formatterEnd = html.indexOf("function renderPortfolioPositionsTable(", formatterStart);
+  assert.ok(formatterStart >= 0 && formatterEnd > formatterStart);
+  vm.runInContext(html.slice(formatterStart, formatterEnd), context);
+  assert.match(context.formatPortfolioCurrency(1.23, null), /Währung unbekannt/);
+  assert.match(context.formatPortfolioCurrency(1.23, null), /1\.23/);
+  assert.match(context.formatPortfolioCurrency(1.23, "EUR"), /€/);
+  assert.doesNotMatch(context.formatPortfolioCurrency(1.23, "EUR"), /unbekannt/);
+
+  assert.match(html, /\.filter\(event => isValidIsoCalendarDate\(event && event\.payment_date\)\)/);
+  assert.match(html, /isValidIsoCalendarDate\(event\.payment_date\)/);
+});

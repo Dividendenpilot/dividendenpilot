@@ -1033,8 +1033,8 @@ test("Kalenderdaten akzeptieren nur echte ISO-Tage einschließlich Schaltjahrreg
   assert.match(context.formatPortfolioCurrency(1.23, "EUR"), /€/);
   assert.doesNotMatch(context.formatPortfolioCurrency(1.23, "EUR"), /unbekannt/);
 
-  assert.match(html, /\.filter\(event => isValidIsoCalendarDate\(event && event\.payment_date\)\)/);
-  assert.match(html, /isValidIsoCalendarDate\(event\.payment_date\)/);
+  assert.match(html, /const events = filterCalendarEventsForYear\(payload\.events, year\)/);
+  assert.match(html, /const calendarEvents = filterCalendarEventsForYear\(payload && payload\.events, year\)/);
 });
 
 test("Öffentlicher und persönlicher Kalender zählen nur Zahlungstage des ausgewählten Jahres", () => {

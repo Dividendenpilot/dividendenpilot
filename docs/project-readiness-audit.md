@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 26. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux`; der aktuelle PR-Head ist die maßgebliche Versionsreferenz.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Produkt-/Test-Commit `f7f1b6b9618db59a515b9cc7081649895655456c`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-git-improve-analysis-pe-3113a5-dividendenpilot1.vercel.app · bereitgestellt aus Produkt-/Test-Commit `0e33c3b81dbee71444eaeefdf2ae9ee511d835c5`. Dieser Preview enthält die Einsteigerführung, Rechner- und Steuererklärungen, CSV-/Backup-Request-Guards, die Validierung manueller Bestandsänderungen, die offiziellen Broker-Hilfelinks, den leeren Depot-Ersteinstieg und die Reduced-Motion-Unterstützung. Die danach folgenden Branch-Commits waren bis zu diesem Prüfpunkt nur Dokumentationsänderungen.
-- **Automatisierte Regressionstests vor der aktuellen Suchkorrektur:** **146 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51861100108](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51861100108), Branch-HEAD `b500dbd272da35d69830437085784dac42a371ad`). In diesem Arbeitsschritt wurden zwei zusätzliche Laufzeit-Regressionstests für überlappende Suchanfragen ergänzt; der neue CI-Lauf muss diese noch bestätigen. `tests/beginner-experience.test.mjs` enthält 28 Einsteiger-Regressionstests; `tests/portfolio-import.test.mjs` deckt 41 Portfolio-/Importfälle ab.
+- **Letzte READY-Preview:** https://dividendenpilot-du3vmta72-dividendenpilot1.vercel.app · Deployment `dpl_Exm8SGWb2U79qTrEMybM8gY82LJu`, Commit `f7f1b6b9618db59a515b9cc7081649895655456c`. Der Preview enthält auch die neu behobene Suchsteuerung bei parallel laufenden/ungültigen Folgeanfragen.
+- **Automatisierte Regressionstests:** **148 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51927656283](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51927656283), Commit `f7f1b6b9618db59a515b9cc7081649895655456c`). `tests/search-concurrency.test.mjs` ergänzt zwei echte Laufzeittests für ungültige KGV-Folgeanfragen und leere Folgeanfragen während einer laufenden RPC-Suche. Insgesamt umfasst die Einsteiger-Suite 28 und die Portfolio-/Import-Suite 41 Tests.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -282,3 +282,16 @@ Bei der Aktienfinder-Suche werden Filteränderungen automatisch als neue Anfrage
 Die Suchfunktion besitzt deshalb jetzt eine Request-ID-gebundene Wiederherstellung des Knopfzustands. Sowohl die beiden frühen Validierungs-/Leerlaufpfade als auch der reguläre Abschluss verwenden dieselbe Funktion. Alte Anfragen können weiterhin keine Ergebnisse überschreiben oder den Zustand der neueren Anfrage verändern.
 
 `tests/search-concurrency.test.mjs` simuliert beide Abläufe mit einer tatsächlich noch offenen RPC-Promise: (1) ungültiger KGV-Bereich während einer laufenden Suche und (2) leere Folgeanfrage während einer laufenden Suche. Der Test prüft jeweils den Ladezustand vor und nach dem verspäteten Abschluss der alten Anfrage.
+
+
+## 13. Aktueller Supabase-Sicherheits- und Live/Branch-Abgleich · 26.12.2026
+
+Das Supabase-Projekt ist beim letzten Read-only-Check `ACTIVE_HEALTHY` (PostgreSQL 17, Region `eu-west-1`). Die Datenbank-Linterprüfung meldet weiterhin:
+- 11 `SECURITY DEFINER`-Funktionen, die für `anon` ausführbar sind, sowie dieselben 11 Funktionen für `authenticated`.
+- Zwei Erweiterungen im Schema `public`: `pg_net` und `pg_trgm`.
+
+Diese Lintermeldungen sind zunächst Prüfhinweise und keine pauschale Aufforderung, alle Rechte zu entziehen. Die drei vom aktuellen Frontend verwendeten RPCs (`get_mvp_search_filter_options`, `search_mvp_securities_with_valuation_filters_v4`, `list_mvp_securities`) sind für die registrierungsfreie öffentliche Suche erforderlich. Ein undifferenziertes Revoking würde die Website brechen. Vor einer späteren Live-Änderung müssen die elf RPCs einzeln nach aktuellem Frontend-/Edge-Function-Verbrauch klassifiziert und die veralteten öffentlichen Funktionssignaturen in einer vorbereiteten Migration gezielt eingeschränkt werden. Es wurde in diesem Arbeitsschritt keine SQL-Änderung an Live-Supabase vorgenommen.
+
+Ein weiterhin wichtiger Release-Unterschied bleibt bestehen: Die Branch-Version von `get-company-analysis` erzwingt `mvpOnly = true` serverseitig und liefert `valuation_facts` sowie `bank_metrics`. Die Live-Edge-Function steht noch auf Version 28, liest hingegen `mvp_only` aus dem öffentlichen Request-Body und enthält diese beiden Branch-Datenfelder nicht. Die Branch-Fassung darf erst nach gesonderter Freigabe und Prüfung als Edge-Function-Release live geschaltet werden; bis dahin können Preview- und Live-Analyseergebnisse voneinander abweichen.
+
+**Release-Grenzen bleiben unverändert:** keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade.

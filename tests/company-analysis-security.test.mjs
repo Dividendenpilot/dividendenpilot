@@ -45,3 +45,28 @@ test("Öffentliche Edge-Function-Authentifizierung akzeptiert nur Projekt-Publis
   assert.match(source, /if \(!suppliedApiKey \|\| !allowedApiKeys\.has\(suppliedApiKey\)\)/);
   assert.match(source, /Nicht autorisiert\./);
 });
+
+
+test("SEC-Jahres-EPS hat ein eigenes Zeitfenster und wird nicht vom allgemeinen 200er-Fact-Limit verdrängt", () => {
+  const generalStart = source.indexOf("const valuationFactTags = [");
+  const epsStart = source.indexOf("const valuationEpsFactTags = [", generalStart);
+  const genericQueryStart = source.indexOf("const {\n      data: valuationFacts,", epsStart);
+  const epsQueryStart = source.indexOf("const {\n        data: epsFacts,", genericQueryStart);
+  const responseStart = source.indexOf("valuation_facts: combinedValuationFacts", epsQueryStart);
+  assert.ok(generalStart >= 0 && epsStart > generalStart, "EPS-Tags müssen getrennt von allgemeinen Rohfakten geführt werden.");
+  assert.ok(genericQueryStart > epsStart && epsQueryStart > genericQueryStart && responseStart > epsQueryStart);
+  const generalTags = source.slice(generalStart, epsStart);
+  const epsQuery = source.slice(epsStart, responseStart);
+  assert.doesNotMatch(generalTags, /EarningsPerShare/);
+  assert.match(epsQuery, /"EarningsPerShareDiluted"/);
+  assert.match(epsQuery, /"DilutedEarningsLossPerShare"/);
+  assert.match(epsQuery, /"EarningsPerShareBasic"/);
+  assert.match(epsQuery, /"BasicEarningsLossPerShare"/);
+  assert.match(epsQuery, /\.eq\("unit", `\$\{epsFactCurrency\}\/shares`\)/);
+  assert.match(epsQuery, /\.gte\("filed", valuationFactsCutoff\)/);
+  assert.match(epsQuery, /\.gte\("period_end", valuationFactsCutoff\)/);
+  assert.match(epsQuery, /\.not\("period_start", "is", null\)/);
+  assert.match(epsQuery, /\.limit\(50\)/);
+  assert.match(epsQuery, /const combinedValuationFacts = \[/);
+  assert.match(source.slice(responseStart, responseStart + 80), /valuation_facts: combinedValuationFacts/);
+});

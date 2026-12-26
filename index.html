@@ -3111,6 +3111,17 @@ function renderDividendCalendar(payload) {
     : "Für " + year + " liegen derzeit keine bestätigten Zahlungstermine im verifizierten MVP-Datenbestand vor.";
 }
 
+function clearPersonalDividendCalendar(year, statusText, stateLabel) {
+  currentDividendCalendarPayload = null;
+  const grid = $("portfolioCalendarGrid");
+  if (grid) grid.replaceChildren();
+  $("portfolioCalendarYearLabel").textContent = "Kalenderjahr " + year + " · " + stateLabel;
+  $("portfolioDividendCount").textContent = "–";
+  $("portfolioDividendCompanies").textContent = "–";
+  $("portfolioDividendTotal").textContent = "–";
+  $("portfolioCalendarStatus").textContent = statusText;
+}
+
 async function loadDividendCalendar() {
   const requestId = ++activeCalendarRequest;
   const year = Number($("calendarYear").value);
@@ -3118,7 +3129,9 @@ async function loadDividendCalendar() {
   const grid = $("calendarGrid");
   status.classList.remove("calendar-error");
   status.textContent = "Lade offiziell bestätigte Zahlungstermine für " + year + " …";
+  grid.replaceChildren();
   grid.setAttribute("aria-busy", "true");
+  clearPersonalDividendCalendar(year, "Die bestätigten Zahlungstermine für dein Depot werden geladen …", "wird geladen");
 
   try {
     const response = await fetch(SUPABASE_URL + "/functions/v1/get-dividend-calendar", {
@@ -3145,6 +3158,11 @@ async function loadDividendCalendar() {
   } catch (error) {
     if (requestId !== activeCalendarRequest) return;
     grid.replaceChildren();
+    clearPersonalDividendCalendar(
+      year,
+      "Der persönliche Kalender ist derzeit nicht verfügbar, weil die bestätigten Zahlungstermine nicht geladen werden konnten. Bitte versuche es erneut.",
+      "nicht verfügbar"
+    );
     status.classList.add("calendar-error");
     status.textContent = "Der Kalender konnte gerade nicht geladen werden: " +
       (error instanceof Error ? error.message : String(error));

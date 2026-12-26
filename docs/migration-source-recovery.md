@@ -84,9 +84,18 @@ Nach dem Stand dieses Dokuments wurde eine dritte vorbereitete Release-Migration
 `20261226094500_add_nike_january_2027_dividend_announcement.sql`.
 Sie seedet NIKEs offiziell bestätigte Quartalszahlung vom 04.01.2027 (0,41 USD je Aktie; Ex-Tag und Record Date 01.12.2026). Der Ex-Tag ist ausdrücklich in der offiziellen NIKE-IR-Dividendenhistorie aufgeführt; er wird nicht aus dem Record Date abgeleitet. Die Migration wurde nicht angewendet.
 
-Damit enthält `supabase/migrations/` aktuell 66 SQL-Dateien: 63 Remote-Historienversionen und drei vorbereitete, noch nicht ausgeführte Release-Migrationen. Die beiden Bank-/Suchmigrationen aus dem ursprünglichen Prüfstand bleiben ebenfalls unverändert vorbereitet. Keine Migration wurde auf Live-Supabase angewendet; die Remote-Historie bleibt unverändert.
+Damit enthält `supabase/migrations/` aktuell 67 SQL-Dateien: 63 Remote-Historienversionen und vier vorbereitete, noch nicht ausgeführte Release-Migrationen (Bank-Deduplizierung, öffentliche Suche und zwei Dividendenseeds). Die Remote-Historie bleibt unverändert. Keine Migration wurde auf Live-Supabase angewendet.
 
 
 ### Quellenpräzisierung · 26. Dezember 2026
 
 Die offizielle NIKE-IR-Dividendenhistorie führt für die am 19.11.2026 angekündigte Ausschüttung den Ex-Tag und Record Date 01.12.2026, 0,41 USD je Aktie sowie die Zahlung am 04.01.2027 auf. Die vorbereitete Seed-Migration und der Regressionstest wurden entsprechend präzisiert. Dies verändert keine Live-Daten und keine Remote-Migrationshistorie.
+
+### Weitere Dividendenseeds · 26. Dezember 2026
+
+Zusätzlich zu NIKE wurden drei weitere offiziell bestätigte Stammaktien-Dividenden angekündigt und im Entwicklungszweig als idempotente Seed-Migration vorbereitet:
+- VICI: 0,46 USD; Ex-/Record Date 16.12.2026; Zahlung 07.01.2027.
+- Regions Financial (RF): 0,30 USD; Record Date 01.12.2026; Zahlung 04.01.2027; Ex-Tag mangels expliziter Bestätigung nicht gesetzt.
+- Fifth Third Bancorp (FITB): 0,42 USD; Record Date 31.12.2026; Zahlung 15.01.2027; Ex-Tag mangels expliziter Bestätigung nicht gesetzt.
+
+Die Primärquellen sind in `docs/project-readiness-audit.md` und in der Migration `20261226100000_add_confirmed_january_2027_dividend_announcements.sql` verlinkt. Eine read-only Live-Prüfung bestätigte für alle drei Unternehmen aktive, verifizierte MVP-Mappings und keine bestehenden Dividendenankündigungen. Die Migration wurde nicht angewendet.

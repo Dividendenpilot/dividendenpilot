@@ -9,14 +9,15 @@ Dieses Dokument hält den Befund zwischen den SQL-Dateien im Entwicklungszweig u
 
 ## Aktueller Nachtrag · 26. Dezember 2026
 
-Seit dem Prüfstand vom 25.12.2026 wurden vier separat vorbereitete Release-Migrationen ergänzt:
+Seit dem Prüfstand vom 25.12.2026 wurden fünf separat vorbereitete Release-Migrationen ergänzt:
 
-- `supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql` ergänzt NIKEs am 19.11.2026 angekündigte Quartalsdividende von 0,41 USD. Die offizielle IR-Dividendenhistorie bestätigt Ex-Tag und Record Date 01.12.2026 sowie Zahlung 04.01.2027.
-- `supabase/migrations/20261226100000_add_confirmed_january_2027_dividend_announcements.sql` ergänzt drei weitere offizielle Stammaktien-Deklarationen: VICI 0,46 USD (Ex-/Record Date 16.12.2026, Zahlung 07.01.2027), Regions Financial 0,30 USD (Record Date 01.12.2026, Zahlung 04.01.2027) und Fifth Third 0,42 USD (Record Date 31.12.2026, Zahlung 15.01.2027). Nicht eindeutig bestätigte Ex-Tage von RF und FITB bleiben NULL.
-- Eine read-only Prüfung bestätigt für alle vier Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und jeweils null vorhandene Dividendendatensätze.
-- **Aktueller Dateistand:** 67 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus vier vorbereitete, nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und zwei idempotente Seed-Migrationen).
+- `20261226094500_add_nike_january_2027_dividend_announcement.sql` ergänzt NIKEs am 19.11.2026 angekündigte Quartalsdividende von 0,41 USD. Ex-Tag und Record Date 01.12.2026, Zahlung 04.01.2027.
+- `20261226100000_add_confirmed_january_2027_dividend_announcements.sql` ergänzt drei offizielle Stammaktien-Deklarationen: VICI 0,46 USD (Ex-/Record Date 16.12.2026, Zahlung 07.01.2027), Regions Financial 0,30 USD (Record Date 01.12.2026, Zahlung 04.01.2027) und Fifth Third 0,42 USD (Record Date 31.12.2026, Zahlung 15.01.2027). Nicht eindeutig bestätigte Ex-Tage von RF und FITB bleiben NULL.
+- `20261226103000_add_aflac_march_2027_dividend_announcement.sql` ergänzt Aflac (AFL): 0,64 USD je Aktie, angekündigt 12.11.2026, Ex- und Record Date 17.02.2027, Zahlung 01.03.2027.
+- Read-only Prüfungen bestätigen für alle fünf Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine bereits vorhandenen Ziel-Datensätze in `company_dividend_announcements`.
+- **Aktueller Dateistand:** 68 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus fünf vorbereitete, nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und drei idempotente Seed-Migrationen).
 
-Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die vier zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
+Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die fünf zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
 
 
 ## 1. Ergebnis des Vergleichs
@@ -314,3 +315,10 @@ Die vier vorbereiteten Seeds bestehen jetzt aus NIKE plus VICI, RF und FITB. Die
 Die read-only Bestandsprüfung ergab für NKE, VICI, RF und FITB jeweils null bestehende Einträge in `company_dividend_announcements`. Bei VICI ist der Ex-Tag durch die offizielle Dividendenhistorie belegt. Bei RF und FITB bleiben Ex-Tage mangels expliziter Bestätigung bewusst NULL.
 
 Mit beiden Seed-Migrationen könnte sich der Live-Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 38 Unternehmen / 37 zukünftige Zahlungszeilen erweitern. Der CI-Lauf 51931141389 deckt die Seeds in 162/162 erfolgreichen Tests ab. Keine der Seed-Migrationen wurde angewendet; die Remote-Historie bleibt unverändert.
+
+
+## Ergänzung · Aflac-Dividende März 2027 · 26.12.2026
+
+Aflac (AFL) hat am 12.11.2026 eine Quartalsdividende von 0,64 USD je Aktie mit Ex- und Record Date 17.02.2027 und Zahltag 01.03.2027 offiziell erklärt. Die Daten sind durch die [offizielle Erklärung](https://investors.aflac.com/press-releases/press-release-details/2026/Aflac-Incorporated-Announces-4-9-Increase-in-the-First-Quarter-2027-Dividend/default.aspx) und die [offizielle Cash-Dividendenhistorie](https://investors.aflac.com/stock/cash-dividend-history/default.aspx) belegt.
+
+Die vorbereitete Datei `20261226103000_add_aflac_march_2027_dividend_announcement.sql` filtert auf aktive, verifizierte NYSE-`sparcero_iex`-Zuordnung und nutzt `ON CONFLICT DO NOTHING`. Eine read-only Prüfung ergab null bestehende Ankündigungsdatensätze für AFL. Der aktuelle CI-Lauf 51931916626 deckt den Seed mit ab; 165/165 Tests bestehen. Die Migration wurde nicht angewendet; Live-Supabase und Remote-Migrationshistorie sind unverändert.

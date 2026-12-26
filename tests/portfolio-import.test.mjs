@@ -1111,6 +1111,6 @@ test("Persönlicher Dividendenkalender leert seinen Container ohne HTML-String-I
   const end = html.indexOf("\nfunction ", start + 10);
   assert.ok(start >= 0 && end > start, "Persönlicher Kalender-Renderer muss vorhanden sein.");
   const renderer = html.slice(start, end);
-  assert.match(renderer, /grid\\.replaceChildren\\(\\)/);
-  assert.doesNotMatch(renderer, /\\.innerHTML\\s*=/);
+  assert.match(renderer, /grid\.replaceChildren\(\)/);
+  assert.doesNotMatch(renderer, /\.innerHTML\s*=/);
 });

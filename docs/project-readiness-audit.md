@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
-**Aktueller Prüfstand: 25. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · geprüfter Produkt-/Test-HEAD `0e33c3b81dbee71444eaeefdf2ae9ee511d835c5`; nachfolgende Branch-Änderungen betreffen ausschließlich Dokumentation.
+**Aktueller Prüfstand: 26. Dezember 2026 · maßgeblicher Entwicklungsstand**
+- **Feature-Branch:** `improve/analysis-performance-and-ux`; der aktuelle PR-Head ist die maßgebliche Versionsreferenz.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-8dmxcq7xu-dividendenpilot1.vercel.app · Commit `9896dc3829e954b4e9288bd039f46596bfe35bfe`. Dieser Build enthält die Einsteigerführung und die aktualisierten Rechner-Standardwerte samt Steuererklärung. Die spätere asynchrone CSV-/Backup-Vorschauabsicherung, die manuellen Bestand-Invalidierungen und die offiziellen Broker-Hilfelinks sind im Preview noch nicht enthalten. Die aktuelle Branch-Version ist CI-geprüft; die Vercel-Preview wurde wegen des kostenlosen Deployment-Tageskontingents noch nicht aktualisiert.
-- **Automatisierte Regressionstests:** **146 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51860902338](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51860902338), geprüfter Produkt-/Test-HEAD `0e33c3b81dbee71444eaeefdf2ae9ee511d835c5`). `tests/beginner-experience.test.mjs` enthält 28 Einsteiger-Regressionstests; `tests/portfolio-import.test.mjs` deckt 41 Portfolio-/Importfälle einschließlich asynchroner CSV-/Backup-Race-Conditions und Invalidierung nach manuellen Bestandskorrekturen ab. Die Gesamtsuite prüft Rechnerannahmen, Datenqualitätskarten, lokale Portfolio-Retention, Tastaturzugang, Filter- und Suchzustände, Quellenhinweise, IDs, Formularlabels und Navigation.
+- **Letzte READY-Preview:** https://dividendenpilot-git-improve-analysis-pe-3113a5-dividendenpilot1.vercel.app · bereitgestellt aus Produkt-/Test-Commit `0e33c3b81dbee71444eaeefdf2ae9ee511d835c5`. Dieser Preview enthält die Einsteigerführung, Rechner- und Steuererklärungen, CSV-/Backup-Request-Guards, die Validierung manueller Bestandsänderungen, die offiziellen Broker-Hilfelinks, den leeren Depot-Ersteinstieg und die Reduced-Motion-Unterstützung. Die danach folgenden Branch-Commits waren bis zu diesem Prüfpunkt nur Dokumentationsänderungen.
+- **Automatisierte Regressionstests vor der aktuellen Suchkorrektur:** **146 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51861100108](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51861100108), Branch-HEAD `b500dbd272da35d69830437085784dac42a371ad`). In diesem Arbeitsschritt wurden zwei zusätzliche Laufzeit-Regressionstests für überlappende Suchanfragen ergänzt; der neue CI-Lauf muss diese noch bestätigen. `tests/beginner-experience.test.mjs` enthält 28 Einsteiger-Regressionstests; `tests/portfolio-import.test.mjs` deckt 41 Portfolio-/Importfälle ab.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -224,9 +224,9 @@ Die Abnahmekriterien sind in docs/beginner-experience.md festgehalten. Die 28 Ei
 **Unverändert:** Keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach main, keine Production-Promotion und kein kostenpflichtiges Upgrade wurden ausgeführt.
 
 
-### Vercel Preview – Tageskontingent erreicht · 25.12.2026
+### Vercel Preview – erneuter READY-Stand · 26.12.2026
 
-Nach der letzten READY-Preview auf Commit 9896dc3829e954b4e9288bd039f46596bfe35bfe wurde versucht, den neuesten geprüften Feature-Branch-Stand als Preview auszuliefern. Vercel meldete beim Anlegen weiterer Vorschauen HTTP 402 / `api-deployments-free-per-day`: „Resource is limited – try again in 24 hours (more than 100)“. Es wurde kein Plan geändert und kein Upgrade gebucht. Die neueren asynchronen CSV-/Backup-Schutzmaßnahmen und Broker-Hilfelinks sind in GitHub/Branch und im 146-Testlauf geprüft, aber nicht in der letzten READY-Preview sichtbar. Eine erneute Preview-Erstellung ist erst möglich, wenn das kostenlose Tageskontingent wieder verfügbar ist.
+Das zuvor am 24.12. gemeldete kostenlose Tageskontingent-Limit hatte sich beim nächsten erfolgreichen Branch-Build nicht mehr ausgewirkt. Vercel meldete am 25.12. um 22:58 UTC eine READY-Preview aus Commit `0e33c3b81dbee71444eaeefdf2ae9ee511d835c5`: https://dividendenpilot-git-improve-analysis-pe-3113a5-dividendenpilot1.vercel.app. Damit sind die bis zu diesem Commit umgesetzten CSV-/Backup-Guards, Broker-Hilfelinks, manuelle Portfolio-Invalidierungen und Einsteigerverbesserungen auch in einer aktuellen Vorschau enthalten. Das vorherige HTTP-402-Ereignis bleibt als temporäre Kontingentgrenze dokumentiert; es wurde weder ein Tarif geändert noch ein Upgrade gebucht.
 
 ## 10. Letzte Schutzmaßnahmen für CSV-/Backup-Import und Rechner · 25.12.2026
 
@@ -263,7 +263,7 @@ Die rechtlichen Quellen und Grenzen sind in docs/beginner-experience.md festgeha
 
 ### Test- und Preview-Status
 
-Der geprüfte Produkt-/Test-HEAD 0e33c3b81dbee71444eaeefdf2ae9ee511d835c5 wurde mit 146/146 automatisierten Tests erfolgreich geprüft (Run 51860902338). Die Einsteiger-Suite enthält 28 Regressionstests; die Portfolio-/Import-Suite 41 Tests. Die letzte READY-Preview steht noch auf 9896dc3829e954b4e9288bd039f46596bfe35bfe; sie enthält die Rechner-Standardwerte und Steuererklärung, aber nicht die späteren asynchronen CSV-/Backup-Guards, die Validierung nach manuellen Bestandänderungen und die offiziellen Broker-Hilfelinks. Es wurde kein kostenpflichtiges Vercel-Upgrade angefordert oder gebucht.
+Der geprüfte Produkt-/Test-HEAD 0e33c3b81dbee71444eaeefdf2ae9ee511d835c5 wurde mit 146/146 automatisierten Tests erfolgreich geprüft (Run 51860902338). Die Einsteiger-Suite enthält 28 Regressionstests; die Portfolio-/Import-Suite 41 Tests. Die aktuelle READY-Preview steht auf Commit 0e33c3b81dbee71444eaeefdf2ae9ee511d835c5 und enthält auch die asynchronen CSV-/Backup-Guards, die Validierung manueller Bestandsänderungen und die offiziellen Broker-Hilfelinks. Es wurde kein kostenpflichtiges Vercel-Upgrade angefordert oder gebucht.
 
 **Unverändert:** Keine Live-Supabase-Änderung, keine Migration, kein Edge-Function-Deployment, kein Merge nach main und keine Production-Promotion wurden ausgeführt.
 
@@ -273,3 +273,12 @@ Der geprüfte Produkt-/Test-HEAD 0e33c3b81dbee71444eaeefdf2ae9ee511d835c5 wurde 
 - Der persönliche Depotbereich erklärt den ersten Schritt bei leerem Portfolio: CSV-Vorschau oder manuelle Bestandserfassung.
 - Für Nutzer mit aktivierter Betriebssystemoption „Bewegung reduzieren“ werden Animationen und smooth scrolling abgeschaltet.
 - Die lokale Browser-Speicherung wird ausdrücklich als nicht zusätzlich verschlüsselt gekennzeichnet.
+
+
+## 12. Suchanfragen bei schnellen Filteränderungen
+
+Bei der Aktienfinder-Suche werden Filteränderungen automatisch als neue Anfrage gestartet. Wenn während einer laufenden Suche ein Nutzer einen ungültigen KGV-Bereich einstellt oder alle Suchfelder leert, wird die ältere Anfrage durch eine Request-ID korrekt entwertet. Vor der Korrektur konnte jedoch ein UI-Zustandsfehler auftreten: Die alte Anfrage hatte den Suchknopf deaktiviert; die neue Anfrage endete vor dem `try/finally`-Block und stellte den Knopf nicht wieder her. Weil die ältere Anfrage inzwischen veraltet war, durfte auch deren `finally` den Zustand nicht mehr ändern. Der Suchknopf blieb dann dauerhaft deaktiviert.
+
+Die Suchfunktion besitzt deshalb jetzt eine Request-ID-gebundene Wiederherstellung des Knopfzustands. Sowohl die beiden frühen Validierungs-/Leerlaufpfade als auch der reguläre Abschluss verwenden dieselbe Funktion. Alte Anfragen können weiterhin keine Ergebnisse überschreiben oder den Zustand der neueren Anfrage verändern.
+
+`tests/search-concurrency.test.mjs` simuliert beide Abläufe mit einer tatsächlich noch offenen RPC-Promise: (1) ungültiger KGV-Bereich während einer laufenden Suche und (2) leere Folgeanfrage während einer laufenden Suche. Der Test prüft jeweils den Ladezustand vor und nach dem verspäteten Abschluss der alten Anfrage.

@@ -1590,16 +1590,27 @@ async function searchSecurities() {
   const searchButton = $("searchButton");
   currentSearchResults = [];
 
+  // Auch eine neue, ungültige oder leere Suche entwertet die vorherige Anfrage.
+  // Sie muss dabei aber selbst den Ladezustand der Schaltfläche zurücksetzen,
+  // sonst bleibt die Suche nach einer laufenden Anfrage dauerhaft gesperrt.
+  const restoreSearchButton = () => {
+    if (requestId !== activeSearchRequest) return;
+    searchButton.disabled = false;
+    searchButton.querySelector(".button-label").textContent = "Suchen";
+  };
+
   if (minPeRatio && maxPeRatio && Number(minPeRatio) > Number(maxPeRatio)) {
     results.replaceChildren();
     panel.hidden = true;
     status.textContent = "Der KGV-Mindestwert darf nicht über dem Höchstwert liegen. Passe die beiden Werte an und starte die Suche erneut.";
+    restoreSearchButton();
     return;
   }
   if (!term && !sector && !industry && !minDividendYield && !minPeRatio && !maxPeRatio) {
     status.textContent = "Gib einen Namen oder Ticker ein oder wähle einen Filter.";
     results.replaceChildren();
     panel.hidden = true;
+    restoreSearchButton();
     return;
   }
 
@@ -1640,10 +1651,7 @@ async function searchSecurities() {
       console.error("search_mvp_securities_with_filters:", error);
     }
   } finally {
-    if (requestId === activeSearchRequest) {
-      searchButton.disabled = false;
-      searchButton.querySelector(".button-label").textContent = "Suchen";
-    }
+    restoreSearchButton();
   }
 }
 

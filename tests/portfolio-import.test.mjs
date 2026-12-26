@@ -985,3 +985,21 @@ test("Manuelle Bestandskorrektur und Rücksetzen entwerten alte Backup-Vorschaue
     assert.ok(persist >= 0 && invalidate > persist, name + " invalidates backup only after successful persistence");
   }
 });
+
+
+test("Dividendenkalender erfindet keine USD-Währung und verwirft ungültige Beträge", () => {
+  const start = html.indexOf("function normalizeDividendCurrency(");
+  const end = html.indexOf("function renderDividendCalendar(", start);
+  assert.ok(start >= 0 && end > start);
+  const context = { Intl, formatNumber: (value, digits) => Number(value).toFixed(digits) };
+  vm.createContext(context);
+  vm.runInContext(html.slice(start, end), context);
+  assert.equal(context.normalizeDividendCurrency(" eur "), "EUR");
+  assert.equal(context.normalizeDividendCurrency(null), "");
+  assert.equal(context.normalizeDividendCurrency("EURO"), "");
+  assert.match(context.formatDividendPerShare(1.25, null), /Währung unbekannt/);
+  assert.doesNotMatch(context.formatDividendPerShare(1.25, "eur"), /unbekannt/);
+  assert.match(html, /Number\.isFinite\(event\.portfolio_total\)/);
+  assert.match(html, /unknownCurrencyCount\+\+/);
+  assert.doesNotMatch(html, /String\(event\.currency \|\| "USD"\)/);
+});

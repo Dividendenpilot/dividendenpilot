@@ -1,13 +1,17 @@
 -- Add NIKE's officially declared January 2027 quarterly payment.
--- The primary IR release confirms the declaration, amount, record date and payment date.
--- It does not state an ex-date in the release, so ex_date intentionally remains NULL.
+-- The official NIKE IR dividend-history table confirms the ex-date, amount,
+-- payment date, record date and announcement date. The declaration release
+-- independently confirms the $0.41 quarterly amount and payment/record dates.
+-- Ex-date is copied from the IR history table, not inferred from record date.
+-- IR dividend history: https://investors.nike.com/stock-info/dividends
+-- Declaration: https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend
 WITH seed(ticker, announcement_date, ex_date, record_date, payment_date,
           dividend_per_share, currency, frequency, source, source_document_url) AS (
   VALUES
-    ('NKE', DATE '2026-11-19', NULL::date, DATE '2026-12-01', DATE '2027-01-04',
+    ('NKE', DATE '2026-11-19', DATE '2026-12-01', DATE '2026-12-01', DATE '2027-01-04',
      0.41::numeric, 'USD', 'quarterly',
-     'NIKE, Inc. Declares $0.41 Quarterly Dividend · 19.11.2026 · official Investor Relations',
-     'https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend')
+     'NIKE, Inc. Investor Relations – Dividend History · announcement 19.11.2026 · quarterly',
+     'https://investors.nike.com/stock-info/dividends')
 )
 INSERT INTO public.company_dividend_announcements
   (company_id, announcement_date, ex_date, record_date, payment_date,

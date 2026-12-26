@@ -74,9 +74,10 @@ test("NIKE 2027 dividend seed uses only officially confirmed dates and is idempo
     path.join(root, "supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql"),
     "utf8"
   );
-  assert.match(nike, /'NKE', DATE '2026-11-19', NULL::date, DATE '2026-12-01', DATE '2027-01-04'/);
+  assert.match(nike, /'NKE', DATE '2026-11-19', DATE '2026-12-01', DATE '2026-12-01', DATE '2027-01-04'/);
   assert.match(nike, /0\.41::numeric, 'USD', 'quarterly'/);
-  assert.match(nike, /investors\.nike\.com\/news-events\/press-releases\/detail\/579\/nike-inc-declares-0-41-quarterly-dividend/);
+  assert.match(nike, /investors\.nike\.com\/stock-info\/dividends/);
+  assert.match(nike, /press-releases\/detail\/579\/nike-inc-declares-0-41-quarterly-dividend/);
   assert.match(nike, /ps\.provider = 'sparcero_iex'/);
   assert.match(nike, /ps\.active = true/);
   assert.match(nike, /ps\.mapping_status = 'verified'/);

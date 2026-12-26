@@ -1,10 +1,16 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 26. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · zuletzt vollständig geprüfter Stand mit erfolgreichem Frontend-CI-Lauf: Commit `a0c8285e3fae2e63cd643432cbcda8566eb11595` (155 Tests; die nachfolgenden Änderungen an dieser Statusdatei sind ausschließlich Dokumentation).
-- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **READY-Preview:** https://dividendenpilot-git-improve-analysis-pe-3113a5-dividendenpilot1.vercel.app (stabiler Preview-Alias des Entwicklungszweigs; HTTP 200 geprüft). Der zugrunde liegende Build `dpl_9LKrZ8WnZsX9iadbvAFXpbuHCevM` lief auf Commit `a0c8285e3fae2e63cd643432cbcda8566eb11595`.
-- **Automatisierte Regressionstests:** **155 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51929444528](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51929444528), Commit `a0c8285e3fae2e63cd643432cbcda8566eb11595`). Der neue Nike-Seed-Test ist enthalten; die Suite deckt außerdem Such-/Vergleichs-Races, öffentliche API-/MVP-Grenzen, Portfolioimport und Kalenderdaten ab. Insgesamt umfasst die Einsteiger-Suite 28 und die Portfolio-/Import-Suite 41 Tests.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Produkt-/Test-Stand `51227846438270803838b237f9b4d3296fed8463`.
+- **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und zusammenführbar.
+- **Letzter READY-Preview vor der Quellenpräzisierung:** https://dividendenpilot-lbmyjp1vm-dividendenpilot1.vercel.app · Deployment `dpl_HGKkK4W6MjAS5aJdfkYh9HpfsW3H`, Commit `51227846438270803838b237f9b4d3296fed8463`.
+- **Automatisierte Regressionstests:** **156 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51929665907](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51929665907), Commit `51227846438270803838b237f9b4d3296fed8463`). Die Suite deckt unter anderem Such-/Vergleichs-Races, öffentliche API-/MVP-Grenzen, fehlende Dividendwährungen, ungültige Kalenderbeträge und echte ISO-Datumsvalidierung ab.
+- **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 66 SQL-Dateien: 63 Remote-Versionen plus drei vorbereitete, noch nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und bestätigte Nike-Zahlung am 04.01.2027). Sechs nicht registrierte lokale Varianten liegen außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
+- **Dividendendaten – Zusatz:** NKE wurde anhand der offiziellen IR-Mitteilung und der offiziellen Dividendenhistorie geprüft: 0,41 USD je Aktie, quartalsweise, Ankündigung 19.11.2026, Ex-Tag und Record Date 01.12.2026, Zahlung 04.01.2027. Die Seed-Migration ist vorbereitet, aber nicht angewendet. Der Live-Kalender bleibt bei 34 Unternehmen / 33 zukünftigen Zahlungszeilen.
+- **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
+- **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
+- **Sicherheitsprüfung:** Alle elf öffentlichen SECURITY-DEFINER-RPCs verwenden ein leeres `search_path`; zehn sind bereits auf aktive, verifizierte MVP-Zuordnungen begrenzt. Direkte Tabellenrechte für `anon` und `authenticated` sind auf den geprüften RLS-Tabellen entzogen. Advisor-Hinweise und Grenzen sind im Migrationsaudit dokumentiert.
+- **Persönlicher Dividendenkalender:** Fehlende oder ungültige Währungen werden nicht pauschal als USD ausgegeben. Unbekannte Währungen werden separat kenntlich gemacht und nicht in Währungssummen vermischt. Beträge werden auf endliche positive Werte beschränkt und Zahlungstermine müssen echte ISO-Kalendertage sein, inklusive korrekter Schaltjahrregeln.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält jetzt 66 SQL-Dateien: 63 Remote-Versionen plus drei vorbereitete, noch nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und bestätigte Nike-Zahlung am 04.01.2027). Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 
 - **Dividendendaten – Zusatz:** NKE wurde anhand der offiziellen IR-Mitteilung vom 19.11.2026 verifiziert (0,41 USD je Aktie, Record Date 01.12.2026, Zahlung 04.01.2027). Die neue Migration ist vorbereitet, aber nicht angewendet; der Live-Kalender bleibt deshalb bei 34 Unternehmen / 33 zukünftigen Zahlungszeilen. Der Ex-Tag bleibt NULL, da er in der geprüften Primärmitteilung nicht genannt wird.
@@ -315,8 +321,18 @@ Die Allowlist der öffentlichen Client-Schlüssel akzeptiert die Projekt-Publish
 Eine weitere Dividendendeklaration wurde gegen die offizielle Investor-Relations-Mitteilung von NIKE geprüft:
 
 - **NKE / NIKE, Inc.** – Ankündigung 19.11.2026, 0,41 USD je Aktie, quartalsweise, Record Date 01.12.2026, Zahlung am 04.01.2027.
-- Primärquelle: https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend
-- Die Mitteilung nennt keinen Ex-Tag. Dieser bleibt deshalb bewusst NULL und wird nicht aus dem Record Date abgeleitet.
+- Offizielle Dividendenhistorie (Ex-Tag, Betrag, Frequenz, Zahltag, Record Date, Ankündigung): https://investors.nike.com/stock-info/dividends
+- Erklärung vom 19.11.2026 (Betrag, Record Date, Zahltag): https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend
+- Die offizielle IR-Dividendenhistorie führt den Ex-Tag 01.12.2026 ausdrücklich auf. Die separate Erklärung bestätigt Betrag, Record Date und Auszahlung; der Ex-Tag wird somit nicht aus dem Record Date abgeleitet.
 - Eine read-only Prüfung ergab, dass NKE zu den 200 aktiven, verifizierten MVP-Unternehmen gehört und noch keine Ankündigung in `company_dividend_announcements` vorhanden ist.
 - Die vorbereitete, idempotente Seed-Migration liegt auf dem Feature-Branch unter `supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql`. Ein Regressionstest schützt Quelle, Beträge, bestätigte Daten, verifizierte Provider-Zuordnung und Konfliktverhalten.
 - **Release-Grenze:** Die Migration wurde nicht auf Live-Supabase angewendet. Der Live-Kalender bleibt bei 34 Unternehmen / 33 zukünftigen Zahlungszeilen, bis die Migration separat geprüft, freigegeben und ausgeführt wird. Nach erfolgreicher Anwendung wären es 35 Unternehmen / 34 zukünftige Zahlungszeilen.
+
+
+## 15. Persönlicher Kalender: Währung und Ereignisvalidierung · 26.12.2026
+
+Der persönliche Dividendenkalender gibt bei fehlendem oder ungültigem Währungscode nicht mehr automatisch USD aus. Gültige ISO-4217-Codes werden normalisiert; andernfalls zeigt die Oberfläche den Betrag mit dem Hinweis „Währung unbekannt“. Solche Zahlungen werden in der Währungssummen-Zeile separat gezählt und nicht mit USD oder einer anderen Währung addiert.
+
+Die Berechnung des persönlichen Kalenderwerts schließt außerdem nicht-endliche beziehungsweise nicht-positive Beträge und Ereignisse aus einem anderen Kalenderjahr aus. Sowohl im öffentlichen als auch im persönlichen Kalender müssen Zahlungstermine echte ISO-Kalendertage sein. Die Validierung berücksichtigt Monatslängen und Schaltjahre (z. B. ist der 29.02.1900 ungültig, der 29.02.2000 dagegen gültig).
+
+Die Regressionstests prüfen die Währungsnormalisierung und die Datumsvalidierung direkt gegen die tatsächlichen Frontend-Funktionen. Fehlende Währungen werden nicht stillschweigend als USD dargestellt.

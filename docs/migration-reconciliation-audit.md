@@ -12,11 +12,11 @@ Dieses Dokument hält den Befund zwischen den SQL-Dateien im Entwicklungszweig u
 Seit dem Prüfstand vom 25.12.2026 wurde eine dritte, separat vorbereitete Seed-Migration ergänzt:
 
 - `supabase/migrations/20261226094500_add_nike_january_2027_dividend_announcement.sql`
-- Sie ergänzt ausschließlich die am 19.11.2026 offiziell angekündigte NIKE-Quartalsdividende von 0,41 USD je Aktie mit Record Date 01.12.2026 und Zahlung 04.01.2027. Die geprüfte Primärmitteilung nennt keinen Ex-Tag; dieser bleibt NULL.
+- Sie ergänzt ausschließlich die am 19.11.2026 offiziell angekündigte NIKE-Quartalsdividende von 0,41 USD je Aktie. Die offizielle NIKE-IR-Dividendenhistorie bestätigt Ex-Tag 01.12.2026, Record Date 01.12.2026 und Zahlung 04.01.2027. Der Ex-Tag wird aus der offiziellen Tabelle übernommen, nicht aus dem Record Date abgeleitet.
 - Eine read-only Prüfung bestätigt, dass NKE zum aktiven, verifizierten 200er-MVP gehört und der Datensatz noch nicht in `company_dividend_announcements` vorhanden ist.
 - **Aktueller Dateistand:** 66 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus drei vorbereitete, nicht angewendete Release-Migrationen: `20261225120000_bank_metric_quarter_dedup.sql`, `20261225130000_scope_public_security_search_to_verified_mvp.sql` und die oben genannte NKE-Seed-Migration.
 
-Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die dritte Migration wurde nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
+Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die dritte Migration wurde nicht auf Live-Supabase angewendet. Die Seed-Datei verlinkt auf die offizielle IR-Dividendenhistorie und die zugehörige Erklärung vom 19.11.2026. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
 
 
 ## 1. Ergebnis des Vergleichs

@@ -9,16 +9,19 @@ Dieses Dokument hält den Befund zwischen den SQL-Dateien im Entwicklungszweig u
 
 ## Aktueller Nachtrag · 26. Dezember 2026
 
-Seit dem Prüfstand vom 25.12.2026 wurden sechs separat vorbereitete Release-Migrationen ergänzt:
+Seit dem Prüfstand vom 25.12.2026 wurden acht separat vorbereitete Release-Migrationen ergänzt:
 
 - `20261226094500_add_nike_january_2027_dividend_announcement.sql` ergänzt NIKEs am 19.11.2026 angekündigte Quartalsdividende von 0,41 USD. Ex-Tag und Record Date 01.12.2026, Zahlung 04.01.2027.
 - `20261226100000_add_confirmed_january_2027_dividend_announcements.sql` ergänzt drei offizielle Stammaktien-Deklarationen: VICI 0,46 USD (Ex-/Record Date 16.12.2026, Zahlung 07.01.2027), Regions Financial 0,30 USD (Record Date 01.12.2026, Zahlung 04.01.2027) und Fifth Third 0,42 USD (Record Date 31.12.2026, Zahlung 15.01.2027). Nicht eindeutig bestätigte Ex-Tage von RF und FITB bleiben NULL.
 - `20261226103000_add_aflac_march_2027_dividend_announcement.sql` ergänzt Aflac (AFL): 0,64 USD je Aktie, angekündigt 12.11.2026, Ex- und Record Date 17.02.2027, Zahlung 01.03.2027.
 - `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql` ergänzt Altria (MO): 1,11 USD (Ex-/Record Date 28.12.2026, Zahlung 11.01.2027) und BXP: 0,70 USD (Record Date 31.12.2026, Zahlung 28.01.2027); der nicht ausdrücklich bestätigte BXP-Ex-Tag bleibt NULL.
 - Read-only Prüfungen bestätigen für alle sieben Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine bereits vorhandenen Ziel-Datensätze in `company_dividend_announcements`.
-- **Aktueller Dateistand:** 69 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus sechs vorbereitete, nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Suche und vier idempotente Seed-Migrationen).
+- `20261226111500_correct_caterpillar_february_2027_ex_date.sql` ergänzt den offiziell bestätigten Ex-Tag 22.01.2027 für Caterpillars bereits vorhandene Zahlung von 1,63 USD, Record Date 22.01.2027 und Zahltag 19.02.2027. Die Migration aktualisiert nur einen exakt passenden Datensatz und nur bei abweichendem Ex-Tag.
+- `20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql` ergänzt BBY (0,96 USD, Zahlung 05.01.2027), MDT (0,72 USD, Zahlung 15.01.2027), LOW (1,25 USD, Zahlung 03.02.2027) und TJX (0,48 USD, Zahlung 04.03.2027). Die geprüften IR-Mitteilungen nennen keinen Ex-Tag; dieser bleibt für alle vier NULL.
+- Read-only Prüfungen bestätigen für die vier neuen Unternehmen aktive, verifizierte NYSE-MVP-Zuordnungen und keine bestehenden Ziel-Datensätze.
+- **Aktueller Dateistand:** 71 SQL-Dateien im ausführbaren Migrationsordner: 63/63 Remote-Versionen plus acht vorbereitete, nicht angewendete Release-Migrationen (zwei Datenbank-/Suchänderungen, fünf Dividendenseeds und eine Caterpillar-Ex-Tag-Korrektur).
 
-Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die sechs zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
+Die Abschnitte 12 und 13 unten dokumentieren ausdrücklich den Zustand vom 25.12.2026, als erst zwei zusätzliche Release-Migrationen vorbereitet waren. Die acht zusätzlichen Release-Migrationen wurden nicht auf Live-Supabase angewendet. Es gab weder DDL noch eine Änderung der Remote-Migrationshistorie.
 
 
 ## 1. Ergebnis des Vergleichs
@@ -332,3 +335,11 @@ Altria (MO) hat am 16.12.2026 eine Quartalsdividende von 1,11 USD je Aktie mit E
 BXP hat am 17.12.2026 eine Quartalsdividende von 0,70 USD je Aktie mit Record Date 31.12.2026 und Zahltag 28.01.2027 angekündigt. Die geprüfte [offizielle Mitteilung](https://investors.bxp.com/news-releases/news-release-details/bxp-declares-regular-quarterly-dividend-16) nennt keinen Ex-Tag, daher bleibt dieser NULL.
 
 Beide Unternehmen besitzen eine aktive, verifizierte NYSE-`sparcero_iex`-Zuordnung; eine read-only Prüfung ergab null bestehende Dividendendatensätze. Die Seed-Migration `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql` verwendet `ON CONFLICT DO NOTHING`. Nach Anwendung aller vier Seed-Migrationen würde der Live-Kalender 41 Unternehmen / 40 zukünftige Zahlungszeilen umfassen. Die Migration wurde nicht angewendet.
+
+## Ergänzung · BBY, MDT, LOW, TJX und Caterpillar · 26.12.2026
+
+Die fünfte Seed-Datei ergänzt vier offiziell deklarierte Zahlungen. Best Buy: 0,96 USD (Record Date 15.12.2026, Zahlung 05.01.2027); Medtronic: 0,72 USD (Record Date 23.12.2026, Zahlung 15.01.2027); Lowe's: 1,25 USD (Record Date 20.01.2027, Zahlung 03.02.2027); TJX: 0,48 USD (Record Date 11.02.2027, Zahlung 04.03.2027). Die jeweiligen offiziellen Quellen sind in der Migration verlinkt; nicht ausdrücklich gemeldete Ex-Tage bleiben NULL.
+
+Die zusätzliche Caterpillar-Migration korrigiert nur den bereits bestehenden Eintrag für 1,63 USD, Record Date 22.01.2027, Zahlung 19.02.2027 und ergänzt den durch die offizielle Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung schützt bereits korrekte Werte und erzeugt keine neue Ankündigung.
+
+Eine read-only Live-Prüfung ergab für BBY, MDT, LOW und TJX aktive, verifizierte MVP-Mappings sowie keine bestehenden Ankündigungsdatensätze. Die Migrationen sind vorbereitet und nicht angewendet. Der CI-Lauf 51932604471 besteht mit 169/169 Tests. Der ausführbare Migrationsordner enthält 71 SQL-Dateien: 63 Remote-Versionen plus acht vorbereitete Release-Schritte.

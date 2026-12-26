@@ -138,3 +138,25 @@ test("Altria and BXP January 2027 dividend seeds use only officially confirmed d
   assert.match(january, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
 });
 
+
+test("Caterpillar February 2027 dividend correction fills only the officially confirmed ex-date", () => {
+  const cat = fs.readFileSync(
+    path.join(root, "supabase/migrations/20261226111500_correct_caterpillar_february_2027_ex_date.sql"),
+    "utf8"
+  );
+  assert.match(cat, /set ex_date = date '2027-01-22'/i);
+  assert.match(cat, /source_document_url = 'https:\/\/investors\.caterpillar\.com\/stock-info\/dividend-history\/default\.aspx'/);
+  assert.match(cat, /s\.ticker = 'CAT'/);
+  assert.match(cat, /s\.exchange = 'NYSE'/);
+  assert.match(cat, /s\.active = true/);
+  assert.match(cat, /ps\.provider = 'sparcero_iex'/);
+  assert.match(cat, /ps\.active = true/);
+  assert.match(cat, /ps\.mapping_status = 'verified'/);
+  assert.match(cat, /a\.announcement_date = date '2026-12-15'/i);
+  assert.match(cat, /a\.record_date = date '2027-01-22'/i);
+  assert.match(cat, /a\.payment_date = date '2027-02-19'/i);
+  assert.match(cat, /a\.dividend_per_share = 1\.63/);
+  assert.match(cat, /a\.currency = 'USD'/);
+  assert.match(cat, /a\.frequency = 'quarterly'/);
+  assert.match(cat, /a\.ex_date is distinct from date '2027-01-22'/i);
+});

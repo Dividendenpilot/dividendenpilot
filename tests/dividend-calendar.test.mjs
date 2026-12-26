@@ -121,3 +121,37 @@ test("eine verspätete Antwort für ein älteres Kalenderjahr überschreibt kein
   assert.equal(elements.calendarRetryButton.disabled, true);
   assert.equal(elements.calendarGrid.attributes["aria-busy"], "false");
 });
+
+
+test("Kalenderjahre bleiben mit der UTC-API-Grenze synchron und respektieren das Mindestjahr", () => {
+  const start = html.indexOf("function getCalendarYearRange(");
+  const end = html.indexOf("\n}", start) + 2;
+  assert.ok(start >= 0 && end > start);
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(html.slice(start, end), context);
+
+  const localYearAhead = {
+    getUTCFullYear: () => 2026,
+    getFullYear: () => 2027
+  };
+  assert.deepEqual(JSON.parse(JSON.stringify(context.getCalendarYearRange(localYearAhead))), {
+    first: 2025,
+    last: 2031,
+    selected: 2027
+  });
+
+  const earliestApiYear = { getUTCFullYear: () => 2020 };
+  assert.deepEqual(JSON.parse(JSON.stringify(context.getCalendarYearRange(earliestApiYear))), {
+    first: 2020,
+    last: 2025,
+    selected: 2021
+  });
+
+  const initStart = html.indexOf('const calendarYearSelect = $("calendarYear")');
+  const initEnd = html.indexOf("calendarYearSelect.addEventListener", initStart);
+  assert.ok(initStart >= 0 && initEnd > initStart);
+  const initSource = html.slice(initStart, initEnd);
+  assert.match(initSource, /const calendarYearRange = getCalendarYearRange\(\)/);
+  assert.doesNotMatch(initSource, /new Date\(\)\.getFullYear\(\)/);
+});

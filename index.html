@@ -3123,6 +3123,15 @@ function renderDividendCalendar(payload) {
     : "Für " + year + " liegen derzeit keine bestätigten Zahlungstermine im verifizierten MVP-Datenbestand vor.";
 }
 
+function getCalendarYearRange(now = new Date()) {
+  const currentYear = now.getUTCFullYear();
+  return {
+    first: Math.max(2020, currentYear - 1),
+    last: currentYear + 5,
+    selected: currentYear + 1
+  };
+}
+
 function clearPersonalDividendCalendar(year, statusText, stateLabel) {
   currentDividendCalendarPayload = null;
   const grid = $("portfolioCalendarGrid");
@@ -4591,15 +4600,14 @@ watchlistItems = readWatchlist();
 renderWatchlist();
 
 const calendarYearSelect = $("calendarYear");
-const firstCalendarYear = new Date().getFullYear() - 1;
-const lastCalendarYear = new Date().getFullYear() + 5;
-for (let year = firstCalendarYear; year <= lastCalendarYear; year++) {
+const calendarYearRange = getCalendarYearRange();
+for (let year = calendarYearRange.first; year <= calendarYearRange.last; year++) {
   const option = document.createElement("option");
   option.value = String(year);
   option.textContent = String(year);
   calendarYearSelect.appendChild(option);
 }
-calendarYearSelect.value = String(new Date().getFullYear() + 1);
+calendarYearSelect.value = String(calendarYearRange.selected);
 calendarYearSelect.addEventListener("change", loadDividendCalendar);
 $("calendarRetryButton").addEventListener("click", loadDividendCalendar);
 loadDividendCalendar();

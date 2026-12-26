@@ -185,25 +185,4 @@ test("Best Buy, Medtronic, Lowe's and TJX 2027 dividend seeds use confirmed date
 });
 
 
-test("Best Buy, Medtronic, Lowe’s and TJX 2027 dividend seeds use only officially declared dates", () => {
-  const january = fs.readFileSync(
-    path.join(root, "supabase/migrations/20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"),
-    "utf8"
-  );
-  assert.match(january, /'BBY', DATE '2026-11-25', NULL::date, DATE '2026-12-15', DATE '2027-01-05'/);
-  assert.match(january, /0\.96::numeric, 'USD', 'quarterly'/);
-  assert.match(january, /'MDT', DATE '2026-12-03', NULL::date, DATE '2026-12-23', DATE '2027-01-15'/);
-  assert.match(january, /0\.72::numeric, 'USD', 'quarterly'/);
-  assert.match(january, /'LOW', DATE '2026-11-13', NULL::date, DATE '2027-01-20', DATE '2027-02-03'/);
-  assert.match(january, /1\.25::numeric, 'USD', 'quarterly'/);
-  assert.match(january, /'TJX', DATE '2026-12-08', NULL::date, DATE '2027-02-11', DATE '2027-03-04'/);
-  assert.match(january, /0\.48::numeric, 'USD', 'quarterly'/);
-  assert.match(january, /investors\.bestbuy\.com\/News--Events\/news\/news-details\/2026\/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend/);
-  assert.match(january, /news\.medtronic\.com\/2026-12-03-Medtronic-announces-cash-dividend-for-third-quarter-of-fiscal-year-2027/);
-  assert.match(january, /corporate\.lowes\.com\/newsroom\/press-releases\/lowes-companies-inc-declares-cash-dividend/);
-  assert.match(january, /investor\.tjx\.com\/news-releases\/news-release-details\/tjx-companies-inc-announces-quarterly-common-stock-dividend-78/);
-  assert.match(january, /ps\.provider = 'sparcero_iex'/);
-  assert.match(january, /ps\.active = true/);
-  assert.match(january, /ps\.mapping_status = 'verified'/);
-  assert.match(january, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
-});
+

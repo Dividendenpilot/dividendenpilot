@@ -1,10 +1,10 @@
 # Dividendenpilot – Release-Readiness-Audit
 
 **Aktueller Prüfstand: 26. Dezember 2026 · maßgeblicher Entwicklungsstand**
-- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Produkt-/Test-Commit `2cec01cb11aeec3a4cab6dc04dc929cbc489c32c`.
+- **Feature-Branch:** `improve/analysis-performance-and-ux` · aktueller geprüfter Produkt-/Test-Commit `0e0c8c7ce6743b0a2d13006b16a22db4dd4a9302`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-gajfpyt6v-dividendenpilot1.vercel.app · Deployment `dpl_6WuggEDx6BboogzDDQakeyA5VTsW`, Commit `2cec01cb11aeec3a4cab6dc04dc929cbc489c32c`. Der Preview enthält auch die Invalidierung beim vollständigen Zurücksetzen der Vergleichsauswahl.
-- **Automatisierte Regressionstests:** **150 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51928674876](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51928674876), Commit `2cec01cb11aeec3a4cab6dc04dc929cbc489c32c`). `tests/search-concurrency.test.mjs` enthält vier echte Laufzeittests für ungültige KGV-Folgeanfragen, leere Folgeanfragen, geänderte Vergleichsauswahl und das vollständige Zurücksetzen während eines laufenden Vergleichs. Insgesamt umfasst die Einsteiger-Suite 28 und die Portfolio-/Import-Suite 41 Tests.
+- **Letzte READY-Preview:** https://dividendenpilot-bewkmz4o4-dividendenpilot1.vercel.app · Deployment `dpl_HrchbvsFaYbLYufN3b1uygm1xdg1`, Commit `0e0c8c7ce6743b0a2d13006b16a22db4dd4a9302`. Enthält die Such- und Vergleichs-Race-Guards sowie die serverseitige MVP-Scope-Prüfung in der Branch-Edge-Function.
+- **Automatisierte Regressionstests:** **153 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51928943049](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51928943049), Commit `0e0c8c7ce6743b0a2d13006b16a22db4dd4a9302`). `tests/search-concurrency.test.mjs` enthält vier Laufzeittests; `tests/company-analysis-security.test.mjs` ergänzt drei Prüfungen der öffentlichen API- und MVP-Sicherheitsgrenze. Insgesamt umfasst die Einsteiger-Suite 28 und die Portfolio-/Import-Suite 41 Tests.
 - **Migrationsabgleich:** 63/63 Remote-Versionen sind mit exakt passender Versions-/Namensdatei abgebildet. Der ausführbare Migrationsordner enthält 65 SQL-Dateien: 63 Remote-Versionen plus zwei vorbereitete, noch nicht angewendete Release-Migrationen. Sechs nicht registrierte lokale Varianten liegen unverändert außerhalb des ausführbaren Migrationsordners unter `docs/migration-reconciliation/archive/`.
 - **Bank-View:** Die read-only Simulation reduziert 1.208 Live-Zeilen auf 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 1.174 ausgewählten Werte existieren bereits identisch in der Live-View; 34 zusätzliche Duplikatzeilen würden entfallen.
 - **Öffentliche Suche:** Die vorbereitete Legacy-Suchmigration würde die fünf Live-Treffer für „Apple“ auf die verifizierte MVP-Zuordnung AAPL begrenzen. Sie ist noch nicht angewendet.
@@ -297,3 +297,12 @@ Diese Lintermeldungen sind zunächst Prüfhinweise und keine pauschale Aufforder
 Ein weiterhin wichtiger Release-Unterschied bleibt bestehen: Die Branch-Version von `get-company-analysis` erzwingt `mvpOnly = true` serverseitig und liefert `valuation_facts` sowie `bank_metrics`. Die Live-Edge-Function steht noch auf Version 28, liest hingegen `mvp_only` aus dem öffentlichen Request-Body und enthält diese beiden Branch-Datenfelder nicht. Die Branch-Fassung darf erst nach gesonderter Freigabe und Prüfung als Edge-Function-Release live geschaltet werden; bis dahin können Preview- und Live-Analyseergebnisse voneinander abweichen.
 
 **Release-Grenzen bleiben unverändert:** keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade.
+
+
+## 14. Regressionstests für den öffentlichen Analyse-Endpunkt · 26.12.2026
+
+Die Branch-Version von `get-company-analysis` erzwingt die Begrenzung auf das kuratierte 200-Aktien-MVP serverseitig. Der Request-Body liefert nur Ticker, Börsenplatz und die Option für IEX-Tagesdaten; ein vom Client gesetztes `mvp_only`-Feld kann diese Grenze nicht ausschalten. Vor der Datenanalyse wird für den angefragten Titel eine aktive Zuordnung in `provider_symbols` verlangt: Provider `sparcero_iex`, passende `security_id`, `active = true` und `mapping_status = verified`. Ohne diese Zuordnung verweigert die Funktion die Analyse.
+
+Die Allowlist der öffentlichen Client-Schlüssel akzeptiert die Projekt-Publishable-Keys und – solange noch hinterlegt – den Legacy-Anon-Key, nicht jedoch den Service-Role-Key. Der privilegierte Schlüssel bleibt ausschließlich serverseitig.
+
+`tests/company-analysis-security.test.mjs` prüft diese drei Grenzen direkt gegen die tatsächliche Branch-Quelldatei. Damit wird ein späteres versehentliches Zurückkehren zur clientsteuerbaren MVP-Begrenzung früh erkannt. Die Tests bestätigen den Branch-Code; sie ändern oder deployen ausdrücklich nicht die noch ältere Live-Edge-Function Version 28.

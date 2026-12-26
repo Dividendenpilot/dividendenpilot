@@ -104,3 +104,19 @@ test("January 2027 dividend seeds cover VICI, Regions and Fifth Third with only 
   assert.match(january, /ps\.mapping_status = 'verified'/);
   assert.match(january, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
 });
+
+
+test("Aflac March 2027 dividend seed uses officially confirmed dates and is idempotent", () => {
+  const aflac = fs.readFileSync(
+    path.join(root, "supabase/migrations/20261226103000_add_aflac_march_2027_dividend_announcement.sql"),
+    "utf8"
+  );
+  assert.match(aflac, /'AFL', DATE '2026-11-12', DATE '2027-02-17', DATE '2027-02-17', DATE '2027-03-01'/);
+  assert.match(aflac, /0\.64::numeric, 'USD', 'quarterly'/);
+  assert.match(aflac, /investors\.aflac\.com\/stock\/cash-dividend-history\/default\.aspx/);
+  assert.match(aflac, /press-releases\/press-release-details\/2026\/Aflac-Incorporated-Announces-4-9-Increase-in-the-First-Quarter-2027-Dividend/);
+  assert.match(aflac, /ps\.provider = 'sparcero_iex'/);
+  assert.match(aflac, /ps\.active = true/);
+  assert.match(aflac, /ps\.mapping_status = 'verified'/);
+  assert.match(aflac, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
+});

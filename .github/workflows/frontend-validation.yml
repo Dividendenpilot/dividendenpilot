@@ -20,6 +20,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Deno 2.9.9 einrichten
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: Supabase-Edge-Function typprüfen
+        run: deno check --all supabase/functions/get-company-analysis/index.ts
       - name: Node.js 22 einrichten
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

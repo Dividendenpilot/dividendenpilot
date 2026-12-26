@@ -55,7 +55,7 @@ test("Release-Runbook hält fest, dass keine Live-Änderung ausgeführt wurde", 
 
 
 test("Release-Runbook macht den ungescopten Legacy-Such-RPC als Release-Blocker sichtbar", () => {
-  assert.match(runbook, /10,333 aktive Wertpapiere/);
+  assert.match(runbook, /10\.333 aktive Wertpapiere/);
   assert.match(runbook, /genau 200 Wertpapiere\/Unternehmen/);
   assert.match(runbook, /search_securities\('a', 50\)/);
   assert.match(runbook, /48 außerhalb/);

@@ -83,3 +83,24 @@ test("NIKE 2027 dividend seed uses only officially confirmed dates and is idempo
   assert.match(nike, /ps\.mapping_status = 'verified'/);
   assert.match(nike, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
 });
+
+
+test("January 2027 dividend seeds cover VICI, Regions and Fifth Third with only sourced dates", () => {
+  const january = fs.readFileSync(
+    path.join(root, "supabase/migrations/20261226100000_add_confirmed_january_2027_dividend_announcements.sql"),
+    "utf8"
+  );
+  assert.match(january, /'VICI', DATE '2026-12-03', DATE '2026-12-16', DATE '2026-12-16', DATE '2027-01-07'/);
+  assert.match(january, /0\.46::numeric, 'USD', 'quarterly'/);
+  assert.match(january, /'RF', DATE '2026-10-14', NULL::date, DATE '2026-12-01', DATE '2027-01-04'/);
+  assert.match(january, /0\.30::numeric, 'USD', 'quarterly'/);
+  assert.match(january, /'FITB', DATE '2026-12-08', NULL::date, DATE '2026-12-31', DATE '2027-01-15'/);
+  assert.match(january, /0\.42::numeric, 'USD', 'quarterly'/);
+  assert.match(january, /ir\.regions\.com\/news-events\/press-releases/);
+  assert.match(january, /ir\.53\.com\/news\/news-details\/2026/);
+  assert.match(january, /investors\.viciproperties\.com\/stock-information\/dividend-tax-info/);
+  assert.match(january, /ps\.provider = 'sparcero_iex'/);
+  assert.match(january, /ps\.active = true/);
+  assert.match(january, /ps\.mapping_status = 'verified'/);
+  assert.match(january, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
+});

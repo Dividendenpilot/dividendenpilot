@@ -84,7 +84,7 @@ Nach dem Stand dieses Dokuments wurde eine dritte vorbereitete Release-Migration
 `20261226094500_add_nike_january_2027_dividend_announcement.sql`.
 Sie seedet NIKEs offiziell bestätigte Quartalszahlung vom 04.01.2027 (0,41 USD je Aktie; Ex-Tag und Record Date 01.12.2026). Der Ex-Tag ist ausdrücklich in der offiziellen NIKE-IR-Dividendenhistorie aufgeführt; er wird nicht aus dem Record Date abgeleitet. Die Migration wurde nicht angewendet.
 
-Damit enthält `supabase/migrations/` aktuell 69 SQL-Dateien: 63 Remote-Historienversionen und sechs vorbereitete, noch nicht ausgeführte Release-Migrationen (Bank-Deduplizierung, öffentliche Suche und vier Dividendenseeds). Die Remote-Historie bleibt unverändert. Keine Migration wurde auf Live-Supabase angewendet.
+Damit enthält `supabase/migrations/` aktuell 71 SQL-Dateien: 63 Remote-Historienversionen und acht vorbereitete, noch nicht ausgeführte Release-Migrationen (Bank-Deduplizierung, öffentliche Suche, fünf Dividendenseeds und Caterpillar-Ex-Tag-Korrektur). Die Remote-Historie bleibt unverändert. Keine Migration wurde auf Live-Supabase angewendet.
 
 
 ### Quellenpräzisierung · 26. Dezember 2026
@@ -115,3 +115,11 @@ Zusätzlich zu NKE, VICI, RF, FITB und AFL sind Altria (MO) und BXP offiziell be
 - BXP: 0,70 USD je Aktie; angekündigt 17.12.2026; Record Date 31.12.2026; Zahlung 28.01.2027. Der Ex-Tag wird mangels expliziter Bestätigung nicht gesetzt.
 
 Die Primärquellen sind in `docs/project-readiness-audit.md` und in `20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql` verlinkt. Eine read-only Prüfung bestätigte für beide aktive, verifizierte MVP-Mappings und keine bestehenden Dividendenankündigungen. Die Seed-Migration ist idempotent und wurde nicht angewendet.
+
+### BBY-, MDT-, LOW- und TJX-Dividendenseed sowie Caterpillar-Korrektur · 26. Dezember 2026
+
+Die fünfte Dividendenseed-Migration 20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql ergänzt vier von den Emittenten offiziell erklärte Zahlungen: BBY 0,96 USD am 05.01.2027, MDT 0,72 USD am 15.01.2027, LOW 1,25 USD am 03.02.2027 und TJX 0,48 USD am 04.03.2027. Die passenden Record Dates und Primärquellen stehen in der Migration. Ex-Tage bleiben NULL, da sie in den geprüften Erklärungen nicht ausdrücklich genannt werden.
+
+Die Caterpillar-Migration 20261226111500_correct_caterpillar_february_2027_ex_date.sql ergänzt am exakten, bereits existierenden Datensatz für 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 den offiziell in der Dividendenhistorie bestätigten Ex-Tag 22.01.2027. Die UPDATE-Bedingung ist auf den exakten Datensatz begrenzt und ändert keinen bereits korrekten Ex-Tag.
+
+Read-only Prüfungen bestätigten aktive, verifizierte NYSE-Mappings und keine bestehenden Ankündigungen für BBY, MDT, LOW und TJX; Caterpillar besitzt den vorhandenen Eintrag bereits, dessen Ex-Tag bisher NULL war. Keine dieser Migrationen wurde angewendet. GitHub Actions Run 51932604471 besteht mit 169/169 Tests.

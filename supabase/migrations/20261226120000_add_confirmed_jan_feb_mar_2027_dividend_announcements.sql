@@ -4,6 +4,7 @@
 -- Sources:
 -- https://investors.bestbuy.com/News--Events/news/news-details/2026/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/default.aspx
 -- https://news.medtronic.com/2026-12-03-Medtronic-announces-cash-dividend-for-third-quarter-of-fiscal-year-2027
+-- https://investorrelations.medtronic.com/dividend-history
 -- https://corporate.lowes.com/newsroom/press-releases/lowes-companies-inc-declares-cash-dividend
 -- https://investor.tjx.com/news-releases/news-release-details/tjx-companies-inc-announces-quarterly-common-stock-dividend-78
 WITH seed(ticker, announcement_date, ex_date, record_date, payment_date,
@@ -13,10 +14,10 @@ WITH seed(ticker, announcement_date, ex_date, record_date, payment_date,
      0.96::numeric, 'USD', 'quarterly',
      'Best Buy official quarterly cash dividend declaration · 25.11.2026',
      'https://investors.bestbuy.com/News--Events/news/news-details/2026/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/default.aspx'),
-    ('MDT', DATE '2026-12-03', NULL::date, DATE '2026-12-23', DATE '2027-01-15',
+    ('MDT', DATE '2026-12-03', DATE '2026-12-23', DATE '2026-12-23', DATE '2027-01-15',
      0.72::numeric, 'USD', 'quarterly',
-     'Medtronic official Q3 FY2027 cash dividend declaration · 03.12.2026',
-     'https://news.medtronic.com/2026-12-03-Medtronic-announces-cash-dividend-for-third-quarter-of-fiscal-year-2027'),
+     'Medtronic official dividend history and Q3 FY2027 declaration · 03.12.2026',
+     'https://investorrelations.medtronic.com/dividend-history'),
     ('LOW', DATE '2026-11-13', NULL::date, DATE '2027-01-20', DATE '2027-02-03',
      1.25::numeric, 'USD', 'quarterly',
      'Lowe''s official quarterly cash dividend declaration · 13.11.2026',

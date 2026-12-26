@@ -2,10 +2,10 @@
 
 **Aktueller Prüfstand: 26. Dezember 2026**
 
-- **Entwicklungszweig:** `improve/analysis-performance-and-ux`, aktueller geprüfter HEAD `3ade9d4b99af2528dc995a0d97f223daa5a3cf95`.
+- **Entwicklungszweig:** `improve/analysis-performance-and-ux`, aktueller geprüfter Produkt-/Frontend-HEAD `ad7114086569d21a27929629a919d6074342cf67`.
 - **Haupt-PR:** [PR #1](https://github.com/Dividendenpilot/dividendenpilot/pull/1), offen, ungemergt und von GitHub als zusammenführbar gemeldet.
-- **Letzte READY-Preview:** https://dividendenpilot-rdg5yuobh-dividendenpilot1.vercel.app · Deployment `dpl_FRH7i6Tt2ooeDNzSzpcSs9f4hrpB`, Branch-HEAD `3ade9d4b99af2528dc995a0d97f223daa5a3cf95`. Status READY.
-- **Automatisierte Regressionstests:** **159 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51930425481](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51930425481)). Abgedeckt sind unter anderem Such-/Vergleichs-Races, öffentliche API-/MVP-Grenzen, Depotimport/Backup, Kalender-Ladefehler, sichtbarer Kalender-Retry, Währungsvalidierung, echte ISO-Kalendertage samt Schaltjahrregeln und der Nike-Dividendenseed.
+- **Letzte READY-Preview:** https://dividendenpilot-gna5y551z-dividendenpilot1.vercel.app · Deployment `dpl_6EzuoqJf871vMnkeJZFh7L14jPRj`, Branch-HEAD `ad7114086569d21a27929629a919d6074342cf67`. Status READY.
+- **Automatisierte Regressionstests:** **160 bestanden, 0 fehlgeschlagen** (GitHub Actions Run [51930643857](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/51930643857)). Abgedeckt sind unter anderem Such-/Vergleichs-Races, öffentliche API-/MVP-Grenzen, Depotimport/Backup, Kalender-Ladefehler, sichtbarer Kalender-Retry, UTC-Jahresgrenzen, Währungsvalidierung, echte ISO-Kalendertage samt Schaltjahrregeln und der Nike-Dividendenseed.
 - **Migrationsbestand:** 66 SQL-Dateien im ausführbaren Ordner: 63/63 Remote-Historienversionen plus drei vorbereitete, noch nicht angewendete Release-Migrationen (Bankquartals-Deduplizierung, Scope der öffentlichen Legacy-Aktiensuche und bestätigte Nike-Zahlung).
 - **Nike-Dividende:** Die offizielle NIKE-IR-Dividendenhistorie bestätigt für die Ankündigung vom 19.11.2026 einen Ex-Tag und Record Date am 01.12.2026, 0,41 USD je Aktie sowie die Zahlung am 04.01.2027. Die Seed-Migration und ihr Regressionstest sind vorbereitet; Live-Supabase wurde nicht verändert. Der Live-Kalender bleibt deshalb bei 34 Unternehmen / 33 zukünftigen Zahlungszeilen.
 - **Bankkennzahlen:** Read-only Simulation der vorbereiteten Deduplizierung: 1.208 Live-Zeilen werden zu 1.174 eindeutigen Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle 1.174 ausgewählten Werte existieren bereits identisch in der aktuellen Live-View.
@@ -339,5 +339,14 @@ Der öffentliche Dividendenkalender bietet bei einem Ladefehler nun einen sichtb
 `tests/dividend-calendar.test.mjs` prüft, dass der Knopf bei einem API-Fehler eingeblendet und aktiviert wird, bei einem erfolgreichen Abruf verborgen bleibt und der Klick-Handler mit `loadDividendCalendar` verbunden ist.
 
 Der vollständige Frontend-Regressionslauf ist für Commit `3ade9d4b99af2528dc995a0d97f223daa5a3cf95` mit **159/159 Tests erfolgreich**. Die dazugehörige Vercel-Preview steht auf `READY`.
+
+**Release-Grenzen bleiben unverändert:** kein Merge nach `main`, keine Production-Promotion, keine Live-Supabase-Änderung und kein kostenpflichtiges Upgrade.
+## 17. Kalender-Jahresauswahl und UTC-Grenzen · 26.12.2026
+
+Die Jahresauswahl verwendet jetzt `getUTCFullYear()` und damit dieselbe Jahresbasis wie die öffentliche Kalender-Edge-Function. Vorher konnte in der ersten Stunde des neuen Jahres in Mitteleuropa lokal bereits das Folgejahr gelten, während die API wegen UTC noch das Vorjahr verwendete. Dadurch konnte am oberen Rand ein Jahr ausgewählt werden, das der Server noch zurückweist.
+
+Die Auswahl bietet nun das Vorjahr (mindestens 2020), das aktuelle UTC-Jahr und die folgenden fünf Jahre; vorausgewählt bleibt das nächste UTC-Kalenderjahr. `tests/dividend-calendar.test.mjs` simuliert ausdrücklich eine lokale Jahreszahl, die der UTC-Jahreszahl bereits voraus ist, und prüft zusätzlich die Mindestgrenze 2020.
+
+Für den Produkt-/Frontend-Stand `ad7114086569d21a27929629a919d6074342cf67` sind **160/160 Regressionstests erfolgreich**; die Vercel-Preview steht auf `READY`.
 
 **Release-Grenzen bleiben unverändert:** kein Merge nach `main`, keine Production-Promotion, keine Live-Supabase-Änderung und kein kostenpflichtiges Upgrade.

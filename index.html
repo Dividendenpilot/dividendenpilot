@@ -3920,7 +3920,7 @@ function renderPortfolioImportPreview() {
   });
 
   const notes = [];
-  if (state.parsed.ignored) notes.push(state.parsed.ignored + " andere Buchungen (z. B. Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert.");
+  if (state.parsed.ignored) notes.push(state.parsed.ignored + " andere Buchungen (z. B. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert; sie fließen nicht in die Bestandsberechnung ein.");
   if (state.parsed.unsupported) notes.push(state.parsed.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
   if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");

@@ -160,3 +160,27 @@ test("Caterpillar February 2027 dividend correction fills only the officially co
   assert.match(cat, /a\.frequency = 'quarterly'/);
   assert.match(cat, /a\.ex_date is distinct from date '2027-01-22'/i);
 });
+
+test("Best Buy, Medtronic, Lowe's and TJX 2027 dividend seeds use confirmed dates and are idempotent", () => {
+  const payments = fs.readFileSync(
+    path.join(root, "supabase/migrations/20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"),
+    "utf8"
+  );
+  assert.match(payments, /'BBY', DATE '2026-11-25', NULL::date, DATE '2026-12-15', DATE '2027-01-05'/);
+  assert.match(payments, /0\.96::numeric, 'USD', 'quarterly'/);
+  assert.match(payments, /investors\.bestbuy\.com\/News--Events\/news\/news-details\/2026\/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/);
+  assert.match(payments, /'MDT', DATE '2026-12-03', NULL::date, DATE '2026-12-23', DATE '2027-01-15'/);
+  assert.match(payments, /0\.72::numeric, 'USD', 'quarterly'/);
+  assert.match(payments, /news\.medtronic\.com\/2026-12-03-Medtronic-announces-cash-dividend-for-third-quarter-of-fiscal-year-2027/);
+  assert.match(payments, /'LOW', DATE '2026-11-13', NULL::date, DATE '2027-01-20', DATE '2027-02-03'/);
+  assert.match(payments, /1\.25::numeric, 'USD', 'quarterly'/);
+  assert.match(payments, /corporate\.lowes\.com\/newsroom\/press-releases\/lowes-companies-inc-declares-cash-dividend/);
+  assert.match(payments, /'TJX', DATE '2026-12-08', NULL::date, DATE '2027-02-11', DATE '2027-03-04'/);
+  assert.match(payments, /0\.48::numeric, 'USD', 'quarterly'/);
+  assert.match(payments, /investor\.tjx\.com\/news-releases\/news-release-details\/tjx-companies-inc-announces-quarterly-common-stock-dividend-78/);
+  assert.match(payments, /ps\.provider = 'sparcero_iex'/);
+  assert.match(payments, /ps\.active = true/);
+  assert.match(payments, /ps\.mapping_status = 'verified'/);
+  assert.match(payments, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
+});
+

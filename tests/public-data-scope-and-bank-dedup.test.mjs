@@ -120,3 +120,21 @@ test("Aflac March 2027 dividend seed uses officially confirmed dates and is idem
   assert.match(aflac, /ps\.mapping_status = 'verified'/);
   assert.match(aflac, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
 });
+
+test("Altria and BXP January 2027 dividend seeds use only officially confirmed dates and are idempotent", () => {
+  const january = fs.readFileSync(
+    path.join(root, "supabase/migrations/20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql"),
+    "utf8"
+  );
+  assert.match(january, /'MO', DATE '2026-12-16', DATE '2026-12-28', DATE '2026-12-28', DATE '2027-01-11'/);
+  assert.match(january, /1\.11::numeric, 'USD', 'quarterly'/);
+  assert.match(january, /investor\.altria\.com\/press-releases\/news-details\/2026\/Altria-Declares-Regular-Quarterly-Dividend-of-1-11-Per-Share/);
+  assert.match(january, /'BXP', DATE '2026-12-17', NULL::date, DATE '2026-12-31', DATE '2027-01-28'/);
+  assert.match(january, /0\.70::numeric, 'USD', 'quarterly'/);
+  assert.match(january, /investors\.bxp\.com\/news-releases\/news-release-details\/bxp-declares-regular-quarterly-dividend-16/);
+  assert.match(january, /ps\.provider = 'sparcero_iex'/);
+  assert.match(january, /ps\.active = true/);
+  assert.match(january, /ps\.mapping_status = 'verified'/);
+  assert.match(january, /on conflict \(company_id, announcement_date, payment_date, frequency\) do nothing/i);
+});
+

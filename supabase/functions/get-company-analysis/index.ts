@@ -733,6 +733,9 @@ Deno.serve(async (req) => {
     // Raw source facts needed for a future, explicitly quality-gated FCF/DCF
     // analysis. These are exposed as evidence only; no DCF value is inferred
     // until share-count, currency, period and filing consistency are checked.
+    // Keep EPS in a separate, bounded query: otherwise unrelated cash-flow,
+    // debt and share-count facts can push the annual EPS selected by the
+    // stock-finder P/E calculation beyond the general 200-row response limit.
     const valuationFactTags = [
       "NetCashProvidedByUsedInOperatingActivities",
       "CashFlowsFromUsedInOperatingActivities",
@@ -743,10 +746,6 @@ Deno.serve(async (req) => {
       "SharesOutstanding",
       "WeightedAverageNumberOfSharesOutstandingBasic",
       "WeightedAverageNumberOfDilutedSharesOutstanding",
-      "EarningsPerShareDiluted",
-      "EarningsPerShareBasic",
-      "DilutedEarningsLossPerShare",
-      "BasicEarningsLossPerShare",
       "CashAndCashEquivalentsAtCarryingValue",
       "CashAndCashEquivalents",
       "LongTermDebtCurrent",
@@ -755,6 +754,15 @@ Deno.serve(async (req) => {
       "BorrowingsCurrent",
       "BorrowingsNoncurrent",
     ];
+    const valuationEpsFactTags = [
+      "EarningsPerShareDiluted",
+      "DilutedEarningsLossPerShare",
+      "EarningsPerShareBasic",
+      "BasicEarningsLossPerShare",
+    ];
+    const valuationFactsCutoff = new Date(
+      Date.now() - 548 * 24 * 60 * 60 * 1000
+    ).toISOString().slice(0, 10);
     const {
       data: valuationFacts,
       error: valuationFactsError,
@@ -771,6 +779,40 @@ Deno.serve(async (req) => {
     if (valuationFactsError) {
       throw new Error(`Bewertungsdaten: ${valuationFactsError.message}`);
     }
+
+    // Mirror the stock-finder EPS eligibility window and currency. In the
+    // live 200-company MVP audit, at most 36 EPS rows per company existed in
+    // the rolling 548-day window, so 50 rows provide headroom while keeping
+    // EPS independent from the general raw-fact limit.
+    const epsFactCurrency = String(security.currency || "").toUpperCase();
+    let valuationEpsFacts: any[] = [];
+    if (epsFactCurrency) {
+      const {
+        data: epsFacts,
+        error: epsFactsError,
+      } = await supabase
+        .from("company_facts")
+        .select("taxonomy,fact_tag,unit,period_start,period_end,fact_value,form,filed,accession_number,frame")
+        .eq("company_id", security.company_id)
+        .in("fact_tag", valuationEpsFactTags)
+        .eq("unit", `${epsFactCurrency}/shares`)
+        .not("period_start", "is", null)
+        .gte("filed", valuationFactsCutoff)
+        .gte("period_end", valuationFactsCutoff)
+        .order("period_end", { ascending: false })
+        .order("filed", { ascending: false })
+        .limit(50);
+
+      if (epsFactsError) {
+        throw new Error(`SEC-EPS-Rohdaten: ${epsFactsError.message}`);
+      }
+      valuationEpsFacts = epsFacts || [];
+    }
+
+    const combinedValuationFacts = [
+      ...(valuationFacts || []),
+      ...valuationEpsFacts,
+    ];
 
     // Separate industry metrics for banks; never merge these into generic revenue.
     let bankMetrics: any[] = [];
@@ -1125,7 +1167,7 @@ Deno.serve(async (req) => {
 
       fundamentals: fundamentals || [],
 
-      valuation_facts: valuationFacts || [],
+      valuation_facts: combinedValuationFacts,
 
       bank_metrics: bankMetrics,
 

@@ -175,3 +175,12 @@ test("Caterpillar ex-date correction is scoped to the confirmed February 2027 pa
  assert.ok(runbook.includes("derselbe Datensatz (1,63 USD; Zahlung 19.02.2027) bleibt genau eine Zeile"));
  assert.ok(runbook.includes("ex_date = DATE '2027-01-22'"));
 });
+
+
+test("Pfizer's official dividend history supplies the confirmed January 2027 ex-date",()=>{
+ const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261227100000_add_confirmed_january_march_2027_pfe_psa_dividends.sql"),"utf8");
+ assert.ok(migration.includes("('PFE', DATE '2026-12-10', DATE '2027-01-22', DATE '2027-01-22', DATE '2027-03-05',"));
+ assert.ok(migration.includes("https://investors.pfizer.com/Investors/stock-dividend/dividend-split-history/default.aspx"));
+ assert.ok(runbook.includes("Ex- und Record Date 22.01.2027"));
+ assert.ok(runbook.includes("Bei PSA veröffentlichen die geprüften Quellen keinen Ex-Tag"));
+});

@@ -2085,19 +2085,9 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     }
 
     // TTM-Quote nur berechnen, wenn vier aufeinanderfolgende AFFO-je-Aktie-Quartale vorliegen.
-    const affoPerShareRows = validMetrics
-      .filter(row => row.metric_type === "AFFO_PER_SHARE")
-      .sort((a,b) => String(b.period_end).localeCompare(String(a.period_end)));
-    const latestFour = affoPerShareRows.slice(0,4);
-    const isConsecutiveQuarter = (newer, older) => {
-      const d = new Date(String(newer) + "T00:00:00Z");
-      d.setUTCMonth(d.getUTCMonth() - 3);
-      return Math.abs((new Date(String(older) + "T00:00:00Z") - d) / 86400000) <= 8;
-    };
-    const fourValid = latestFour.length === 4 && latestFour[0].period_end === latestAffoPerShare.period_end && latestFour.every((row, i) => Number(row.metric_value) > 0 && (!i || isConsecutiveQuarter(latestFour[i-1].period_end, row.period_end)));
     const ttmDividend = matchingDividend ? Number(matchingDividend.dividend_ttm) : NaN;
-    const ttmAffoPerShare = fourValid ? latestFour.reduce((sum,row) => sum + Number(row.metric_value), 0) : NaN;
-    if (fourValid && Number.isFinite(ttmDividend) && ttmDividend > 0 && ttmAffoPerShare > 0) {
+    const ttmAffoPerShare = calculateReitTtmAffoPerShare(validMetrics, latestAffoPerShare);
+    if (ttmAffoPerShare !== null && Number.isFinite(ttmDividend) && ttmDividend > 0) {
       ttmPayoutRatio = ttmDividend / ttmAffoPerShare * 100;
       addMetric(cards, "AFFO-Ausschüttungsquote (TTM)", formatNumber(ttmPayoutRatio, 1) + " %", formatNumber(ttmDividend, 4) + " USD Dividende / " + formatNumber(ttmAffoPerShare, 4) + " USD AFFO je Aktie (4 Quartale)");
     }
@@ -2245,6 +2235,36 @@ function calculateReitDividendGrowthForPeriod(rows, periodField, currentPeriod, 
   const previousAmount = Number(previousRows[0][amountField]);
   if (!Number.isFinite(previousAmount) || previousAmount <= 0) return null;
   return (currentAmount / previousAmount - 1) * 100;
+}
+
+function calculateReitTtmAffoPerShare(metrics, latestAffoPerShare) {
+  if (!Array.isArray(metrics) || !latestAffoPerShare) return null;
+  const rows = metrics
+    .filter(row => row && row.metric_type === "AFFO_PER_SHARE" && row.period_end)
+    .slice()
+    .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
+  const latestFour = rows.slice(0, 4);
+  if (latestFour.length !== 4 || String(latestFour[0].period_end) !== String(latestAffoPerShare.period_end)) return null;
+
+  const currency = getReitRowCurrency(latestFour[0]);
+  if (!currency) return null;
+  const isConsecutiveQuarter = (newer, older) => {
+    const date = new Date(String(newer) + "T00:00:00Z");
+    if (Number.isNaN(date.getTime())) return false;
+    date.setUTCMonth(date.getUTCMonth() - 3);
+    const previous = new Date(String(older) + "T00:00:00Z");
+    return Number.isFinite(previous.getTime()) &&
+      Math.abs((previous.getTime() - date.getTime()) / 86400000) <= 8;
+  };
+  const valid = latestFour.every((row, index) =>
+    getReitRowCurrency(row) === currency &&
+    Number.isFinite(Number(row.metric_value)) &&
+    Number(row.metric_value) > 0 &&
+    (!index || isConsecutiveQuarter(latestFour[index - 1].period_end, row.period_end))
+  );
+  if (!valid) return null;
+  const total = latestFour.reduce((sum, row) => sum + Number(row.metric_value), 0);
+  return Number.isFinite(total) && total > 0 ? total : null;
 }
 
 function getAnalysisDividendRows(secDividends, reitDividends) {

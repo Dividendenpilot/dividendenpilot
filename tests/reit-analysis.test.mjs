@@ -16,7 +16,7 @@ const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
   html.slice(start, end) +
-    "\nglobalThis.reitTestApi = { getReitRowCurrency, matchReitDividendForAffo, getAnalysisDividendRows };",
+    "\nglobalThis.reitTestApi = { getReitRowCurrency, matchReitDividendForAffo, calculateReitDividendGrowthForPeriod, getAnalysisDividendRows };",
   sandbox,
   { filename: "index.html:reit-analysis-helpers" }
 );
@@ -102,4 +102,46 @@ test("REIT-TTM-Dividende wird bei Währungsmischung, fehlender Währung oder Qua
 
   const gap = base.map((row, index) => index === 1 ? { ...row, period_end: "2026-05-31" } : row);
   assert.equal(api.getAnalysisDividendRows([], gap)[0].dividend_ttm, null);
+});
+
+
+test("REIT-Dividendenwachstum vergleicht nur gleiche Währungen bei Monats- und Quartalszahlungen", () => {
+  const monthly = [
+    { payment_month: "2026-09-01", dividend_per_share: 0.28, currency: "USD" },
+    { payment_month: "2025-09-01", dividend_per_share: 0.25, currency: "USD" },
+    { payment_month: "2025-09-01", dividend_per_share: 0.26, currency: "EUR" }
+  ];
+  const monthlyGrowth = api.calculateReitDividendGrowthForPeriod(
+    monthly, "payment_month", "2026-09", "2025-09", "dividend_per_share"
+  );
+  assert.ok(Math.abs(monthlyGrowth - 12) < 1e-10);
+
+  const quarterly = [
+    { quarter_end: "2026-09-30", declared_dividend_per_share: 0.46, unit: "USD/share" },
+    { quarter_end: "2025-09-30", declared_dividend_per_share: 0.42, unit: "USD/share" },
+    { quarter_end: "2025-09-30", declared_dividend_per_share: 0.40, unit: "EUR/share" }
+  ];
+  const quarterlyGrowth = api.calculateReitDividendGrowthForPeriod(
+    quarterly, "quarter_end", "2026-09-30", "2025-09-30", "declared_dividend_per_share"
+  );
+  assert.ok(Math.abs(quarterlyGrowth - (0.46 / 0.42 - 1) * 100) < 1e-10);
+});
+
+test("REIT-Dividendenwachstum wird bei fehlender Währung oder mehrdeutigen Vergleichszeilen ausgelassen", () => {
+  const missingCurrency = [
+    { payment_month: "2026-09-01", dividend_per_share: 0.28, currency: "" },
+    { payment_month: "2025-09-01", dividend_per_share: 0.25, currency: "USD" }
+  ];
+  assert.equal(api.calculateReitDividendGrowthForPeriod(
+    missingCurrency, "payment_month", "2026-09", "2025-09", "dividend_per_share"
+  ), null);
+
+  const duplicatePrior = [
+    { quarter_end: "2026-09-30", declared_dividend_per_share: 0.46, currency: "USD" },
+    { quarter_end: "2025-09-30", declared_dividend_per_share: 0.42, currency: "USD" },
+    { quarter_end: "2025-09-30", declared_dividend_per_share: 0.43, currency: "USD" }
+  ];
+  assert.equal(api.calculateReitDividendGrowthForPeriod(
+    duplicatePrior, "quarter_end", "2026-09-30", "2025-09-30", "declared_dividend_per_share"
+  ), null);
 });

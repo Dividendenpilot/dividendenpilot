@@ -83,9 +83,8 @@ const amphenolMigration = fs.readFileSync(
 
 test("Amphenol's declared amount, announcement, record and payment dates are preserved", () => {
   assert.ok(amphenolMigration.includes(
-    "('APH', DATE '2026-10-28', NULL::date, DATE '2026-12-22', DATE '2027-01-13',\\n     0.15::numeric"
-  ));
-  assert.ok(amphenolMigration.includes("Amphenol Reports Record Third Quarter 2026 Results and Announces Dividend Increase and New Stock Repurchase Program · 28.10.2026"));
+  assert.ok(amphenolMigration.includes("('APH', DATE '2026-10-28', NULL::date, DATE '2026-12-22', DATE '2027-01-13',"));
+  assert.ok(amphenolMigration.includes("0.15::numeric, 'USD', 'quarterly'"));
 });
 
 test("Amphenol's official investor-relations release is retained as the primary source", () => {

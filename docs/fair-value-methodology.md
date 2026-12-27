@@ -11,6 +11,7 @@ Das erste Fair-Value-Modul ist ein nachvollziehbares, anpassbares Orientierungsm
 - Der Kurs und das KGV werden gemeinsam aus dem Such-RPC-Datensatz übernommen.
 - Wenn die Analyse-API den exakt passenden SEC-EPS-Rohwert (Fact-Tag, Berichtsende, Jahresdauer und Währung) liefert, nutzt das Modell diesen unverändert. Nur wenn diese Rohfakt-Zuordnung fehlt, wird EPS näherungsweise aus Kurs und KGV zurückgerechnet. Der SQL-Selektor bevorzugt verwässertes EPS, kann bei fehlender verwässerter Angabe aber auf einfaches EPS zurückfallen. Die verwendete SEC-Fact-Kennung wird angezeigt. Damit werden nicht zwei unterschiedliche Kursquellen miteinander vermischt. Da das vorhandene Such-KGV auf zwei Dezimalstellen gerundet wird, ist das zurückgerechnete EPS eine Näherung und kein unveränderter SEC-Rohwert. Die Oberfläche legt Rundung und EPS-Typ offen.
 - Der Datenstichtag des Kurses und das Ende des SEC-Geschäftsjahres werden in der Oberfläche angezeigt.
+- Die Bewertungswährung stammt aus dem tatsächlich verwendeten Kursdatensatz. Wenn sie fehlt oder von der hinterlegten Wertpapierwährung abweicht, wird kein Fair Value berechnet. Es wird keine USD-Standardwährung unterstellt.
 - Ein nicht positives EPS, ein fehlender oder nicht positiver Kurs sowie ein fehlendes bzw. nicht positives KGV führen zu keiner Bewertung. Es werden keine Ersatzwerte geschätzt.
 
 ## Rechenweg

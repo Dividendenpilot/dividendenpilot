@@ -605,3 +605,17 @@ Damit ist der Branch-Code technisch geprüft. Die Live-Edge-Function bleibt Vers
 - **Kalenderabgleich (27.12.2026):** Beim Gegencheck der 17 vorbereiteten Seed-Migrationen mit `docs/dividend-calendar-coverage.md` fehlten sechzehn bereits vorbereitete und live noch nicht vorhandene 2027-Zahlungen (NKE, RF, BBY, MO, FITB, MDT, BXP, LOW, AFL, TJX, KMB, EIX, GIS, CLX, HRL, CAG). Alle sechzehn Wertpapiere besitzen eine aktive, verifizierte MVP-Zuordnung; eine read-only Live-Prüfung ergab null bestehende zukünftige Ankündigungen. Die sechzehn Termine und Primärquellen sind jetzt in der Kalenderabdeckung ergänzt. Der dokumentierte 2027-Kalender umfasst damit **64 Zahlungen aus 64 Unternehmen**. Die Migrationen bleiben unverändert vorbereitet und wurden nicht angewendet.
 
 - **Seed-Preflight (read-only, 27.12.2026):** Aggregatprüfung aller 33 vorbereiteten Dividendenseed-Ticker: 33/33 besitzen genau ein aktives Aktienlisting und genau eine aktive, verifizierte `sparcero_iex`-Zuordnung; 33/33 haben noch keine zukünftige Dividendendeklaration. Mapping-Ausnahmen: 0; mögliche Seed-Duplikate: 0. Die SQL-Abfrage war ausschließlich lesend.
+
+
+## 32. Vollständiger Read-only-Abgleich der SEC-Jahres-EPS-Basis · 27.12.2026
+
+Die KGV-Datenbasis wurde erneut über alle aktiven, verifizierten `sparcero_iex`-MVP-Wertpapiere geprüft. Anders als bei einem einzelnen RPC-Aufruf mit maximal 50 Ergebnissen reproduzierte die SQL-Abfrage die Auswahlregeln der aktuellen `search_mvp_securities_with_valuation_filters_v4` direkt über den vollständigen MVP-Bestand:
+
+- **200/200** aktive, verifizierte MVP-Wertpapiere haben einen gespeicherten Tageskurs innerhalb der letzten sieben Tage.
+- **183/200** besitzen ein positives, für die KGV-Berechnung geeignetes Jahres-EPS in derselben Währung wie der aktuelle Kurs.
+- Bei **allen 183/183** positiven KGV-Fällen existiert genau ein passender SEC-Rohfakt mit identischem Fact-Tag, Geschäftsjahresende, Filing-Datum und Aktienwährung sowie einer Jahresdauer von 350–380 Tagen.
+- Fehlende passende Rohfakten: **0** bei den positiven KGV-Fällen. Doppelte passende Rohfakten: **0**. Kurs-/Aktienwährungsabweichungen: **0**.
+- Die übrigen **17/200** werden nicht als positives KGV ausgegeben: Bei **12** liegt ein passender, aber nicht positiver Jahres-EPS-Rohwert vor (CAG, DOW, F, FMC, GIS, HAS, IFF, INTC, IP, KHC, LYB, SJM). Bei **5** fehlt ein passender aktueller Jahres-EPS-Fakt unter den Filterbedingungen (EXC, FCX, HSY, REG, V).
+- Es wurde ausschließlich lesend geprüft. Keine Facts wurden importiert oder geändert; es gab keinen Backfill, keine Migration und kein Edge-Function-Deployment.
+
+Die Prüfung bestätigt damit für den aktuellen Live-Bestand die exakte Zuordnung der 183 positiven KGV-Werte zur SEC-Rohdatenbasis. Sie ist eine datierte Bestandsaufnahme und keine Garantie, dass künftige Filing-Updates ohne erneute Prüfung korrekt sind.

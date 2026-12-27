@@ -118,3 +118,8 @@ Die Funktion `resolve_mvp_portfolio_positions` sucht zuerst nach einer exakten I
 - pg_trgm und pg_net liegen weiterhin im Schema public; kein riskanter Schemawechsel vor dem Launch ohne Abhängigkeitsprüfung.
 - Die entsprechende SQL-Migration und Sicherheitsnotiz liegen unter supabase/MVP_LEGACY_RPC_HARDENING.sql und supabase/MVP_RPC_SECURITY_REVIEW.md.
 - Die Migration muss vor dem Live-Start auch in Produktion angewendet werden; bis zur Freigabe wurde nichts deployed.
+
+
+## Kalender-Payout-Zuordnung – zusätzlicher Genauigkeitsschutz
+- Persönliche Auszahlungsschätzungen werden nur noch bei einem exakten Treffer auf den bestätigten Ticker bzw. einen vom Kalender gelieferten Alias berechnet.
+- Ein bloßer Unternehmens-Treffer reicht nicht mehr aus: Stammaktien, Vorzugsaktien und ADRs können je Aktie unterschiedliche Ausschüttungen haben. Solche Termine bleiben im persönlichen Kalender sichtbar, erhalten aber keinen Geldbetrag und verlangen manuelle Prüfung.

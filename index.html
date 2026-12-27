@@ -2432,8 +2432,10 @@ function dpGetPortfolioEventMatch(event, portfolio) {
   if (uniqueTickerMatches.size > 1) return { holding:null, ambiguous:true };
 
   const companyRows = candidates.filter(row => row.company_id === event.company_id);
-  if (companyRows.length === 1) return { holding:companyRows[0], ambiguous:false };
-  if (companyRows.length > 1) return { holding:null, ambiguous:true };
+  // A company match alone is insufficient: common shares, preferred shares and ADRs
+  // can have different payout amounts per share. Only exact verified ticker aliases
+  // may produce a personal cash estimate.
+  if (companyRows.length) return { holding:null, ambiguous:true };
   return { holding:null, ambiguous:false };
 }
 
@@ -2492,7 +2494,7 @@ function dpRenderCalendar() {
         link.appendChild(estimate);
       } else if (ownOnly && match.ambiguous) {
         const estimate = document.createElement("small");
-        estimate.textContent = "Mehrere Wertpapierlinien – Zuordnung prüfen";
+        estimate.textContent = "Wertpapierlinie nicht eindeutig passend – Zuordnung prüfen";
         link.appendChild(estimate);
       }
       link.href = event.source_document_url || "#";

@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /64 Zahlungstermine für 2027 aus 64 Unternehmen/);
-  assert.equal(calendarRows.length, 64);
+  assert.match(coverage, /66 Zahlungstermine für 2027 aus 66 Unternehmen/);
+  assert.equal(calendarRows.length, 66);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -162,13 +162,23 @@ test("Pfizer's official dividend history confirms the March 2027 payment ex-date
 });
 
 
+test("General Dynamics confirmed February payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 05.02. | GD | 1,59 USD | 15.01.2027 | – |"));
+  assert.ok(coverage.includes("https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/"));
+});
+
+test("Abbott confirmed February payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 16.02. | ABT | 0,67 USD | 15.01.2027 | – |"));
+  assert.ok(coverage.includes("https://abbott.mediaroom.com/2026-12-11-Abbott-increases-quarterly-dividend-for-55th-consecutive-year"));
+});
+
 test("The current readiness summary stays aligned with calendar coverage and prepared migrations", () => {
   const readiness = fs.readFileSync(
     path.join(root, "docs/project-readiness-audit.md"),
     "utf8"
   );
   assert.match(readiness, /siebzehn Dividendenseeds, die 24-teilige Release-Vorbereitung/);
-  assert.match(readiness, /64 bestätigte Zahlungstermine für 2027 aus 64 Unternehmen/);
+  assert.match(readiness, /66 bestätigte Zahlungstermine für 2027 aus 66 Unternehmen/);
   assert.match(readiness, /siebzehn Seeds ergänzen 33 Unternehmen und 33 Zahlungen/);
   assert.match(readiness, /33 Titel aus den siebzehn Seed-Migrationen[^.]+\(33\/33\)/);
   assert.match(readiness, /87-SQL-Dateien-Bestand \(63 remote angewendete \+ 24 ausstehende Versionen\)/);

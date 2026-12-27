@@ -1,5 +1,5 @@
 -- Dividendenpilot quarterly REIT dividend seed (2026-12-27 snapshot)
--- Contains 39 quarterly dividend aggregates for O, ADC, REG, FRT, BXP, UDR, NNN and WPC.
+-- Contains 49 quarterly dividend aggregates for O, ADC, REG, FRT, BXP, UDR, NNN, WPC, PLD and WELL.
 -- UDR aggregates Q2/Q3 2026 three monthly installments per quarter.
 -- Idempotent: existing company_id + period_end rows are skipped.
 -- Monthly payment rows are maintained separately in reit_dividends_monthly_seed.sql.
@@ -51,7 +51,17 @@ from (values
   ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.920000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q4 2025 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000036/wpc2025q48-kerexh991.htm', '2026-02-10'::date),
   ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.930000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q1 2026 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000074/wpc2026q18-kerexh991.htm', '2026-04-28'::date),
   ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.940000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q2 2026 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000114/wpc2026q28-kerexh991.htm', '2026-07-28'::date),
-  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.950000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q3 2026 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm', '2026-10-27'::date)
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.950000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q3 2026 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm', '2026-10-27'::date),
+  ('dc2e32c8-1cf4-4c2a-b3a7-c1a654fe2bc7'::uuid, '2025-07-01'::date, '2025-09-30'::date, '1.010000'::numeric, 'USD', 'quarterly', 'Prologis 2025-09-30 declared regular common dividend per share; original earnings/release data', 'https://www.sec.gov/Archives/edgar/data/1045610/000119312525239551/pld-ex99_1.htm', '2025-10-15'::date),
+  ('dc2e32c8-1cf4-4c2a-b3a7-c1a654fe2bc7'::uuid, '2025-10-01'::date, '2025-12-31'::date, '1.010000'::numeric, 'USD', 'quarterly', 'Prologis 2025-12-31 declared regular common dividend per share; original earnings/release data', 'https://ir.prologis.com/news-events/press-releases/detail/1029/prologis-reports-fourth-quarter-and-full-year-2025-results', '2026-01-21'::date),
+  ('dc2e32c8-1cf4-4c2a-b3a7-c1a654fe2bc7'::uuid, '2026-01-01'::date, '2026-03-31'::date, '1.070000'::numeric, 'USD', 'quarterly', 'Prologis 2026-03-31 declared regular common dividend per share; original earnings/release data', 'https://www.sec.gov/Archives/edgar/data/1045610/000119312526157977/pld-ex99_1.htm', '2026-04-16'::date),
+  ('dc2e32c8-1cf4-4c2a-b3a7-c1a654fe2bc7'::uuid, '2026-04-01'::date, '2026-06-30'::date, '1.070000'::numeric, 'USD', 'quarterly', 'Prologis 2026-06-30 declared regular common dividend per share; original earnings/release data', 'https://www.sec.gov/Archives/edgar/data/1045610/000119312526305416/pld-ex99_1.htm', '2026-07-15'::date),
+  ('dc2e32c8-1cf4-4c2a-b3a7-c1a654fe2bc7'::uuid, '2026-07-01'::date, '2026-09-30'::date, '1.070000'::numeric, 'USD', 'quarterly', 'Prologis 2026-09-30 declared regular common dividend per share; original earnings/release data', 'https://www.sec.gov/Archives/edgar/data/1045610/000119312526422375/pld-ex99_1.htm', '2026-10-15'::date),
+  ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.740000'::numeric, 'USD', 'quarterly', 'Welltower 2025-09-30 declared quarterly cash dividend per common share', 'https://www.sec.gov/Archives/edgar/data/766704/000076670425000037/a3q25earningsrelease991.htm', '2025-10-27'::date),
+  ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.740000'::numeric, 'USD', 'quarterly', 'Welltower 2025-12-31 declared quarterly cash dividend per common share', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000005/a4q25earningsrelease991.htm', '2026-02-10'::date),
+  ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.740000'::numeric, 'USD', 'quarterly', 'Welltower 2026-03-31 declared quarterly cash dividend per common share', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000018/a1q26earningsrelease991.htm', '2026-04-28'::date),
+  ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.740000'::numeric, 'USD', 'quarterly', 'Welltower 2026-06-30 declared quarterly cash dividend per common share', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000026/a2q26earningsrelease991.htm', '2026-07-27'::date),
+  ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.850000'::numeric, 'USD', 'quarterly', 'Welltower 2026-09-30 declared quarterly cash dividend per common share', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000043/a3q26combinedearningsrel.htm', '2026-10-26'::date)
 ) as v(company_id, period_start, period_end, dividend_per_share, currency,
        payment_frequency, source, source_document_url, reported_at)
 where not exists (
@@ -60,4 +70,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 39 total rows.
+-- Expected result on the current database: zero inserted rows, 49 total rows.

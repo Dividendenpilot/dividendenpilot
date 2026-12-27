@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /40 Zahlungstermine für 2027 aus 40 Unternehmen/);
-  assert.equal(calendarRows.length, 40);
+  assert.match(coverage, /41 Zahlungstermine für 2027 aus 41 Unternehmen/);
+  assert.equal(calendarRows.length, 41);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -46,6 +46,11 @@ test("Air Products' confirmed February payment, ex-date and primary source are d
 test("Franklin Templeton's confirmed January payment and primary source are documented", () => {
   assert.ok(calendarRows.includes("| 08.01. | BEN | 0,34 USD | 30.12.2026 | – |"));
   assert.ok(coverage.includes("https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx"));
+});
+
+test("Regency Centers' confirmed January payment and ex/record dates are documented", () => {
+  assert.ok(calendarRows.includes("| 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |"));
+  assert.ok(coverage.includes("https://investors.regencycenters.com/stock-information/dividends-splits"));
 });
 
 test("Unpublished ex-dates are not inferred from record dates", () => {

@@ -599,3 +599,5 @@ Die bisherige CI führte Node-Regressionstests aus, prüfte die Supabase-Edge-Fu
 - Der fokussierte Deno-Check ist erfolgreich; GitHub Actions Run 51958819268 besteht mit **191/191 Node-Regressionstests** und abgeschlossenem Deno-Typecheck.
 
 Damit ist der Branch-Code technisch geprüft. Die Live-Edge-Function bleibt Version 28; es wurde weiterhin kein Supabase-Deployment ausgeführt.
+
+- **Nachtrag AMT (27.12.2026):** American Tower hat am 03.12.2026 eine Ausschüttung von 1,79 USD je Aktie beschlossen, Record Date 29.12.2026, Zahlung 01.02.2027. SEC Form 8-K / Exhibit 99.1: https://www.sec.gov/Archives/edgar/data/1053507/000105350726000175/exhibit9912026q4dividend.htm. Aktive verifizierte NYSE-Stammaktienzuordnung und keine bestehende zukünftige Ankündigung wurden read-only bestätigt. Neue idempotente Migration `20261227230000_add_confirmed_february_2027_american_tower_dividend.sql` plus vier Regressionstests ergänzt. Ex-Tag bleibt NULL, da das Primärdokument keinen nennt. Migration ist vorbereitet, nicht angewendet.

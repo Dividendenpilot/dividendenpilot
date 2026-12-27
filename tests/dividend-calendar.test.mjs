@@ -164,6 +164,7 @@ test("The public calendar event counter is labeled as payments, not unique payme
 });
 
 
+
 const calendarDateStart = html.indexOf("function isValidIsoCalendarDate(");
 const calendarDateEnd = html.indexOf("function formatDividendPerShare(", calendarDateStart);
 assert.ok(calendarDateStart >= 0 && calendarDateEnd > calendarDateStart,
@@ -172,8 +173,8 @@ const calendarDateContext = {};
 vm.createContext(calendarDateContext);
 vm.runInContext(
   html.slice(calendarDateStart, calendarDateEnd) +
-  "\\nglobalThis.validateCalendarDate = isValidIsoCalendarDate;" +
-  "\\nglobalThis.filterCalendarYear = filterCalendarEventsForYear;",
+  "\nglobalThis.validateCalendarDate = isValidIsoCalendarDate;" +
+  "\nglobalThis.filterCalendarYear = filterCalendarEventsForYear;",
   calendarDateContext
 );
 
@@ -198,5 +199,5 @@ test("Der öffentliche Kalender filtert strikt nach Jahr und gültigem ISO-Zahlu
   const filtered = calendarDateContext.filterCalendarYear(events, 2027);
   assert.deepEqual(JSON.parse(JSON.stringify(filtered)), [{ id: "in-year", payment_date: "2027-03-15" }]);
   assert.deepEqual(JSON.parse(JSON.stringify(calendarDateContext.filterCalendarYear(events, "not-a-year"))), []);
-  assert.deepEqual(JSON.parse(JSON.stringify(calendarDateContext.filterCalendarYear(null, 2027)), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(calendarDateContext.filterCalendarYear(null, 2027))), []);
 });

@@ -206,7 +206,7 @@ test("Öffentliche Dividendennachweise akzeptieren nur sichere HTTPS-Links ohne 
   const start = html.indexOf("function isSafeDividendSourceUrl(");
   const end = html.indexOf("\n}", start) + 2;
   assert.ok(start >= 0 && end > start, "Die sichere Quellenlink-Prüfung muss vorhanden sein.");
-  const context = {};
+  const context = { URL };
   vm.createContext(context);
   vm.runInContext(
     html.slice(start, end) + "\nglobalThis.isSafeDividendSourceUrl = isSafeDividendSourceUrl;",

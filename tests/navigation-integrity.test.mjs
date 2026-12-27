@@ -51,3 +51,13 @@ test("Static buttons declare their type to avoid accidental form submissions", (
     .filter((match) => !/\btype=/.test(match[1]));
   assert.deepEqual(missingType, []);
 });
+
+
+test("Every literal DOM selector targets an existing static HTML id", () => {
+  const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]));
+  const selectors = [...new Set(
+    [...html.matchAll(/\\$\\(\\s*["']([^"']+)["']\\s*\\)/g)].map((match) => match[1])
+  )];
+  const missing = selectors.filter((selector) => !ids.has(selector));
+  assert.deepEqual(missing, []);
+});

@@ -173,3 +173,17 @@ test("REIT-TTM-AFFO je Aktie wird bei Währungsabweichung, fehlender Währung od
   const gap = base.map((row, index) => index === 1 ? { ...row, period_end: "2026-05-31" } : row);
   assert.equal(api.calculateReitTtmAffoPerShare(gap, gap[0]), null);
 });
+
+
+test("REIT-Ausschüttungsquoten zeigen die tatsächlich abgeglichene Währung statt pauschal USD", () => {
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf("\nfunction ", rendererStart + 10);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  const renderer = html.slice(rendererStart, rendererEnd);
+  assert.match(renderer, /const payoutCurrency = getReitRowCurrency\(matchingDividend\)/);
+  assert.match(renderer, /const ttmPayoutCurrency = getReitRowCurrency\(matchingDividend\)/);
+  assert.match(renderer, /formatNumber\(dividendValue, 4\) \+ " " \+ payoutCurrency/);
+  assert.match(renderer, /formatNumber\(ttmDividend, 4\) \+ " " \+ ttmPayoutCurrency/);
+  assert.doesNotMatch(renderer, /formatNumber\(dividendValue, 4\) \+ " USD Dividende/);
+  assert.doesNotMatch(renderer, /formatNumber\(ttmDividend, 4\) \+ " USD Dividende/);
+});

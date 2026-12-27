@@ -1118,7 +1118,7 @@ test("Persönlicher Dividendenkalender leert seinen Container ohne HTML-String-I
 
 test("CSV-Parser schneidet zusätzliche Datenfelder nicht stillschweigend ab", () => {
   assert.throws(
-    () => api.parseCsvRecords("date,name\\n2026-03-10,VICI,unexpected"),
+    () => api.parseCsvRecords("date,name\n2026-03-10,VICI,unexpected"),
     /mehr Felder als die Spaltenüberschrift/
   );
 });

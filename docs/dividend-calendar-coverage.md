@@ -37,7 +37,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
-| 19.02. | CAT | 1,63 USD | 22.01.2027 | – |
+| 19.02. | CAT | 1,63 USD | 22.01.2027 | 22.01.2027 |
 | 01.03. | FE | 0,465 USD | 05.02.2027 | – |
 | 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
 | 05.03. | AMGN | 2,64 USD | 12.02.2027 | – |
@@ -86,6 +86,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Accenture – Q1 FY2027 Form 10-Q](https://investor.accenture.com/~/media/Files/A/accenture-v4/investors/earnings-reports/2027/accenture-form10-q-12172026.pdf)
 - [AbbVie](https://investors.abbvie.com/stock-dividends)
 - [Caterpillar](https://investors.caterpillar.com/news/news-details/2026/Caterpillar-Inc--Maintains-Dividend/default.aspx)
+- [Caterpillar – offizielle Dividend History mit Ex-/Record Date](https://investors.caterpillar.com/stock-info/dividend-history/default.aspx)
 - [FirstEnergy](https://investors.firstenergycorp.com/investor-materials/news-releases/news-details/2026/FIRSTENERGY-CORP--DECLARES-COMMON-STOCK-DIVIDEND-OF-46-5-CENTS-PER-SHARE-377dd004c/default.aspx)
 - [Pinnacle West](https://www.pinnaclewest.com/newsroom/company-news/news-release-details/2026/Pinnacle-West-Declares-Quarterly-Dividend-a16841ed5/default.aspx)
 - [Eli Lilly](https://investor.lilly.com/stock-information/dividends-splits)

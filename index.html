@@ -2419,6 +2419,24 @@ async function dpImportPortfolioFile(file) {
   await dpLoadCalendar(Number($("calendarYear").value), true);
 }
 
+function dpGetPortfolioEventMatch(event, portfolio) {
+  const candidates = (Array.isArray(portfolio) ? portfolio : [])
+    .filter(row => row && row.company_id && Number(row.quantity) > 0);
+  const aliases = new Set([event.ticker,...(Array.isArray(event.additional_tickers) ? event.additional_tickers : [])]
+    .filter(Boolean).map(value => String(value).toUpperCase()));
+  const tickerMatches = candidates.filter(row => row.ticker && aliases.has(String(row.ticker).toUpperCase()));
+  const uniqueTickerMatches = new Map(tickerMatches.map(row => [String(row.isin || row.security_id || row.ticker),row]));
+  if (uniqueTickerMatches.size === 1) {
+    return { holding:[...uniqueTickerMatches.values()][0], ambiguous:false };
+  }
+  if (uniqueTickerMatches.size > 1) return { holding:null, ambiguous:true };
+
+  const companyRows = candidates.filter(row => row.company_id === event.company_id);
+  if (companyRows.length === 1) return { holding:companyRows[0], ambiguous:false };
+  if (companyRows.length > 1) return { holding:null, ambiguous:true };
+  return { holding:null, ambiguous:false };
+}
+
 function dpRenderCalendar() {
   const grid = $("calendarGrid");
   if (!grid) return;
@@ -2427,21 +2445,13 @@ function dpRenderCalendar() {
   const month = Number($("calendarMonth").value);
   const allEvents = dpCalendarCache[year] || [];
   const ownOnly = $("onlyPortfolioCalendar").checked;
-  const ownByTicker = new Map(dpPortfolio.filter(row => row.ticker && Number(row.quantity) > 0).map(row => [String(row.ticker).toUpperCase(),row]));
-  const ownByCompany = new Map();
-  dpPortfolio.filter(row => row.company_id && Number(row.quantity) > 0).forEach(row => {
-    if (!ownByCompany.has(row.company_id)) ownByCompany.set(row.company_id,[]);
-    ownByCompany.get(row.company_id).push(row);
+  const eventMatches = new Map(allEvents.map(event => [event.id,dpGetPortfolioEventMatch(event,dpPortfolio)]));
+  const events = allEvents.filter(event => {
+    if (!ownOnly) return true;
+    const match = eventMatches.get(event.id);
+    // Keep ambiguous company events visible, but never invent a combined amount.
+    return Boolean(match && (match.holding || match.ambiguous));
   });
-  const findEventHolding = event => {
-    const aliases = [event.ticker,...(Array.isArray(event.additional_tickers) ? event.additional_tickers : [])].filter(Boolean).map(value => String(value).toUpperCase());
-    for (const ticker of aliases) {
-      if (ownByTicker.has(ticker)) return ownByTicker.get(ticker);
-    }
-    const companyRows = ownByCompany.get(event.company_id) || [];
-    return companyRows.length === 1 ? companyRows[0] : null;
-  };
-  const events = allEvents.filter(event => !ownOnly || Boolean(findEventHolding(event)));
   const monthEvents = events.filter(event => Number(event.payment_date.slice(5,7)) === month);
   const firstDay = new Date(Date.UTC(year,month-1,1));
   const dayOffset = (firstDay.getUTCDay() + 6) % 7;
@@ -2470,7 +2480,8 @@ function dpRenderCalendar() {
     dayEvents.forEach(event => {
       const link = document.createElement("a");
       link.className = "calendar-event";
-      const holding = findEventHolding(event);
+      const match = eventMatches.get(event.id) || {holding:null,ambiguous:false};
+      const holding = match.holding;
       const ticker = event.ticker || event.company_name || "Dividende";
       const perShare = formatNumber(event.dividend_per_share,4) + " " + event.currency;
       link.textContent = ticker + " · " + perShare;
@@ -2479,7 +2490,7 @@ function dpRenderCalendar() {
         const estimate = document.createElement("small");
         estimate.textContent = "Dein Anteil: " + formatNumber(amount,2) + " " + event.currency;
         link.appendChild(estimate);
-      } else if (ownOnly && (ownByCompany.get(event.company_id) || []).length > 1) {
+      } else if (ownOnly && match.ambiguous) {
         const estimate = document.createElement("small");
         estimate.textContent = "Mehrere Wertpapierlinien – Zuordnung prüfen";
         link.appendChild(estimate);

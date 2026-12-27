@@ -45,9 +45,9 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 
 ### 3. Kalender und Depot testen
 - Zahlungstag, Ex-Tag, Währung und Ausschüttung pro Aktie sauber unterscheiden.
-- Depotfilter gegen echte ISIN- und eindeutige Namenszuordnungen testen.
+- Depotfilter gegen echte ISIN- und eindeutige Namenszuordnungen testen. Mehrere Wertpapierlinien desselben Unternehmens bleiben sichtbar, aber ohne ungeprüfte Zusammenrechnung; der Nutzer erhält einen Zuordnungshinweis statt eines geschätzten Betrags.
 - Bei nicht zugeordneten Wertpapieren deutlich sagen, dass keine persönliche Zahlungsschätzung möglich ist.
-- Bei mehreren Wertpapierlinien desselben Unternehmens keine Stückzahl ungeprüft zusammenfassen.
+- Bei mehreren Wertpapierlinien desselben Unternehmens keine Stückzahl ungeprüft zusammenfassen. Mehrdeutige Termine bleiben im persönlichen Kalender sichtbar und zeigen „Zuordnung prüfen“, aber keinen Geldbetrag.
 
 ### 4. Qualität und Rechtliches
 - Desktop-, Tablet- und Mobilansicht prüfen.
@@ -100,3 +100,10 @@ Die Unternehmensanalyse verwendet dieselbe konservative SEC-Dividendenprüfung w
  
 ## CSV-Zuordnung: nur verifizierte Wertpapiere
 Die Funktion `resolve_mvp_portfolio_positions` sucht zuerst nach einer exakten ISIN, anschließend nach einem normalisierten exakten Namen des Wertpapiers oder Emittenten. Die Suche ist auf aktive, verifizierte Sparcero-IEX-Zuordnungen begrenzt. Es werden nur Positionen mit genau einem Emittenten-Treffer automatisch zugeordnet. Mehrdeutige und unbekannte Namen bleiben ohne `company_id` und tauchen nicht im persönlichen Dividendenkalender auf. Die Stückzahl wird niemals an diese Funktion übermittelt.
+
+
+## Kalender-Zuordnungstest – 27. Dezember 2026
+- Eindeutiger ISIN-/Ticker-Treffer: Zahlung wird nur dem eindeutig passenden Bestand zugeordnet.
+- Mehrere passende Wertpapierlinien (auch mit unterschiedlichen ISINs): Zahlung bleibt sichtbar, aber ohne ungeprüfte Addition; Anzeige fordert manuelle Zuordnungsprüfung an.
+- Kein Ticker-Treffer und mehrere Wertpapierlinien desselben Unternehmens: Ereignis wird nicht still ausgeblendet, sondern als mehrdeutig angezeigt.
+- Keine passende Depotposition: Ereignis erscheint nicht im persönlichen Kalender.

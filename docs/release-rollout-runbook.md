@@ -11,7 +11,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
 - Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
-- Dreiundzwanzig noch nicht angewendete SQL-Dateien:
+- Vierundzwanzig noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
   3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`

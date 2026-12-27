@@ -15,7 +15,7 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /41 Zahlungstermine für 2027 aus 41 Unternehmen/);
+  assert.match(coverage, /43 Zahlungstermine für 2027 aus 43 Unternehmen/);
   assert.equal(calendarRows.length, 41);
 });
 
@@ -51,6 +51,17 @@ test("Franklin Templeton's confirmed January payment and primary source are docu
 test("Regency Centers' confirmed January payment and ex/record dates are documented", () => {
   assert.ok(calendarRows.includes("| 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |"));
   assert.ok(coverage.includes("https://investors.regencycenters.com/stock-information/dividends-splits"));
+});
+
+test("Comcast's confirmed January payment and primary sources are documented", () => {
+  assert.ok(calendarRows.includes("| 27.01. | CMCSA | 0,33 USD | 06.01.2027 | – |"));
+  assert.ok(coverage.includes("https://cmcsa.gcs-web.com/news-releases/news-release-details/comcast-declares-quarterly-dividend-57"));
+  assert.ok(coverage.includes("https://www.cmcsa.com/stock-performance/dividends-and-stock-splits"));
+});
+
+test("Campbell's confirmed February payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 08.02. | CPB | 0,25 USD | 14.01.2027 | – |"));
+  assert.ok(coverage.includes("https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-declares-quarterly-dividend-5"));
 });
 
 test("Unpublished ex-dates are not inferred from record dates", () => {

@@ -185,3 +185,41 @@ test("Air Products seed requires an active verified NYSE common-stock mapping an
     assert.ok(airProductsMigration.includes(requiredSql), "Missing Air Products seed guard: " + requiredSql);
   }
 });
+
+
+const franklinTempletonMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql"),
+  "utf8"
+);
+
+test("Franklin Templeton's declared amount, announcement, record and payment dates are preserved", () => {
+  assert.ok(franklinTempletonMigration.includes("('BEN', DATE '2026-12-18', NULL::date, DATE '2026-12-30', DATE '2027-01-08',"));
+  assert.ok(franklinTempletonMigration.includes("0.34::numeric, 'USD', 'quarterly'"));
+});
+
+test("Franklin Templeton's official announcement is retained as the primary source", () => {
+  assert.ok(franklinTempletonMigration.includes("https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx"));
+  assert.ok(franklinTempletonMigration.includes("Franklin Templeton Inc. Announces Quarterly Dividend · 18.12.2026"));
+});
+
+test("Franklin Templeton's unpublished ex-date remains NULL", () => {
+  assert.ok(franklinTempletonMigration.includes("dividend history does not publish an ex-date"));
+  assert.ok(franklinTempletonMigration.includes("keep ex_date NULL"));
+  assert.ok(franklinTempletonMigration.includes("('BEN', DATE '2026-12-18', NULL::date,"));
+});
+
+test("Franklin Templeton seed requires an active verified NYSE common-stock mapping and is idempotent", () => {
+  for (const requiredSql of [
+    "s.ticker = d.ticker",
+    "s.active = true",
+    "s.asset_type = 'stock'",
+    "s.currency = d.currency",
+    "upper(s.exchange) = 'NYSE'",
+    "ps.provider = 'sparcero_iex'",
+    "ps.active = true",
+    "ps.mapping_status = 'verified'",
+    "ON CONFLICT (company_id, announcement_date, payment_date, frequency) DO NOTHING"
+  ]) {
+    assert.ok(franklinTempletonMigration.includes(requiredSql), "Missing Franklin Templeton seed guard: " + requiredSql);
+  }
+});

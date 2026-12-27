@@ -32,6 +32,7 @@ const expectedMigrations = [
   "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
   "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql",
   "20261227230000_add_confirmed_february_2027_american_tower_dividend.sql",
+  "20261228000000_make_reit_pe_not_applicable.sql",
 ];
 
 test("Release-Runbook listet alle dreiundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
@@ -52,7 +53,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly twenty-three|genau die dreiundzwanzig|exakt die dreiundzwanzig/i);
+  assert.match(runbook, /exactly twenty-three|genau die dreiundzwanzig|exakt die vierundzwanzig/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -122,8 +123,8 @@ test("Release-Runbook records the current verified main migration reconciliation
   }
   assert.ok(runbook.includes("Migrationsordner auf 89 SQL-Dateien erweitern"));
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
-  assert.ok(runbook.includes("86 SQL-Dateien mit 86 eindeutigen Versionsnummern"));
-  assert.ok(runbook.includes("23 vorbereitete Release-Migrationen"));
+  assert.ok(runbook.includes("87 SQL-Dateien mit 87 eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("24 vorbereitete Release-Migrationen"));
   assert.ok(runbook.includes("315/315 Tests"));
   assert.ok(runbook.includes("52124833890"));
   assert.ok(runbook.includes("behind 0"));
@@ -154,7 +155,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle dreiundzwanzig ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle vierundzwanzig ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -179,10 +180,11 @@ test("Release-Runbook führt alle dreiundzwanzig ausstehenden Migrationen und di
     "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
     "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql",
     "20261227230000_add_confirmed_february_2027_american_tower_dividend.sql",
+    "20261228000000_make_reit_pe_not_applicable.sql",
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Dreiundzwanzig noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Vierundzwanzig noch nicht angewendete SQL-Dateien/);
   assert.match(runbook, /Die siebzehn Seed-Migrationen ergänzen insgesamt 33 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
   assert.ok(runbook.includes("dreiundzwanzig jüngsten Zielankündigungen (AMT, GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT, VICI)"));
@@ -226,7 +228,7 @@ test("Release-Runbook führt alle dreiundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
   assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
   assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
-  assert.match(runbook, /86 Einträge insgesamt – 63 bisherige Versionen plus dreiundzwanzig neue/);
+  assert.match(runbook, /87 Einträge insgesamt – 63 bisherige Versionen plus vierundzwanzig neue/);
   assert.match(runbook, /86\/86 Versionen vorhanden/);
   assert.match(runbook, /Der Push muss genau die dreiundzwanzig vorgeprüften Migrationen ausführen/);
 });

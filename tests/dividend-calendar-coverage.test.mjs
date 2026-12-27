@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /58 Zahlungstermine für 2027 aus 58 Unternehmen/);
-  assert.equal(calendarRows.length, 58);
+  assert.match(coverage, /64 Zahlungstermine für 2027 aus 64 Unternehmen/);
+  assert.equal(calendarRows.length, 64);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -42,6 +42,12 @@ test("Previously seeded January-to-March 2027 dividends are all present in the p
     "| 28.01. | BXP | 0,70 USD | 31.12.2026 | – |",
     "| 03.02. | LOW | 1,25 USD | 20.01.2027 | – |",
     "| 01.03. | AFL | 0,64 USD | 17.02.2027 | 17.02.2027 |",
+    "| 05.01. | KMB | 1,28 USD | 04.12.2026 | – |",
+    "| 31.01. | EIX | 0,93 USD | 07.01.2027 | – |",
+    "| 01.02. | GIS | 0,61 USD | 11.01.2027 | – |",
+    "| 12.02. | CLX | 1,25 USD | 27.01.2027 | – |",
+    "| 16.02. | HRL | 0,295 USD | 11.01.2027 | – |",
+    "| 03.03. | CAG | 0,175 USD | 26.01.2027 | – |",
     "| 04.03. | TJX | 0,48 USD | 11.02.2027 | – |"
   ];
   for (const row of expectedRows) assert.ok(calendarRows.includes(row), "Missing calendar row: " + row);

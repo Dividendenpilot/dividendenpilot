@@ -83,29 +83,33 @@ const amphenolMigration = fs.readFileSync(
 
 test("Amphenol's declared amount, announcement, record and payment dates are preserved", () => {
   assert.ok(amphenolMigration.includes(
-    "('APH', DATE '2026-10-28', NULL::date, DATE '2026-12-22', DATE '2027-01-13',\n     0.15::numeric"
+    "('APH', DATE '2026-10-28', NULL::date, DATE '2026-12-22', DATE '2027-01-13',\\n     0.15::numeric"
   ));
-  assert.match(amphenolMigration, /Amphenol Reports Record Third Quarter 2026 Results and Announces Dividend Increase and New Stock Repurchase Program · 28\\.10\\.2026/);
+  assert.ok(amphenolMigration.includes("Amphenol Reports Record Third Quarter 2026 Results and Announces Dividend Increase and New Stock Repurchase Program · 28.10.2026"));
 });
 
 test("Amphenol's official investor-relations release is retained as the primary source", () => {
-  assert.match(amphenolMigration, /https:\\/\\/investors\\.amphenol\\.com\\/news-and-events\\/news-details\\/2026\\/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program\\/default\\.aspx/);
+  assert.ok(amphenolMigration.includes("https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx"));
 });
 
 test("Amphenol's unpublished ex-date remains NULL", () => {
-  assert.match(amphenolMigration, /release does not publish an ex-date/);
-  assert.match(amphenolMigration, /keep ex_date NULL/);
-  assert.match(amphenolMigration, /\\('APH', DATE '[^']+', NULL::date,/);
+  assert.ok(amphenolMigration.includes("release does not publish an ex-date"));
+  assert.ok(amphenolMigration.includes("keep ex_date NULL"));
+  assert.ok(amphenolMigration.includes("('APH', DATE '2026-10-28', NULL::date,"));
 });
 
 test("Amphenol seed requires an active verified NYSE common-stock mapping and is idempotent", () => {
-  assert.match(amphenolMigration, /s\\.ticker = d\\.ticker/);
-  assert.match(amphenolMigration, /s\\.active = true/);
-  assert.match(amphenolMigration, /s\\.asset_type = 'stock'/);
-  assert.match(amphenolMigration, /s\\.currency = d\\.currency/);
-  assert.match(amphenolMigration, /upper\\(s\\.exchange\\) = 'NYSE'/);
-  assert.match(amphenolMigration, /ps\\.provider = 'sparcero_iex'/);
-  assert.match(amphenolMigration, /ps\\.active = true/);
-  assert.match(amphenolMigration, /ps\\.mapping_status = 'verified'/);
-  assert.match(amphenolMigration, /ON CONFLICT \\(company_id, announcement_date, payment_date, frequency\\) DO NOTHING/);
+  for (const requiredSql of [
+    "s.ticker = d.ticker",
+    "s.active = true",
+    "s.asset_type = 'stock'",
+    "s.currency = d.currency",
+    "upper(s.exchange) = 'NYSE'",
+    "ps.provider = 'sparcero_iex'",
+    "ps.active = true",
+    "ps.mapping_status = 'verified'",
+    "ON CONFLICT (company_id, announcement_date, payment_date, frequency) DO NOTHING"
+  ]) {
+    assert.ok(amphenolMigration.includes(requiredSql), "Missing Amphenol seed guard: " + requiredSql);
+  }
 });

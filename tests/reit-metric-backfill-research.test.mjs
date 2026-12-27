@@ -119,3 +119,24 @@ test("Existing O and VICI Q3 2026 source profiles also agree with the exact repo
   assert.match(html, /FFO: 1041026000, FFO_PER_SHARE: 1\.10, AFFO: 1061097000, AFFO_PER_SHARE: 1\.12/);
   assert.match(html, /FFO: 342534000, FFO_PER_SHARE: 0\.31, AFFO: 685205000, AFFO_PER_SHARE: 0\.62/);
 });
+
+
+test("Q3 2026 IRM, PSA, SPG and UDR keep their reported FFO definitions distinct", () => {
+  for (const source of [
+    "Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx",
+    "psa-102626xex99_1.htm",
+    "tm2627777d2_ex99-1.htm",
+    "udr-ex99d1.htm"
+  ]) assert.ok(html.includes('sourceUrlPart: "' + source + '"'), "Missing source profile " + source);
+
+  assert.match(html, /AFFO: 458420000, AFFO_PER_SHARE: 1\.53/);
+  assert.match(html, /CORE_FFO_PER_SHARE: 4\.34/);
+  assert.match(html, /FFO_PER_SHARE: 3\.09, REAL_ESTATE_FFO_PER_SHARE: 3\.37/);
+  assert.match(html, /FFO_PER_SHARE: 0\.62, FFOA_PER_SHARE: 0\.65/);
+
+  assert.match(research, /IRM[\s\S]*458,420 Mio\. USD[\s\S]*1,53 USD/);
+  assert.match(research, /PSA[\s\S]*Core FFO je Aktie 4,34 USD/);
+  assert.match(research, /SPG[\s\S]*Real Estate FFO je Aktie 3,37 USD/);
+  assert.match(research, /UDR[\s\S]*FFO as Adjusted \(FFOA\) je Aktie 0,65 USD/);
+  assert.match(research, /Dreizehn Q3-2026-Quellenprofile/);
+});

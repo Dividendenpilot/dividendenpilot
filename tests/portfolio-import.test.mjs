@@ -30,6 +30,28 @@ vm.runInContext(
 );
 const api = sandbox.portfolioTestApi;
 
+const resolverStart = html.indexOf("async function resolvePortfolioSecurities(");
+const resolverEnd = html.indexOf("async function searchPortfolioSecurities(", resolverStart);
+assert.ok(resolverStart >= 0 && resolverEnd > resolverStart,
+  "Portfolio-Resolver muss im erwarteten Frontend-Abschnitt vorhanden sein.");
+const resolverSource = html.slice(resolverStart, resolverEnd);
+
+function loadResolverApi(rpc) {
+  const resolverSandbox = {
+    portfolioDirectory: [],
+    supabaseClient: { rpc },
+    console
+  };
+  vm.createContext(resolverSandbox);
+  vm.runInContext(
+    helperSource + resolverSource +
+      "\\nglobalThis.resolverTestApi = { resolvePortfolioSecurities, makePortfolioMappingKey };",
+    resolverSandbox,
+    { filename: "index.html:portfolio-resolver" }
+  );
+  return resolverSandbox.resolverTestApi;
+}
+
 function plain(value) {
   return JSON.parse(JSON.stringify(value));
 }
@@ -1331,4 +1353,63 @@ test("Wertpapier-Stammdaten bleiben im lokalen Portfolio-Backup erhalten und alt
     }
   };
   assert.deepEqual(plain(api.parsePortfolioBackup(JSON.stringify(legacyBackup))).securityCache, []);
+});
+
+
+test("Portfolio-Resolver nutzt den lokalen Cache erneut und sendet nur neue Kennungen", async () => {
+  const securityId = "5722411b-57ba-4054-90ec-25aeef172602";
+  const securityCache = [{
+    security_id: securityId,
+    company_id: "b06d6344-9866-43a8-92d8-f8e18567d54c",
+    ticker: "AAPL",
+    verified_isin: "US0378331005",
+    exchange: "Nasdaq",
+    security_name: "Apple Inc.",
+    company_name: "Apple Inc.",
+    currency: "USD"
+  }];
+  const trade = {
+    isin: "US0378331005",
+    ticker: "",
+    securityName: "Apple Inc."
+  };
+  const mappingKey = api.makePortfolioMappingKey(trade);
+  let calls = [];
+  const resolver = loadResolverApi(async (name, args) => {
+    calls.push({ name, args: plain(args) });
+    return {
+      data: [{
+        input_isin: "US0378331005",
+        input_name: "Apple Inc.",
+        security_id: securityId,
+        company_id: "b06d6344-9866-43a8-92d8-f8e18567d54c",
+        verified_isin: "US0378331005",
+        ticker: "AAPL",
+        exchange: "Nasdaq",
+        security_name: "Apple Inc.",
+        match_status: "matched_isin",
+        match_count: 1
+      }],
+      error: null
+    };
+  });
+
+  const cached = await resolver.resolvePortfolioSecurities(
+    [trade, { ...trade, securityName: "Apple Inc." }],
+    { [mappingKey]: securityId },
+    securityCache
+  );
+  assert.equal(calls.length, 0, "Eine bereits lokal gespeicherte Zuordnung darf nicht erneut an Supabase gehen.");
+  assert.equal(cached.reusedCount, 1, "Mehrere Transaktionen derselben ISIN zählen als eine Wertpapierkennung.");
+  assert.equal(cached.matchedCount, 0);
+
+  const fresh = await resolver.resolvePortfolioSecurities([trade], {}, []);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, "resolve_mvp_portfolio_positions");
+  assert.deepEqual(Object.keys(calls[0].args).sort(), ["isin_values", "name_values"]);
+  assert.deepEqual(calls[0].args.isin_values, ["US0378331005"]);
+  assert.deepEqual(calls[0].args.name_values, ["Apple Inc."]);
+  assert.equal(fresh.manualMappings[mappingKey], securityId);
+  assert.equal(fresh.securityCache.length, 1);
+  assert.equal(fresh.matchedCount, 1);
 });

@@ -37,7 +37,7 @@ test("The REIT research does not mislabel Core FFO or FAD as AFFO or ordinary FF
 test("A new REIT metric migration is not hand-authored without the Supabase CLI scaffold", () => {
   assert.match(research, /erst nach Erzeugung über `supabase migration new`/);
   assert.match(research, /bewusst keine Migrationsdatei von Hand erzeugt/);
-  assert.match(research, /weder eine Migration noch ein Backfill wurde erstellt oder angewendet/);
+  assert.match(research, /keine Live-Supabase-Schreiboperation ausgeführt/);
 });
 
 
@@ -50,4 +50,26 @@ test("The REIT seed plan follows the exact live schema and non-destructive confl
   assert.match(research, /metric_type` \| `text NOT NULL/);
   assert.match(research, /ON CONFLICT \(company_id, metric_type, period_start, period_end, source\) DO NOTHING/);
   assert.match(research, /keine UUIDs fest eincodieren/);
+});
+
+
+test("The current REIT live snapshot supersedes the historical 0/12 starting point", () => {
+  assert.match(research, /13 von 14 REITs sind mit jeweils fünf Berichtsperioden/);
+  assert.match(research, /insgesamt 149 Zeilen/);
+  assert.match(research, /VNO\\s*\\|\\s*0\\s*\\|\\s*0/);
+  assert.match(research, /genau ein aktives, verifiziertes sparcero_iex-Mapping/);
+  assert.match(research, /0 fehlende bzw\\. nicht sichere HTTPS-Quellenlinks/);
+  assert.match(research, /0 doppelte Schlüssel/);
+  assert.match(research, /nicht automatisch die inhaltliche Richtigkeit jedes einzelnen Zahlenwerts/);
+});
+
+test("Vornado uses official FFO and FFO-as-adjusted data, never an invented AFFO", () => {
+  assert.match(research, /VNO Q3 2026/);
+  assert.match(research, /VNO Q2 2026/);
+  assert.match(research, /VNO Q1 2026/);
+  assert.match(research, /VNO Q4 2025/);
+  assert.match(research, /VNO Q3 2025/);
+  assert.match(research, /FFOA_PER_SHARE/);
+  assert.match(research, /keine AFFO-Kennzahl/);
+  assert.match(research, /AFFO-Wert wird ausdrücklich nicht erfunden/);
 });

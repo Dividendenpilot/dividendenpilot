@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /37 Zahlungstermine für 2027 aus 37 Unternehmen/);
-  assert.equal(calendarRows.length, 37);
+  assert.match(coverage, /38 Zahlungstermine für 2027 aus 38 Unternehmen/);
+  assert.equal(calendarRows.length, 38);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -33,7 +33,9 @@ test("2027 calendar tickers are unique and payment dates are chronological", () 
 
 test("Amphenol's confirmed January payment and primary source are documented", () => {
   assert.ok(calendarRows.includes("| 13.01. | APH | 0,15 USD | 22.12.2026 | – |"));
+  assert.ok(calendarRows.includes("| 18.03. | MOS | 0,22 USD | 08.03.2027 | – |"));
   assert.ok(coverage.includes("https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx"));
+  assert.ok(coverage.includes("https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-d5a51834b/default.aspx"));
 });
 
 test("Unpublished ex-dates are not inferred from record dates", () => {

@@ -133,7 +133,7 @@ test("Readiness-Audit dokumentiert den vollständigen 200er-KGV-EPS-Abgleich", (
   const sectionStart = readiness.indexOf("## 32. Vollständiger Read-only-Abgleich der SEC-Jahres-EPS-Basis");
   assert.ok(sectionStart >= 0, "Der aktuelle Live-Abgleich muss im Audit dokumentiert sein.");
   const section = readiness.slice(sectionStart);
-  assert.match(section, /200\/200 aktive, verifizierte MVP-Wertpapiere/);
+  assert.match(section, /\*\*200\/200\*\* aktive, verifizierte MVP-Wertpapiere/);
   assert.match(section, /183\/200 besitzen ein positives/);
   assert.match(section, /183\/183.*genau ein passender SEC-Rohfakt/);
   assert.match(section, /Fehlende passende Rohfakten: \*\*0\*\*/);

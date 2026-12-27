@@ -58,7 +58,7 @@ test("Supabase and market-data secrets remain server-side", () => {
   assert.match(html, /const SUPABASE_KEY = "sb_publishable_[^"]+"/);
   assert.doesNotMatch(
     html,
-    /SUPABASE_SERVICE_ROLE_KEY|SERVICE_ROLE_KEY|SPARCERO_API_KEY|FMP_API_KEY|TWOELVEDATA_API_KEY|EODHD_API_KEY/i
+    /SUPABASE_SERVICE_ROLE_KEY|SERVICE_ROLE_KEY|SPARCERO_API_KEY|FMP_API_KEY|TWELVEDATA_API_KEY|EODHD_API_KEY/i
   );
   assert.doesNotMatch(html, /supabaseClient\.auth\./);
   assert.match(analysisFunction, /Deno\.env\.get\("SUPABASE_SERVICE_ROLE_KEY"\)/);

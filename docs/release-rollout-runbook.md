@@ -11,7 +11,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
 - Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
-- Achtzehn noch nicht angewendete SQL-Dateien:
+- Neunzehn noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
   3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`
@@ -30,7 +30,8 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   16. `20261227160000_add_confirmed_february_2027_air_products_dividend.sql`
   17. `20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql`
   18. `20261227180000_add_dividend_status_event_guard.sql`
-- Die dreizehn Seed-Migrationen ergänzen insgesamt 26 Unternehmen mit 26 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
+  19. `20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql`
+- Die vierzehn Seed-Migrationen ergänzen insgesamt 27 Unternehmen mit 27 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
 - Die fünfzehnte Migration ergänzt einen Plausibilitätsguard für die annualisierte laufende Dividendenrendite: frische, reguläre Unternehmensankündigungen werden bevorzugt; ein SEC-basierter oder aus einer Unternehmensankündigung annualisierter wiederkehrender Jahresbetrag über dem aktuellen Aktienkurs wird als `outlier` markiert und weder angezeigt noch als Mindest-Renditefilter akzeptiert. Rohdaten in `company_facts` und `company_dividend_analysis` bleiben unverändert.
 - Die achtzehnte Migration ergänzt `company_dividend_status_events` mit den quellenbestätigten Ereignistypen `suspended` und `reinstated`. Der erste Eintrag dokumentiert die von FMC am 21.12.2026 mit sofortiger Wirkung erklärte Aussetzung der regulären Quartalsdividende (*FMC Corporation Suspends Quarterly Dividend to Reinforce Liquidity*): https://investors.fmc.com/news/news-details/2026/FMC-Corporation-Suspends-Quarterly-Dividend-to-Reinforce-Liquidity-Reaffirms-Fourth-Quarter-2026-Adjusted-EBITDA-Outlook. Der Aktienfinder unterdrückt daraufhin sowohl SEC-basierte als auch ältere deklarierte wiederkehrende Renditen und kennzeichnet den Datenstatus `suspended`. Eine spätere offizielle Wiederaufnahme wird als neues `reinstated`-Ereignis ergänzt; SEC-Rohdaten und bisherige Ankündigungen werden nicht verändert. Die Ereignistabelle ist für direkte Lese-/Schreibzugriffe von `anon` und `authenticated` gesperrt; der Zugriff erfolgt über die Analyse-RPC bzw. `service_role`.
 - Die sechste Seed-Datei ergänzt GIS, CLX, HRL, EIX, CAG, KMB und CCI. Alle sieben besitzen aktive, verifizierte `sparcero_iex`-Zuordnungen; KMB ist korrekt an der Nasdaq gelistet. Nur bei CCI wird der offiziell ausdrücklich bestätigte Ex-Tag 15.12.2026 eingetragen; die übrigen sechs Ex-Tage bleiben NULL.
@@ -41,7 +42,8 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 - Die elfte Seed-Datei ergänzt Mosaic (MOS: 0,22 USD am 18.03.2027; angekündigt 18.12.2026, Record Date 08.03.2027). Das Wertpapier besitzt ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; live existiert noch keine Ankündigung. Die offizielle Mitteilung nennt keinen Ex-Tag; dieser bleibt NULL.
 - Die zwölfte Seed-Datei ergänzt Air Products (APD: 1,81 USD am 08.02.2027; angekündigt 22.10.2026, Ex- und Record Date jeweils 04.01.2027). Das Wertpapier gehört zum aktiven MVP-Universum und besitzt ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; live existiert noch keine Ankündigung. Ex-Tag und Record Date stehen ausdrücklich in der offiziellen Dividendenhistorie.
 - Die dreizehnte Seed-Datei ergänzt Franklin Templeton (BEN: 0,34 USD am 08.01.2027; angekündigt 18.12.2026, Record Date 30.12.2026). Das Wertpapier besitzt ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; live existiert noch keine Ankündigung. Die offizielle Mitteilung nennt keinen Ex-Tag; dieser bleibt NULL. Primärquelle: *Franklin Templeton Inc. Announces Quarterly Dividend* (18.12.2026): https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx. Offizielle Quelle: Franklin Templeton Inc. Announces Quarterly Dividend, veröffentlicht am 18.12.2026.
-- Nach Anwendung aller dreizehn Dividendenseeds würde der öffentliche Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 60 Unternehmen / 59 zukünftigen Zahlungszeilen steigen.
+- Die vierzehnte Seed-Datei ergänzt Regency Centers (REG: 0,80 USD am 05.01.2027; angekündigt 05.11.2026, Board-Beschluss 03.11.2026, Ex- und Record Date jeweils 14.12.2026). Das Wertpapier ist eine aktive Nasdaq-Stammaktie im 200er-MVP mit aktivem, verifiziertem `sparcero_iex`-Mapping (Konfidenz 0,99); live existiert noch keine Ankündigung. Die offizielle Dividendenhistorie führt Deklarations-, Ex-, Record- und Zahlungstag auf: https://investors.regencycenters.com/stock-information/dividends-splits. Die Unternehmensmitteilung vom 05.11.2026 bestätigt die Erhöhung auf 0,80 USD: https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-third-quarter-2026-results-and-increases.
+- Nach Anwendung aller vierzehn Dividendenseeds würde der öffentliche Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 61 Unternehmen / 60 zukünftigen Zahlungszeilen steigen.
 - Live `get-company-analysis` ist Version 28. Der Branch erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig und liefert zusätzlich `valuation_facts` aus SEC CompanyFacts.
 
 ### SEC-Jahres-EPS getrennt von allgemeinen Bewertungsrohwerten
@@ -113,13 +115,13 @@ supabase db push --dry-run --remote
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
 - Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die achtzehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der Dry Run listet exakt die neunzehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
 - Bank-View: 1.208 Live-Zeilen, simuliert 1.174 eindeutige Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle ausgewählten Werte existieren bereits.
 - Suche nach erfolgreichem Push: `search_securities('Apple', 20)` wird durch die neue Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt. Vor dem Push gilt der oben dokumentierte Legacy-RPC-Befund (48/50 außerhalb des MVP bei Suchtext `a`).
-- Seed-Mappings: alle 26 Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; die fünfzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN) sind noch nicht vorhanden. KMB wird an der Nasdaq statt NYSE zugeordnet; PSA, PFE, CB, NUE, APH, MOS, APD und BEN sind an der NYSE gelistet.
+- Seed-Mappings: alle 27 Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; die sechzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG) sind noch nicht vorhanden. KMB wird an der Nasdaq statt NYSE zugeordnet; PSA, PFE, CB, NUE, APH, MOS, APD und BEN sind an der NYSE gelistet; REG ist korrekt an der Nasdaq gelistet.
 - CAT: Der bestehende Datensatz mit Ankündigung 15.12.2026, 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 besitzt noch `ex_date IS NULL`.
 - Erwarteter Caterpillar-Postcheck nach separat freigegebenem Rollout: derselbe Datensatz (1,63 USD; Zahlung 19.02.2027) bleibt genau eine Zeile und führt `ex_date = DATE '2027-01-22'`, `record_date = DATE '2027-01-22'` sowie die offizielle Dividend-History-Quelle. Vor dem Rollout bleibt der Live-Ex-Tag NULL.
 
@@ -144,7 +146,7 @@ Erst nach erfolgreicher Vorprüfung und ausdrücklicher Freigabe:
 supabase db push --yes --remote
 ```
 
-Der Push muss genau die achtzehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
+Der Push muss genau die neunzehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
 
 Nach Erfolg:
 
@@ -152,7 +154,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung: 81 Einträge insgesamt – 63 bisherige Versionen plus achtzehn neue.
+Erwartung: 82 Einträge insgesamt – 63 bisherige Versionen plus neunzehn neue.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 
@@ -166,16 +168,16 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 6. Postchecks
 
-1. **Migrationen:** 81/81 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+1. **Migrationen:** 82/82 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
-5. **Dividendendaten:** Die dreizehn Seeds ergänzen 26 Unternehmen mit 26 bestätigten Zahlungen. Erwarteter Gesamtstand: 60 Unternehmen / 59 zukünftige Zahlungszeilen. Neu hinzugekommen sind Nucor (NUE: 0,58 USD je Aktie, Zahlung 11.02.2027, Record Date 31.12.2026; angekündigt am 15.12.2026) und Amphenol (APH: 0,15 USD je Aktie, Zahlung 13.01.2027, Record Date 22.12.2026; veröffentlicht am 28.10.2026). Beide Quellen nennen keinen Ex-Tag; dieser bleibt jeweils NULL. Zusätzlich ist Mosaic (MOS: 0,22 USD je Aktie, Zahlung 18.03.2027, Record Date 08.03.2027; angekündigt am 18.12.2026) enthalten; auch dort bleibt der nicht genannte Ex-Tag NULL. Chubb, PSA und PFE sowie die vorherigen 18 Seed-Zahlungen bleiben unverändert. Nur bei CCI ist der Ex-Tag 15.12.2026 ausdrücklich bestätigt; CAT erhält weiterhin ausschließlich die gezielte Ex-Tag-Korrektur auf 22.01.2027. Air Products (APD: 1,81 USD je Aktie, Zahlung 08.02.2027, Ex- und Record Date 04.01.2027; angekündigt am 22.10.2026) kommt hinzu. Ex- und Record Date sind beide ausdrücklich in der offiziellen Dividendenhistorie aufgeführt. Franklin Templeton (BEN: 0,34 USD je Aktie, Zahlung 08.01.2027, Record Date 30.12.2026; angekündigt 18.12.2026) kommt als dreizehnte Seed-Datei hinzu; die Quelle nennt keinen Ex-Tag, daher bleibt er NULL. Zusätzlich muss der neue FMC-Dividendenstatus als `suspended` aus dem Ereignis vom 21.12.2026 hervorgehen. Für FMC dürfen weder SEC-basierte noch ältere deklarierte wiederkehrende Raten als laufende Rendite oder Mindest-Renditefilter erscheinen. Die Quellenangabe bleibt sichtbar; `company_facts` und `company_dividend_analysis` bleiben unverändert. Eine spätere offizielle Wiederaufnahme wird durch ein neues `reinstated`-Ereignis abgebildet.
+5. **Dividendendaten:** Die vierzehn Seeds ergänzen 27 Unternehmen mit 27 bestätigten Zahlungen. Erwarteter Gesamtstand: 61 Unternehmen / 60 zukünftige Zahlungszeilen. Neu hinzugekommen sind Nucor (NUE: 0,58 USD je Aktie, Zahlung 11.02.2027, Record Date 31.12.2026; angekündigt am 15.12.2026) und Amphenol (APH: 0,15 USD je Aktie, Zahlung 13.01.2027, Record Date 22.12.2026; veröffentlicht am 28.10.2026). Beide Quellen nennen keinen Ex-Tag; dieser bleibt jeweils NULL. Zusätzlich ist Mosaic (MOS: 0,22 USD je Aktie, Zahlung 18.03.2027, Record Date 08.03.2027; angekündigt am 18.12.2026) enthalten; auch dort bleibt der nicht genannte Ex-Tag NULL. Chubb, PSA und PFE sowie die vorherigen 18 Seed-Zahlungen bleiben unverändert. Nur bei CCI ist der Ex-Tag 15.12.2026 ausdrücklich bestätigt; CAT erhält weiterhin ausschließlich die gezielte Ex-Tag-Korrektur auf 22.01.2027. Air Products (APD: 1,81 USD je Aktie, Zahlung 08.02.2027, Ex- und Record Date 04.01.2027; angekündigt am 22.10.2026) kommt hinzu. Ex- und Record Date sind beide ausdrücklich in der offiziellen Dividendenhistorie aufgeführt. Franklin Templeton (BEN: 0,34 USD je Aktie, Zahlung 08.01.2027, Record Date 30.12.2026; angekündigt 18.12.2026) kommt als dreizehnte Seed-Datei hinzu; die Quelle nennt keinen Ex-Tag, daher bleibt er NULL. Zusätzlich muss der neue FMC-Dividendenstatus als `suspended` aus dem Ereignis vom 21.12.2026 hervorgehen. Für FMC dürfen weder SEC-basierte noch ältere deklarierte wiederkehrende Raten als laufende Rendite oder Mindest-Renditefilter erscheinen. Die Quellenangabe bleibt sichtbar; `company_facts` und `company_dividend_analysis` bleiben unverändert. Eine spätere offizielle Wiederaufnahme wird durch ein neues `reinstated`-Ereignis abgebildet. Zusätzlich ergänzt Regency Centers (REG) 0,80 USD je Aktie zum 05.01.2027; Deklaration 05.11.2026, Ex- und Record Date 14.12.2026. Diese Daten sind in der offiziellen Dividendenhistorie ausdrücklich veröffentlicht.
 6. **Frontend:** Kalender, persönlicher Depotkalender und Datenqualitätsstatus funktionieren. Bei fehlenden Analyse-Rohdaten bleibt der Kurs/KGV-Fallback ausdrücklich als Näherung gekennzeichnet.
 
 ## 7. Rückfall- und Stoppregeln
 
-- Für diese achtzehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Für diese neunzehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
 - Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
 - Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
 - Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
@@ -184,7 +186,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 8. Aktueller Freigabestatus
 
-**Nicht ausgeführt.** Alle achtzehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+**Nicht ausgeführt.** Alle neunzehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
 
 ## Offizielle Supabase-CLI-Referenzen
 

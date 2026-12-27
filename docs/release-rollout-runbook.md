@@ -72,10 +72,52 @@ Die Branch-Version trennt die EPS-Rohfakten bewusst von Cashflow-, CapEx-, Schul
 - Live enthält die Datenbank 10.333 aktive Wertpapiere und 7.938 aktive Unternehmen. Davon besitzen genau 200 Wertpapiere/Unternehmen ein aktives, verifiziertes `sparcero_iex`-Mapping.
 - Die Website verwendet bereits `search_mvp_securities_with_valuation_filters_v4` für den Aktienfinder und `list_mvp_securities` für den Portfolio-Abgleich. Diese RPCs begrenzen ihre Ergebnisse auf aktive, verifizierte MVP-Mappings.
 - Die zusätzlich weiterhin öffentlich ausführbare Legacy-RPC `public.search_securities(search_text, result_limit)` ist live noch nicht auf den MVP begrenzt. Ihre aktuelle Definition verwendet zwar einen leeren `search_path`, begrenzt den Suchtext auf 80 Zeichen und die Ausgabe auf höchstens 50 Zeilen, prüft aber noch kein Provider-Mapping.
-- Read-only Vergleich mit `search_securities('a', 50)`: 50 Treffer, davon **48 außerhalb** des verifizierten MVP. Die parallele `search_mvp_securities('a', 50)` lieferte 50 Treffer, davon **0 außerhalb** des MVP.
-- Eine read-only Simulation der vorbereiteten Filterbedingung stimmt mit der bereits gefilterten MVP-RPC für die Suchbegriffe `a`, `Apple` und `bank` exakt überein: 50/50, 1/1 und 1/1 Treffer; keine Abweichung im Ergebnis-Set. Das ist eine Query-Simulation, keine Migration.
+- Aktuelle read-only-Abfrage vom 27.12.2026: Die Legacy-RPC lieferte für `a` 50 Treffer (48 außerhalb des MVP), für `Apple` 5 Treffer (4 außerhalb) und für `bank` 50 Treffer (49 außerhalb). Die verifizierte Vergleichs-RPC lieferte 50, 1 und 1 Treffer; in allen drei Ergebnismengen lagen **0 Treffer außerhalb** des MVP.
+- Die vorbereitete Migration verwendet denselben `EXISTS`-Filter auf aktive, verifizierte `sparcero_iex`-Mappings wie die bestehende MVP-Suche. Die vorherige Query-Simulation war deckungsgleich; die neue Abfrage bestätigt die aktuellen Live-Ausgangswerte. Es wurde nichts an der Live-Datenbank verändert.
 - Direkte `SELECT`-Rechte auf die 40 Relationen des `public`-Schemas sind für `anon` und `authenticated` vollständig entzogen. Die bestätigte Lücke betrifft daher die bewusst veröffentlichte Metadaten-RPC, nicht den direkten Tabellenzugriff.
 - Die Live-RPC-Signatur wurde gegen die Migration geprüft und stimmt exakt überein: `search_text text, result_limit integer`; Rückgabe: `TABLE(security_id uuid, ticker text, exchange text, security_name text, company_name text, country text, currency text, listing_type text, data_source text)`. Live ist die Funktion `STABLE SECURITY DEFINER`, `search_path = ''`, und `anon`/`authenticated` besitzen bereits `EXECUTE`. Eine zusätzliche read-only ACL-Abfrage vom 27.12.2026 bestätigt direkte `EXECUTE`-Rechte für `anon`, `authenticated`, `service_role` und Owner `postgres`, aber keinen `PUBLIC`-Eintrag. Die vorbereitete Migration widerruft `EXECUTE` von `PUBLIC` ausdrücklich und gewährt es `anon`/`authenticated` explizit; bestehende privilegierte Server-/Owner-Rechte bleiben erhalten. Argumente, Rückgabetyp, Volatilität und vorgesehene öffentliche API-Erreichbarkeit ändern sich nicht.
+
+**Post-Migration-Prüfung (nur nach separater Freigabe und Anwendung ausführen):** Die folgende Abfrage muss für alle drei Suchbegriffe `outside_mvp_count = 0` liefern. Das ist eine reine SELECT-Prüfung:
+
+```sql
+with terms(term) as (values ('a'::text), ('Apple'::text), ('bank'::text)),
+results as (
+  select t.term, s.security_id
+  from terms t
+  cross join lateral public.search_securities(t.term, 50) s
+)
+select
+  term,
+  count(*) as result_count,
+  count(*) filter (where not exists (
+    select 1
+    from public.provider_symbols ps
+    where ps.security_id = results.security_id
+      and ps.provider = 'sparcero_iex'
+      and ps.active is true
+      and ps.mapping_status = 'verified'
+  )) as outside_mvp_count
+from results
+group by term
+order by term;
+```
+
+**ACL-Postcheck:** Erwartet werden `anon_execute = true`, `authenticated_execute = true`, `service_role_execute = true` und `public_execute = false`:
+
+```sql
+select
+  has_function_privilege('anon', 'public.search_securities(text, integer)', 'EXECUTE') as anon_execute,
+  has_function_privilege('authenticated', 'public.search_securities(text, integer)', 'EXECUTE') as authenticated_execute,
+  has_function_privilege('service_role', 'public.search_securities(text, integer)', 'EXECUTE') as service_role_execute,
+  exists (
+    select 1
+    from pg_proc p
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    where p.oid = 'public.search_securities(text, integer)'::regprocedure
+      and acl.grantee = 0
+      and acl.privilege_type = 'EXECUTE'
+  ) as public_execute;
+```
 
 **Release-Blocker:** Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` muss vor einer breiten öffentlichen Freigabe angewendet und nachgeprüft werden. Bis dahin darf die Legacy-RPC nicht als MVP-begrenzt beschrieben werden. Die Website nutzt bereits die neueren MVP-RPCs, sodass der aktuelle Aktienfinder nicht auf diese Legacy-Funktion angewiesen ist.
 

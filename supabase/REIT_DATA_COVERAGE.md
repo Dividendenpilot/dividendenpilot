@@ -537,3 +537,6 @@ Der MVP-Aktienfinder nutzt die verifizierte Datenbasis der 200 Wertpapierzuordnu
 Die Rendite wird nur angezeigt, wenn Kurswährung, Dividendenwährung und Aktualität zusammenpassen. Zusätzlich prüft v5 auffällige Werte aus SEC CompanyFacts: Per-Share-Angaben über 25 USD oder annualisierte Raten über 100 USD werden als `review_scale` verborgen. Ein Anstieg des letzten erklärten Dividendenbetrags um mehr als 50 % gegenüber der vorherigen Meldung wird als `review_change` gekennzeichnet und ebenfalls nicht in eine Renditeberechnung aufgenommen. Rohdaten werden dadurch nicht gelöscht oder umgeschrieben.
 
 Diese konservative Regel reduziert falsch-positive Renditen. Sie kann echte, ungewöhnlich hohe Ausschüttungssteigerungen vorübergehend ebenfalls zurückhalten; solche Fälle benötigen eine Prüfung anhand der Originalmeldung. KGV basiert auf dem letzten verfügbaren Jahres-EPS und wird nur bei positiver EPS-Basis angezeigt.
+
+ 
+**Detailanalyse:** Die Unternehmensdetailansicht nutzt denselben SEC-Dividenden-Schutzfilter wie der Aktienfinder. Verdächtige letzte Meldungen werden dort ebenfalls nicht als TTM-Basis oder REIT-Ausschüttungsquote verwendet, sondern mit einem Hinweis versehen. Die SEC-Rohdaten bleiben unverändert.

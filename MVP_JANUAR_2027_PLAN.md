@@ -85,3 +85,7 @@ Ungewöhnliche SEC-Dividendenwerte werden im Aktienfinder mit `review_scale` ode
 - Scalable-Beispielformat mit Kauf, Sparplan, Verkauf und Ausschüttung: Sparplan-Käufe werden als Zugang gerechnet; Ausschüttung ohne Stückzahl wird nicht als Position übernommen.
 - Unvollständige Historie mit Verkauf ohne vorherigen Kauf: keine negative Position wird erzeugt; der Import fordert den vollständigen Zeitraum bzw. die fehlenden Überträge an.
 - Diese Tests sind synthetische Formatprüfungen. Vor Freigabe müssen unveränderte echte Exportdateien der beiden Broker mit Zustimmung des Nutzers geprüft werden.
+
+ 
+## Zusätzliche Dividenden-Datenprüfung in der Unternehmensanalyse
+Die Unternehmensanalyse verwendet dieselbe konservative SEC-Dividendenprüfung wie der Aktienfinder. Auffällige Größenordnungen und ungewöhnliche Sprünge werden in der Dividendenhistorie und den daraus abgeleiteten TTM-/REIT-Berechnungen ausgeblendet und mit einem Hinweis versehen. Originalwerte in den SEC-Rohdaten bleiben unverändert.

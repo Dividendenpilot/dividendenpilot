@@ -1894,14 +1894,67 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
   return [...combined.values()].sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
 }
 
+
+function screenSECdividendRowsForQuality(secDividends) {
+  const rows = Array.isArray(secDividends) ? secDividends.slice() : [];
+  const sorted = rows.slice().sort((a,b) =>
+    String(b.quarter_end || "").localeCompare(String(a.quarter_end || "")) ||
+    String(b.filed || "").localeCompare(String(a.filed || ""))
+  );
+  const latest = sorted[0] || null;
+  let issue = null;
+
+  if (latest) {
+    const declared = Number(latest.declared_dividend_per_share);
+    const annualized = Number(latest.annualized_current_rate);
+    if ((Number.isFinite(declared) && declared > 25) ||
+        (Number.isFinite(annualized) && annualized > 100)) {
+      issue = "scale";
+    } else {
+      const prior = sorted.find(row =>
+        row !== latest &&
+        String(row.quarter_end || "") < String(latest.quarter_end || "") &&
+        String(row.unit || "") === String(latest.unit || "") &&
+        Number.isFinite(Number(row.declared_dividend_per_share)) &&
+        Number(row.declared_dividend_per_share) > 0
+      );
+      const priorValue = prior ? Number(prior.declared_dividend_per_share) : null;
+      if (priorValue && Number.isFinite(declared) && declared > priorValue * 1.5) {
+        issue = "change";
+      }
+    }
+  }
+
+  const safeRows = rows.filter(row => {
+    const declared = Number(row.declared_dividend_per_share);
+    const annualized = Number(row.annualized_current_rate);
+    if ((Number.isFinite(declared) && declared > 25) ||
+        (Number.isFinite(annualized) && annualized > 100)) return false;
+    if (issue === "change" && row === latest) return false;
+    return true;
+  });
+
+  return {
+    rows: safeRows,
+    issue,
+    warning: issue === "scale"
+      ? "Die jüngste SEC-Dividendenangabe hat eine unplausible Größenordnung. Betroffene Werte werden bis zur Prüfung am Originalbericht nicht für TTM, Dividendenhistorie oder REIT-Ausschüttungsquoten verwendet."
+      : issue === "change"
+        ? "Die jüngste SEC-Dividendenangabe liegt mehr als 50 % über der vorherigen Meldung. Sie wird bis zur Prüfung am Originalbericht ausgeblendet; ältere plausible Werte bleiben sichtbar."
+        : null
+  };
+}
+
 function renderCompanyAnalysis(panel, data) {
   panel.replaceChildren();
   const security = data.security || {};
   const company = data.company || {};
   const fundamentals = Array.isArray(data.fundamentals) ? data.fundamentals : [];
   const secDividends = Array.isArray(data.dividends) ? data.dividends : [];
+  const dividendQuality = screenSECdividendRowsForQuality(secDividends);
+  const safeSecDividends = dividendQuality.rows;
   const reitDividendData = Array.isArray(data.reit_dividends) ? data.reit_dividends : [];
-  const dividends = getAnalysisDividendRows(secDividends, reitDividendData);
+  const dividends = getAnalysisDividendRows(safeSecDividends, reitDividendData);
   const reitMetrics = Array.isArray(data.reit_metrics) ? data.reit_metrics : [];
   const monthlyDividendPayments = Array.isArray(data.reit_dividend_payments) ? data.reit_dividend_payments : [];
   const latest = fundamentals[0] || {};
@@ -1936,10 +1989,14 @@ function renderCompanyAnalysis(panel, data) {
     addMetric(grid, "Cashflow-Marge", latest.operating_cash_flow_margin_pct != null ? formatNumber(latest.operating_cash_flow_margin_pct) + " %" : "–", "Operativer Cashflow / Umsatz");
   }
   if (dividends.length) {
-    const dividendSource = secDividends.length ? "SEC-Daten" : "Unternehmensberichte";
+    const dividendSource = safeSecDividends.length ? "SEC-Daten" : "Unternehmensberichte";
     addMetric(grid, "Dividende der letzten 12 Monate (TTM)", latestDividend.dividend_ttm != null ? formatNumber(latestDividend.dividend_ttm, 4) + " " + currency : "Noch nicht vollständig", latestDividend.dividend_ttm_growth_yoy_pct != null ? "TTM-Wachstum: " + formatPercent(latestDividend.dividend_ttm_growth_yoy_pct) : "Quelle: " + dividendSource);
   }
   if (grid.childElementCount) panel.appendChild(grid);
+
+  if (dividendQuality.warning) {
+    addTextElement(panel, "p", "analysis-note", dividendQuality.warning);
+  }
 
   addTextElement(panel, "h4", "analysis-subhead", "Fundamentaldaten – letzte Quartale");
   const fundamentalRows = fundamentals.slice(0, 8).map(row => [

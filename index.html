@@ -1560,9 +1560,11 @@ function renderSearchResults() {
       card,
       "p",
       "search-result-yield muted",
-      item.dividend_data_status === "outlier"
-        ? "Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs. Das kann auf einen Datenfehler oder eine ungewöhnliche Ausschüttung hinweisen. Wir blenden die Rendite vorsichtshalber aus."
-        : "Dividendenrendite derzeit nicht belastbar berechenbar"
+      item.dividend_data_status === "suspended"
+        ? "Das Unternehmen hat seine reguläre Dividende offiziell ausgesetzt. Wir blenden die bisherige Rendite aus."
+        : item.dividend_data_status === "outlier"
+          ? "Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs. Das kann auf einen Datenfehler oder eine ungewöhnliche Ausschüttung hinweisen. Wir blenden die Rendite vorsichtshalber aus."
+          : "Dividendenrendite derzeit nicht belastbar berechenbar"
     );
     if (item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
     else addTextElement(card, "p", "search-result-yield muted", item.pe_data_status === "non_positive_eps" ? "Kein KGV: Das letzte Geschäftsjahr weist ein nicht positives EPS aus." : "KGV derzeit nicht belastbar berechenbar");

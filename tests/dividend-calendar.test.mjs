@@ -203,6 +203,16 @@ test("Der öffentliche Kalender filtert strikt nach Jahr und gültigem ISO-Zahlu
 });
 
 test("Öffentliche Dividendennachweise akzeptieren nur sichere HTTPS-Links ohne Zugangsdaten", () => {
+  const rendererStart = html.indexOf("function renderDividendCalendar(payload)");
+  const rendererEnd = html.indexOf("function getCalendarYearRange(", rendererStart);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart,
+    "Der öffentliche Kalender-Renderer muss vorhanden sein.");
+  const renderer = html.slice(rendererStart, rendererEnd);
+  assert.match(renderer, /isSafeDividendSourceUrl\(sourceUrl\)/);
+  assert.match(renderer, /link\.rel = "noopener noreferrer"/);
+  assert.match(renderer, /link\.target = "_blank"/);
+  assert.match(renderer, /link\.textContent = "Originalmeldung: "/);
+
   const start = html.indexOf("function isSafeDividendSourceUrl(");
   const end = html.indexOf("\n}", start) + 2;
   assert.ok(start >= 0 && end > start, "Die sichere Quellenlink-Prüfung muss vorhanden sein.");

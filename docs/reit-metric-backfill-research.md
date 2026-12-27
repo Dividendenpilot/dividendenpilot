@@ -6,9 +6,9 @@
 
 ## Ziel und Grenzen
 
-Die Live-Prüfung hat 14 aktive, verifizierte REIT-MVP-Wertpapiere ergeben. Derzeit besitzt `reit_metrics` nur für Realty Income (O) und VICI Properties (VICI) Quartalsdaten. Für die folgenden sieben zusätzlichen Titel bestätigt eine read-only-Abfrage jeweils genau ein aktives Listing, genau ein aktives verifiziertes `sparcero_iex`-Mapping und null vorhandene `reit_metrics`-Datensätze:
+Die Live-Prüfung hat 14 aktive, verifizierte REIT-MVP-Wertpapiere ergeben. Derzeit besitzt `reit_metrics` nur für Realty Income (O) und VICI Properties (VICI) Quartalsdaten. Für die folgenden zwölf zusätzlichen Titel bestätigen zwei read-only-Abfragen jeweils genau ein aktives Listing, genau ein aktives verifiziertes `sparcero_iex`-Mapping und null vorhandene `reit_metrics`-Datensätze:
 
-`IRM`, `BXP`, `FRT`, `REG`, `SPG`, `VNO`, `PSA`.
+`AMT`, `BXP`, `CCI`, `ESS`, `FRT`, `GLPI`, `IRM`, `PSA`, `REG`, `SPG`, `UDR`, `VNO`.
 
 Die folgenden Werte stammen aus offiziellen Q3-2026-Unternehmensveröffentlichungen. Die Kennzahlen sind seed-fähige Kandidaten, nicht live importierte Daten. Der einheitliche Berichtszeitraum ist Q3 2026. Werte in Tausend USD wurden für die Darstellung in USD umgerechnet.
 
@@ -30,11 +30,25 @@ Die folgenden Werte stammen aus offiziellen Q3-2026-Unternehmensveröffentlichun
 | VNO | FFO_PER_SHARE | 0.62 | USD | USD/share | 2026-11-02 | [Q3 2026 Ergebnisbericht](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results) |
 | PSA | FFO | 722212000 | USD | USD | 2026-10-26 | [Q3 2026 Ergebnisbericht](https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Reports-Third-Quarter-2026-Results-and-Raises-Guidance/default.aspx) |
 | PSA | FFO_PER_SHARE | 3.81 | USD | USD/share | 2026-10-26 | [Q3 2026 Ergebnisbericht](https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Reports-Third-Quarter-2026-Results-and-Raises-Guidance/default.aspx) |
+| AMT | AFFO_PER_SHARE | 2.87 | USD | USD/share | 2026-10-27 | [Q3 2026 Ergebnisbericht](https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial) |
+| CCI | AFFO_PER_SHARE | 1.24 | USD | USD/share | 2026-10-21 | [Q3 2026 Ergebnisbericht](https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates) |
+| ESS | FFO | 264693000 | USD | USD | 2026-10-27 | [SEC Exhibit 99.1 – Q3 2026 Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm) |
+| ESS | FFO_PER_SHARE | 3.98 | USD | USD/share | 2026-10-27 | [SEC Exhibit 99.1 – Q3 2026 Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm) |
+| GLPI | FFO | 275890000 | USD | USD | 2026-10-29 | [SEC Exhibit 99.1 – Q3 2026 Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm) |
+| GLPI | FFO_PER_SHARE | 0.92 | USD | USD/share | 2026-10-29 | [SEC Exhibit 99.1 – Q3 2026 Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm) |
+| GLPI | AFFO | 311670000 | USD | USD | 2026-10-29 | [SEC Exhibit 99.1 – Q3 2026 Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm) |
+| GLPI | AFFO_PER_SHARE | 1.04 | USD | USD/share | 2026-10-29 | [SEC Exhibit 99.1 – Q3 2026 Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm) |
+| UDR | FFO_PER_SHARE | 0.62 | USD | USD/share | 2026-11-02 | [SEC Exhibit 99.1 – Q3 2026 Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm) |
 
-**Summe:** 14 Einzelkennzahlen über sieben Unternehmen. Die vollständigen FFO/AFFO-Paare liegen für fünf Titel vor; BXP und SPG haben in dieser Kandidatenliste jeweils nur den direkt und exakt veröffentlichten Wert je Aktie. Bei beiden nennt die Pressemitteilung den aggregierten FFO-Betrag nur gerundet (BXP: 302,2 Mio. USD; SPG: 1,172 Mrd. USD). Diese gerundeten Gesamtbeträge werden nicht als exakte Datenbankwerte übernommen.
+**Summe:** 23 Einzelkennzahlen über zwölf Unternehmen. Vollständige FFO-Paare aus Gesamtbetrag und je Aktie liegen für sechs Titel vor (FRT, ESS, REG, VNO, PSA, GLPI); bei IRM liegen beide FFO- und AFFO-Paare vor. AMT, BXP, CCI, SPG und UDR sind in dieser Kandidatenliste nur mit direkt veröffentlichten Per-Share-Werten vertreten. Gerundete Gesamtbeträge werden nicht als exakte Datenbankwerte übernommen.
 
 ## Definitions- und Qualitätsregeln
 
+- **AMT:** Es wird nur AFFO je Aktie von 2,87 USD verwendet. Der aggregierte AFFO-Betrag ist in der Veröffentlichung in Millionen und auf eine Dezimalstelle gerundet; er wird deshalb nicht als exakter Gesamtwert übernommen.
+- **CCI:** Es wird nur AFFO je Aktie von 1,24 USD verwendet. Der Gesamtbetrag ist in der Pressemitteilung auf volle Millionen gerundet und wird nicht als exakter Datenbankwert übernommen.
+- **ESS:** Der SEC-Exhibit weist die Gesamtwerte ausdrücklich in Tausend USD aus: 264.693 Tsd. USD FFO und 3,98 USD FFO je Aktie. Core FFO beträgt 4,00 USD je Aktie und bleibt eine separate Kennzahl; sie wird nicht als Nareit FFO gespeichert.
+- **GLPI:** Die SEC-Überleitungsrechnung weist alle Werte in Tausend USD aus. FFO beträgt 275.890 Tsd. USD bzw. 0,92 USD je Aktie; AFFO beträgt 311.670 Tsd. USD bzw. 1,04 USD je Aktie. Das sind die exakten Q3-Spaltenwerte der detaillierten Tabelle.
+- **UDR:** Es wird nur FFO je Aktie von 0,62 USD übernommen. FFO as Adjusted (FFOA) beträgt 0,65 USD, ist eine andere Unternehmenskennzahl und wird nicht als AFFO umbenannt.
 - **IRM:** `FFO` bezeichnet ausdrücklich Nareit FFO (250,287 Tsd. USD / 0,83 USD je Aktie), nicht das separat ausgewiesene FFO (Normalized) von 316,121 Tsd. USD / 1,05 USD je Aktie. AFFO wird aus der eigenen AFFO-Zeile übernommen (458,420 Tsd. USD / 1,53 USD je Aktie).
 - **BXP:** Die Pressemitteilung weist FFO von 302,2 Mio. USD und 1,89 USD je diluted share aus. Da der Gesamtbetrag im HTML-Release gerundet ist, wird nur der exakte Per-Share-Wert als Kandidat geführt.
 - **FRT:** Es wird Nareit FFO geführt. Core FFO ist für Q3 in diesem Bericht identisch, aber kein zusätzlicher Datensatz.
@@ -49,12 +63,12 @@ Das Live-Schema erlaubt genau die Kennzahltypen `FFO`, `AFFO`, `FFO_PER_SHARE` u
 
 `(company_id, metric_type, period_start, period_end, source)`.
 
-Für alle Kandidaten sind `period_start = 2026-07-01`, `period_end = 2026-09-30`, `currency = USD`; die Einheit ist `USD` beziehungsweise `USD/share`. Die geprüften Berichtsveröffentlichungsdaten stehen in der Tabelle. Eine spätere Seed-Migration sollte `ON CONFLICT` auf der vorhandenen Eindeutigkeitsregel verwenden und die aktive, verifizierte Mapping-Zuordnung für jedes Unternehmen voraussetzen.
+Für alle 23 Kandidaten sind `period_start = 2026-07-01`, `period_end = 2026-09-30`, `currency = USD`; die Einheit ist `USD` beziehungsweise `USD/share`. Die geprüften Berichtsveröffentlichungsdaten stehen in der Tabelle. Eine spätere Seed-Migration sollte `ON CONFLICT` auf der vorhandenen Eindeutigkeitsregel verwenden und die aktive, verifizierte Mapping-Zuordnung für jedes Unternehmen voraussetzen.
 
 **Nächster technischer Schritt:** Eine Seed-Migration darf erst nach Erzeugung über `supabase migration new` angelegt werden. Das Supabase-CLI ist in der aktuellen Arbeitsumgebung nicht verfügbar; deshalb wurde hier bewusst keine Migrationsdatei von Hand erzeugt. Die Recherche ist dokumentiert, aber weder eine Migration noch ein Backfill wurde erstellt oder angewendet.
 
 ## Freigabestatus
 
-- Read-only Live-Preflight: 7/7 aktive Listings, 7/7 aktive verifizierte Mappings, 0/7 bestehende Metrikdatensätze.
+- Read-only Live-Preflight: 12/12 aktive Listings, 12/12 aktive verifizierte Mappings, 0/12 bestehende Metrikdatensätze.
 - Keine Live-Supabase-Schreiboperationen.
 - Keine Änderung an `main`, keine Production-Veröffentlichung und kein kostenpflichtiges Upgrade.

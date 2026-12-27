@@ -2020,6 +2020,50 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         "2026-09-30": { FFO_PER_SHARE: 3.98, CORE_FFO_PER_SHARE: 4.00 }
       }
     },
+    {
+      name: "Iron Mountain Q3 2026 Results",
+      sourceUrlPart: "Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx",
+      reportUrl: "https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx",
+      notes: [
+        "Iron Mountain weist AFFO von 458,420 Mio. USD und AFFO je Aktie von 1,53 USD aus. Beide Live-Werte stimmen mit der detaillierten Ergebnistabelle überein; die Pressemitteilung rundet die Schlagzeile auf 458 Mio. USD."
+      ],
+      periods: {
+        "2026-09-30": { AFFO: 458420000, AFFO_PER_SHARE: 1.53 }
+      }
+    },
+    {
+      name: "Public Storage Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "psa-102626xex99_1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1393311/000162828026067283/psa-102626xex99_1.htm",
+      notes: [
+        "Public Storage weist Core FFO je Aktie von 4,34 USD aus; der Live-Wert stimmt überein. Core FFO ist eine eigene Kennzahl und wird nicht als AFFO interpretiert."
+      ],
+      periods: {
+        "2026-09-30": { CORE_FFO_PER_SHARE: 4.34 }
+      }
+    },
+    {
+      name: "Simon Property Group Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "tm2627777d2_ex99-1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm",
+      notes: [
+        "Der Bericht weist FFO je Aktie von 3,09 USD sowie Real Estate FFO je Aktie von 3,37 USD aus. Beide getrennten Kennzahltypen stimmen mit dem Live-Bestand überein und bleiben unabhängig voneinander."
+      ],
+      periods: {
+        "2026-09-30": { FFO_PER_SHARE: 3.09, REAL_ESTATE_FFO_PER_SHARE: 3.37 }
+      }
+    },
+    {
+      name: "UDR Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "udr-ex99d1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm",
+      notes: [
+        "UDR weist FFO je verwässerte Aktie von 0,62 USD und FFO as Adjusted (FFOA) je Aktie von 0,65 USD aus. Beide Werte stimmen mit der Live-Datenbank überein; FFOA wird nicht in AFFO umbenannt."
+      ],
+      periods: {
+        "2026-09-30": { FFO_PER_SHARE: 0.62, FFOA_PER_SHARE: 0.65 }
+      }
+    },
   ];
   const matchedOfficialProfile = officialReportProfiles.find(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))

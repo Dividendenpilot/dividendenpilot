@@ -1173,7 +1173,7 @@ Deno.serve(async (req) => {
     const dividendDataWarning = [
       quarterDividendWarning,
       hasImplausibleDividendRate
-        ? "Eine gemeldete wiederkehrende Dividendenrate würde mehr als 100 % des aktuellen Aktienkurses betragen. Die annualisierte Kennzahl und eine daraus abgeleitete Rendite werden bis zur Quellenprüfung ausgeblendet; die SEC-Rohdaten bleiben unverändert."
+        ? "Eine gemeldete wiederkehrende Dividendenrate oder TTM-Summe würde mehr als 100 % des aktuellen Aktienkurses betragen. Der betroffene Dividendenbetrag und die daraus abgeleitete Rendite werden bis zur Quellenprüfung ausgeblendet; die SEC-Rohdaten bleiben unverändert."
         : null
     ].filter(Boolean).join(" ") || null;
 

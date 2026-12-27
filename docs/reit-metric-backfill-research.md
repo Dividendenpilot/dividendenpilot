@@ -63,6 +63,25 @@ Die 149 Zeilen bestehen die Strukturprüfung; eine vollständige manuelle Primä
 - PSA, ESS, SPG und UDR: es werden unternehmensspezifische FFO-Varianten verwendet. Core FFO, Real Estate FFO und FFO as adjusted sind in der Anzeige getrennt zu halten und dürfen nicht als Nareit FFO oder AFFO umetikettiert werden.
 - REG: AFFO je Aktie wurde aus dem berichteten Gesamt-AFFO und gewichteten verwässerten Aktien abgeleitet. Die Anzeige muss Berechnungsmethode und gerundete Genauigkeit kenntlich machen.
 
+### Primärquellen-Stichprobe Q3 2026 – Abgleich mit den Live-Zeilen
+
+Am 27.12.2026 wurden vier Originalberichte direkt gegen die aktuellen reit_metrics-Werte verglichen. Die Stichprobe ergänzt die Strukturprüfung; sie ist noch kein Voll-Audit aller 149 Zeilen.
+
+| Ticker | Im Originalbericht ausgewiesen | Live-Wert | Prüfung / Konsequenz |
+|---|---|---|---|
+| FRT | Nareit FFO 162,995 Mio. USD; FFO je Aktie 1,87 USD. Core FFO ist in diesem Quartal identisch. | FFO 163,000 Mio. USD; FFO je Aktie 1,87 USD. | Die FFO-Gesamtsumme liegt 5.000 USD über der detaillierten Tabelle und entspricht der gerundeten Schlagzeilenangabe 163,0 Mio. USD. Der Per-Share-Wert stimmt. Nicht als exakte FFO-Gesamtsumme behandeln. |
+| CCI | AFFO 530 Mio. USD; AFFO je Aktie 1,24 USD. | AFFO 530,000 Mio. USD; AFFO je Aktie 1,24 USD. | Der Bericht gibt den Gesamtbetrag auf volle Millionen gerundet an. Der Per-Share-Wert ist direkt gemeldet und der für die AFFO-Ausschüttungsquote maßgebliche Wert. |
+| GLPI | Detaillierte SEC-Tabelle: FFO 275,890 Mio. USD / 0,92 USD je Aktie; AFFO 311,670 Mio. USD / 1,04 USD je Aktie. | FFO 275,900 Mio. USD / 0,92 USD; AFFO 311,700 Mio. USD / 1,04 USD. | Die Gesamtbeträge liegen um 10.000 bzw. 30.000 USD über den detaillierten SEC-Tabellenwerten und entsprechen gerundeten Headlines. Beide Per-Share-Werte stimmen exakt mit dem Bericht. Die gespeicherten Gesamtsummen bleiben als gerundete Werte zu kennzeichnen. |
+| REG | Nareit FFO 230,798 Mio. USD / 1,23 USD je Aktie; Core Operating Earnings 220,619 Mio. USD / 1,18 USD je Aktie; AFFO 193,605 Mio. USD. Verwässerte gewichtete Aktien: 187,305 Mio. | FFO und AFFO stimmen mit den Gesamtbeträgen überein; FFO/Aktie 1,23 USD; AFFO/Aktie 1,033635 USD. | AFFO/Aktie wird aus 193,605 Mio. / 187,305 Mio. Aktien = 1,03363498 USD berechnet und auf sechs Nachkommastellen gespeichert. Es ist kein direkt gemeldeter Per-Share-Wert. Core Operating Earnings (1,18 USD) ist nicht AFFO. |
+
+**Primärquellen:**
+- [Federal Realty – Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter): Detailtabelle weist Nareit FFO 162,995 Mio. USD und Core FFO 162,995 Mio. USD aus; beide je Aktie 1,87 USD.
+- [Crown Castle – Q3 2026](https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates): AFFO 530 Mio. USD und AFFO je Aktie 1,24 USD; Gesamtbetrag auf volle Millionen gerundet.
+- [GLPI – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm): Detailtabelle führt FFO 275,890 Tsd. USD und AFFO 311,670 Tsd. USD, dazu direkt berichtete Werte von 0,92 bzw. 1,04 USD je Aktie.
+- [Regency Centers – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/910606/000119312526450159/reg-ex99_1.htm): AFFO-Überleitung mit 193,605 Tsd. USD und verwässerten gewichteten Aktien von 187,305 Tsd.; separate Core Operating Earnings von 1,18 USD je Aktie.
+
+**UI-/Datenregel:** Die vier Originalbericht-Profile prüfen diese Werte im REIT-Analysebereich. FRT und GLPI zeigen eine Quellenabweichung bei den gerundeten Gesamtbeträgen; die Berichtswerte je Aktie bleiben bestätigt. CCI wird anhand des direkt gemeldeten AFFO je Aktie geprüft. REG kennzeichnet den berechneten AFFO-je-Aktie-Wert ausdrücklich als mathematisch abgeleitet. Es wurde keine Korrektur an den Live-Zeilen vorgenommen; eine spätere Änderung wäre ein separater, freizugebender Datenbankschritt.
+
 
 ## Ziel und Grenzen
 

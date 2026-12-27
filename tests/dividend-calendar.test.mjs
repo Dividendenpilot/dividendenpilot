@@ -209,7 +209,7 @@ test("Öffentliche Dividendennachweise akzeptieren nur sichere HTTPS-Links ohne 
   const context = {};
   vm.createContext(context);
   vm.runInContext(
-    html.slice(start, end) + "\\nglobalThis.isSafeDividendSourceUrl = isSafeDividendSourceUrl;",
+    html.slice(start, end) + "\nglobalThis.isSafeDividendSourceUrl = isSafeDividendSourceUrl;",
     context
   );
 

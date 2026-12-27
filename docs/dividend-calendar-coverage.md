@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 24.12.2026 · 32 Zahlungstermine aus 32 Unternehmen**
+**Datenstand: 27.12.2026 · 34 Zahlungstermine für 2027 aus 34 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -10,6 +10,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
+| 08.01. | PSA | 3,00 USD | 15.12.2026 | – |
 | 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
 | 14.01. | STT | 0,92 USD | 04.01.2027 | – |
 | 15.01. | ECL | 0,83 USD | 15.12.2026 | – |
@@ -36,6 +37,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.03. | FE | 0,465 USD | 05.02.2027 | – |
 | 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
 | 05.03. | AMGN | 2,64 USD | 12.02.2027 | – |
+| 05.03. | PFE | 0,43 USD | 22.01.2027 | – |
 | 10.03. | LLY | 1,99 USD | 12.02.2027 | – |
 | 11.03. | MSFT | 0,98 USD | 18.02.2027 | 18.02.2027 |
 
@@ -83,6 +85,9 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Pinnacle West](https://www.pinnaclewest.com/newsroom/company-news/news-release-details/2026/Pinnacle-West-Declares-Quarterly-Dividend-a16841ed5/default.aspx)
 - [Eli Lilly](https://investor.lilly.com/stock-information/dividends-splits)
 - [Microsoft](https://news.microsoft.com/source/2026/12/02/microsoft-announces-quarterly-dividend-30/)
+
+- [Public Storage – vierte Quartalsdividende 2026, angekündigt am 03.11.2026](https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Declares-Fourth-Quarter-2026-Dividends/default.aspx)
+- [Pfizer – Q1-2027-Dividende, angekündigt am 10.12.2026](https://www.pfizer.com/print/pdf/node/563840)
 
 ## Datenregeln und Grenzen
 

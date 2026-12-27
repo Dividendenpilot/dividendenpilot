@@ -1,6 +1,6 @@
 # Dividendenpilot – kontrollierter Release-Rollout
 
-**Stand:** 26. Dezember 2026  
+**Stand:** 27. Dezember 2026  
 **Status:** Vorbereitung, keine Live-Freigabe.
 
 **Ausdrückliche Freigabe:** Jede mutierende Live-Aktion benötigt vor ihrer Ausführung eine separate, ausdrückliche Freigabe des Nutzers. Die Dokumentation oder ein grüner Testlauf gilt nicht als Freigabe.
@@ -11,7 +11,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
 - Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
-- Neun noch nicht angewendete SQL-Dateien:
+- Zehn noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
   3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`
@@ -21,9 +21,11 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   7. `20261226111500_correct_caterpillar_february_2027_ex_date.sql`
   8. `20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql`
   9. `20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql`
-- Die sechs Seed-Migrationen ergänzen insgesamt 18 Unternehmen mit 18 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
-- Die neue Seed-Datei ergänzt GIS, CLX, HRL, EIX, CAG, KMB und CCI. Alle sieben besitzen aktive, verifizierte `sparcero_iex`-Zuordnungen; KMB ist korrekt an der Nasdaq gelistet. Nur bei CCI wird der offiziell ausdrücklich bestätigte Ex-Tag 15.12.2026 eingetragen; die übrigen sechs Ex-Tage bleiben NULL.
-- Nach Anwendung aller sechs Dividendenseeds würde der öffentliche Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 52 Unternehmen / 51 zukünftige Zahlungszeilen steigen.
+  10. `20261227100000_add_confirmed_january_march_2027_pfe_psa_dividends.sql`
+- Die sieben Seed-Migrationen ergänzen insgesamt 20 Unternehmen mit 20 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
+- Die sechste Seed-Datei ergänzt GIS, CLX, HRL, EIX, CAG, KMB und CCI. Alle sieben besitzen aktive, verifizierte `sparcero_iex`-Zuordnungen; KMB ist korrekt an der Nasdaq gelistet. Nur bei CCI wird der offiziell ausdrücklich bestätigte Ex-Tag 15.12.2026 eingetragen; die übrigen sechs Ex-Tage bleiben NULL.
+- Die siebte Seed-Datei ergänzt PSA (3,00 USD am 08.01.2027; angekündigt 03.11.2026, Record Date 15.12.2026) und PFE (0,43 USD am 05.03.2027; angekündigt 10.12.2026, Record Date 22.01.2027). Beide besitzen ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; beide Datensätze fehlen live. Keine der geprüften Quellen nennt einen Ex-Tag, daher bleibt er bei beiden NULL.
+- Nach Anwendung aller sieben Dividendenseeds würde der öffentliche Kalender von 34 Unternehmen / 33 zukünftigen Zahlungszeilen auf 54 Unternehmen / 53 zukünftigen Zahlungszeilen steigen.
 - Live `get-company-analysis` ist Version 28. Der Branch erzwingt die verifizierte 200er-MVP-Zuordnung serverseitig und liefert zusätzlich `valuation_facts` aus SEC CompanyFacts.
 
 ### SEC-Jahres-EPS getrennt von allgemeinen Bewertungsrohwerten
@@ -66,7 +68,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 
 **Synchronisierungs-/Release-Blocker:** Nach einer zukünftigen PR-Zusammenführung dürfen die drei späteren Dateien nicht zusätzlich als drei neue Live-Migrationen ausgeführt werden. Vor jedem Hosted-Dry-Run bzw. Push muss der ausführbare Migrationsordner mit der Remote-Historie erneut abgeglichen werden. Die spätere PR-Synchronisierung muss die drei Versionsduplikate ausdrücklich auflösen, sodass die bereits angewendeten älteren Versionen die kanonischen Einträge bleiben. Keine `migration repair`, keine manuelle Ledger-Änderung und kein ungezieltes `db push`.
 
-Aktueller Stand im noch nicht synchronisierten Feature-Branch: 63 Remote-Versionen plus die neun in Abschnitt 1 aufgeführten Release-Dateien. Der hier beschriebene Konflikt betrifft den zukünftigen Merge mit dem neueren `main`, nicht die aktuelle neun-teilige Preview-/Release-Vorprüfung.
+Aktueller Stand im noch nicht synchronisierten Feature-Branch: 63 Remote-Versionen plus die zehn in Abschnitt 1 aufgeführten Release-Dateien. Der hier beschriebene Konflikt betrifft den zukünftigen Merge mit dem neueren `main`, nicht die aktuelle zehn-teilige Preview-/Release-Vorprüfung.
 
 ## 2. Vorprüfung – ausschließlich lesend
 
@@ -84,13 +86,13 @@ supabase db push --dry-run --remote
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
 - Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die neun oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der Dry Run listet exakt die zehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
 - Bank-View: 1.208 Live-Zeilen, simuliert 1.174 eindeutige Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle ausgewählten Werte existieren bereits.
 - Suche nach erfolgreichem Push: `search_securities('Apple', 20)` wird durch die neue Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt. Vor dem Push gilt der oben dokumentierte Legacy-RPC-Befund (48/50 außerhalb des MVP bei Suchtext `a`).
-- Seed-Mappings: alle 18 Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; die sieben neuen Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI) sind noch nicht vorhanden. KMB wird an der Nasdaq statt NYSE zugeordnet.
+- Seed-Mappings: alle 20 Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; die neun neuen Zielankündigungen aus den beiden jüngsten Seed-Dateien (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE) sind noch nicht vorhanden. KMB wird an der Nasdaq statt NYSE zugeordnet; PSA und PFE sind an der NYSE gelistet.
 - CAT: Der bestehende Datensatz mit Ankündigung 15.12.2026, 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 besitzt noch `ex_date IS NULL`.
 
 ## 3. Freigabegrenze
@@ -114,7 +116,7 @@ Erst nach erfolgreicher Vorprüfung und ausdrücklicher Freigabe:
 supabase db push --yes --remote
 ```
 
-Der Push muss genau die neun vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
+Der Push muss genau die zehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
 
 Nach Erfolg:
 
@@ -122,7 +124,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung: 72 Einträge insgesamt – 63 bisherige Versionen plus neun neue.
+Erwartung: 73 Einträge insgesamt – 63 bisherige Versionen plus zehn neue.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 
@@ -136,16 +138,16 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 6. Postchecks
 
-1. **Migrationen:** 72/72 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+1. **Migrationen:** 73/73 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
-5. **Dividendendaten:** Die sechs Seeds ergänzen 18 Unternehmen. Erwarteter Gesamtstand: 52 Unternehmen / 51 zukünftige Zahlungen. Darin enthalten sind sieben neue bestätigte Zahlungen: GIS 0,61 USD am 01.02.2027; CLX 1,25 USD am 12.02.2027; HRL 0,295 USD am 16.02.2027; EIX 0,93 USD am 31.01.2027; CAG 0,175 USD am 03.03.2027; KMB 1,28 USD am 05.01.2027; CCI 1,0625 USD am 31.12.2026. Nur CCI erhält einen neuen Ex-Tag (15.12.2026), weil nur dieser ausdrücklich bestätigt ist. CAT bleibt ein einzelner Datensatz und erhält nur den Ex-Tag 22.01.2027.
+5. **Dividendendaten:** Die sieben Seeds ergänzen 20 Unternehmen mit 20 bestätigten Zahlungen. Erwarteter Gesamtstand: 54 Unternehmen / 53 zukünftige Zahlungszeilen. Die beiden jüngsten Ergänzungen sind PSA mit 3,00 USD am 08.01.2027 (Record Date 15.12.2026) und PFE mit 0,43 USD am 05.03.2027 (Record Date 22.01.2027); angekündigt wurden sie am 03.11.2026 bzw. 10.12.2026. Die Quellen nennen keine Ex-Tage, deshalb bleiben diese NULL. Die vorherige siebte-Payment-Ergänzung (GIS, CLX, HRL, EIX, CAG, KMB, CCI) bleibt unverändert; nur bei CCI ist der Ex-Tag 15.12.2026 ausdrücklich bestätigt. CAT bleibt ein einzelner Datensatz und erhält nur den Ex-Tag 22.01.2027.
 6. **Frontend:** Kalender, persönlicher Depotkalender und Datenqualitätsstatus funktionieren. Bei fehlenden Analyse-Rohdaten bleibt der Kurs/KGV-Fallback ausdrücklich als Näherung gekennzeichnet.
 
 ## 7. Rückfall- und Stoppregeln
 
-- Für diese neun SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Für diese zehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
 - Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
 - Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
 - Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
@@ -154,7 +156,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 8. Aktueller Freigabestatus
 
-**Nicht ausgeführt.** Alle neun Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+**Nicht ausgeführt.** Alle zehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
 
 ## Offizielle Supabase-CLI-Referenzen
 

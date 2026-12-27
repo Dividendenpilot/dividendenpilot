@@ -17,10 +17,11 @@ const expectedMigrations = [
   "20261226110000_add_confirmed_january_2027_mo_bxp_dividend_announcements.sql",
   "20261226111500_correct_caterpillar_february_2027_ex_date.sql",
   "20261226120000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql",
-  "20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"
+  "20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql",
+  "20261227100000_add_confirmed_january_march_2027_pfe_psa_dividends.sql"
 ];
 
-test("Release-Runbook listet alle neun vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle zehn vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -38,7 +39,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly nine|genau die neun|exakt die neun/i);
+  assert.match(runbook, /exactly ten|genau die zehn|exakt die zehn/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -107,7 +108,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle neun ausstehenden Migrationen und sieben neue Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle zehn ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -121,12 +122,12 @@ test("Release-Runbook führt alle neun ausstehenden Migrationen und sieben neue 
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Neun noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die sechs Seed-Migrationen ergänzen insgesamt 18 Unternehmen/);
+  assert.match(runbook, /Zehn noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die sieben Seed-Migrationen ergänzen insgesamt 20 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /52 Unternehmen \/ 51 zukünftige Zahlungszeilen/);
-  assert.match(runbook, /72 Einträge insgesamt – 63 bisherige Versionen plus neun neue/);
-  assert.match(runbook, /72\/72 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die neun vorgeprüften Migrationen ausführen/);
+  assert.match(runbook, /54 Unternehmen \/ 53 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /73 Einträge insgesamt – 63 bisherige Versionen plus zehn neue/);
+  assert.match(runbook, /73\/73 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die zehn vorgeprüften Migrationen ausführen/);
 });

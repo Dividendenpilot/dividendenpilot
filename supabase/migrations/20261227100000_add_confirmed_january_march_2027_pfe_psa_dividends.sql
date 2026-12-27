@@ -1,10 +1,12 @@
 -- Seed two issuer-confirmed common-share dividend payments in calendar year 2027.
 -- Pfizer declared $0.43 per share for payment on March 5, 2027, record January 22.
 -- Public Storage declared $3.00 per common share for payment on January 8, 2027,
--- record December 15, 2026. Neither reviewed release explicitly states an ex-date.
--- Keep unconfirmed ex-dates NULL; do not infer them from record dates.
+-- record December 15, 2026. Public Storage's reviewed issuer release does not publish an ex-date.
+-- Pfizer's official dividend history explicitly confirms ex-date and record date January 22, 2027.
+-- Keep only genuinely unpublished ex-dates NULL; do not infer them from record dates.
 -- Sources:
 -- https://www.pfizer.com/print/pdf/node/563840
+-- https://investors.pfizer.com/Investors/stock-dividend/dividend-split-history/default.aspx
 -- https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Declares-Fourth-Quarter-2026-Dividends/default.aspx
 WITH seed(ticker, announcement_date, ex_date, record_date, payment_date,
           dividend_per_share, currency, frequency, source, source_document_url) AS (
@@ -13,9 +15,9 @@ WITH seed(ticker, announcement_date, ex_date, record_date, payment_date,
      3.00::numeric, 'USD', 'quarterly',
      'Public Storage official fourth-quarter 2026 common dividend declaration · 03.11.2026',
      'https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Declares-Fourth-Quarter-2026-Dividends/default.aspx'),
-    ('PFE', DATE '2026-12-10', NULL::date, DATE '2027-01-22', DATE '2027-03-05',
+    ('PFE', DATE '2026-12-10', DATE '2027-01-22', DATE '2027-01-22', DATE '2027-03-05',
      0.43::numeric, 'USD', 'quarterly',
-     'Pfizer official first-quarter 2027 common dividend declaration · 10.12.2026',
+     'Pfizer official first-quarter 2027 common dividend declaration; dividend history confirms ex-date · 10.12.2026',
      'https://www.pfizer.com/print/pdf/node/563840')
 )
 INSERT INTO public.company_dividend_announcements

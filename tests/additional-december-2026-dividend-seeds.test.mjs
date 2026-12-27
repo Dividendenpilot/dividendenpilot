@@ -15,7 +15,7 @@ test("PFE and PSA contain only issuer-confirmed 2027 payment amounts and dates",
     "('PSA', DATE '2026-11-03', NULL::date, DATE '2026-12-15', DATE '2027-01-08',\n     3.00::numeric"
   ));
   assert.ok(migration.includes(
-    "('PFE', DATE '2026-12-10', NULL::date, DATE '2027-01-22', DATE '2027-03-05',\n     0.43::numeric"
+    "('PFE', DATE '2026-12-10', DATE '2027-01-22', DATE '2027-01-22', DATE '2027-03-05',\n     0.43::numeric"
   ));
 });
 
@@ -27,10 +27,11 @@ test("PFE and PSA reference the original issuer announcements", () => {
 });
 
 test("unconfirmed PFE and PSA ex-dates stay NULL and are never inferred from record dates", () => {
-  assert.match(migration, /Neither reviewed release explicitly states an ex-date/);
-  assert.match(migration, /Keep unconfirmed ex-dates NULL/);
+  assert.match(migration, /Public Storage's reviewed issuer release does not publish an ex-date/);
+  assert.match(migration, /Pfizer's official dividend history explicitly confirms ex-date and record date January 22, 2027/);
+  assert.match(migration, /Keep only genuinely unpublished ex-dates NULL/);
   assert.match(migration, /\('PSA', DATE '[^']+', NULL::date,/);
-  assert.match(migration, /\('PFE', DATE '[^']+', NULL::date,/);
+  assert.match(migration, /\('PFE', DATE '2026-12-10', DATE '2027-01-22', DATE '2027-01-22',/);
 });
 
 test("new dividend seeds require an active NYSE/Nasdaq common stock and verified active provider mapping", () => {

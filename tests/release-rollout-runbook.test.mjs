@@ -80,9 +80,12 @@ test("Release-Runbook macht den ungescopten Legacy-Such-RPC als Release-Blocker 
   assert.match(runbook, /Release-Blocker/);
   assert.match(runbook, /20261225130000_scope_public_security_search_to_verified_mvp\.sql/);
   assert.match(runbook, /Direkte `SELECT`-Rechte[\s\S]*vollständig entzogen/);
-  assert.match(runbook, /Suchbegriffe `a`, `Apple` und `bank` exakt überein/);
-  assert.match(runbook, /50\/50, 1\/1 und 1\/1 Treffer/);
-  assert.match(runbook, /keine Abweichung im Ergebnis-Set/);
+  assert.match(runbook, /Aktuelle read-only-Abfrage vom 27\.12\.2026/);
+  assert.match(runbook, /`Apple` 5 Treffer \(4 außerhalb\)/);
+  assert.match(runbook, /`bank` 50 Treffer \(49 außerhalb\)/);
+  assert.match(runbook, /verifizierte Vergleichs-RPC lieferte 50, 1 und 1 Treffer/);
+  assert.match(runbook, /outside_mvp_count = 0/);
+  assert.match(runbook, /acl\.grantee = 0/);
   assert.ok(runbook.includes("search_text text, result_limit integer"));
   assert.ok(runbook.includes("security_id uuid, ticker text, exchange text, security_name text, company_name text, country text, currency text, listing_type text, data_source text"));
   assert.ok(runbook.includes("STABLE SECURITY DEFINER"));

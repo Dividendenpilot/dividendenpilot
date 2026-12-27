@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const coverage = fs.readFileSync(
+  path.join(root, "docs/dividend-calendar-coverage.md"),
+  "utf8"
+);
+const calendarRows = coverage.split("\n").filter(line =>
+  /^\|\s\d{2}\.\d{2}\.\s\|\s[A-Z.]+\s\|/.test(line)
+);
+
+test("Dividend calendar count matches the published 2027 payment rows", () => {
+  assert.match(coverage, /37 Zahlungstermine für 2027 aus 37 Unternehmen/);
+  assert.equal(calendarRows.length, 37);
+});
+
+test("2027 calendar tickers are unique and payment dates are chronological", () => {
+  const tickers = calendarRows.map(line => line.split("|")[2].trim());
+  assert.equal(new Set(tickers).size, tickers.length);
+
+  const dateKeys = calendarRows.map(line => {
+    const match = line.match(/^\|\s(\d{2})\.(\d{2})\./);
+    assert.ok(match, "Invalid payment date in row: " + line);
+    return Number(match[2]) * 100 + Number(match[1]);
+  });
+  assert.ok(dateKeys.every((value, index) => index === 0 || value >= dateKeys[index - 1]));
+});
+
+test("Amphenol's confirmed January payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 13.01. | APH | 0,15 USD | 22.12.2026 | – |"));
+  assert.ok(coverage.includes("https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx"));
+});
+
+test("Unpublished ex-dates are not inferred from record dates", () => {
+  assert.ok(calendarRows.includes("| 13.01. | APH | 0,15 USD | 22.12.2026 | – |"));
+  assert.match(coverage, /Ein Ex-Tag wird nur gespeichert, wenn er in der überprüften Unternehmens- oder SEC-Quelle ausdrücklich genannt wird/);
+  assert.match(coverage, /Ein fehlender Ex-Tag bleibt `NULL`/);
+});

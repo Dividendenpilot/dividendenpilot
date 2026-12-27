@@ -28,8 +28,8 @@ const expectedMigrations = [
   "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
   "20261227180000_add_dividend_status_event_guard.sql",
   "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
-  "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"
-    "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
+  "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
+  "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
 ];
 
 test("Release-Runbook listet alle einundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
@@ -162,7 +162,7 @@ test("Release-Runbook führt alle einundzwanzig ausstehenden Migrationen und die
     "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
     "20261227180000_add_dividend_status_event_guard.sql",
     "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
-    "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"
+    "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
     "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);

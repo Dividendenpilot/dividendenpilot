@@ -12,10 +12,10 @@ const research = fs.readFileSync(
 
 test("Q3 2026 REIT backfill candidates contain only documented metric types and official sources", () => {
   const rows = research.split("\n").filter(line =>
-    /^\|\s(?:IRM|BXP|FRT|REG|SPG|VNO|PSA)\s\|\s(?:FFO|FFO_PER_SHARE|AFFO|AFFO_PER_SHARE)\s\|/.test(line)
+    /^\|\s(?:AMT|BXP|CCI|ESS|FRT|GLPI|IRM|PSA|REG|SPG|UDR|VNO)\s\|\s(?:FFO|FFO_PER_SHARE|AFFO|AFFO_PER_SHARE)\s\|/.test(line)
   );
-  assert.equal(rows.length, 14);
-  for (const ticker of ["IRM", "BXP", "FRT", "REG", "SPG", "VNO", "PSA"]) {
+  assert.equal(rows.length, 23);
+  for (const ticker of ["AMT", "BXP", "CCI", "ESS", "FRT", "GLPI", "IRM", "PSA", "REG", "SPG", "UDR", "VNO"]) {
     assert.ok(rows.some(row => row.includes("| " + ticker + " |")), "Missing candidate ticker " + ticker);
   }
   for (const metric of ["FFO", "FFO_PER_SHARE", "AFFO", "AFFO_PER_SHARE"]) {
@@ -23,7 +23,7 @@ test("Q3 2026 REIT backfill candidates contain only documented metric types and 
   }
   assert.match(research, /period_start = 2026-07-01/);
   assert.match(research, /period_end = 2026-09-30/);
-  assert.match(research, /0\/7 bestehende Metrikdatensätze/);
+  assert.match(research, /0\/12 bestehende Metrikdatensätze/);
 });
 
 test("The REIT research does not mislabel Core FFO or FAD as AFFO or ordinary FFO", () => {

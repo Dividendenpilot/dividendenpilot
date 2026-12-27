@@ -123,3 +123,10 @@ Die Funktion `resolve_mvp_portfolio_positions` sucht zuerst nach einer exakten I
 ## Kalender-Payout-Zuordnung – zusätzlicher Genauigkeitsschutz
 - Persönliche Auszahlungsschätzungen werden nur noch bei einem exakten Treffer auf den bestätigten Ticker bzw. einen vom Kalender gelieferten Alias berechnet.
 - Ein bloßer Unternehmens-Treffer reicht nicht mehr aus: Stammaktien, Vorzugsaktien und ADRs können je Aktie unterschiedliche Ausschüttungen haben. Solche Termine bleiben im persönlichen Kalender sichtbar, erhalten aber keinen Geldbetrag und verlangen manuelle Prüfung.
+
+
+## Mobile und Tastaturbedienung – 27. Dezember 2026
+- Die Hauptnavigation bleibt auf kleinen Bildschirmen sichtbar und ist horizontal scrollbar statt vollständig ausgeblendet.
+- Tastaturfokus ist für Links, Schaltflächen und Eingabefelder sichtbar hervorgehoben.
+- Ein „Zum Inhalt springen“-Link ermöglicht Tastaturnutzern das Überspringen der Navigation.
+- Das Hauptinhalts-Landmark ist benannt; das Datei-Auswahlfeld besitzt eine zugängliche Beschriftung.

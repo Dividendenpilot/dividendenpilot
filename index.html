@@ -2045,9 +2045,10 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     const latestMonthly = monthlyRows[0];
     const latestMonth = String(latestMonthly.payment_month).slice(0, 7);
     const priorYearMonth = String(Number(latestMonth.slice(0, 4)) - 1) + latestMonth.slice(4);
-    const priorMonthly = monthlyRows.find(row => String(row.payment_month).slice(0, 7) === priorYearMonth);
-    if (priorMonthly && Number(priorMonthly.dividend_per_share) > 0) {
-      dividendGrowth = (Number(latestMonthly.dividend_per_share) / Number(priorMonthly.dividend_per_share) - 1) * 100;
+    dividendGrowth = calculateReitDividendGrowthForPeriod(
+      monthlyRows, "payment_month", latestMonth, priorYearMonth, "dividend_per_share"
+    );
+    if (dividendGrowth !== null) {
       dividendFrequency = "monthly";
       addMetric(cards, "Monatliche Dividende – Wachstum", formatPercent(dividendGrowth), "Vergleich mit " + priorYearMonth.slice(5, 7) + "/" + priorYearMonth.slice(0, 4));
     }
@@ -2061,11 +2062,12 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     if (quarterlyRows.length) {
       const latestQuarter = quarterlyRows[0];
       const priorYearQuarterEnd = priorYearEnd(latestQuarter.quarter_end);
-      const priorQuarter = quarterlyRows.find(row => String(row.quarter_end) === priorYearQuarterEnd);
-      if (priorQuarter && Number(priorQuarter.declared_dividend_per_share) > 0) {
-        dividendGrowth = (Number(latestQuarter.declared_dividend_per_share) / Number(priorQuarter.declared_dividend_per_share) - 1) * 100;
+      dividendGrowth = calculateReitDividendGrowthForPeriod(
+        quarterlyRows, "quarter_end", latestQuarter.quarter_end, priorYearQuarterEnd, "declared_dividend_per_share"
+      );
+      if (dividendGrowth !== null) {
         dividendFrequency = "quarterly";
-        addMetric(cards, "Quartalsdividende – Wachstum", formatPercent(dividendGrowth), "Vergleich mit Vorjahresquartal bis " + formatDate(priorQuarter.quarter_end));
+        addMetric(cards, "Quartalsdividende – Wachstum", formatPercent(dividendGrowth), "Vergleich mit Vorjahresquartal bis " + formatDate(priorYearQuarterEnd));
       }
     }
   }
@@ -2217,6 +2219,32 @@ function matchReitDividendForAffo(dividends, affoPerShare) {
     return { row: null, warning: "AFFO-Ausschüttungsquote ausgeblendet: Die passende Quartalsdividende ist nicht positiv oder ungültig." };
   }
   return { row: candidate, warning: null };
+}
+
+function calculateReitDividendGrowthForPeriod(rows, periodField, currentPeriod, previousPeriod, amountField) {
+  if (!Array.isArray(rows) || !currentPeriod || !previousPeriod) return null;
+  const periodKey = value => {
+    const raw = String(value || "");
+    return periodField === "payment_month" ? raw.slice(0, 7) : raw.slice(0, 10);
+  };
+  const currentRows = rows.filter(row => row && periodKey(row[periodField]) === String(currentPeriod));
+  if (currentRows.length !== 1) return null;
+
+  const currentRow = currentRows[0];
+  const currency = getReitRowCurrency(currentRow);
+  const currentAmount = Number(currentRow[amountField]);
+  if (!currency || !Number.isFinite(currentAmount) || currentAmount <= 0) return null;
+
+  const previousRows = rows.filter(row =>
+    row &&
+    periodKey(row[periodField]) === String(previousPeriod) &&
+    getReitRowCurrency(row) === currency
+  );
+  if (previousRows.length !== 1) return null;
+
+  const previousAmount = Number(previousRows[0][amountField]);
+  if (!Number.isFinite(previousAmount) || previousAmount <= 0) return null;
+  return (currentAmount / previousAmount - 1) * 100;
 }
 
 function getAnalysisDividendRows(secDividends, reitDividends) {

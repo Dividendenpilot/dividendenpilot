@@ -33,8 +33,55 @@
 .reit-dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:0 0 13px}
 .reit-green{background:#45d483;box-shadow:0 0 12px #45d48366}.reit-yellow{background:#f2c14e;box-shadow:0 0 12px #f2c14e66}.reit-red{background:#ef6868;box-shadow:0 0 12px #ef686866}.reit-grey{background:#9aa9a0}
 .reit-rating strong{font-size:18px}.reit-rating p{color:#a9c1b2;font-size:13px;margin:6px 0 0}.reit-rating ul{margin:10px 0 0;padding-left:19px;color:#dceee2;font-size:13px}.reit-rating li{margin:4px 0}
+
+/* MVP: private browser-only portfolio and confirmed dividend calendar */
+.nav nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px}
+.portfolio-layout{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr);gap:18px}
+.import-drop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px;border:1px dashed #47745a;border-radius:14px;background:#071d16}
+.import-drop input{max-width:100%;color:#c5d8cc}
+.file-help{font-size:12px;color:#9eb9a8;line-height:1.55}
+.status-line{min-height:22px;margin:12px 0;color:#b4f2c5;font-size:13px}
+.portfolio-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.portfolio-summary .metric{min-width:0}
+.portfolio-table{width:100%;border-collapse:collapse;font-size:13px}
+.portfolio-table th,.portfolio-table td{padding:10px 8px;border-bottom:1px solid #294b39;text-align:right}
+.portfolio-table th:first-child,.portfolio-table td:first-child{text-align:left}
+.portfolio-table th{color:#b4f2c5;font-weight:700}
+.portfolio-table-wrap{overflow-x:auto;border:1px solid #294b39;border-radius:12px}
+.text-button{border:1px solid #456b55;background:transparent;color:#dceee2;border-radius:9px;padding:9px 12px;cursor:pointer}
+.calendar-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.calendar-controls select{background:#071b14;border:1px solid #365745;border-radius:9px;color:white;padding:10px 12px}
+.calendar-controls label{font-size:13px;color:#c5d8cc;display:flex;align-items:center;gap:8px}
+.calendar-summary{margin:14px 0;color:#b4f2c5;font-size:13px}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-weekday{text-align:center;color:#8eae9c;font-size:12px;padding:7px 0}
+.calendar-day,.calendar-empty{background:#081d15;border:1px solid #203f30;border-radius:10px;min-height:105px;padding:8px;min-width:0}
+.calendar-empty{opacity:.35}
+.calendar-day-number{font-size:12px;color:#c5d8cc;font-weight:700;margin-bottom:6px}
+.calendar-event{display:block;background:#143b28;border:1px solid #2f6645;border-radius:7px;padding:5px 6px;margin:4px 0;color:#d9f6e2;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.calendar-event:hover{background:#1b5035}
+.calendar-event small{display:block;color:#a8d7b7;font-size:10px}
+.calendar-note{margin-top:12px;color:#96b09f;font-size:12px;line-height:1.55}
+.calendar-empty-state{padding:22px;text-align:center;border:1px dashed #365745;border-radius:12px;color:#a9c1b2}
+@media(max-width:800px){
+ .nav{height:auto;min-height:72px;padding:12px 0;gap:12px}
+ .nav nav{display:flex;max-width:72%;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;gap:11px;font-size:12px}
+ .portfolio-layout{grid-template-columns:1fr}
+ .calendar-day,.calendar-empty{min-height:86px;padding:5px}
+ .calendar-event{font-size:10px;padding:4px}
+}
+@media(max-width:480px){
+ .calendar-weekdays,.calendar-grid{gap:3px}
+ .calendar-day,.calendar-empty{min-height:76px;padding:4px;border-radius:7px}
+ .calendar-day-number{font-size:11px;margin-bottom:3px}
+ .calendar-event{font-size:9px;line-height:1.2;padding:3px;margin:3px 0}
+ .calendar-event small{font-size:9px}
+ .portfolio-summary{grid-template-columns:1fr 1fr}
+ .calendar-controls select{padding:8px;font-size:12px}
+}
+
 </style></head><body>
-<header><div class="wrap nav"><a class="brand" href="#">↗ Dividenden<b>pilot</b></a><nav><a href="#start">Startseite</a><a href="#rechner">Rechner</a><a href="#wissen">Wissen</a></nav><a class="btn" href="#rechner">Rechner nutzen →</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#">↗ Dividenden<b>pilot</b></a><nav><a href="#start">Startseite</a><a href="#rechner">Rechner</a><a href="#aktienfinder">Aktienfinder</a><a href="#portfolio">Mein Depot</a><a href="#dividendenkalender">Kalender</a><a href="#wissen">Wissen</a></nav><a class="btn" href="#rechner">Rechner nutzen →</a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag">✦ Dein Partner für finanzielle Freiheit</span><h1>Dein Weg zur<br>finanziellen <span>Freiheit.</span></h1><p class="lead">Plane deine Dividenden, berechne deine Ziele und lass dein Geld langfristig für dich arbeiten.</p><div class="checks">✓ Smarter Dividendenrechner<br>✓ Verständliche Planung statt komplizierter Tabellen<br>✓ Für langfristigen Vermögensaufbau</div><a class="btn" href="#rechner">Jetzt Dividendenrechner starten →</a></div><div class="visual"><div class="plant">🌱　↗</div><div class="coins"><div class="coin"></div><div class="coin"></div><div class="coin"></div><div class="coin"></div></div><b>Kleine Schritte. Große Ziele.</b></div></section>
 <section class="section" id="rechner"><div class="wrap"><div class="head"><h2>Dein persönlicher Dividendenplan</h2><p>Spiele verschiedene Szenarien durch und finde heraus, wie dein Weg zum Ziel aussehen könnte.</p></div><div class="layout"><div class="card"><h3>Dividendenrechner</h3><p class="sub">Passe die Werte an – die Berechnung aktualisiert sich automatisch.</p><div class="fields">
 <div class="field"><label>Aktuelles Depotvermögen (€)</label><input id="capital" type="number" min="0" value="62000"></div>
@@ -74,6 +121,78 @@ Gib einen Namen oder ein Börsenkürzel ein.
 </div>
 </div>
 </section>
+
+<section class="section" id="portfolio">
+  <div class="wrap">
+    <div class="head">
+      <h2>Dein Dividenden-Depot</h2>
+      <p>Importiere deine Transaktionen und verknüpfe deine Bestände mit offiziell bestätigten Dividendenzahlungen.</p>
+    </div>
+    <div class="portfolio-layout">
+      <div class="card">
+        <h3>Depot per CSV importieren</h3>
+        <p class="sub">Unterstützt werden Transaktionsexporte von Trade Republic und Scalable Capital sowie einfache ISIN-/Stücklisten.</p>
+        <div class="import-drop">
+          <div>
+            <strong>Broker-Datei auswählen</strong>
+            <div class="file-help">CSV-Datei · max. 5 MB · TR: Transaktionsexport · Scalable: PRIME/PRIME+ Transaktionen</div>
+          </div>
+          <input id="portfolioCsvFile" type="file" accept=".csv,text/csv">
+        </div>
+        <p id="portfolioStatus" class="status-line" role="status" aria-live="polite">Noch kein Depot importiert. Deine Datei wird direkt in diesem Browser ausgewertet.</p>
+        <div class="file-help">Datenschutz: Die CSV-Datei wird nicht hochgeladen. Für die Wertpapier-Zuordnung werden nur ISINs an die öffentliche Wertpapierdatenbank übermittelt. Deine Stückzahlen bleiben lokal in diesem Browser gespeichert; es gibt noch keine Cloud-Synchronisierung.</div>
+      </div>
+      <div class="card">
+        <h3>Dein Bestand</h3>
+        <p class="sub">Die Übersicht zeigt erkannte Positionen und deren Zuordnung.</p>
+        <div id="portfolioSummary" class="portfolio-summary"></div>
+        <div id="portfolioHoldings"><div class="calendar-empty-state">Importiere eine CSV-Datei, um dein Depot aufzubauen.</div></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button type="button" class="text-button" id="clearPortfolioButton">Lokales Depot löschen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="dividendenkalender">
+  <div class="wrap">
+    <div class="head">
+      <h2>Dividendenkalender</h2>
+      <p>Sieh dir bestätigte Auszahlungstermine an – oder filtere den Kalender auf die Wertpapiere in deinem eigenen Depot.</p>
+    </div>
+    <div class="card">
+      <div class="calendar-controls">
+        <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+          <label for="calendarMonth" class="file-help">Monat</label>
+          <select id="calendarMonth">
+            <option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option>
+            <option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option>
+            <option value="7">Juli</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option>
+          </select>
+          <label for="calendarYear" class="file-help">Jahr</label>
+          <select id="calendarYear">
+            <option value="2026">2026</option><option value="2027" selected>2027</option>
+            <option value="2028">2028</option><option value="2029">2029</option>
+            <option value="2030">2030</option><option value="2031">2031</option>
+          </select>
+        </div>
+        <label><input id="onlyPortfolioCalendar" type="checkbox" disabled> Nur mein Depot</label>
+      </div>
+      <p id="calendarStatus" class="status-line" role="status" aria-live="polite">Lade bestätigte Zahlungstermine …</p>
+      <div id="calendarSummary" class="calendar-summary"></div>
+      <div class="calendar-weekdays">
+        <div class="calendar-weekday">Mo</div><div class="calendar-weekday">Di</div>
+        <div class="calendar-weekday">Mi</div><div class="calendar-weekday">Do</div>
+        <div class="calendar-weekday">Fr</div><div class="calendar-weekday">Sa</div>
+        <div class="calendar-weekday">So</div>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+      <p class="calendar-note">Es werden ausschließlich vom Unternehmen angekündigte und im Datenbestand als bestätigt markierte Zahlungstermine angezeigt. Künftige Termine können vom Unternehmen geändert werden. Dividendenhöhe und Zahlungstag sind keine Garantie für den tatsächlichen Zahlungseingang. Quelle und Originalankündigung sind pro Termin verlinkt.</p>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="wissen"><div class="wrap"><div class="head"><h2>Einfach planen. Klar entscheiden.</h2><p>Dividendenpilot hilft dir, deine Zahlen zu verstehen – unabhängig und ohne unnötige Komplexität.</p></div><div class="features"><div class="feature"><h3>↗ Dein Ziel im Blick</h3><p>Berechne, welches Depotvermögen du für deine gewünschte Dividende ungefähr benötigst.</p></div><div class="feature"><h3>◷ Szenarien vergleichen</h3><p>Verändere Sparrate, Rendite und Ziel und beobachte, wie sich die Rechnung verändert.</p></div><div class="feature"><h3>◇ Wissen aufbauen</h3><p>Verständliche Inhalte rund um Dividenden, Steuern und langfristigen Vermögensaufbau.</p></div></div></div></section></main>
 <footer><div class="wrap">© 2026 Dividendenpilot · Konzept in Entwicklung · Keine Anlageberatung</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1722,6 +1841,469 @@ $("searchButton").addEventListener("click", searchSecurities);
 $("securitySearch").addEventListener("keydown", event => {
   if (event.key === "Enter") searchSecurities();
 });
+
+
+// -----------------------------------------------------------------------------
+// Local portfolio CSV import (Trade Republic / Scalable Capital) and dividend calendar.
+// Portfolio quantities and original CSV contents remain in this browser.
+// -----------------------------------------------------------------------------
+const DP_PORTFOLIO_STORAGE_KEY = "dp_portfolio_v1";
+let dpPortfolio = [];
+let dpCalendarCache = Object.create(null);
+let dpCalendarMeta = Object.create(null);
+
+function dpNormalizeHeader(value) {
+  return String(value || "").replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[^a-z0-9äöüß]/g, "");
+}
+
+function dpParseCsvMatrix(content) {
+  const source = String(content || "").replace(/^\uFEFF/, "");
+  const firstLine = source.split(/\r?\n/, 1)[0] || "";
+  const delimiterCount = (candidate) => {
+    let quoted = false, count = 0;
+    for (let i = 0; i < firstLine.length; i++) {
+      const char = firstLine[i];
+      if (char === '"') {
+        if (quoted && firstLine[i + 1] === '"') i++;
+        else quoted = !quoted;
+      } else if (char === candidate && !quoted) count++;
+    }
+    return count;
+  };
+  const delimiter = delimiterCount(";") > delimiterCount(",") ? ";" : ",";
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i];
+    if (char === '"') {
+      if (quoted && source[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (char === delimiter && !quoted) {
+      row.push(cell);
+      cell = "";
+    } else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && source[i + 1] === "\n") i++;
+      row.push(cell);
+      if (row.some(value => String(value).trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += char;
+    }
+  }
+  row.push(cell);
+  if (row.some(value => String(value).trim() !== "")) rows.push(row);
+  return rows;
+}
+
+function dpParseCsvNumber(value) {
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  let text = String(value).trim().replace(/\s/g, "").replace(/[€$£]/g, "");
+  const negativeParentheses = /^\(.*\)$/.test(text);
+  text = text.replace(/[()]/g, "");
+  const comma = text.lastIndexOf(",");
+  const dot = text.lastIndexOf(".");
+  if (comma >= 0 && dot >= 0) {
+    if (comma > dot) text = text.replace(/\./g, "").replace(",", ".");
+    else text = text.replace(/,/g, "");
+  } else if (comma >= 0) {
+    text = text.replace(",", ".");
+  }
+  const number = Number(text);
+  if (!Number.isFinite(number)) return null;
+  return negativeParentheses ? -Math.abs(number) : number;
+}
+
+function dpParseBrokerTransactions(content) {
+  const matrix = dpParseCsvMatrix(content);
+  if (matrix.length < 2) throw new Error("Die CSV-Datei enthält keine Buchungszeilen.");
+  const headers = matrix[0].map(dpNormalizeHeader);
+  const index = new Map(headers.map((header, i) => [header, i]));
+  const has = (names) => names.some(name => index.has(dpNormalizeHeader(name)));
+  const get = (row, names) => {
+    for (const name of names) {
+      const i = index.get(dpNormalizeHeader(name));
+      if (i !== undefined) return String(row[i] ?? "").trim();
+    }
+    return "";
+  };
+
+  const isTradeRepublic = has(["category"]) && has(["asset_class", "assetClass"]) && has(["transaction_id"]);
+  const isScalable = has(["status"]) && has(["assetType", "asset_type"]) && has(["isin"]) && has(["reference"]);
+  const quantityHeader = has(["shares", "quantity", "menge", "stück", "stückzahl"]);
+  const isPositionSnapshot = has(["isin"]) && quantityHeader && !has(["type"]) && !has(["transactiontype"]);
+  if (!isTradeRepublic && !isScalable && !isPositionSnapshot) {
+    throw new Error("Dateiformat nicht erkannt. Bitte den unveränderten Trade-Republic-Transaktionsexport, Scalable-Transaktionsexport oder eine ISIN-/Stückliste verwenden.");
+  }
+
+  const broker = isTradeRepublic ? "Trade Republic" : isScalable ? "Scalable Capital" : "Eigene Positionsliste";
+  const holdings = new Map();
+  const seenTransactions = new Set();
+  let processedRows = 0, skippedRows = 0, specialRows = 0, duplicateRows = 0;
+
+  const addPosition = (row, isin, quantity, currency) => {
+    const normalizedIsin = String(isin || "").trim().toUpperCase();
+    if (!/^[A-Z]{2}[A-Z0-9]{10}$/.test(normalizedIsin) || !Number.isFinite(quantity) || quantity === 0) {
+      skippedRows++;
+      return;
+    }
+    const current = holdings.get(normalizedIsin) || {
+      isin: normalizedIsin,
+      name: get(row, ["name", "description", "wertpapier", "securityname"]) || normalizedIsin,
+      quantity: 0,
+      currency: currency || "EUR"
+    };
+    current.quantity += quantity;
+    if (currency) current.currency = currency.toUpperCase();
+    holdings.set(normalizedIsin, current);
+    processedRows++;
+  };
+
+  for (const row of matrix.slice(1)) {
+    if (row.length === 1 && !String(row[0]).trim()) continue;
+    const isin = get(row, ["symbol", "isin", "wertpapierkennnummer"]);
+    const rawShares = dpParseCsvNumber(get(row, ["shares", "quantity", "menge", "stück", "stückzahl"]));
+    if (rawShares === null || !isin) {
+      skippedRows++;
+      continue;
+    }
+    if (isPositionSnapshot) {
+      addPosition(row, isin, rawShares, get(row, ["currency", "währung"]));
+      continue;
+    }
+
+    const type = get(row, ["type", "transactiontype"]).toUpperCase().replace(/[\s-]+/g, "_");
+    const category = get(row, ["category"]).toUpperCase();
+    const status = get(row, ["status"]).toUpperCase();
+    const assetClass = get(row, ["asset_class", "assetType", "asset_type"]).toUpperCase();
+    const transactionId = get(row, ["transaction_id", "reference"]);
+    if (transactionId) {
+      if (seenTransactions.has(transactionId)) {
+        duplicateRows++;
+        continue;
+      }
+      seenTransactions.add(transactionId);
+    }
+
+    if (isTradeRepublic) {
+      if (category === "TRADING" && (type === "BUY" || type === "SELL")) {
+        if (assetClass && !["STOCK", "FUND", "ETF", "BOND"].includes(assetClass)) {
+          skippedRows++;
+          continue;
+        }
+        addPosition(row, isin, Math.abs(rawShares) * (type === "SELL" ? -1 : 1), get(row, ["currency"]));
+      } else if (category === "DELIVERY" && ["FREE_RECEIPT", "FREE_DELIVERY"].includes(type)) {
+        addPosition(row, isin, Math.abs(rawShares) * (type === "FREE_DELIVERY" ? -1 : 1), get(row, ["currency"]));
+      } else {
+        if (category === "CORPORATE_ACTION" || category === "DELIVERY") specialRows++;
+        skippedRows++;
+      }
+    } else if (isScalable) {
+      if (status && status !== "EXECUTED") {
+        skippedRows++;
+        continue;
+      }
+      if (!["BUY", "SELL"].includes(type)) {
+        if (type.includes("SPLIT") || type.includes("TRANSFER") || type.includes("SPIN")) specialRows++;
+        skippedRows++;
+        continue;
+      }
+      if (assetClass && !["SECURITY", "STOCK", "FUND", "ETF"].includes(assetClass)) {
+        skippedRows++;
+        continue;
+      }
+      addPosition(row, isin, Math.abs(rawShares) * (type === "SELL" ? -1 : 1), get(row, ["currency"]));
+    }
+  }
+
+  const positions = [...holdings.values()]
+    .map(item => ({ ...item, quantity: Math.round(item.quantity * 1e8) / 1e8 }))
+    .filter(item => Math.abs(item.quantity) > 0.00000001)
+    .sort((a,b) => a.name.localeCompare(b.name, "de"));
+  if (!positions.length) throw new Error("Es wurden keine offenen Wertpapierpositionen erkannt. Prüfe, ob die Datei Kauf-/Verkaufsbuchungen mit ISIN und Stückzahl enthält.");
+  return { broker, positions, totalRows: matrix.length - 1, processedRows, skippedRows, specialRows, duplicateRows };
+}
+
+function dpLoadPortfolio() {
+  try {
+    const raw = localStorage.getItem(DP_PORTFOLIO_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(row => row && row.isin && Number.isFinite(Number(row.quantity))) : [];
+  } catch (error) {
+    console.warn("Lokales Depot konnte nicht gelesen werden:", error);
+    return [];
+  }
+}
+
+function dpSavePortfolio(rows) {
+  try {
+    localStorage.setItem(DP_PORTFOLIO_STORAGE_KEY, JSON.stringify(rows));
+    return true;
+  } catch (error) {
+    console.error("Lokales Depot konnte nicht gespeichert werden:", error);
+    $("portfolioStatus").textContent = "Der Browser konnte den lokalen Speicher nicht beschreiben. Prüfe die Browser-Einstellungen.";
+    return false;
+  }
+}
+
+function dpExchangeRank(value) {
+  const exchange = String(value || "").toUpperCase();
+  if (exchange === "NYSE") return 0;
+  if (exchange.startsWith("NASDAQ")) return 1;
+  return 2;
+}
+
+async function dpResolvePortfolioPositions(positions) {
+  const isins = [...new Set(positions.map(row => row.isin))];
+  const securities = [];
+  for (let i = 0; i < isins.length; i += 75) {
+    const batch = isins.slice(i, i + 75);
+    const { data, error } = await supabaseClient
+      .from("securities")
+      .select("id,company_id,ticker,exchange,name,isin,currency,asset_type")
+      .eq("active", true)
+      .in("isin", batch);
+    if (error) throw new Error("Wertpapier-Zuordnung fehlgeschlagen: " + error.message);
+    securities.push(...(data || []));
+  }
+
+  const byIsin = new Map();
+  securities.sort((a,b) => dpExchangeRank(a.exchange) - dpExchangeRank(b.exchange));
+  for (const security of securities) {
+    if (!byIsin.has(String(security.isin || "").toUpperCase())) byIsin.set(String(security.isin || "").toUpperCase(), security);
+  }
+
+  return positions.map(position => {
+    const security = byIsin.get(position.isin);
+    return {
+      isin: position.isin,
+      name: security?.name || position.name,
+      ticker: security?.ticker || "",
+      exchange: security?.exchange || "",
+      company_id: security?.company_id || "",
+      quantity: position.quantity,
+      currency: security?.currency || position.currency || "EUR",
+      mapped: Boolean(security?.company_id),
+    };
+  });
+}
+
+function dpRenderPortfolio() {
+  const holdings = $("portfolioHoldings");
+  const summary = $("portfolioSummary");
+  if (!holdings || !summary) return;
+  holdings.replaceChildren();
+  summary.replaceChildren();
+
+  const matched = dpPortfolio.filter(row => row.mapped && row.company_id);
+  const unmatched = dpPortfolio.length - matched.length;
+  const stats = [
+    ["Positionen", String(dpPortfolio.length)],
+    ["Zugeordnet", String(matched.length)],
+    ["Ohne Zuordnung", String(unmatched)]
+  ];
+  stats.forEach(([label,value]) => {
+    const item = document.createElement("div");
+    item.className = "metric";
+    addTextElement(item,"small","",label);
+    addTextElement(item,"strong","",value);
+    summary.appendChild(item);
+  });
+
+  if (!dpPortfolio.length) {
+    holdings.appendChild(Object.assign(document.createElement("div"), {
+      className:"calendar-empty-state",
+      textContent:"Importiere eine CSV-Datei, um dein Depot aufzubauen."
+    }));
+    $("onlyPortfolioCalendar").disabled = true;
+    $("onlyPortfolioCalendar").checked = false;
+    return;
+  }
+
+  const tableWrap = document.createElement("div");
+  tableWrap.className = "portfolio-table-wrap";
+  const table = document.createElement("table");
+  table.className = "portfolio-table";
+  const thead = document.createElement("thead");
+  const header = document.createElement("tr");
+  ["Unternehmen / ISIN","Kürzel","Stück"].forEach(label => addTextElement(header,"th","",label));
+  thead.appendChild(header);
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  dpPortfolio.forEach(row => {
+    const tr = document.createElement("tr");
+    addTextElement(tr,"td","",row.name + (row.mapped ? "" : " · nicht zugeordnet"));
+    addTextElement(tr,"td","",row.ticker || "–");
+    addTextElement(tr,"td","",formatNumber(row.quantity,8));
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  tableWrap.appendChild(table);
+  holdings.appendChild(tableWrap);
+
+  const warning = dpPortfolio.some(row => Number(row.quantity) < 0)
+    ? "Mindestens eine Position hat einen negativen Stückbestand. Bitte prüfe Verkäufe, Überträge und Kapitalmaßnahmen im Brokerexport."
+    : "Die angezeigte Stückzahl wird aus den erkannten Kauf-/Verkaufsbuchungen berechnet. Kapitalmaßnahmen wie Aktiensplits und Spin-offs können eine manuelle Prüfung erfordern.";
+  addTextElement(holdings,"p","file-help",warning);
+  $("onlyPortfolioCalendar").disabled = matched.length === 0;
+  if (!matched.length) $("onlyPortfolioCalendar").checked = false;
+}
+
+async function dpImportPortfolioFile(file) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) throw new Error("Die Datei ist größer als 5 MB.");
+  const content = await file.text();
+  const parsed = dpParseBrokerTransactions(content);
+  const resolved = await dpResolvePortfolioPositions(parsed.positions);
+  dpPortfolio = resolved.filter(row => Math.abs(Number(row.quantity)) > 0.00000001);
+  if (!dpSavePortfolio(dpPortfolio)) return;
+  dpRenderPortfolio();
+
+  const mappedCount = dpPortfolio.filter(row => row.mapped).length;
+  const unmatchedCount = dpPortfolio.length - mappedCount;
+  let message = parsed.broker + ": " + dpPortfolio.length + " offene Positionen übernommen; " + mappedCount + " davon zugeordnet.";
+  if (unmatchedCount) message += " " + unmatchedCount + " Position(en) sind noch nicht zugeordnet.";
+  if (parsed.specialRows) message += " " + parsed.specialRows + " Kapitalmaßnahmen/Überträge bitte manuell prüfen.";
+  if (parsed.duplicateRows) message += " " + parsed.duplicateRows + " doppelte Buchungszeilen wurden übersprungen.";
+  $("portfolioStatus").textContent = message;
+  await dpLoadCalendar(Number($("calendarYear").value), true);
+}
+
+function dpRenderCalendar() {
+  const grid = $("calendarGrid");
+  if (!grid) return;
+  grid.replaceChildren();
+  const year = Number($("calendarYear").value);
+  const month = Number($("calendarMonth").value);
+  const allEvents = dpCalendarCache[year] || [];
+  const ownOnly = $("onlyPortfolioCalendar").checked;
+  const ownByCompany = new Map(dpPortfolio.filter(row => row.company_id && Number(row.quantity) > 0).map(row => [row.company_id,row]));
+  const events = allEvents.filter(event => !ownOnly || ownByCompany.has(event.company_id));
+  const monthEvents = events.filter(event => Number(event.payment_date.slice(5,7)) === month);
+  const firstDay = new Date(Date.UTC(year,month-1,1));
+  const dayOffset = (firstDay.getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year,month,0)).getUTCDate();
+  const eventByDate = new Map();
+  monthEvents.forEach(event => {
+    if (!eventByDate.has(event.payment_date)) eventByDate.set(event.payment_date,[]);
+    eventByDate.get(event.payment_date).push(event);
+  });
+
+  for (let i=0; i<dayOffset; i++) {
+    const empty = document.createElement("div");
+    empty.className = "calendar-empty";
+    empty.setAttribute("aria-hidden","true");
+    grid.appendChild(empty);
+  }
+  for (let day=1; day<=daysInMonth; day++) {
+    const date = year + "-" + String(month).padStart(2,"0") + "-" + String(day).padStart(2,"0");
+    const cell = document.createElement("div");
+    cell.className = "calendar-day";
+    const number = document.createElement("div");
+    number.className = "calendar-day-number";
+    number.textContent = String(day);
+    cell.appendChild(number);
+    const dayEvents = eventByDate.get(date) || [];
+    dayEvents.forEach(event => {
+      const link = document.createElement("a");
+      link.className = "calendar-event";
+      const holding = ownByCompany.get(event.company_id);
+      const ticker = event.ticker || event.company_name || "Dividende";
+      const perShare = formatNumber(event.dividend_per_share,4) + " " + event.currency;
+      link.textContent = ticker + " · " + perShare;
+      if (ownOnly && holding) {
+        const amount = Number(holding.quantity) * Number(event.dividend_per_share);
+        const estimate = document.createElement("small");
+        estimate.textContent = "Dein Anteil: " + formatNumber(amount,2) + " " + event.currency;
+        link.appendChild(estimate);
+      }
+      link.href = event.source_document_url || "#";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.title = event.company_name + " · bestätigter Zahlungstermin " + formatDate(event.payment_date);
+      cell.appendChild(link);
+    });
+    grid.appendChild(cell);
+  }
+
+  const monthName = $("calendarMonth").selectedOptions[0]?.textContent || "";
+  $("calendarSummary").textContent = monthName + " " + year + " · " + monthEvents.length + " bestätigte Auszahlungstermine" +
+    (ownOnly ? " in deinem Depot" : " im öffentlichen Datenbestand");
+  if (!allEvents.length) {
+    $("calendarStatus").textContent = dpCalendarMeta[year] || "Für dieses Jahr sind aktuell keine bestätigten Zahlungstermine hinterlegt.";
+  } else {
+    $("calendarStatus").textContent = dpCalendarMeta[year] || (allEvents.length + " bestätigte Zahlungstermine für " + year + " geladen.");
+  }
+  if (ownOnly && !monthEvents.length) $("calendarSummary").textContent += " · In diesem Monat keine passende Depotzahlung.";
+}
+
+async function dpLoadCalendar(year, force=false) {
+  if (dpCalendarCache[year] && !force) {
+    dpRenderCalendar();
+    return;
+  }
+  $("calendarStatus").textContent = "Lade offiziell bestätigte Zahlungstermine für " + year + " …";
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/get-dividend-calendar", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ year })
+    });
+    let payload;
+    try { payload = await response.json(); }
+    catch (_) { throw new Error("Der Kalenderdienst hat keine gültige Antwort geliefert."); }
+    if (!response.ok || !payload || payload.success !== true) {
+      throw new Error(payload?.error || "Der Kalender konnte nicht geladen werden.");
+    }
+    dpCalendarCache[year] = Array.isArray(payload.events) ? payload.events : [];
+    dpCalendarMeta[year] = payload.data_note || "";
+    dpRenderCalendar();
+  } catch (error) {
+    $("calendarStatus").textContent = error instanceof Error ? error.message : "Kalender konnte nicht geladen werden.";
+    $("calendarSummary").textContent = "Die offiziellen Zahlungstermine sind derzeit nicht erreichbar.";
+    $("calendarGrid").replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "calendar-empty-state";
+    empty.style.gridColumn = "1 / -1";
+    empty.textContent = "Bitte später erneut versuchen.";
+    $("calendarGrid").appendChild(empty);
+  }
+}
+
+$("portfolioCsvFile").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  $("portfolioStatus").textContent = "CSV-Datei wird lokal gelesen und analysiert …";
+  try {
+    await dpImportPortfolioFile(file);
+  } catch (error) {
+    $("portfolioStatus").textContent = error instanceof Error ? error.message : "CSV-Import fehlgeschlagen.";
+  } finally {
+    event.target.value = "";
+  }
+});
+
+$("clearPortfolioButton").addEventListener("click", () => {
+  dpPortfolio = [];
+  try { localStorage.removeItem(DP_PORTFOLIO_STORAGE_KEY); } catch (_) {}
+  dpRenderPortfolio();
+  $("portfolioStatus").textContent = "Das lokale Depot wurde aus diesem Browser gelöscht.";
+  dpRenderCalendar();
+});
+
+$("calendarMonth").addEventListener("change", dpRenderCalendar);
+$("calendarYear").addEventListener("change", event => dpLoadCalendar(Number(event.target.value)));
+$("onlyPortfolioCalendar").addEventListener("change", dpRenderCalendar);
+
+dpPortfolio = dpLoadPortfolio();
+dpRenderPortfolio();
+dpLoadCalendar(Number($("calendarYear").value));
+
 </script>
 </body>
 </html>

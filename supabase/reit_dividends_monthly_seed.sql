@@ -49,5 +49,19 @@ where not exists (
     and existing.period_end = v.period_end::date
 );
 
+-- FCPT transition to monthly distributions in Q3 2026 (three payments at USD 0.1222).
+insert into public.reit_dividend_payments
+  (company_id, payment_month, dividend_per_share, currency, source, source_document_url)
+select v.company_id, v.payment_month, v.dividend_per_share, 'USD', v.source, v.source_document_url
+from (values
+  ('1f2df433-b4a6-45f2-9bf4-f61fb1715a58'::uuid, '2026-07-01'::date, '.1222'::numeric, 'USD', 'FCPT Q3 2026 declared July 2026 monthly dividend', 'https://www.sec.gov/Archives/edgar/data/1650132/000119312526324153/fcpt-ex99_1.htm'),
+  ('1f2df433-b4a6-45f2-9bf4-f61fb1715a58'::uuid, '2026-08-01'::date, '.1222'::numeric, 'USD', 'FCPT Q3 2026 declared August 2026 monthly dividend', 'https://www.sec.gov/Archives/edgar/data/1650132/000119312526324153/fcpt-ex99_1.htm'),
+  ('1f2df433-b4a6-45f2-9bf4-f61fb1715a58'::uuid, '2026-09-01'::date, '.1222'::numeric, 'USD', 'FCPT Q3 2026 declared September 2026 monthly dividend', 'https://www.sec.gov/Archives/edgar/data/1650132/000119312526324153/fcpt-ex99_1.htm')
+) as v(company_id, payment_month, dividend_per_share, source, source_document_url)
+where not exists (
+  select 1 from public.reit_dividend_payments existing
+  where existing.company_id=v.company_id and existing.payment_month=v.payment_month
+);
+
 -- Expected result on the current database: zero inserted rows,
--- 15 monthly payments and five quarterly aggregates remain stored.
+-- O/ADC monthly history plus three FCPT monthly payments remain stored.

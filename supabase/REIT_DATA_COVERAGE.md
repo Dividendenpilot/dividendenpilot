@@ -2,7 +2,7 @@
 
 ## Datenbestand
 
-`public.reit_metrics` enthält **214 Datensätze für zwanzig REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
+`public.reit_metrics` enthält **244 Datensätze für dreiundzwanzig REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
 
 | Unternehmen | Kürzel | Abdeckung | Kennzahlen | Datensätze |
 |---|---:|---|---|---:|
@@ -26,15 +26,18 @@
 | Welltower | WELL | Q3 2025–Q3 2026, 5 Quartale | Normalized FFO/Aktie | 5 |
 | Ventas | VTR | Q3 2025–Q3 2026, 5 Quartale | Normalized FFO/Aktie | 5 |
 | Extra Space Storage | EXR | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, Core FFO/Aktie | 10 |
-| **Gesamt** | | | | **214** |
+| Essential Properties Realty Trust | EPRT | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
+| Four Corners Property Trust | FCPT | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
+| NETSTREIT | NTST | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
+| **Gesamt** | | | | **244** |
 
-AMT, CCI, GLPI, IRM, ADC, REG, NNN, WPC und PLD verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA, SPG, BXP, UDR, WELL, VTR und EXR werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
+O, VICI, AMT, CCI, GLPI, IRM, ADC, REG, NNN, WPC, PLD, EPRT, FCPT und NTST verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA, SPG, BXP, UDR, WELL, VTR und EXR werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
 
-Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 214-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
+Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 244-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
 
 Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE`, `FFOA_PER_SHARE` und `NORMALIZED_FFO_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert und wurde im Entwicklungsprojekt angewendet. Dadurch bleiben unternehmenseigene FFO-Varianten wie Core FFO, Real Estate FFO, FFO as Adjusted und Normalized FFO technisch getrennt von AFFO.
 
-Die 59 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen sind getrennt gespeichert: O und ADC in `supabase/reit_dividends_monthly_seed.sql`, UDR in `supabase/reit_dividends_udr_monthly_seed.sql`. Beide Importarten sind idempotent.
+Die 74 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen sind getrennt gespeichert: O, ADC und FCPT in `supabase/reit_dividends_monthly_seed.sql`, UDR in `supabase/reit_dividends_udr_monthly_seed.sql`. Beide Importarten sind idempotent.
 
 ## Neu ergänzter REIT: Regency Centers (REG)
 
@@ -283,7 +286,7 @@ UDR zahlte bis Q1 2026 quartalsweise; ab Q2 2026 wurde auf monatliche Zahlungen 
 
 ## Neu ergänzte AFFO-REITs: NNN REIT und W. P. Carey
 
-NNN REIT und W. P. Carey erweitern die AFFO-basierte Abdeckung auf elf REITs. Beide veröffentlichen AFFO als Gesamtbetrag und als verwässerten Per-Share-Wert. Deshalb können für beide Unternehmen die AFFO-Ampel und die TTM-Ausschüttungsquote ohne eigene Rückrechnung der Kennzahl genutzt werden.
+NNN REIT, W. P. Carey, Essential Properties, Four Corners und NETSTREIT erweitern die AFFO-basierte Abdeckung auf vierzehn REITs. Beide veröffentlichen AFFO als Gesamtbetrag und als verwässerten Per-Share-Wert. Deshalb können für beide Unternehmen die AFFO-Ampel und die TTM-Ausschüttungsquote ohne eigene Rückrechnung der Kennzahl genutzt werden.
 
 ### NNN REIT (NNN)
 
@@ -416,3 +419,67 @@ Auf Basis der vier Quartale Q4 2025 bis Q3 2026 liegt die separate **Core-FFO-Au
 - [Q3 2025 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1289490/000128949025000020/q32025ex991earningsrelease.htm)
 
 **Wichtig:** Ventas und Extra Space Storage erhalten keine AFFO-Ampelfarbe, solange keine vergleichbare AFFO-Reihe vorliegt. Ihre eigenen FFO-Kennzahlen und Ausschüttungsquoten bleiben davon getrennt.
+
+ 
+## Drei weitere REITs mit vollständiger AFFO-Reihe
+
+Mit Essential Properties (EPRT), Four Corners Property Trust (FCPT) und NETSTREIT (NTST) sind drei weitere Unternehmen mit fünf aufeinanderfolgenden AFFO-Quartalen Q3 2025 bis Q3 2026 ergänzt. Je Unternehmen werden AFFO-Gesamtbetrag und AFFO je verwässerter Aktie getrennt gespeichert. Die Beträge in den Originaltabellen sind in Tausend USD ausgewiesen und wurden für die Datenbank in volle USD umgerechnet. Die Per-Share-Werte sind direkt aus den Unternehmensberichten übernommen.
+
+### Essential Properties Realty Trust (EPRT)
+
+| Quartal | AFFO gesamt | AFFO je verwässerter Aktie | Dividende je Aktie |
+|---|---:|---:|---:|
+| Q3 2025 | 96,213 Mio. USD | 0,48 USD | 0,30 USD |
+| Q4 2025 | 99,696 Mio. USD | 0,49 USD | 0,31 USD |
+| Q1 2026 | 105,804 Mio. USD | 0,50 USD | 0,31 USD |
+| Q2 2026 | 110,117 Mio. USD | 0,50 USD | 0,32 USD |
+| Q3 2026 | 111,908 Mio. USD | 0,51 USD | 0,32 USD |
+
+Die TTM-Ausschüttungsquote auf AFFO-Basis beträgt **63,0 %** (1,26 USD Dividende / 2,00 USD AFFO je Aktie). AFFO je Aktie liegt im Q3-2026-Vergleich rund **6,25 %** über Q3 2025.
+
+**Originalberichte**
+- [Q3 2026 – Ergebnisbericht mit Q3-2025-Vergleich](https://investors.essentialproperties.com/news/essential-properties-announces-third-quarter-2026-results/f825d21c-4d6e-432c-bc9a-75075c4a7276)
+- [Q4 2025](https://investors.essentialproperties.com/news/essential-properties-announces-fourth-quarter-2025-results/20450aeb-f092-4315-bf74-a02635282e21)
+- [Q1 2026](https://investors.essentialproperties.com/news/essential-properties-announces-first-quarter-2026-results/5ea27a9c-a58d-42d4-ae62-ae950db06bde)
+- [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1728951/000172895126000049/earningsreleaseex991-worki.htm)
+
+### Four Corners Property Trust (FCPT)
+
+| Quartal | AFFO gesamt | AFFO je verwässerter Aktie | Quartalsdividende je Aktie |
+|---|---:|---:|---:|
+| Q3 2025 | 46,448 Mio. USD | 0,45 USD | 0,3550 USD |
+| Q4 2025 | 48,113 Mio. USD | 0,45 USD | 0,3665 USD |
+| Q1 2026 | 49,690 Mio. USD | 0,45 USD | 0,3665 USD |
+| Q2 2026 | 49,486 Mio. USD | 0,45 USD | 0,3665 USD |
+| Q3 2026 | 50,322 Mio. USD | 0,46 USD | 0,3666 USD* |
+
+Die TTM-Ausschüttungsquote auf AFFO-Basis beträgt **81,0 %** (1,4661 USD Dividende / 1,81 USD AFFO je Aktie). Das ist knapp oberhalb der grünen 80-%-Grenze der AFFO-Ampel und wird daher gelb eingeordnet. AFFO je Aktie liegt im Q3-2026-Vergleich rund **2,2 %** über Q3 2025.
+
+*FCPT wechselte ab Q3 2026 auf monatliche Dividenden. Die Quartalssumme 0,3666 USD ergibt sich aus drei veröffentlichten Monatsbeträgen zu je 0,1222 USD. Diese drei Monatszahlungen sind zusätzlich separat in der Zahlungstabelle hinterlegt, damit der Dividendenkalender den monatlichen Rhythmus abbilden kann.
+
+**Originalberichte**
+- [Q3 2025](https://investors.fcpt.com/news/news-details/2025/FCPT-Announces-Third-Quarter-2025-Financial-and-Operating-Results/default.aspx)
+- [Q4 2025](https://investors.fcpt.com/news/news-details/2026/FCPT-Announces-Fourth-Quarter-2025-Financial-and-Operating-Results/default.aspx)
+- [Q1 2026](https://investors.fcpt.com/news/news-details/2026/FCPT-Announces-First-Quarter-2026-Financial-and-Operating-Results/)
+- [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1650132/000119312526324153/fcpt-ex99_1.htm)
+- [Q3 2026](https://investors.fcpt.com/news/news-details/2026/FCPT-Announces-Third-Quarter-2026-Financial-and-Operating-Results/default.aspx)
+
+### NETSTREIT (NTST)
+
+| Quartal | AFFO gesamt | AFFO je verwässerter Aktie | Dividende je Aktie |
+|---|---:|---:|---:|
+| Q3 2025 | 28,049 Mio. USD | 0,33 USD | 0,215 USD |
+| Q4 2025 | 28,167 Mio. USD | 0,33 USD | 0,215 USD |
+| Q1 2026 | 33,224 Mio. USD | 0,34 USD | 0,220 USD |
+| Q2 2026 | 35,491 Mio. USD | 0,35 USD | 0,220 USD |
+| Q3 2026 | 37,506 Mio. USD | 0,35 USD | 0,225 USD |
+
+Die TTM-Ausschüttungsquote auf AFFO-Basis beträgt **64,2 %** (0,88 USD Dividende / 1,37 USD AFFO je Aktie). AFFO je Aktie liegt im Q3-2026-Vergleich rund **6,1 %** über Q3 2025.
+
+**Originalberichte und Vergleichsdaten**
+- [Q3 2026 Supplemental Financial Information – Fünf-Quartals-Vergleich](https://www.sec.gov/Archives/edgar/data/1798100/000162828026066715/a3q26_formattedsupplemen.htm)
+- [Q4 2025 – Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1798100/000162828026006843/netstreitearningsrelease-q.htm)
+- [Q1 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1798100/000162828026026004/a1q26formattedsupplement.htm)
+- [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1798100/000162828026049210/netstreitearningsrelease.htm)
+
+**Datenabgrenzung:** Für alle drei Unternehmen werden ausschließlich die veröffentlichten AFFO-Zahlen verwendet. FCPTs Umstellung auf monatliche Dividenden wird durch Quartalsaggregation und separate Monatszahlungen abgebildet; derselbe Betrag wird nicht doppelt als zwei unterschiedliche Ausschüttungen gezählt.

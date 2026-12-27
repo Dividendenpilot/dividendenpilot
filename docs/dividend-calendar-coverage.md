@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 46 Zahlungstermine für 2027 aus 46 Unternehmen**
+**Datenstand: 27.12.2026 · 47 Zahlungstermine für 2027 aus 47 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -13,6 +13,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
+| 07.01. | VICI | 0,46 USD | 16.12.2026 | 16.12.2026 |
 | 08.01. | PSA | 3,00 USD | 15.12.2026 | – |
 | 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
 | 08.01. | BEN | 0,34 USD | 30.12.2026 | – |
@@ -112,6 +113,8 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Comcast – Quartalsdividende 0,33 USD, veröffentlicht am 22.10.2026](https://cmcsa.gcs-web.com/news-releases/news-release-details/comcast-declares-quarterly-dividend-57)
 - [Comcast – offizielle Dividendenhistorie mit Record- und Zahlungstag](https://www.cmcsa.com/stock-performance/dividends-and-stock-splits)
 - [The Campbell's Company – Quartalsdividende 0,25 USD, angekündigt am 17.11.2026](https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-declares-quarterly-dividend-5)
+- [VICI Properties – Quartalsdividende 0,46 USD, angekündigt am 03.12.2026](https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-declares-regular-quarterly-dividend-25)
+- [VICI Properties – offizielle Dividend History mit Ex-, Record- und Zahlungstag](https://investors.viciproperties.com/stock-information/dividend-tax-info)
 - [Genuine Parts – Quartalsdividende 1,0625 USD, angekündigt am 09.11.2026](https://www.genpt.com/2026-11-09-Genuine-Parts-Company-Declares-Regular-Quarterly-Dividend)
 - [Genuine Parts – offizielle Dividendenhistorie mit Record- und Zahlungstag](https://www.genpt.com/dividends)
 - [McCormick – Dividendenerhöhung auf 0,51 USD, angekündigt am 17.11.2026](https://mccormickcorporation.gcs-web.com/node/34116)

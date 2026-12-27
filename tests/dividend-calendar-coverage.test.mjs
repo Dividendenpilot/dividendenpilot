@@ -16,7 +16,7 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
   assert.match(coverage, /43 Zahlungstermine für 2027 aus 43 Unternehmen/);
-  assert.equal(calendarRows.length, 41);
+  assert.equal(calendarRows.length, 43);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {

@@ -223,3 +223,24 @@ test("Franklin Templeton seed requires an active verified NYSE common-stock mapp
     assert.ok(franklinTempletonMigration.includes(requiredSql), "Missing Franklin Templeton seed guard: " + requiredSql);
   }
 });
+
+
+const pfizerMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227100000_add_confirmed_january_march_2027_pfe_psa_dividends.sql"),
+  "utf8"
+);
+
+test("Pfizer's official ex-date, record date, amount and payment date are preserved", () => {
+  assert.ok(pfizerMigration.includes("('PFE', DATE '2026-12-10', DATE '2027-01-22', DATE '2027-01-22', DATE '2027-03-05',"));
+  assert.ok(pfizerMigration.includes("0.43::numeric, 'USD', 'quarterly'"));
+});
+
+test("Pfizer's dividend-history source confirms the published ex-date", () => {
+  assert.ok(pfizerMigration.includes("Pfizer's official dividend history explicitly confirms ex-date and record date January 22, 2027."));
+  assert.ok(pfizerMigration.includes("https://investors.pfizer.com/Investors/stock-dividend/dividend-split-history/default.aspx"));
+  assert.ok(pfizerMigration.includes("https://www.pfizer.com/print/pdf/node/563840"));
+});
+
+test("Pfizer's confirmed ex-date is not left NULL", () => {
+  assert.ok(!pfizerMigration.includes("('PFE', DATE '2026-12-10', NULL::date,"));
+});

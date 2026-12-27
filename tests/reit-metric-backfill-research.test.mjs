@@ -58,9 +58,9 @@ test("The current REIT live snapshot supersedes the historical 0/12 starting poi
   assert.match(research, /insgesamt 149 Zeilen/);
   assert.ok(research.includes("| VNO | 0 | 0 |"), "VNO must remain the only REIT without stored metrics");
   assert.ok(research.includes('aktives, verifiziertes `sparcero_iex`-Mapping'));
-  assert.match(research, /0 fehlende bzw\\. nicht sichere HTTPS-Quellenlinks/);
+  assert.ok(research.includes("0 fehlende bzw. nicht sichere HTTPS-Quellenlinks"));
   assert.match(research, /0 doppelte Schlüssel/);
-  assert.match(research, /nicht automatisch die inhaltliche Richtigkeit jedes einzelnen Zahlenwerts/);
+  assert.ok(research.includes("**nicht** automatisch die inhaltliche Richtigkeit jedes einzelnen Zahlenwerts"));
 });
 
 test("Vornado uses official FFO and FFO-as-adjusted data, never an invented AFFO", () => {

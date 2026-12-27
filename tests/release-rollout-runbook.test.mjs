@@ -23,14 +23,17 @@ const expectedMigrations = [
   "20261227120000_add_confirmed_february_2027_nucor_dividend.sql",
   "20261227130000_add_confirmed_january_2027_amphenol_dividend.sql",
   "20261227140000_add_confirmed_march_2027_mosaic_dividend.sql",
-    "20261227150000_guard_implausible_recurring_dividend_yields.sql",
-    "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
-    "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
-    "20261227180000_add_dividend_status_event_guard.sql",
-    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql"
+  "20261227150000_guard_implausible_recurring_dividend_yields.sql",
+  "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
+  "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
+  "20261227180000_add_dividend_status_event_guard.sql",
+  "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
+  "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
+  "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
+  "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql"
 ];
 
-test("Release-Runbook listet alle neunzehn vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle zweiundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -48,7 +51,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly nineteen|genau die neunzehn|exakt die neunzehn/i);
+  assert.match(runbook, /exactly twenty-two|genau die zweiundzwanzig|exakt die zweiundzwanzig/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -111,11 +114,11 @@ test("Release-Runbook records the verified isolated main migration reconciliatio
   ]) {
     assert.ok(runbook.includes(duplicate), "Missing duplicate migration mapping: " + duplicate);
   }
-  assert.ok(runbook.includes("85 SQL-Dateien statt der hier geprüften 82"));
+  assert.ok(runbook.includes("Ordner mit 88 SQL-Dateien"));
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
   assert.ok(runbook.includes("a12f29b79adafdae3ec1f4f8f05290047de0a1a9"));
   assert.ok(runbook.includes("5bd768c19bab1002a1db03abc77c5cb9522e1921"));
-  assert.ok(runbook.includes("82 SQL-Dateien mit 82 eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("Der damalige Integrations-Snapshot enthielt 82 SQL-Dateien"));
   assert.ok(runbook.includes("249/249 Tests"));
   assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch"));
 });
@@ -139,7 +142,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle neunzehn ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle zweiundzwanzig ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -159,14 +162,17 @@ test("Release-Runbook führt alle neunzehn ausstehenden Migrationen und die best
     "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
     "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
     "20261227180000_add_dividend_status_event_guard.sql",
-    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql"
+    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
+    "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
+    "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
+    "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Neunzehn noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die vierzehn Seed-Migrationen ergänzen insgesamt 27 Unternehmen/);
+  assert.match(runbook, /Zweiundzwanzig noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die sechzehn Seed-Migrationen ergänzen insgesamt 32 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
-  assert.ok(runbook.includes("sechzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG)"));
+  assert.ok(runbook.includes("einundzwanzig jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT)"));
   assert.ok(runbook.includes("Amphenol (APH: 0,15 USD am 13.01.2027"));
   assert.ok(runbook.includes("Mosaic (MOS: 0,22 USD am 18.03.2027"));
   assert.ok(runbook.includes("search_mvp_securities_with_valuation_filters_v4"));
@@ -181,6 +187,14 @@ test("Release-Runbook führt alle neunzehn ausstehenden Migrationen und die best
   assert.ok(runbook.includes("Record Date 30.12.2026"));
   assert.ok(runbook.includes("Franklin Templeton Inc. Announces Quarterly Dividend"));
   assert.ok(runbook.includes("Regency Centers (REG: 0,80 USD am 05.01.2027"));
+  assert.ok(runbook.includes("Comcast (CMCSA: 0,33 USD am 27.01.2027"));
+  assert.ok(runbook.includes("The Campbell's Company (CPB: 0,25 USD am 08.02.2027"));
+  assert.ok(runbook.includes("Genuine Parts (GPC: 1,0625 USD am 05.01.2027"));
+  assert.ok(runbook.includes("McCormick (MKC: 0,51 USD am 11.01.2027"));
+  assert.ok(runbook.includes("Federal Realty (FRT: 1,16 USD am 15.01.2027"));
+  assert.ok(runbook.includes("Ex- und Record Date 04.01.2027"));
+  assert.ok(runbook.includes("20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql"));
+  assert.ok(runbook.includes("20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql"));
   assert.ok(runbook.includes("Ex- und Record Date jeweils 14.12.2026"));
   assert.ok(runbook.includes("Regency Centers Reports Third Quarter 2026 Results and Increases Common Stock Dividend"));
   assert.ok(runbook.includes("company_dividend_status_events"));
@@ -188,11 +202,14 @@ test("Release-Runbook führt alle neunzehn ausstehenden Migrationen und die best
   assert.ok(runbook.includes("FMC am 21.12.2026"));
   assert.ok(runbook.includes("reinstated"));
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /61 Unternehmen \/ 60 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /66 Unternehmen \/ 65 zukünftige Zahlungszeilen/);
   assert.match(runbook, /20261227150000_guard_implausible_recurring_dividend_yields\.sql/);
-  assert.match(runbook, /82 Einträge insgesamt – 63 bisherige Versionen plus neunzehn neue/);
-  assert.match(runbook, /82\/82 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die neunzehn vorgeprüften Migrationen ausführen/);
+  assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
+  assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
+  assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
+  assert.match(runbook, /85 Einträge insgesamt – 63 bisherige Versionen plus zweiundzwanzig neue/);
+  assert.match(runbook, /85\/85 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die zweiundzwanzig vorgeprüften Migrationen ausführen/);
 });
 
 

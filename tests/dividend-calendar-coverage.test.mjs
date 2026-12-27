@@ -9,14 +9,14 @@ const coverage = fs.readFileSync(
   path.join(root, "docs/dividend-calendar-coverage.md"),
   "utf8"
 );
-const calendarYear2027 = coverage.split("## Zusätzlich bestätigter Zahlungstermin im Kalenderjahr 2026")[0];
+const calendarYear2027 = coverage.split("## Zusätzlich bestätigte Zahlungstermine im Kalenderjahr 2026")[0];
 const calendarRows = calendarYear2027.split("\n").filter(line =>
   /^\|\s\d{2}\.\d{2}\.\s\|\s[A-Z.]+\s\|/.test(line)
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /41 Zahlungstermine für 2027 aus 41 Unternehmen/);
-  assert.equal(calendarRows.length, 41);
+  assert.match(coverage, /46 Zahlungstermine für 2027 aus 46 Unternehmen/);
+  assert.equal(calendarRows.length, 46);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -51,6 +51,34 @@ test("Franklin Templeton's confirmed January payment and primary source are docu
 test("Regency Centers' confirmed January payment and ex/record dates are documented", () => {
   assert.ok(calendarRows.includes("| 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |"));
   assert.ok(coverage.includes("https://investors.regencycenters.com/stock-information/dividends-splits"));
+});
+
+test("Comcast's confirmed January payment and primary sources are documented", () => {
+  assert.ok(calendarRows.includes("| 27.01. | CMCSA | 0,33 USD | 06.01.2027 | – |"));
+  assert.ok(coverage.includes("https://cmcsa.gcs-web.com/news-releases/news-release-details/comcast-declares-quarterly-dividend-57"));
+  assert.ok(coverage.includes("https://www.cmcsa.com/stock-performance/dividends-and-stock-splits"));
+});
+
+test("Campbell's confirmed February payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 08.02. | CPB | 0,25 USD | 14.01.2027 | – |"));
+  assert.ok(coverage.includes("https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-declares-quarterly-dividend-5"));
+});
+
+test("Genuine Parts' confirmed January payment and primary sources are documented", () => {
+  assert.ok(calendarRows.includes("| 05.01. | GPC | 1,0625 USD | 04.12.2026 | – |"));
+  assert.ok(coverage.includes("https://www.genpt.com/2026-11-09-Genuine-Parts-Company-Declares-Regular-Quarterly-Dividend"));
+  assert.ok(coverage.includes("https://www.genpt.com/dividends"));
+});
+
+test("McCormick's confirmed January payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 11.01. | MKC | 0,51 USD | 28.12.2026 | – |"));
+  assert.ok(coverage.includes("https://mccormickcorporation.gcs-web.com/node/34116"));
+});
+
+test("Federal Realty's confirmed January payment and explicit ex-date are documented", () => {
+  assert.ok(calendarRows.includes("| 15.01. | FRT | 1,16 USD | 04.01.2027 | 04.01.2027 |"));
+  assert.ok(coverage.includes("https://ir.federalrealty.com/dividend-information"));
+  assert.ok(coverage.includes("https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter"));
 });
 
 test("Unpublished ex-dates are not inferred from record dates", () => {

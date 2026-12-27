@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 41 Zahlungstermine für 2027 aus 41 Unternehmen**
+**Datenstand: 27.12.2026 · 46 Zahlungstermine für 2027 aus 46 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -9,15 +9,18 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.01. | ADP | 1,90 USD | 11.12.2026 | – |
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
 | 05.01. | CB | 1,02 USD | 11.12.2026 | – |
+| 05.01. | GPC | 1,0625 USD | 04.12.2026 | – |
 | 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
 | 08.01. | PSA | 3,00 USD | 15.12.2026 | – |
 | 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
 | 08.01. | BEN | 0,34 USD | 30.12.2026 | – |
+| 11.01. | MKC | 0,51 USD | 28.12.2026 | – |
 | 13.01. | APH | 0,15 USD | 22.12.2026 | – |
 | 14.01. | STT | 0,92 USD | 04.01.2027 | – |
 | 15.01. | ECL | 0,83 USD | 15.12.2026 | – |
+| 15.01. | FRT | 1,16 USD | 04.01.2027 | 04.01.2027 |
 | 15.01. | KDP | 0,23 USD | 04.01.2027 | – |
 | 15.01. | O | 0,2745 USD | 31.12.2026 | – |
 | 15.01. | OXY | 0,28 USD | 10.12.2026 | – |
@@ -27,6 +30,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 20.01. | XEL | 0,5925 USD | 28.12.2026 | – |
 | 20.01. | PM | 1,60 USD | 24.12.2026 | 24.12.2026 |
 | 25.01. | ORCL | 0,50 USD | 08.01.2027 | – |
+| 27.01. | CMCSA | 0,33 USD | 06.01.2027 | – |
 | 29.01. | DHR | 0,40 USD | 23.12.2026 | – |
 | 31.01. | JPM | 1,65 USD | 06.01.2027 | – |
 | 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
@@ -34,6 +38,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.02. | VZ | 0,7075 USD | 08.01.2027 | 08.01.2027 |
 | 08.02. | DE | 1,70 USD | 31.12.2026 | – |
 | 08.02. | APD | 1,81 USD | 04.01.2027 | 04.01.2027 |
+| 08.02. | CPB | 0,25 USD | 14.01.2027 | – |
 | 09.02. | MA | 1,00 USD | 08.01.2027 | – |
 | 10.02. | AXP | 0,95 USD | 08.01.2027 | – |
 | 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
@@ -48,7 +53,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 11.03. | MSFT | 0,98 USD | 18.02.2027 | 18.02.2027 |
 | 18.03. | MOS | 0,22 USD | 08.03.2027 | – |
 
-## Zusätzlich bestätigter Zahlungstermin im Kalenderjahr 2026
+## Zusätzlich bestätigte Zahlungstermine im Kalenderjahr 2026
 
 | Zahlungstag 2026 | Ticker | Dividende je Aktie | Record Date | Ex-Tag |
 |---|---:|---:|---|---|
@@ -104,6 +109,14 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Air Products – Quartalsdividende 1,81 USD, deklariert am 22.10.2026](https://investors.airproducts.com/stock-information)
 - [Franklin Templeton – Quartalsdividende 0,34 USD, angekündigt am 18.12.2026](https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx)
 - [Regency Centers – Quartalsdividende 0,80 USD, deklariert am 05.11.2026](https://investors.regencycenters.com/stock-information/dividends-splits)
+- [Comcast – Quartalsdividende 0,33 USD, veröffentlicht am 22.10.2026](https://cmcsa.gcs-web.com/news-releases/news-release-details/comcast-declares-quarterly-dividend-57)
+- [Comcast – offizielle Dividendenhistorie mit Record- und Zahlungstag](https://www.cmcsa.com/stock-performance/dividends-and-stock-splits)
+- [The Campbell's Company – Quartalsdividende 0,25 USD, angekündigt am 17.11.2026](https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-declares-quarterly-dividend-5)
+- [Genuine Parts – Quartalsdividende 1,0625 USD, angekündigt am 09.11.2026](https://www.genpt.com/2026-11-09-Genuine-Parts-Company-Declares-Regular-Quarterly-Dividend)
+- [Genuine Parts – offizielle Dividendenhistorie mit Record- und Zahlungstag](https://www.genpt.com/dividends)
+- [McCormick – Dividendenerhöhung auf 0,51 USD, angekündigt am 17.11.2026](https://mccormickcorporation.gcs-web.com/node/34116)
+- [Federal Realty – Quartalsdividende 1,16 USD, Zahlung am 15.01.2027](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)
+- [Federal Realty – offizielle Dividendenhistorie mit Ex-/Record Date](https://ir.federalrealty.com/dividend-information)
 
 ## Datenregeln und Grenzen
 

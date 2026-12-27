@@ -174,7 +174,8 @@ test("Annualized SEC fallback dividends above 100 percent of the share price are
 });
 
 test("Implausible declarations are also suppressed and status is marked as an outlier",()=>{
- assert.match(dividendYieldGuardMigration,/announced_dividend\.annualized_current_rate<=price\.close_price/);
+ const declaredRatePriceGuards=dividendYieldGuardMigration.match(/announced_dividend\.annualized_current_rate<=price\.close_price/g)||[];
+ assert.equal(declaredRatePriceGuards.length,3,"Declaration amount, yield and status must all apply the 100 percent guard.");
  assert.match(dividendYieldGuardMigration,/announced_dividend\.annualized_current_rate>price\.close_price and price\.close_price>0 then 'outlier'/);
  assert.match(dividendYieldGuardMigration,/else null end annualized_dividend_per_share/);
 });

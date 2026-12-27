@@ -30,10 +30,11 @@ const expectedMigrations = [
   "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
   "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
   "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
-  "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql"
+  "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql",
+  "20261227230000_add_confirmed_january_2027_vici_dividend.sql"
 ];
 
-test("Release-Runbook listet alle zweiundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle dreiundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -168,14 +169,15 @@ test("Release-Runbook führt alle zweiundzwanzig ausstehenden Migrationen und di
     "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
     "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
     "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
-    "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql"
+    "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql",
+    "20261227230000_add_confirmed_january_2027_vici_dividend.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Zweiundzwanzig noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die sechzehn Seed-Migrationen ergänzen insgesamt 32 Unternehmen/);
+  assert.match(runbook, /Dreiundzwanzig noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die siebzehn Seed-Migrationen ergänzen insgesamt 33 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
-  assert.ok(runbook.includes("einundzwanzig jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT)"));
+  assert.ok(runbook.includes("zweiundzwanzig jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT, VICI)"));
   assert.ok(runbook.includes("Amphenol (APH: 0,15 USD am 13.01.2027"));
   assert.ok(runbook.includes("Mosaic (MOS: 0,22 USD am 18.03.2027"));
   assert.ok(runbook.includes("search_mvp_securities_with_valuation_filters_v4"));
@@ -197,6 +199,9 @@ test("Release-Runbook führt alle zweiundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("Federal Realty (FRT: 1,16 USD am 15.01.2027"));
   assert.ok(runbook.includes("Ex- und Record Date 04.01.2027"));
   assert.ok(runbook.includes("20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql"));
+  assert.ok(runbook.includes("20261227230000_add_confirmed_january_2027_vici_dividend.sql"));
+  assert.ok(runbook.includes("VICI Properties (VICI: 0,46 USD am 07.01.2027"));
+  assert.ok(runbook.includes("VICI Properties Inc. Declares Regular Quarterly Dividend"));
   assert.ok(runbook.includes("20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql"));
   assert.ok(runbook.includes("Ex- und Record Date jeweils 14.12.2026"));
   assert.ok(runbook.includes("Regency Centers Reports Third Quarter 2026 Results and Increases Common Stock Dividend"));
@@ -205,14 +210,14 @@ test("Release-Runbook führt alle zweiundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("FMC am 21.12.2026"));
   assert.ok(runbook.includes("reinstated"));
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /66 Unternehmen \/ 65 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /67 Unternehmen \/ 66 zukünftige Zahlungszeilen/);
   assert.match(runbook, /20261227150000_guard_implausible_recurring_dividend_yields\.sql/);
   assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
   assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
   assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
-  assert.match(runbook, /85 Einträge insgesamt – 63 bisherige Versionen plus zweiundzwanzig neue/);
-  assert.match(runbook, /85\/85 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die zweiundzwanzig vorgeprüften Migrationen ausführen/);
+  assert.match(runbook, /86 Einträge insgesamt – 63 bisherige Versionen plus dreiundzwanzig neue/);
+  assert.match(runbook, /86\/86 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die dreiundzwanzig vorgeprüften Migrationen ausführen/);
 });
 
 

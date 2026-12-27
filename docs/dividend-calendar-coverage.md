@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 40 Zahlungstermine für 2027 aus 40 Unternehmen**
+**Datenstand: 27.12.2026 · 41 Zahlungstermine für 2027 aus 41 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -9,6 +9,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.01. | ADP | 1,90 USD | 11.12.2026 | – |
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
 | 05.01. | CB | 1,02 USD | 11.12.2026 | – |
+| 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
 | 08.01. | PSA | 3,00 USD | 15.12.2026 | – |
@@ -102,6 +103,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Mosaic – Quartalsdividende, angekündigt am 18.12.2026](https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-d5a51834b/default.aspx)
 - [Air Products – Quartalsdividende 1,81 USD, deklariert am 22.10.2026](https://investors.airproducts.com/stock-information)
 - [Franklin Templeton – Quartalsdividende 0,34 USD, angekündigt am 18.12.2026](https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx)
+- [Regency Centers – Quartalsdividende 0,80 USD, deklariert am 05.11.2026](https://investors.regencycenters.com/stock-information/dividends-splits)
 
 ## Datenregeln und Grenzen
 

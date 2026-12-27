@@ -2081,7 +2081,8 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     const dividendValue = matchingDividend ? Number(matchingDividend.declared_dividend_per_share) : NaN;
     if (Number.isFinite(affoValue) && affoValue > 0 && Number.isFinite(dividendValue)) {
       payoutRatio = dividendValue / affoValue * 100;
-      addMetric(cards, "AFFO-Ausschüttungsquote (Quartal)", formatNumber(payoutRatio, 1) + " %", formatNumber(dividendValue, 4) + " USD Dividende / " + formatNumber(affoValue, 4) + " USD AFFO je Aktie");
+      const payoutCurrency = getReitRowCurrency(matchingDividend);
+      addMetric(cards, "AFFO-Ausschüttungsquote (Quartal)", formatNumber(payoutRatio, 1) + " %", formatNumber(dividendValue, 4) + " " + payoutCurrency + " Dividende / " + formatNumber(affoValue, 4) + " " + payoutCurrency + " AFFO je Aktie");
     }
 
     // TTM-Quote nur berechnen, wenn vier aufeinanderfolgende AFFO-je-Aktie-Quartale vorliegen.
@@ -2089,7 +2090,8 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     const ttmAffoPerShare = calculateReitTtmAffoPerShare(validMetrics, latestAffoPerShare);
     if (ttmAffoPerShare !== null && Number.isFinite(ttmDividend) && ttmDividend > 0) {
       ttmPayoutRatio = ttmDividend / ttmAffoPerShare * 100;
-      addMetric(cards, "AFFO-Ausschüttungsquote (TTM)", formatNumber(ttmPayoutRatio, 1) + " %", formatNumber(ttmDividend, 4) + " USD Dividende / " + formatNumber(ttmAffoPerShare, 4) + " USD AFFO je Aktie (4 Quartale)");
+      const ttmPayoutCurrency = getReitRowCurrency(matchingDividend);
+      addMetric(cards, "AFFO-Ausschüttungsquote (TTM)", formatNumber(ttmPayoutRatio, 1) + " %", formatNumber(ttmDividend, 4) + " " + ttmPayoutCurrency + " Dividende / " + formatNumber(ttmAffoPerShare, 4) + " " + ttmPayoutCurrency + " AFFO je Aktie (4 Quartale)");
     }
   }
   if (cards.childElementCount) panel.appendChild(cards);

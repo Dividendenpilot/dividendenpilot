@@ -34,6 +34,7 @@ with candidate_rows as (
    else null end annualized_dividend_per_share,
   case
    when announced_dividend.annualized_current_rate is not null
+    and announced_dividend.annualized_current_rate<=price.close_price
     and announced_dividend.unit=price.currency||'/shares'
     and price.currency=s.currency and price.close_price>0 and price.price_date>=current_date-7
    then round(100*announced_dividend.annualized_current_rate/price.close_price,2)

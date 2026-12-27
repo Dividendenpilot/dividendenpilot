@@ -95,6 +95,11 @@ test("REIT-TTM-Dividende wird bei Währungsmischung, fehlender Währung oder Qua
   assert.equal(missingResult[0].dividend_ttm, null);
   assert.equal(missingResult[0].unit, "USD/share");
 
+  const missingLatestCurrency = base.map((row, index) => index === 0 ? { ...row, currency: null } : row);
+  const missingLatestResult = api.getAnalysisDividendRows([], missingLatestCurrency);
+  assert.equal(missingLatestResult[0].dividend_ttm, null);
+  assert.equal(missingLatestResult[0].unit, "");
+
   const gap = base.map((row, index) => index === 1 ? { ...row, period_end: "2026-05-31" } : row);
   assert.equal(api.getAnalysisDividendRows([], gap)[0].dividend_ttm, null);
 });

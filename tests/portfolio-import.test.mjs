@@ -1155,11 +1155,16 @@ test("Trade-Republic-CSV mit aktuellem 23-Spalten-Export verarbeitet ISIN-Symbol
       "2026-11-06T09:14:22.512Z","2026-11-06","DEFAULT","CORPORATE_ACTION",
       "STOCK_SPLIT","STOCK","Apple","US0378331005","","","","","","EUR","","","","Stock split",
       "tr-split-real-1","","","",""
+    ]),
+    makeRow([
+      "2026-11-07T09:14:22.512Z","2026-11-07","DEFAULT","DELIVERY","FREE_RECEIPT",
+      "STOCK","Apple","US0378331005","2.0000000000","","","","","EUR","","","","Free receipt from depot transfer",
+      "tr-transfer-real-1","","","",""
     ])
   ].join("\n");
 
   const parsed = api.parseBrokerCsv(csv, "trade_republic");
-  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades.length, 3);
   assert.equal(parsed.trades[0].date, "2026-11-03");
   assert.equal(parsed.trades[0].isin, "US0378331005");
   assert.equal(parsed.trades[0].ticker, "");
@@ -1167,25 +1172,35 @@ test("Trade-Republic-CSV mit aktuellem 23-Spalten-Export verarbeitet ISIN-Symbol
   assert.equal(parsed.trades[0].reference, "tr-buy-real-1");
   assert.equal(parsed.trades[1].sharesDelta, -0.5);
   assert.equal(parsed.trades[1].isin, "US0378331005");
+  assert.equal(parsed.trades[2].type, "FREE_RECEIPT");
+  assert.equal(parsed.trades[2].sharesDelta, 2);
+  assert.equal(parsed.trades[2].reference, "tr-transfer-real-1");
   assert.equal(parsed.ignored, 2);
   assert.equal(parsed.corporateActions, 1);
-  assert.equal(parsed.rowCount, 4);
+  assert.equal(parsed.transferReceipts, 1);
+  assert.equal(parsed.rowCount, 5);
+  assert.match(html, /state\.parsed\.transferReceipts/);
+  assert.match(html, /als Zugang zur Stückzahl erfasst/);
 });
 
-test("Scalable-Capital-CSV mit date/time/status/assetType verarbeitet Ausgeführt-Status und Dezimalkommas", () => {
+test("Scalable-Capital-CSV mit date/time/status/assetType verarbeitet Kauf, Verkauf und Sparplan mit Dezimalkommas", () => {
   const csv = [
     "date;time;status;reference;description;assetType;type;isin;shares;price;amount;fee;tax;currency",
     '2024-10-23;13:10:35;Executed;"SCALBUY01";"Uranium Energy Co";Security;Buy;US9168961038;0,5;7,34;-3,67;0,00;0,00;EUR',
-    '2024-10-22;16:04:22;Executed;"SCALSELL01";"Uranium Energy Co";Security;Sell;US9168961038;0,25;7,34;1,835;0,00;0,00;EUR'
+    '2024-10-22;16:04:22;Executed;"SCALSELL01";"Uranium Energy Co";Security;Sell;US9168961038;0,25;7,34;1,835;0,00;0,00;EUR',
+    '2024-10-24;09:15:00;Executed;"SCALSAVE01";"Uranium Energy Co";Security;Savings plan;US9168961038;0,127;7,42;-0,94;0,00;0,00;EUR'
   ].join("\n");
 
   const parsed = api.parseBrokerCsv(csv, "scalable_capital");
-  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades.length, 3);
   assert.equal(parsed.trades[0].isin, "US9168961038");
   assert.equal(parsed.trades[0].sharesDelta, 0.5);
   assert.equal(parsed.trades[0].reference, "SCALBUY01");
   assert.equal(parsed.trades[1].sharesDelta, -0.25);
   assert.equal(parsed.trades[1].reference, "SCALSELL01");
+  assert.equal(parsed.trades[2].type, "SAVINGS PLAN");
+  assert.equal(parsed.trades[2].sharesDelta, 0.127);
+  assert.equal(parsed.trades[2].reference, "SCALSAVE01");
   assert.equal(parsed.unsupported, 0);
   assert.equal(parsed.ignored, 0);
 });

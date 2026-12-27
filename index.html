@@ -1025,7 +1025,7 @@ function getFairValueCurrency(valuation, security) {
 
 function isReitCompany(company) {
   const industryText = [company?.industry, company?.industry_de].filter(Boolean).join(" ");
-  return /\\breits?\\b|real estate investment trusts?/i.test(industryText);
+  return /\breits?\b|real estate investment trusts?/i.test(industryText);
 }
 
 function renderFairValueModule(panel, valuation, security, company, reitMetrics, bankMetrics, valuationFacts = []) {

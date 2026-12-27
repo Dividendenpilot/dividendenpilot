@@ -1901,49 +1901,44 @@ function screenSECdividendRowsForQuality(secDividends) {
     String(b.quarter_end || "").localeCompare(String(a.quarter_end || "")) ||
     String(b.filed || "").localeCompare(String(a.filed || ""))
   );
-  const latest = sorted[0] || null;
-  let issue = null;
+  const rejected = new Set();
+  const reasons = new Map();
 
-  if (latest) {
-    const declared = Number(latest.declared_dividend_per_share);
-    const annualized = Number(latest.annualized_current_rate);
-    if ((Number.isFinite(declared) && declared > 25) ||
-        (Number.isFinite(annualized) && annualized > 100)) {
-      issue = "scale";
-    } else {
-      const prior = sorted.find(row =>
-        row !== latest &&
-        String(row.quarter_end || "") < String(latest.quarter_end || "") &&
-        String(row.unit || "") === String(latest.unit || "") &&
-        Number.isFinite(Number(row.declared_dividend_per_share)) &&
-        Number(row.declared_dividend_per_share) > 0
-      );
-      const priorValue = prior ? Number(prior.declared_dividend_per_share) : null;
-      if (priorValue && Number.isFinite(declared) && declared > priorValue * 1.5) {
-        issue = "change";
-      }
-    }
-  }
-
-  const safeRows = rows.filter(row => {
+  sorted.forEach((row,index) => {
     const declared = Number(row.declared_dividend_per_share);
     const annualized = Number(row.annualized_current_rate);
     if ((Number.isFinite(declared) && declared > 25) ||
-        (Number.isFinite(annualized) && annualized > 100)) return false;
-    if (issue === "change" && row === latest) return false;
-    return true;
+        (Number.isFinite(annualized) && annualized > 100)) {
+      rejected.add(row);
+      reasons.set(row,"scale");
+      return;
+    }
+    const prior = sorted.slice(index+1).find(candidate =>
+      String(candidate.quarter_end || "") < String(row.quarter_end || "") &&
+      String(candidate.unit || "") === String(row.unit || "") &&
+      Number.isFinite(Number(candidate.declared_dividend_per_share)) &&
+      Number(candidate.declared_dividend_per_share) > 0
+    );
+    const priorValue = prior ? Number(prior.declared_dividend_per_share) : null;
+    if (priorValue && Number.isFinite(declared) && declared > priorValue * 1.5) {
+      rejected.add(row);
+      reasons.set(row,"change");
+    }
   });
 
+  const latest = sorted[0] || null;
+  const issue = latest ? reasons.get(latest) || null : null;
   return {
-    rows: safeRows,
+    rows: rows.filter(row => !rejected.has(row)),
     issue,
     warning: issue === "scale"
-      ? "Die jüngste SEC-Dividendenangabe hat eine unplausible Größenordnung. Betroffene Werte werden bis zur Prüfung am Originalbericht nicht für TTM, Dividendenhistorie oder REIT-Ausschüttungsquoten verwendet."
+      ? "SEC-Dividendenangaben enthalten eine unplausible Größenordnung. Betroffene Werte werden bis zur Prüfung am Originalbericht nicht für TTM, Dividendenhistorie oder REIT-Ausschüttungsquoten verwendet."
       : issue === "change"
-        ? "Die jüngste SEC-Dividendenangabe liegt mehr als 50 % über der vorherigen Meldung. Sie wird bis zur Prüfung am Originalbericht ausgeblendet; ältere plausible Werte bleiben sichtbar."
+        ? "Eine SEC-Dividendenangabe liegt mehr als 50 % über der vorherigen Meldung. Sie wird bis zur Prüfung am Originalbericht ausgeblendet; ältere plausible Werte bleiben sichtbar."
         : null
   };
 }
+
 
 function renderCompanyAnalysis(panel, data) {
   panel.replaceChildren();
@@ -1965,7 +1960,7 @@ function renderCompanyAnalysis(panel, data) {
   top.className = "analysis-top";
   const titleWrap = document.createElement("div");
   addTextElement(titleWrap, "h3", "", (company.name || security.name || security.ticker || "Unternehmen") + " – " + (security.ticker || ""));
-  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · " + currency + " · Fundamentaldaten: " + (fundamentals.length ? "SEC CompanyFacts" : "nicht verfügbar") + " · Dividenden: " + (secDividends.length ? "SEC CompanyFacts" : reitDividendData.length ? "Unternehmensberichte" : "nicht verfügbar"));
+  addTextElement(titleWrap, "div", "analysis-meta", (security.exchange || "Börsenplatz unbekannt") + " · " + currency + " · Fundamentaldaten: " + (fundamentals.length ? "SEC CompanyFacts" : "nicht verfügbar") + " · Dividenden: " + (safeSecDividends.length ? "SEC CompanyFacts" : reitDividendData.length ? "Unternehmensberichte" : dividendQuality.warning ? "SEC-Datenprüfung" : "nicht verfügbar"));
   top.appendChild(titleWrap);
   const close = document.createElement("button");
   close.type = "button";

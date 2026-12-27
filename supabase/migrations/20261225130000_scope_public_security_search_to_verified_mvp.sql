@@ -61,7 +61,7 @@ as $function$
 $function$;
 
 -- SECURITY DEFINER functions receive EXECUTE for PUBLIC by default.
--- Keep this deliberately public search callable by API client roles only.
+-- Remove the PUBLIC default while retaining PostgREST client roles and existing privileged owner/server grants.
 revoke all on function public.search_securities(text, integer) from public;
 grant execute on function public.search_securities(text, integer) to anon, authenticated;
 

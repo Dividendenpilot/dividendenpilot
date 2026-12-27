@@ -14,11 +14,17 @@
 | Iron Mountain | IRM | Q3 2025 Vergleich plus Q4 2025–Q3 2026 lückenlos | AFFO, AFFO/Aktie | 10 |
 | Agree Realty | ADC | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
 | Regency Centers | REG | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
-| **Gesamt** | | | | **104** |
+| Federal Realty | FRT | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO, FFO/Aktie | 10 |
+| Essex Property Trust | ESS | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, Core FFO/Aktie | 10 |
+| Public Storage | PSA | Q3 2025–Q3 2026, 5 Quartale | Core FFO/Aktie | 5 |
+| Simon Property Group | SPG | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, Real Estate FFO/Aktie | 10 |
+| **Gesamt** | | | | **139** |
 
-AMT, CCI, GLPI, IRM, ADC und REG verfügen nun über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren.
+AMT, CCI, GLPI, IRM, ADC und REG verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA und SPG werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
 
 Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 139-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
+
+Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE` und `REAL_ESTATE_FFO_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert. Sie hält Core FFO und Real Estate FFO ausdrücklich getrennt von AFFO.
 
 Die 19 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O und ADC) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.
 
@@ -147,6 +153,19 @@ Für diese vier Unternehmen werden die veröffentlichten FFO-Varianten separat g
 - [Q4 2025](https://investors.simon.com/news-releases/news-release-details/simonr-reports-fourth-quarter-and-full-year-2025-results)
 - [Q1 2026](https://investors.simon.com/news-releases/news-release-details/simonr-reports-first-quarter-2026-results-increases-full-year)
 - [Q2 2026](https://simonpg.gcs-web.com/news-releases/news-release-details/simonr-reports-second-quarter-2026-results-and-increases)
+
+## Abgrenzung der zusätzlichen FFO-Varianten
+
+Die FFO-Typen werden nicht zusammengeführt:
+
+- **Nareit FFO:** standardisierte REIT-Kennzahl nach Nareit-Definition.
+- **Core FFO:** vom jeweiligen Unternehmen bereinigte Variante; Anpassungen können je Emittent abweichen.
+- **Real Estate FFO:** Simon-eigene Definition; nicht mit AFFO oder Core FFO gleichzusetzen.
+- **AFFO:** ausschüttungsorientierte, ebenfalls unternehmensspezifische Kennzahl.
+
+ESS, PSA und SPG veröffentlichen in den hier geprüften Quartalsübersichten ihre FFO-Kennzahlen je verwässerter Aktie. Diese direkt berichteten Per-Share-Werte werden als solche gespeichert; es werden keine Gesamtbeträge aus Aktienkursen oder aus unpassenden SEC-Fundamentaldaten zurückgerechnet. Bei FRT liegen Nareit-FFO-Gesamtbetrag und Per-Share-Wert vor.
+
+Im Frontend werden die separaten Kennzahltypen und Vorjahresveränderungen dargestellt. Die AFFO-Ampel bleibt bei diesen vier Gesellschaften grau mit „Noch keine ausreichenden Daten“ – nicht weil die FFO-Daten fehlen, sondern weil die Ampel ausdrücklich die AFFO-basierte Ausschüttung beurteilt und diese Datenreihe noch nicht vorliegt.
 
 ## AFFO-Ausschüttungsquote und Ampel – Datenstand Q3 2026
 

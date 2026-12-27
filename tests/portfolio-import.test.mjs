@@ -45,7 +45,7 @@ function loadResolverApi(rpc) {
   vm.createContext(resolverSandbox);
   vm.runInContext(
     helperSource + resolverSource +
-      "\\nglobalThis.resolverTestApi = { resolvePortfolioSecurities, makePortfolioMappingKey };",
+      "\nglobalThis.resolverTestApi = { resolvePortfolioSecurities, makePortfolioMappingKey };",
     resolverSandbox,
     { filename: "index.html:portfolio-resolver" }
   );

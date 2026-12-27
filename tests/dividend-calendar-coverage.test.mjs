@@ -59,6 +59,21 @@ test("Previously seeded January-to-March 2027 dividends are all present in the p
   ]) assert.ok(coverage.includes(source), "Missing issuer source: " + source);
 });
 
+test("Every prepared 2027 dividend seed is represented in the public coverage calendar", () => {
+  const migrationDirectory = path.join(root, "supabase/migrations");
+  const seededTickers = new Set();
+  for (const filename of fs.readdirSync(migrationDirectory).filter(name => name.endsWith(".sql"))) {
+    const sql = fs.readFileSync(path.join(migrationDirectory, filename), "utf8");
+    const rows = sql.matchAll(/\(\s*'([A-Z.]{1,6})'\s*,\s*DATE\s*'[^']+'\s*,\s*(?:NULL::date|DATE\s*'[^']+')\s*,\s*DATE\s*'[^']+'\s*,\s*DATE\s*'(2027-\d{2}-\d{2})'/g);
+    for (const match of rows) seededTickers.add(match[1]);
+  }
+  assert.equal(seededTickers.size, 33, "Expected 33 prepared 2027 dividend seed tickers");
+  const coveredTickers = new Set(calendarRows.map(line => line.split("|")[2].trim()));
+  for (const ticker of seededTickers) {
+    assert.ok(coveredTickers.has(ticker), "Prepared dividend seed missing from public calendar: " + ticker);
+  }
+});
+
 test("American Tower's confirmed February payment and primary source are documented", () => {
   assert.ok(calendarRows.includes("| 01.02. | AMT | 1,79 USD | 29.12.2026 | – |"));
   assert.ok(coverage.includes("https://www.sec.gov/Archives/edgar/data/1053507/000105350726000175/exhibit9912026q4dividend.htm"));

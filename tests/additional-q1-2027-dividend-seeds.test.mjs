@@ -284,7 +284,7 @@ test("Regency Centers seed requires an active verified Nasdaq common-stock mappi
 
 
 const viciMigration = fs.readFileSync(
-  path.join(root, "supabase/migrations/20261227230000_add_confirmed_january_2027_vici_dividend.sql"),
+  path.join(root, "supabase/migrations/20261226100000_add_confirmed_january_2027_dividend_announcements.sql"),
   "utf8"
 );
 

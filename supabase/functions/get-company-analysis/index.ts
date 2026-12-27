@@ -1129,10 +1129,13 @@ Deno.serve(async (req) => {
       dividendDeclarations || [],
       rejectedQuarterDividendKeys
     );
-    const dividendDataWarning = rejectedQuarterDividendKeys.size
+    const quarterDividendWarning = rejectedQuarterDividendKeys.size
       ? "SEC-Berichtsdaten enthalten für einzelne Quartale einen Wert, der zugleich als kumulierter Jahres-/YTD-Wert ausgewiesen wird. Der Einzelquartalswert wird deshalb nicht als Dividende je Quartal dargestellt. Vorhandene Jahres-/YTD-Angaben bleiben getrennt sichtbar."
       : null;
-    const validReportedDividend = marketQuote && Number(marketQuote.price) > 0 && /^[A-Z]{3}$/.test(quoteCurrency)
+    const currentSharePrice = marketQuote && Number.isFinite(Number(marketQuote.price)) && Number(marketQuote.price) > 0
+      ? Number(marketQuote.price)
+      : null;
+    const reportedTtmCandidate = currentSharePrice !== null && /^[A-Z]{3}$/.test(quoteCurrency)
       ? calculateReportedTtmDividend(
           analysisDividends,
           reitDividends || [],
@@ -1141,15 +1144,38 @@ Deno.serve(async (req) => {
           quoteCurrency
         )
       : null;
-    const dividendYieldTtmPct = validReportedDividend && marketQuote
-      ? Number((validReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
+    const validReportedDividend = reportedTtmCandidate &&
+      Number.isFinite(Number(reportedTtmCandidate.amount)) &&
+      Number(reportedTtmCandidate.amount) > 0 &&
+      currentSharePrice !== null &&
+      Number(reportedTtmCandidate.amount) <= currentSharePrice
+      ? reportedTtmCandidate
       : null;
-    const annualizedReportedDividend = marketQuote
+    const dividendYieldTtmPct = validReportedDividend && currentSharePrice !== null
+      ? Number((validReportedDividend.amount / currentSharePrice * 100).toFixed(2))
+      : null;
+    const annualizedCandidate = currentSharePrice !== null
       ? calculateAnnualizedDeclaredDividend(analysisDividends, reitDividendPayments || [], dividendAnnouncements || [], quoteCurrency)
       : null;
-    const annualizedDividendYieldPct = annualizedReportedDividend && marketQuote
-      ? Number((annualizedReportedDividend.amount / Number(marketQuote.price) * 100).toFixed(2))
+    const annualizedReportedDividend = annualizedCandidate &&
+      Number.isFinite(Number(annualizedCandidate.amount)) &&
+      Number(annualizedCandidate.amount) > 0 &&
+      currentSharePrice !== null &&
+      Number(annualizedCandidate.amount) <= currentSharePrice
+      ? annualizedCandidate
       : null;
+    const annualizedDividendYieldPct = annualizedReportedDividend && currentSharePrice !== null
+      ? Number((annualizedReportedDividend.amount / currentSharePrice * 100).toFixed(2))
+      : null;
+    const hasImplausibleDividendRate =
+      Boolean(reportedTtmCandidate && Number(reportedTtmCandidate.amount) > (currentSharePrice ?? 0)) ||
+      Boolean(annualizedCandidate && Number(annualizedCandidate.amount) > (currentSharePrice ?? 0));
+    const dividendDataWarning = [
+      quarterDividendWarning,
+      hasImplausibleDividendRate
+        ? "Eine gemeldete wiederkehrende Dividendenrate würde mehr als 100 % des aktuellen Aktienkurses betragen. Die annualisierte Kennzahl und eine daraus abgeleitete Rendite werden bis zur Quellenprüfung ausgeblendet; die SEC-Rohdaten bleiben unverändert."
+        : null
+    ].filter(Boolean).join(" ") || null;
 
     return response({
       success: true,

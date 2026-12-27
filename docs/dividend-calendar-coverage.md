@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 36 Zahlungstermine für 2027 aus 36 Unternehmen**
+**Datenstand: 27.12.2026 · 37 Zahlungstermine für 2027 aus 37 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -12,7 +12,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
 | 08.01. | PSA | 3,00 USD | 15.12.2026 | – |
-| 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
+| 08.01. | MRK | 0,88 USD | 15.12.2026 | – |\n| 13.01. | APH | 0,15 USD | 22.12.2026 | – |
 | 14.01. | STT | 0,92 USD | 04.01.2027 | – |
 | 15.01. | ECL | 0,83 USD | 15.12.2026 | – |
 | 15.01. | KDP | 0,23 USD | 04.01.2027 | – |
@@ -91,7 +91,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Public Storage – vierte Quartalsdividende 2026, angekündigt am 03.11.2026](https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Declares-Fourth-Quarter-2026-Dividends/default.aspx)
 - [Chubb – Quartalsdividende, angekündigt am 19.11.2026](https://investors.chubb.com/News--Events/news/news-details/2026/Chubb-Limited-Board-Declares-Quarterly-Dividend-c7896a601/default.aspx)
 - [Pfizer – Q1-2027-Dividende, angekündigt am 10.12.2026](https://www.pfizer.com/print/pdf/node/563840)
-- [Nucor – Dividendenerhöhung, angekündigt am 15.12.2026](https://investors.nucor.com/news/news-details/2026/Nucor-Announces-Increase-in-Cash-Dividend/default.aspx)
+- [Nucor – Dividendenerhöhung, angekündigt am 15.12.2026](https://investors.nucor.com/news/news-details/2026/Nucor-Announces-Increase-in-Cash-Dividend/default.aspx)\n- [Amphenol – Dividendenerhöhung, veröffentlicht am 28.10.2026](https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx)
 
 ## Datenregeln und Grenzen
 

@@ -124,6 +124,7 @@ test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent",
   assert.match(html, /Orientierungszone mit Sicherheitsmarge/);
   assert.match(html, /valuation\.pe_eps_fact_tag/);
   assert.match(html, /KGV auf zwei Dezimalstellen gerundet/);
+  assert.match(html, /addTextElement\(section, "p", "fair-value-note", getFairValueBasisNote\(matchedEpsFact\)\)/);
   assert.match(html, /epsBasisLabel/);
   assert.match(html, /SEC-Tag/);
   assert.match(html, /einfaches SEC-Jahres-EPS/);

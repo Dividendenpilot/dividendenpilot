@@ -151,7 +151,7 @@ test("Mosaic seed requires an active verified NYSE common-stock mapping and is i
 
 
 const airProductsMigration = fs.readFileSync(
-  path.join(root, "supabase/migrations/20261227140000_add_confirmed_february_2027_air_products_dividend.sql"),
+  path.join(root, "supabase/migrations/20261227160000_add_confirmed_february_2027_air_products_dividend.sql"),
   "utf8"
 );
 

@@ -77,3 +77,20 @@ Die bestehende vorbereitete Scope-Migration begrenzt diese Legacy-Funktion. Vor 
 5. Supabase Security Advisors erneut ausführen und verbleibende öffentliche Funktionen explizit als beabsichtigte Public API dokumentieren.
 
 **Status:** Keine Migration wurde erstellt oder angewendet; keine Live-Rechte, Tabellen, Funktionen oder Erweiterungen wurden verändert. Die aktuelle öffentliche Website-Oberfläche bleibt unverändert.
+
+
+### Konkrete Einordnung der sieben unused_index-Hinweise
+
+Read-only-Stichprobe vom 27.12.2026. Alle sieben vom Advisor gemeldeten Indizes hatten im Index-Statistik-Snapshot idx_scan = 0. Die pg_stat_statements-Sammlung wurde am 20.12.2026 um 18:15:51 UTC zurückgesetzt. Die folgenden Zeilenzahlen stammen aus n_live_tup und sind Schätzwerte, keine exakten COUNT(*)-Messungen.
+
+| Index | Tabelle / geschätzte Zeilen | Größe | beobachteter Zugriffspfad und Bewertung |
+|---|---|---:|---|
+| data_import_jobs_security_id_idx | data_import_jobs / ca. 8.146 | 504 kB | Die aktiven SEC-Worker und Statusabfragen selektieren nach job_type, status, run_id und company_id. Das optionale security_id-Feld war in den beobachteten Abfragen kein eigenständiger Filter. Kandidat für erneute Prüfung nach tatsächlicher Nutzung der Einzelwertpapier-Jobs. |
+| idx_dividend_newswire_candidates_review | dividend_newswire_candidates / ca. 0 | 8 kB | Die Kandidatentabelle enthält aktuell keine Datensätze. Der Index dient dem späteren Review-Workflow nach review_status und Veröffentlichungsdatum. Vor Erreichen einer relevanten Datenmenge nicht bewerten. |
+| idx_dividend_newswire_candidates_security | dividend_newswire_candidates / ca. 0 | 8 kB | Ebenfalls leere Tabelle; für spätere Abfragen pro Wertpapier vorgesehen. Kein gegenwärtiger Laufzeitnutzen messbar. |
+| idx_sec_dividend_filing_candidates_company | sec_dividend_filing_candidates / ca. 11 | 16 kB | Die beobachteten Review-Abfragen filtern vor allem nach Ticker, Review-Status, Filing-Datum oder ID. Der Worker schreibt/upsertet Kandidaten. Bei dieser geringen Zeilenzahl ist ein zusätzlicher company_id-Index derzeit nicht durch messbaren Laufzeitbedarf begründet. |
+| securities_name_idx | securities / ca. 10.333 | 1.360 kB | Der Index unterstützt Full-Text-Suche über to_tsvector. Im aktuellen Website-Suchpfad wird ILIKE verwendet; die Suche wird durch separate Trigramm-Indizes auf Firmen-/Wertpapiernamen und Ticker unterstützt. In der seit 20.12. erfassten pg_stat_statements-Stichprobe wurde keine produktive @@-/to_tsvector-Suche nachgewiesen. Möglicher Alt-/Zukunftsindex, aber vor Entfernung längere Nutzung und externe SQL-Clients prüfen. |
+| provider_symbols_isin_idx | provider_symbols / ca. 200 | 16 kB | Die aktuelle Zuordnungsfunktion vergleicht eine importierte Kandidaten-ISIN mit securities.isin. Sie filtert nicht anhand provider_symbols.isin. Der Index hilft diesem konkreten Matching-Pfad daher nicht; er kann aber für zukünftige Provider-Abfragen relevant werden. |
+| idx_reit_metrics_type | reit_metrics / ca. 40 | 16 kB | Die Unternehmensanalyse lädt REIT-Metriken derzeit anhand company_id; aggregierte Kennzahlenauswertungen arbeiten über wenige Datensätze. Die Indexreihenfolge metric_type, period_end ist für diesen Zugriff nicht der führende Filter. Bei 40 Datensätzen ist ein messbarer Vorteil aktuell nicht zu erwarten. |
+
+**Entscheidung:** Keine Löschung. Die Advisor-Warnung ist ein Hinweis auf bislang nicht verwendete Indizes, aber kein Beweis, dass sie dauerhaft entbehrlich sind. Vor einer späteren Bereinigung sind reale Query-Pläne, Last über einen repräsentativen Zeitraum, geplante MVP-Ausbaustufen sowie Rückfallmöglichkeiten zu prüfen. Besonders die beiden Newswire-Indizes sind bewusst für den noch nicht gefüllten Review-Bestand angelegt.

@@ -68,7 +68,10 @@ test("The migration has a unique later timestamp than all existing dividend qual
     .sort();
   const targetName = path.basename(quarantinePath);
   assert.equal(migrationNames.filter(name => name === targetName).length, 1);
-  assert.equal(migrationNames.at(-1), targetName);
+  assert.ok(migrationNames.includes(targetName));
+  assert.ok(migrationNames.includes("20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql"));
+  assert.ok(migrationNames.indexOf(targetName) < migrationNames.length - 1);
+  assert.equal(migrationNames.at(-1), "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql");
   assert.ok(migrationNames.includes("20261227140000_add_confirmed_march_2027_mosaic_dividend.sql"));
   assert.ok(migrationNames.includes("20261227150000_guard_implausible_recurring_dividend_yields.sql"));
 });

@@ -67,7 +67,7 @@ test("Supabase and market-data secrets remain server-side", () => {
 
 test("Frontend exposes only the three intentionally public MVP RPCs", () => {
   const rpcNames = [...new Set(
-    [...html.matchAll(/\\.rpc\\(\\s*["']([^"']+)["']/g)].map(match => match[1])
+    [...html.matchAll(/\.rpc\(\s*["']([^"']+)["']/g)].map(match => match[1])
   )].sort();
   assert.deepEqual(rpcNames, [
     "get_mvp_search_filter_options",

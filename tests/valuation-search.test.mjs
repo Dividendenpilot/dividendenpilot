@@ -45,7 +45,7 @@ test("UI offers dividend yield and KGV range filters",()=>{
  assert.match(html,/option value="5">Ab 5 %/);
  assert.match(html,/id="minPeRatio"/);
  assert.match(html,/id="maxPeRatio"/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
  assert.match(html,/min_pe_ratio: minPeRatio \? Number\(minPeRatio\) : null/);
  assert.match(html,/max_pe_ratio: maxPeRatio \? Number\(maxPeRatio\) : null/);
 });
@@ -56,7 +56,7 @@ test("Comparison limits selections to three and handles 2-3 separate currency an
  assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
 });
 test("Search clears and applies the yield filter through the valuation RPC",()=>{
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
  assert.match(html,/min_dividend_yield: minDividendYield \? Number\(minDividendYield\) : null/);
  assert.match(html,/\$\("minDividendYield"\)\.value = ""/);
  assert.match(html,/\$\("minPeRatio"\)\.value = ""/);
@@ -106,7 +106,7 @@ test("Search sorting is applied server-side before the 50-result limit",()=>{
  assert.match(latestEpsMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
  assert.match(latestEpsMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
  assert.match(latestEpsMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
  assert.match(html,/sort_by: currentSearchSort \|\| "relevance"/);
  assert.match(html,/currentSearchSort = \$\("searchSort"\)\.value \|\| "relevance";\s*searchSecurities\(\);/);
 });
@@ -135,7 +135,7 @@ test("Non-positive EPS is explained in the result card, detail analysis, and com
  assert.match(html,/item\.pe_data_status === "non_positive_eps"/);
  assert.match(html,/Das letzte Geschäftsjahr weist ein nicht positives EPS aus/);
  assert.match(html,/Nicht aussagekräftig \(EPS ≤ 0\)/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
 });
 
 
@@ -185,7 +185,7 @@ test("Dividend-yield outlier guard preserves the v4 RPC signature and public rea
  assert.match(dividendYieldGuardMigration,/create or replace function public\.search_mvp_securities_with_valuation_filters_v4/);
  assert.match(dividendYieldGuardMigration,/revoke all on function public\.search_mvp_securities_with_valuation_filters_v4\(text,text,text,numeric,numeric,numeric,integer,text\) from public/);
  assert.match(dividendYieldGuardMigration,/grant execute on function public\.search_mvp_securities_with_valuation_filters_v4\(text,text,text,numeric,numeric,numeric,integer,text\) to anon,authenticated,service_role/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
 });
 
 

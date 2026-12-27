@@ -1044,7 +1044,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   if (daysSinceReport !== null) {
     const freshness = document.createElement("p");
     freshness.className = "analysis-note";
-    freshness.textContent = "Datenstand AFFO-Quartal: " + formatDate(latestAffoPerShare.period_end) + " (" + daysSinceReport + " Tage alt; Ampel-Grenze: 180 Tage).";
+    freshness.textContent = "Datenstand Finanzquartal: " + formatDate(latestComparablePerShare.period_end) + " (" + daysSinceReport + " Tage alt; Ampel-Grenze: 180 Tage).";
     rating.appendChild(freshness);
   }
   panel.appendChild(rating);

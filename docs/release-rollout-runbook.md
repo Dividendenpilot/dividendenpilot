@@ -35,6 +35,8 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   21. `20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql`
   22. `20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql`
   23. `20261227230000_add_confirmed_february_2027_american_tower_dividend.sql`
+  24. `20261228000000_make_reit_pe_not_applicable.sql`
+- Die 24. Migration ersetzt die bestehende Bewertungs-Suchfunktion mit unveränderter RPC-Signatur und setzt das EPS-basierte KGV für eindeutig klassifizierte REITs auf `NULL`/`not_applicable_reit`. REITs bleiben ohne KGV-Filter in der Suche sichtbar; KGV-Grenzfilter schließen sie aus. Die separaten FFO-/AFFO-Kennzahlen und die bestehenden EXECUTE-Grants bleiben erhalten.
 - Die siebzehn Seed-Migrationen ergänzen insgesamt 33 Unternehmen mit 33 bestätigten Zahlungsterminen; American Tower (AMT) ist der jüngste Seed; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
 - Die zwanzigste Migration begrenzt SEC-Dividenden-Rohfakten in den abgeleiteten Ansichten `company_dividend_quarters` und `company_dividend_declarations` auf plausible Werte von mehr als 0 bis maximal 100 Währungseinheiten je Aktie. Offensichtlich fehlerhafte Per-Share-Werte wie `220000 USD/shares` werden damit aus der Darstellung ausgeschlossen, bleiben aber in `company_facts` unverändert für Audit und spätere manuelle Prüfung erhalten. Die bestehende fünfzehnte Migration schützt zusätzlich den Aktienfinder vor annualisierten Renditen über 100 % bzw. über dem Aktienkurs.
 - Die fünfzehnte Migration ergänzt einen Plausibilitätsguard für die annualisierte laufende Dividendenrendite: frische, reguläre Unternehmensankündigungen werden bevorzugt; ein SEC-basierter oder aus einer Unternehmensankündigung annualisierter wiederkehrender Jahresbetrag über dem aktuellen Aktienkurs wird als `outlier` markiert und weder angezeigt noch als Mindest-Renditefilter akzeptiert. Diese Migration ändert keine SEC-Rohfakten.
@@ -140,7 +142,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 
 - Separater Zweig: `integration/reconcile-migration-duplicates`.
 - Der Integrationszweig enthält `main` in seiner Zwei-Eltern-Parent-Historie und verwendet denselben Datei-Tree wie der aktuelle Feature-Branch. Es gibt keine zusätzlichen Dateiänderungen im Integrations-Merge-Commit.
-- Der integrierte Dateibaum enthält exakt **86 SQL-Dateien mit 86 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 23 vorbereitete Release-Migrationen.
+- Der integrierte Dateibaum enthält exakt **87 SQL-Dateien mit 87 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 24 vorbereitete Release-Migrationen.
 - Die drei neueren, ausschließlich von `main` kommenden Dateivarianten bleiben ausgeschlossen: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446_add_verified_revenue_tag_approvals.sql`, `20261224101951_add_bank_metric_history.sql` und `20261224102325_bank_metric_history_quarter_only.sql` bleiben erhalten. Die drei Paare wurden zuvor über identische Blob-SHAs als bytegleich geprüft.
 - Der GitHub-Vergleich erkennt die drei Paare als Umbenennungen auf die kanonischen älteren Versionen. Der Integrationszweig enthält `main` in seiner Parent-Historie (behind 0); es verbleibt keine doppelte ausführbare SQL-Version im resultierenden Dateibaum.
 - **Aktueller CI-Nachweis:** GitHub Actions Run [52124833890](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52124833890) prüfte den aktuellen Feature-Tree mit **315/315 Tests**, 0 Fehlern; die Deno-2.9.9-Typechecks für `get-company-analysis` und `get-dividend-calendar` waren erfolgreich. Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert.
@@ -166,7 +168,7 @@ supabase db push --dry-run --remote
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
 - Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die dreiundzwanzig oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der Dry Run listet exakt die vierundzwanzig oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
@@ -197,7 +199,7 @@ Erst nach erfolgreicher Vorprüfung und ausdrücklicher Freigabe:
 supabase db push --yes --remote
 ```
 
-Der Push muss genau die dreiundzwanzig vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
+Der Push muss genau die vierundzwanzig vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
 
 Nach Erfolg:
 
@@ -205,7 +207,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung: 86 Einträge insgesamt – 63 bisherige Versionen plus dreiundzwanzig neue.
+Erwartung: 87 Einträge insgesamt – 63 bisherige Versionen plus vierundzwanzig neue.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 
@@ -229,7 +231,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 7. Rückfall- und Stoppregeln
 
-- Für diese dreiundzwanzig SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Für diese vierundzwanzig SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
 - Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
 - Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
 - Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
@@ -238,7 +240,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 8. Aktueller Freigabestatus
 
-**Nicht ausgeführt.** Alle dreiundzwanzig Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+**Nicht ausgeführt.** Alle vierundzwanzig Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
 
 ## Offizielle Supabase-CLI-Referenzen
 

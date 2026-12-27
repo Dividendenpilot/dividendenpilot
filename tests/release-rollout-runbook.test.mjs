@@ -123,7 +123,7 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("22 vorbereitete Release-Migrationen"));
   assert.ok(runbook.includes("271/271 Tests bestanden"));
   assert.ok(runbook.includes("52108034459"));
-  assert.ok(runbook.includes("nur noch Elternhistorie"));
+  assert.ok(runbook.includes("Keine `migration repair`-Aktion"));
   assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den Feature-Branch"));
 });
 

@@ -25,11 +25,13 @@ const getMatchedAnnualEpsFact = sandbox.fairValueTestApi.getMatchedAnnualEpsFact
 test("Exaktes Jahres-EPS wird nur bei passendem Tag, Zeitraum und derselben Währung genutzt", () => {
   const valuation = {
     pe_eps_fact_tag: "EarningsPerShareDiluted",
-    pe_eps_period_end: "2024-12-31"
+    pe_eps_period_end: "2024-12-31",
+    pe_eps_filed: "2025-11-15"
   };
   const facts = [
     { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.12, filed: "2025-11-01" },
     { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.15, filed: "2025-11-15" },
+    { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.22, filed: "2025-11-22" },
     { fact_tag: "EarningsPerShareBasic", unit: "USD/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.30, filed: "2025-11-20" },
     { fact_tag: "EarningsPerShareDiluted", unit: "EUR/shares", period_start: "2024-01-01", period_end: "2024-12-31", fact_value: 6.50, filed: "2025-11-21" },
     { fact_tag: "EarningsPerShareDiluted", unit: "USD/shares", period_start: "2025-06-29", period_end: "2024-12-31", fact_value: 1.65, filed: "2025-11-22" }
@@ -47,7 +49,7 @@ test("Exaktes Jahres-EPS wird nur bei passendem Tag, Zeitraum und derselben Wäh
     firstFact: facts[0]
   }));
   assert.equal(matched.fact_value, 6.15);
-  const euroMatched = getMatchedAnnualEpsFact(valuation, facts, "EUR");
+  const euroMatched = getMatchedAnnualEpsFact({ ...valuation, pe_eps_filed: "2025-11-21" }, facts, "EUR");
   assert.ok(euroMatched);
   assert.equal(euroMatched.fact_value, 6.50);
   assert.equal(getMatchedAnnualEpsFact({ ...valuation, pe_eps_period_end: "2025-09-28" }, facts, "USD"), null);

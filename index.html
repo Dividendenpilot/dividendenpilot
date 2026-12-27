@@ -354,11 +354,16 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     Object.entries(counts).forEach(([type, count]) => {
       if (count > 1) qualityIssues.push("Doppelte " + type + "-Einträge für " + period + ".");
     });
-    [["FFO", "FFO_PER_SHARE"], ["AFFO", "AFFO_PER_SHARE"]].forEach(pair => {
-      const hasTotal = rows.some(row => row.metric_type === pair[0]);
-      const hasPerShare = rows.some(row => row.metric_type === pair[1]);
-      if (hasTotal !== hasPerShare) qualityIssues.push("Unvollständiges " + pair[0] + "-Wertepaar für " + period + ".");
-    });
+    const hasFfoTotal = rows.some(row => row.metric_type === "FFO");
+    const hasFfoPerShare = rows.some(row => row.metric_type === "FFO_PER_SHARE");
+    if (hasFfoTotal && !hasFfoPerShare) {
+      qualityIssues.push("Unvollständiges Nareit-FFO-Wertepaar für " + period + ".");
+    }
+    const hasAffoTotal = rows.some(row => row.metric_type === "AFFO");
+    const hasAffoPerShare = rows.some(row => row.metric_type === "AFFO_PER_SHARE");
+    if (hasAffoTotal !== hasAffoPerShare) {
+      qualityIssues.push("Unvollständiges AFFO-Wertepaar für " + period + ".");
+    }
   });
   const newestMetricPeriod = [...metricGroups.keys()].sort().reverse()[0];
   const latestPeriodIssues = [];
@@ -377,13 +382,14 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     const latestCoreFfoPerShare = newestRows.find(row => row.metric_type === "CORE_FFO_PER_SHARE");
     const latestRealEstateFfoPerShare = newestRows.find(row => row.metric_type === "REAL_ESTATE_FFO_PER_SHARE");
     const hasAffoData = validMetrics.some(row => row.metric_type === "AFFO" || row.metric_type === "AFFO_PER_SHARE");
-    const hasStandardFfoData = validMetrics.some(row => row.metric_type === "FFO" || row.metric_type === "FFO_PER_SHARE");
+    const hasStandardFfoTotal = validMetrics.some(row => row.metric_type === "FFO");
+    const hasStandardFfoPerShare = validMetrics.some(row => row.metric_type === "FFO_PER_SHARE");
     if (hasAffoData && (!latestAffo || !latestAffoPerShare)) {
       latestPeriodIssues.push("Für das jüngste Quartal fehlt AFFO oder AFFO je Aktie.");
-    } else if (hasStandardFfoData && (!latestFfo || !latestFfoPerShare)) {
+    } else if (hasStandardFfoTotal && (!latestFfo || !latestFfoPerShare)) {
       latestPeriodIssues.push("Für das jüngste Quartal fehlt das Nareit-FFO-Wertepaar.");
-    } else if (!hasAffoData && !hasStandardFfoData && !latestCoreFfoPerShare && !latestRealEstateFfoPerShare) {
-      latestPeriodIssues.push("Für das jüngste Quartal fehlt ein unterstütztes FFO-Kennzahlenpaar.");
+    } else if (!hasAffoData && !hasStandardFfoTotal && !hasStandardFfoPerShare && !latestCoreFfoPerShare && !latestRealEstateFfoPerShare) {
+      latestPeriodIssues.push("Für das jüngste Quartal fehlt eine unterstützte FFO-Kennzahl.");
     }
 
     const periodStarts = [...new Set(newestRows.map(row => String(row.period_start || "")).filter(Boolean))];
@@ -402,12 +408,14 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       ? [latestAffo, latestAffoPerShare].filter(Boolean)
       : latestFfo && latestFfoPerShare
         ? [latestFfo, latestFfoPerShare]
-        : latestCoreFfoPerShare
-          ? [latestCoreFfoPerShare]
-          : latestRealEstateFfoPerShare
-            ? [latestRealEstateFfoPerShare]
-            : [];
-    const pairLabel = hasAffoData ? "AFFO" : latestFfo ? "FFO" : latestCoreFfoPerShare ? "Core FFO" : "Real Estate FFO";
+        : latestFfoPerShare
+          ? [latestFfoPerShare]
+          : latestCoreFfoPerShare
+            ? [latestCoreFfoPerShare]
+            : latestRealEstateFfoPerShare
+              ? [latestRealEstateFfoPerShare]
+              : [];
+    const pairLabel = hasAffoData ? "AFFO" : latestFfoPerShare ? "Nareit FFO" : latestCoreFfoPerShare ? "Core FFO" : "Real Estate FFO";
     if (latestPair.length) {
       if (latestPair.some(row => Number(row.metric_value) <= 0)) {
         latestPeriodIssues.push(pairLabel + " ist im jüngsten Quartal nicht positiv.");

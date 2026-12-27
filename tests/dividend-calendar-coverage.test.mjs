@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /48 Zahlungstermine für 2027 aus 48 Unternehmen/);
-  assert.equal(calendarRows.length, 48);
+  assert.match(coverage, /58 Zahlungstermine für 2027 aus 58 Unternehmen/);
+  assert.equal(calendarRows.length, 58);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -29,6 +29,34 @@ test("2027 calendar tickers are unique and payment dates are chronological", () 
     return Number(match[2]) * 100 + Number(match[1]);
   });
   assert.ok(dateKeys.every((value, index) => index === 0 || value >= dateKeys[index - 1]));
+});
+
+test("Previously seeded January-to-March 2027 dividends are all present in the public coverage calendar", () => {
+  const expectedRows = [
+    "| 04.01. | NKE | 0,41 USD | 01.12.2026 | 01.12.2026 |",
+    "| 04.01. | RF | 0,30 USD | 01.12.2026 | – |",
+    "| 05.01. | BBY | 0,96 USD | 15.12.2026 | – |",
+    "| 11.01. | MO | 1,11 USD | 28.12.2026 | 28.12.2026 |",
+    "| 15.01. | FITB | 0,42 USD | 31.12.2026 | – |",
+    "| 15.01. | MDT | 0,72 USD | 23.12.2026 | 23.12.2026 |",
+    "| 28.01. | BXP | 0,70 USD | 31.12.2026 | – |",
+    "| 03.02. | LOW | 1,25 USD | 20.01.2027 | – |",
+    "| 01.03. | AFL | 0,64 USD | 17.02.2027 | 17.02.2027 |",
+    "| 04.03. | TJX | 0,48 USD | 11.02.2027 | – |"
+  ];
+  for (const row of expectedRows) assert.ok(calendarRows.includes(row), "Missing calendar row: " + row);
+  for (const source of [
+    "https://investors.nike.com/stock-info/dividends",
+    "https://ir.regions.com/news-events/press-releases/news-details/2026/Regions-Financial-Corp--Declares-Quarterly-Common-and-Preferred-Stock-Dividends-99c582f64/default.aspx",
+    "https://investors.bestbuy.com/News--Events/news/news-details/2026/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/default.aspx",
+    "https://investor.altria.com/press-releases/news-details/2026/Altria-Declares-Regular-Quarterly-Dividend-of-1-11-Per-Share/default.aspx",
+    "https://ir.53.com/news/news-details/2026/Fifth-Third-Bancorp-Announces-Cash-Dividends-8693e4ba1/default.aspx",
+    "https://investorrelations.medtronic.com/dividend-history",
+    "https://investors.bxp.com/news-releases/news-release-details/bxp-declares-regular-quarterly-dividend-16",
+    "https://corporate.lowes.com/newsroom/press-releases/lowes-companies-inc-declares-cash-dividend",
+    "https://investors.aflac.com/stock/cash-dividend-history/default.aspx",
+    "https://investor.tjx.com/news-releases/news-release-details/tjx-companies-inc-announces-quarterly-common-stock-dividend-78"
+  ]) assert.ok(coverage.includes(source), "Missing issuer source: " + source);
 });
 
 test("American Tower's confirmed February payment and primary source are documented", () => {

@@ -5,7 +5,7 @@
 
 ## 1. Kurzbefund
 
-Dividendenpilot läuft im aktuellen MVP ohne Registrierung, Nutzerkonto oder Cloud-Depot-Synchronisierung. Die Depot-CSV wird im Browser verarbeitet. Transaktionen, manuelle Zuordnungen und Depotkorrekturen werden lokal im Browser gespeichert. Der Frontend-Code sendet diese Depotdaten nicht an die Supabase-API.
+Dividendenpilot läuft im aktuellen MVP ohne Registrierung, Nutzerkonto oder Cloud-Depot-Synchronisierung. Die Depot-CSV wird im Browser verarbeitet. Transaktionen, manuelle Zuordnungen, Depotkorrekturen und die zugehörigen lokalen Wertpapier-Stammdaten werden im Browser gespeichert. Die CSV-Datei und Transaktionsdetails werden nicht an Supabase übertragen. Für die automatische Wertpapierzuordnung sendet das Frontend allerdings in begrenztem Umfang Wertpapierkennungen (ISIN und Name) an Supabase; diese Angaben können erkennen lassen, welche Emittenten im Depot vorkommen.
 
 Für die Website sind dennoch externe Dienste eingebunden: Das Supabase-JavaScript-SDK wird von jsDelivr geladen; Such- und Analyseabfragen gehen an das Supabase-Projekt. Die Website enthält im geprüften HTML keine eingebundenen Analytics-/Werbe-Tracker und keinen erkennbaren direkten Cookie-Zugriff. Das ist eine statische Codeprüfung, kein vollständiger Laufzeit- oder Browsernetzwerk-Test.
 
@@ -15,7 +15,7 @@ Für die Website sind dennoch externe Dienste eingebunden: Das Supabase-JavaScri
 
 | Schlüssel | Inhalt laut Code | Übertragung |
 |---|---|---|
-| `dividendenpilot.portfolio.v1` | Transaktionen, manuelle Wertpapierzuordnungen und Überschreibungen | Bleibt im `localStorage`; kein Upload der Depotdatei oder Transaktionsliste im aktuellen Frontend-Code |
+| `dividendenpilot.portfolio.v1` | Transaktionen, manuelle Wertpapierzuordnungen, manuelle Bestandsüberschreibungen und ein Cache der zugeordneten Wertpapier-Stammdaten (z. B. Ticker, Börsenplatz, Name, Währung) | Bleibt im `localStorage`; CSV-Datei, Transaktionsliste und Stückzahlen werden nicht hochgeladen. Begrenzte ISIN-/Namensabfragen zur Zuordnung werden separat an Supabase gesendet |
 | `dividendenpilot.watchlist.v1` | Merkliste mit öffentlichen Unternehmens-/Wertpapierkennungen | Bleibt im `localStorage`; keine Konto-Synchronisierung |
 
 Der lokale Speicher ist nicht verschlüsselt. Andere Personen mit Zugriff auf dasselbe Browserprofil bzw. Gerät können die gespeicherten Angaben sehen. Das Löschen der Website-Daten oder des Browserprofils kann sie entfernen. Das JSON-Depotbackup wird lokal erzeugt und gelesen und ist ausdrücklich nicht verschlüsselt.
@@ -26,12 +26,14 @@ Das Frontend verwendet die öffentliche Publishable-Key-Konfiguration des eigene
 
 Der Code übermittelt im Wesentlichen:
 
-- Aktienfinder-Suche: Suchtext sowie optionale Sektor-, Branchen-, Dividendenrendite- und KGV-Filter über Supabase-RPCs.
+- Aktienfinder-Suche: Suchtext sowie optionale Sektor-, Branchen-, Dividendenrendite- und KGV-Filter über die öffentliche RPC `search_mvp_securities_with_valuation_filters_v5`.
+- Depotabgleich: Für die automatische Zuordnung sendet der Browser höchstens 250 unterschiedliche ISIN-/Wertpapiernamensangaben in kleinen Batches an `resolve_mvp_portfolio_positions`. Es werden weder Transaktionsdaten noch Stückzahlen, Kauf-/Verkaufsrichtungen, Kurse, Gebühren, Daten oder Broker-Referenzen mitgesendet. Die Abfrage kann dennoch Rückschlüsse auf die im Depot enthaltenen Emittenten zulassen.
+- Manuelle Depotpflege: Bei der Suche nach einem Wertpapier wird der eingegebene Suchbegriff wie bei der öffentlichen Aktien-Suche an `search_mvp_securities_with_valuation_filters_v5` gesendet.
 - Unternehmensanalyse: ausgewählten Ticker, Börsenplatz und die beiden Analyse-Optionen `include_iex_daily` und `mvp_only`.
 - Dividendenkalender: das angefragte Kalenderjahr.
 - Unternehmensvergleich: ausgewählte Ticker und Börsenplätze.
 
-Die lokalen Depottransaktionen, CSV-Dateien, manuellen Positionen und Portfolio-Backups sind nicht Bestandteil dieser Request-Bodies. Der persönliche Dividendenkalender wird aus den lokalen Depotdaten im Browser mit den öffentlichen Kalenderdaten abgeglichen.
+Die lokalen Depottransaktionen, CSV-Dateien, Stückzahlen, Käufe/Verkäufe, Kurse, Gebühren, Broker-Referenzen und Portfolio-Backups sind nicht Bestandteil der übertragenen Daten. Ausnahme sind die oben beschriebenen, begrenzten Wertpapierkennungen für den Abgleich sowie der manuell eingegebene Suchbegriff. Der persönliche Dividendenkalender wird aus den lokalen Depotdaten und dem lokalen Stammdatencache im Browser mit den öffentlichen Kalenderdaten abgeglichen.
 
 ### Drittanbieter-Skript im Browser
 
@@ -49,7 +51,7 @@ In `index.html` wurden keine Verwendungen von `document.cookie`, Google Analytic
 
 | System / Domain | Verwendung im Repository | Einordnung |
 |---|---|---|
-| Supabase-Projekt (`eu-west-1`) | Datenbank, öffentliche Such-RPCs und Edge Functions | Nimmt die oben genannten API-Parameter entgegen; tatsächliche Log- und Aufbewahrungseinstellungen separat prüfen |
+| Supabase-Projekt (`eu-west-1`) | Datenbank, öffentliche Such-RPCs und Edge Functions. Für das Frontend sind insbesondere die Aktien-Suche v5, der Portfolio-Identifier-Abgleich und die Sektor-/Branchenfilter relevant. | Nimmt Suchparameter, begrenzte ISIN-/Namensangaben sowie die oben beschriebenen Analyse-/Kalenderparameter entgegen; tatsächliche Log- und Aufbewahrungseinstellungen separat prüfen |
 | Vercel | Hosting und Preview-/Production-Deployments der Website | Hosting- und Zugriffsdaten sowie deren Aufbewahrung in Projekt-/Vertragseinstellungen prüfen |
 | Sparcero IEX / MiFID | Marktpreis- und historische Kursdaten; serverseitiger Worker | Provider-Anfragen werden serverseitig anhand verifizierter Wertpapierzuordnungen ausgelöst |
 | Twelve Data / EODHD | Im Market-Data-Worker vorhandene Provider-Adapter | Code-Unterstützung vorhanden; tatsächliche Nutzung hängt von aktiver Provider-Zuordnung und Secrets ab |

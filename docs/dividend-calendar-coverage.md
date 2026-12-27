@@ -64,6 +64,8 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 
 ## Primärquellen
 
+- [American Tower – SEC Form 8-K / Exhibit 99.1 vom 04.12.2026](https://www.sec.gov/Archives/edgar/data/1053507/000105350726000175/exhibit9912026q4dividend.htm) – 1,79 USD je Aktie, Record Date 29.12.2026, Zahlung 01.02.2027. Das Filing nennt keinen Ex-Tag; das Feld bleibt deshalb leer.
+
 - [Danaher – Quartalsdividende 08.12.2026](https://investors.danaher.com/2026-12-08-Danaher-Announces-Quarterly-Dividend)
 - [Ingersoll Rand – Quartalsdividende 22.10.2026](https://investors.irco.com/news/news-details/2026/Ingersoll-Rand-Declares-Regular-Quarterly-Cash-Dividend-1a2c9481e/default.aspx)
 

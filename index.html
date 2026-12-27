@@ -1987,6 +1987,39 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         }
       }
     },
+    {
+      name: "American Tower Q3 2026 Results",
+      sourceUrlPart: "american-tower-corporation-reports-third-quarter-2026-financial",
+      reportUrl: "https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial",
+      notes: [
+        "American Tower weist AFFO von 1.335 Mio. USD und AFFO je Aktie von 2,87 USD aus. Beide Q3-2026-Werte stimmen mit den Live-Daten überein."
+      ],
+      periods: {
+        "2026-09-30": { AFFO: 1335000000, AFFO_PER_SHARE: 2.87 }
+      }
+    },
+    {
+      name: "BXP Q3 2026 SEC Exhibit 99.2",
+      sourceUrlPart: "q32026pressrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm",
+      notes: [
+        "Die detaillierte SEC-Tabelle weist FFO von 302,240 Mio. USD und FFO je verwässerte Aktie von 1,89 USD aus. Beide Werte stimmen exakt mit den Live-Daten überein."
+      ],
+      periods: {
+        "2026-09-30": { FFO: 302240000, FFO_PER_SHARE: 1.89 }
+      }
+    },
+    {
+      name: "Essex Property Trust Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "ef20084268_ex99-1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/920522/000114036126040903/ef20084268_ex99-1.htm",
+      notes: [
+        "Essex weist Total FFO von 3,98 USD und Core FFO von 4,00 USD je verwässerte Aktie aus. Beide unterschiedlichen Kennzahlen stimmen mit den Live-Daten überein; Core FFO wird nicht als AFFO interpretiert."
+      ],
+      periods: {
+        "2026-09-30": { FFO_PER_SHARE: 3.98, CORE_FFO_PER_SHARE: 4.00 }
+      }
+    },
   ];
   const matchedOfficialProfile = officialReportProfiles.find(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))

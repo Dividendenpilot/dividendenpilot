@@ -11,7 +11,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
 - Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
-- Neunzehn noch nicht angewendete SQL-Dateien:
+- Zwanzig noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
   3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`
@@ -31,7 +31,9 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   17. `20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql`
   18. `20261227180000_add_dividend_status_event_guard.sql`
   19. `20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql`
+  20. `20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql`
 - Die vierzehn Seed-Migrationen ergänzen insgesamt 27 Unternehmen mit 27 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
+- Die zwanzigste Migration begrenzt SEC-Dividenden-Rohfakten in den abgeleiteten Ansichten `company_dividend_quarters` und `company_dividend_declarations` auf plausible Werte von mehr als 0 bis maximal 100 Währungseinheiten je Aktie. Offensichtlich fehlerhafte Per-Share-Werte wie `220000 USD/shares` werden damit aus der Darstellung ausgeschlossen, bleiben aber in `company_facts` unverändert für Audit und spätere manuelle Prüfung erhalten. Die bestehende fünfzehnte Migration schützt zusätzlich den Aktienfinder vor annualisierten Renditen über 100 % bzw. über dem Aktienkurs.
 - Die fünfzehnte Migration ergänzt einen Plausibilitätsguard für die annualisierte laufende Dividendenrendite: frische, reguläre Unternehmensankündigungen werden bevorzugt; ein SEC-basierter oder aus einer Unternehmensankündigung annualisierter wiederkehrender Jahresbetrag über dem aktuellen Aktienkurs wird als `outlier` markiert und weder angezeigt noch als Mindest-Renditefilter akzeptiert. Rohdaten in `company_facts` und `company_dividend_analysis` bleiben unverändert.
 - Die achtzehnte Migration ergänzt `company_dividend_status_events` mit den quellenbestätigten Ereignistypen `suspended` und `reinstated`. Der erste Eintrag dokumentiert die von FMC am 21.12.2026 mit sofortiger Wirkung erklärte Aussetzung der regulären Quartalsdividende (*FMC Corporation Suspends Quarterly Dividend to Reinforce Liquidity*): https://investors.fmc.com/news/news-details/2026/FMC-Corporation-Suspends-Quarterly-Dividend-to-Reinforce-Liquidity-Reaffirms-Fourth-Quarter-2026-Adjusted-EBITDA-Outlook. Der Aktienfinder unterdrückt daraufhin sowohl SEC-basierte als auch ältere deklarierte wiederkehrende Renditen und kennzeichnet den Datenstatus `suspended`. Eine spätere offizielle Wiederaufnahme wird als neues `reinstated`-Ereignis ergänzt; SEC-Rohdaten und bisherige Ankündigungen werden nicht verändert. Die Ereignistabelle ist für direkte Lese-/Schreibzugriffe von `anon` und `authenticated` gesperrt; der Zugriff erfolgt über die Analyse-RPC bzw. `service_role`.
 - Die sechste Seed-Datei ergänzt GIS, CLX, HRL, EIX, CAG, KMB und CCI. Alle sieben besitzen aktive, verifizierte `sparcero_iex`-Zuordnungen; KMB ist korrekt an der Nasdaq gelistet. Nur bei CCI wird der offiziell ausdrücklich bestätigte Ex-Tag 15.12.2026 eingetragen; die übrigen sechs Ex-Tage bleiben NULL.
@@ -91,7 +93,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 - Separater Zweig: `integration/reconcile-migration-duplicates`.
 - Merge-Commit: `a12f29b79adafdae3ec1f4f8f05290047de0a1a9`; erster Parent ist der geprüfte Feature-Head `fcb1e5ce2d71935b61ade4546b8d177342d0a2fe`, zweiter Parent ist `main` `c3e20cdcbeed27b08014fcdfe00d5857d031ddde`.
 - Der Merge-Commit verwendet bewusst den bereits getesteten Feature-Tree `5bd768c19bab1002a1db03abc77c5cb9522e1921`. Der Baum ist exakt identisch mit dem Tree des erfolgreichen Feature-Commits; es wurden keine Anwendungs-, SQL-, Test- oder Dokumentationsdateien im Merge-Commit zusätzlich verändert.
-- Nach dem Sync enthält `supabase/migrations/` exakt **82 SQL-Dateien mit 82 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 19 vorbereitete Release-Migrationen.
+- Nach dem Sync enthält `supabase/migrations/` exakt **83 SQL-Dateien mit 83 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 20 vorbereitete Release-Migrationen.
 - Die drei neueren `main`-Dateivarianten sind im Integrationsergebnis nicht vorhanden: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446`, `20261224101951` und `20261224102325` bleiben erhalten. Vorherige SHA-Prüfung bestätigte jeweils byteidentischen Inhalt.
 - GitHub vergleicht den Integrationszweig mit `main` als ahead, behind 0; die drei Migrationsdateien werden als Umbenennungen auf die älteren kanonischen Versionen erkannt. Keine doppelte ausführbare SQL-Version bleibt im Integrationsergebnis.
 - Die erfolgreiche CI [52102758358](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52102758358) mit **249/249 Tests** und erfolgreichem Deno-Typecheck wurde auf exakt demselben Tree-SHA ausgeführt. Der Integrations-Merge-Commit ändert nur die Elternhistorie, nicht den geprüften Dateibaum.
@@ -117,7 +119,7 @@ supabase db push --dry-run --remote
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
 - Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die neunzehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der Dry Run listet exakt die zwanzig oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
@@ -148,7 +150,7 @@ Erst nach erfolgreicher Vorprüfung und ausdrücklicher Freigabe:
 supabase db push --yes --remote
 ```
 
-Der Push muss genau die neunzehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
+Der Push muss genau die zwanzig vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
 
 Nach Erfolg:
 
@@ -156,7 +158,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung: 82 Einträge insgesamt – 63 bisherige Versionen plus neunzehn neue.
+Erwartung: 83 Einträge insgesamt – 63 bisherige Versionen plus zwanzig neue.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 
@@ -170,7 +172,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 6. Postchecks
 
-1. **Migrationen:** 82/82 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+1. **Migrationen:** 83/83 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
@@ -179,7 +181,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 7. Rückfall- und Stoppregeln
 
-- Für diese neunzehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Für diese zwanzig SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
 - Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
 - Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
 - Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
@@ -188,7 +190,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 8. Aktueller Freigabestatus
 
-**Nicht ausgeführt.** Alle neunzehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+**Nicht ausgeführt.** Alle zwanzig Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
 
 ## Offizielle Supabase-CLI-Referenzen
 

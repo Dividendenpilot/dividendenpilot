@@ -16,7 +16,7 @@ const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
   html.slice(start, end) +
-    "\nglobalThis.reitTestApi = { getReitRowCurrency, matchReitDividendForAffo, calculateReitDividendGrowthForPeriod, getAnalysisDividendRows };",
+    "\nglobalThis.reitTestApi = { getReitRowCurrency, matchReitDividendForAffo, calculateReitDividendGrowthForPeriod, calculateReitTtmAffoPerShare, getAnalysisDividendRows };",
   sandbox,
   { filename: "index.html:reit-analysis-helpers" }
 );
@@ -144,4 +144,32 @@ test("REIT-Dividendenwachstum wird bei fehlender Währung oder mehrdeutigen Verg
   assert.equal(api.calculateReitDividendGrowthForPeriod(
     duplicatePrior, "quarter_end", "2026-09-30", "2025-09-30", "declared_dividend_per_share"
   ), null);
+});
+
+
+test("REIT-TTM-AFFO je Aktie summiert nur vier aufeinanderfolgende Quartale derselben Währung", () => {
+  const metrics = [
+    { metric_type: "AFFO_PER_SHARE", period_end: "2026-09-30", metric_value: 0.62, currency: "USD" },
+    { metric_type: "AFFO_PER_SHARE", period_end: "2026-06-30", metric_value: 0.61, currency: "USD" },
+    { metric_type: "AFFO_PER_SHARE", period_end: "2026-03-31", metric_value: 0.60, currency: "USD" },
+    { metric_type: "AFFO_PER_SHARE", period_end: "2025-12-31", metric_value: 0.59, currency: "USD" }
+  ];
+  assert.ok(Math.abs(api.calculateReitTtmAffoPerShare(metrics, metrics[0]) - 2.42) < 1e-10);
+});
+
+test("REIT-TTM-AFFO je Aktie wird bei Währungsabweichung, fehlender Währung oder Quartalslücke nicht gebildet", () => {
+  const base = [
+    { metric_type: "AFFO_PER_SHARE", period_end: "2026-09-30", metric_value: 0.62, currency: "USD" },
+    { metric_type: "AFFO_PER_SHARE", period_end: "2026-06-30", metric_value: 0.61, currency: "USD" },
+    { metric_type: "AFFO_PER_SHARE", period_end: "2026-03-31", metric_value: 0.60, currency: "USD" },
+    { metric_type: "AFFO_PER_SHARE", period_end: "2025-12-31", metric_value: 0.59, currency: "USD" }
+  ];
+  const mixed = base.map((row, index) => index === 2 ? { ...row, currency: "EUR" } : row);
+  assert.equal(api.calculateReitTtmAffoPerShare(mixed, mixed[0]), null);
+
+  const missing = base.map((row, index) => index === 1 ? { ...row, currency: "" } : row);
+  assert.equal(api.calculateReitTtmAffoPerShare(missing, missing[0]), null);
+
+  const gap = base.map((row, index) => index === 1 ? { ...row, period_end: "2026-05-31" } : row);
+  assert.equal(api.calculateReitTtmAffoPerShare(gap, gap[0]), null);
 });

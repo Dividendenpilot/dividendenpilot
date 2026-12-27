@@ -846,7 +846,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const daysSinceReport = latestPeriod && Number.isFinite(latestPeriod.getTime()) ? Math.floor((Date.now() - latestPeriod.getTime()) / 86400000) : null;
   const dataIsStale = daysSinceReport === null || daysSinceReport > 180;
   const latestOfficialMismatch = Boolean(matchedOfficialProfiles.length && newestMetricPeriod && officialVerificationIssues.some(note => note.startsWith(newestMetricPeriod + ":")));
-  const latestPeriodIsReliable = Boolean(newestMetricPeriod) && latestPeriodIssues.length === 0 && !latestOfficialMismatch;
+  const latestPeriodIsReliable = Boolean(newestMetricPeriod) && latestPeriodIssues.length === 0 && !latestOfficialMismatch && officialVerificationIssues.length === 0;
 
   const rating = document.createElement("div");
   rating.className = "reit-rating";
@@ -870,7 +870,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   rating.appendChild(heading);
   const description = document.createElement("p");
   description.textContent = !latestPeriodIsReliable
-    ? "Die Kennzahlen des jüngsten Quartals sind strukturell nicht vollständig oder stimmen nicht mit dem hinterlegten Originalbericht überein. Bis zur Klärung wird bewusst keine Ampelfarbe vergeben."
+    ? "Die REIT-Daten enthalten mindestens eine strukturelle Unstimmigkeit oder weichen von einem hinterlegten Originalbericht ab. Bis zur Klärung wird bewusst keine Ampelfarbe vergeben."
     : dataIsStale ? "Die jüngsten AFFO-Daten sind älter als 180 Tage oder ihr Datum fehlt. Deshalb wird keine Ampelfarbe vergeben. Bitte aktuelle Unternehmensberichte abwarten bzw. Daten ergänzen." : checks.length < 2 ? "Für eine vorläufige Ampel müssen mindestens zwei der drei Kriterien berechenbar sein. Fehlende Daten werden separat ausgewiesen und nicht als positiv gewertet." : checks.length < 3 ? "Vorläufige Ampel auf Basis von " + checks.length + " von 3 Kriterien. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Fehlende Daten werden nicht als positiv gewertet." : "Die Gesamtampel übernimmt jeweils die schwächste der drei Einzelbewertungen. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Schwellenwerte sind vereinfachte Orientierungswerte, keine allgemeingültigen REIT-Regeln und keine Kauf- oder Verkaufsempfehlung.";
   rating.appendChild(description);
   if (checks.length) {

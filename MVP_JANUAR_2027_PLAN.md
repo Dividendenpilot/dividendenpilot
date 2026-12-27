@@ -22,7 +22,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 - Der Aktienfinder greift auf die verifizierte Wertpapier-Suche in Supabase zu; Sektor-, Branchen-, Rendite- und KGV-Filter sind integriert. Standardmäßig startet er mit mindestens 3 % Dividendenrendite und sortiert nach höchster Rendite; REITs erhalten einen Hinweis auf FFO/AFFO statt KGV.
 - Die Unternehmensanalyse wird über eine öffentliche, nur lesende Edge Function bereitgestellt und bei der Suche auf bestätigte MVP-Wertpapierzuordnungen begrenzt.
 - Für den Kalender sind 200 Wertpapierzuordnungen mit Status „verified“ vorhanden.
-- Zum Stand dieses Dokuments sind 32 offiziell hinterlegte Zahlungstermine für 2027 aus 32 Unternehmen gespeichert.
+- Zum Stand dieses Dokuments sind 32 offiziell hinterlegte Zahlungstermine für 2027 aus 32 Unternehmen gespeichert. Bei 4 Terminen ist zusätzlich ein Ex-Tag offiziell hinterlegt; bei 28 fehlt diese Angabe noch und wird bewusst nicht aus dem Record Date abgeleitet.
 - Der Kalender fragt ausschließlich offiziell hinterlegte Zahlungstermine ab; er leitet keine Zahlungstage aus Rendite oder historischen Quartalswerten ab.
 - Die CSV-Datei wird im Browser verarbeitet. Zur Wertpapier-Zuordnung werden ISIN und der normalisierte Unternehmensname an eine eng begrenzte RPC übermittelt, die ausschließlich die 200 verifizierten MVP-Wertpapiere durchsucht. Stückzahlen und CSV-Inhalte werden nicht hochgeladen.
 - Da im aktuellen Bestand nur eine der 200 verifizierten Zuordnungen eine ISIN hinterlegt hat, wird die ISIN zuerst versucht und bei fehlender Stammdaten-ISIN nur ein exakter, normalisierter Namensabgleich zugelassen. Mehrdeutige oder unbekannte Positionen werden nicht automatisch verknüpft.
@@ -44,7 +44,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 - Für Einsteiger die Bedeutung von Rendite, KGV, Ausschüttungsquote und Fair Value kurz erklären.
 
 ### 3. Kalender und Depot testen
-- Zahlungstag, Ex-Tag, Währung und Ausschüttung pro Aktie sauber unterscheiden.
+- Zahlungstag, Ex-Tag, Record Date, Währung und Ausschüttung pro Aktie sauber unterscheiden. Fehlt ein offiziell angekündigter Ex-Tag, wird dies im Ereignis-Hinweis ausdrücklich gekennzeichnet und kein Datum abgeleitet.
 - Depotfilter gegen echte ISIN- und eindeutige Namenszuordnungen testen. Mehrere Wertpapierlinien desselben Unternehmens bleiben sichtbar, aber ohne ungeprüfte Zusammenrechnung; der Nutzer erhält einen Zuordnungshinweis statt eines geschätzten Betrags.
 - Bei nicht zugeordneten Wertpapieren deutlich sagen, dass keine persönliche Zahlungsschätzung möglich ist.
 - Bei mehreren Wertpapierlinien desselben Unternehmens keine Stückzahl ungeprüft zusammenfassen. Mehrdeutige Termine bleiben im persönlichen Kalender sichtbar und zeigen „Zuordnung prüfen“, aber keinen Geldbetrag.

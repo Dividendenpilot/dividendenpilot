@@ -2498,7 +2498,14 @@ function dpRenderCalendar() {
       link.href = event.source_document_url || "#";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.title = event.company_name + " · bestätigter Zahlungstermin " + formatDate(event.payment_date);
+      const eventDetails = [
+        event.company_name + " · bestätigter Auszahlungstag " + formatDate(event.payment_date),
+        event.ex_date ? "Ex-Tag: " + formatDate(event.ex_date) : "Ex-Tag: noch nicht offiziell bestätigt",
+        event.record_date ? "Record Date: " + formatDate(event.record_date) : null,
+        event.announcement_date ? "Angekündigt am: " + formatDate(event.announcement_date) : null
+      ].filter(Boolean);
+      link.title = eventDetails.join(" · ");
+      link.setAttribute("aria-label", ticker + ", " + perShare + ". " + eventDetails.join(". "));
       cell.appendChild(link);
     });
     grid.appendChild(cell);

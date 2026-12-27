@@ -4240,6 +4240,11 @@ async function resolvePortfolioSecurities(transactions, manualMappings, security
     if (!Array.isArray(data)) continue;
     batch.forEach(([mappingKey, trade], index) => {
       const row = data[index];
+      const expectedIsin = normalizeIsin(trade.isin);
+      const returnedIsin = normalizeIsin(row && row.input_isin);
+      const expectedName = String(trade.securityName || "").trim();
+      const returnedName = String(row && row.input_name || "").trim();
+      if (returnedIsin !== expectedIsin || returnedName !== expectedName) return;
       if (!row || !isSafePortfolioResolverMatch(trade, row)) return;
       const security = portfolioSecurityFromSearchResult({
         ...row,

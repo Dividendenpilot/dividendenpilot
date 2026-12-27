@@ -2236,11 +2236,17 @@ function calculateReitShareCountDifference(periodRows) {
 
 function formatReitMetricValue(row) {
   if (!row || row.metric_value === null || row.metric_value === undefined) return "–";
+  const value = Number(row.metric_value);
+  if (!Number.isFinite(value)) return "–";
   const currency = getReitRowCurrency(row) || "Währung unbekannt";
+  const number = (amount, digits = 2) => amount.toLocaleString("de-DE", { maximumFractionDigits: digits });
   if (String(row.metric_type || "").endsWith("_PER_SHARE")) {
-    return formatNumber(row.metric_value, 4) + " " + currency + "/Aktie";
+    return number(value, 4) + " " + currency + "/Aktie";
   }
-  return formatLargeMoney(row.metric_value, currency);
+  const absolute = Math.abs(value);
+  if (absolute >= 1e9) return number(value / 1e9) + " Mrd. " + currency;
+  if (absolute >= 1e6) return number(value / 1e6) + " Mio. " + currency;
+  return number(value) + " " + currency;
 }
 
 function matchReitDividendForAffo(dividends, affoPerShare) {

@@ -65,6 +65,33 @@ Das Live-Schema erlaubt genau die Kennzahltypen `FFO`, `AFFO`, `FFO_PER_SHARE` u
 
 Für alle 23 Kandidaten sind `period_start = 2026-07-01`, `period_end = 2026-09-30`, `currency = USD`; die Einheit ist `USD` beziehungsweise `USD/share`. Die geprüften Berichtsveröffentlichungsdaten stehen in der Tabelle. Eine spätere Seed-Migration sollte `ON CONFLICT` auf der vorhandenen Eindeutigkeitsregel verwenden und die aktive, verifizierte Mapping-Zuordnung für jedes Unternehmen voraussetzen.
 
+### Exakte Live-Schema-Bindung (read-only rechecked am 27.12.2026)
+
+Die Spaltennamen und Constraints wurden direkt im Live-Katalog geprüft. Die spätere Seed-Migration muss diese tatsächlichen Spalten verwenden:
+
+| Spalte | Live-Typ / Regel | Seed-Verwendung |
+|---|---|---|
+| `id` | `uuid NOT NULL DEFAULT gen_random_uuid()` | Nicht angeben; Datenbank erzeugt die ID. |
+| `company_id` | `uuid NOT NULL`, FK auf `companies.id` | Aus der eindeutigen aktiven Unternehmens-/Wertpapierzuordnung auflösen; keine UUIDs fest eincodieren. |
+| `metric_type` | `text NOT NULL`, Check auf `FFO`, `AFFO`, `FFO_PER_SHARE`, `AFFO_PER_SHARE` | Einen der vier freigegebenen Typen setzen. |
+| `period_start` | `date NULL` | Für alle Seeds ausdrücklich `2026-07-01`. |
+| `period_end` | `date NOT NULL` | Für alle Seeds ausdrücklich `2026-09-30`. |
+| `metric_value` | `numeric NOT NULL` | Den exakt veröffentlichten Kandidatenwert setzen. Die Spalte heißt nicht `value`. |
+| `currency` | `text NULL DEFAULT 'USD'` | Explizit `USD` setzen. |
+| `unit` | `text NOT NULL DEFAULT 'USD'` | Explizit `USD` oder `USD/share` setzen. |
+| `source` | `text NOT NULL` | Den eindeutigen Namen der offiziellen Unternehmensveröffentlichung setzen. |
+| `source_document_url` | `text NULL` | Offizielle Quellen-URL; die Spalte heißt nicht `source_url`. |
+| `reported_at` | `date NULL` | Veröffentlichungsdatum des Berichts; die Spalte heißt nicht `report_date`. |
+| `created_at`, `updated_at` | `timestamptz NULL DEFAULT now()` | Nicht angeben. |
+
+Die zusammengesetzte Unique-Constraint ist exakt:
+
+`(company_id, metric_type, period_start, period_end, source)`
+
+Ein bereits vorhandener Datensatz darf bei erneutem Ausführen nicht still überschrieben werden. Für die spätere idempotente Seed-Datei ist daher `ON CONFLICT (company_id, metric_type, period_start, period_end, source) DO NOTHING` vorgesehen. Vor dem Einspielen ist erneut zu prüfen, dass alle zwölf Zuordnungen aktiv/verifiziert sind, der Kandidaten-CTE genau 23 eindeutige Schlüssel erzeugt und noch keine Zielkonflikte existieren. Nach einer separat freigegebenen Anwendung muss die Kontrollabfrage genau 23 neue Zeilen für zwölf Unternehmen und ausschließlich die 23 dokumentierten Werte nachweisen.
+
+**Live-Preflight:** Die zwölf Stammaktien besitzen jeweils genau ein aktives Listing und genau ein aktives, verifiziertes `sparcero_iex`-Mapping. Für alle zwölf Unternehmen gibt es derzeit null `reit_metrics`-Zeilen. Realty Income und VICI liefern mit je 20 vorhandenen Zeilen das Format-Referenzmuster.
+
 **Nächster technischer Schritt:** Eine Seed-Migration darf erst nach Erzeugung über `supabase migration new` angelegt werden. Das Supabase-CLI ist in der aktuellen Arbeitsumgebung nicht verfügbar; deshalb wurde hier bewusst keine Migrationsdatei von Hand erzeugt. Die Recherche ist dokumentiert, aber weder eine Migration noch ein Backfill wurde erstellt oder angewendet.
 
 ## Freigabestatus

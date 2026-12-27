@@ -244,3 +244,40 @@ test("Pfizer's dividend-history source confirms the published ex-date", () => {
 test("Pfizer's confirmed ex-date is not left NULL", () => {
   assert.ok(!pfizerMigration.includes("('PFE', DATE '2026-12-10', NULL::date,"));
 });
+
+
+const regencyCentersMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql"),
+  "utf8"
+);
+
+test("Regency Centers' declared amount and all published dates are preserved", () => {
+  assert.ok(regencyCentersMigration.includes("('REG', DATE '2026-11-05', DATE '2026-12-14', DATE '2026-12-14', DATE '2027-01-05',"));
+  assert.ok(regencyCentersMigration.includes("0.80::numeric, 'USD', 'quarterly'"));
+});
+
+test("Regency Centers' official dividend history and Q3 declaration are retained as sources", () => {
+  assert.ok(regencyCentersMigration.includes("https://investors.regencycenters.com/stock-information/dividends-splits"));
+  assert.ok(regencyCentersMigration.includes("https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-third-quarter-2026-results-and-increases"));
+  assert.ok(regencyCentersMigration.includes("Regency Centers Reports Third Quarter 2026 Results and Increases Common Stock Dividend · 05.11.2026"));
+});
+
+test("Regency Centers' official ex-date and record date are both preserved", () => {
+  assert.ok(regencyCentersMigration.includes("DATE '2026-12-14', DATE '2026-12-14', DATE '2027-01-05'"));
+});
+
+test("Regency Centers seed requires an active verified Nasdaq common-stock mapping and is idempotent", () => {
+  for (const requiredSql of [
+    "s.ticker = d.ticker",
+    "s.active = true",
+    "s.asset_type = 'stock'",
+    "s.currency = d.currency",
+    "upper(s.exchange) = 'NASDAQ'",
+    "ps.provider = 'sparcero_iex'",
+    "ps.active = true",
+    "ps.mapping_status = 'verified'",
+    "ON CONFLICT (company_id, announcement_date, payment_date, frequency) DO NOTHING"
+  ]) {
+    assert.ok(regencyCentersMigration.includes(requiredSql), "Missing Regency Centers seed guard: " + requiredSql);
+  }
+});

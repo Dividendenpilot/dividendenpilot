@@ -2,7 +2,7 @@
 
 ## Datenbestand
 
-`public.reit_metrics` enthält **84 Datensätze für sechs REITs**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
+`public.reit_metrics` enthält **94 Datensätze für sieben REITs**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
 
 | Unternehmen | Kürzel | Abdeckung | Kennzahlen | Datensätze |
 |---|---:|---|---|---:|
@@ -12,15 +12,18 @@
 | American Tower | AMT | Q3 2025 Vergleich plus Q4 2025–Q3 2026 lückenlos | AFFO, AFFO/Aktie | 10 |
 | Crown Castle | CCI | Q3 2025 Vergleich plus Q4 2025–Q3 2026 lückenlos | AFFO, AFFO/Aktie | 10 |
 | Iron Mountain | IRM | Q3 2025 Vergleich plus Q4 2025–Q3 2026 lückenlos | AFFO, AFFO/Aktie | 10 |
-| **Gesamt** | | | | **84** |
+| Agree Realty | ADC | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
+| **Gesamt** | | | | **94** |
 
-Die vier neu ergänzten Unternehmen verfügen nun für Q4 2025, Q1 2026, Q2 2026 und Q3 2026 über vier aufeinanderfolgende AFFO-Quartale. Q3 2025 ist zusätzlich als Vorjahresvergleich gespeichert. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren.
+AMT, CCI, GLPI und IRM verfügen nun für Q4 2025, Q1 2026, Q2 2026 und Q3 2026 über vier aufeinanderfolgende AFFO-Quartale; Q3 2025 ist zusätzlich als Vorjahresvergleich gespeichert. ADC deckt ebenfalls Q3 2025 bis Q3 2026 mit fünf aufeinanderfolgenden AFFO-Quartalen ab. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren.
 
-Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 84-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert. Beim erneuten Ausführen auf dem aktuellen Datenbestand werden keine Duplikate erzeugt.
+Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 94-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
+
+Für ADC liegen zusätzlich 15 monatliche Dividendenzahlungen von Juli 2025 bis September 2026 sowie fünf Quartalsaggregate vor. Sie sind im separaten, ebenfalls idempotenten Skript `supabase/reit_dividends_monthly_seed.sql` dokumentiert. Die beiden Skripte wurden erneut ausgeführt; dabei wurden keine doppelten Einträge erzeugt.
 
 ## Originalberichte
 
-Alle folgenden Links führen zu Unternehmensveröffentlichungen oder SEC-Einreichungen. Die Frontend-Prüfung gleicht jeden gespeicherten Zeitraum mit dem passenden Bericht ab. Für die neu ergänzten Unternehmen sind jeweils Q3 2025 und Q3 2026 sowie Q4 2025, Q1 2026 und Q2 2026 hinterlegt.
+Alle folgenden Links führen zu Unternehmensveröffentlichungen oder SEC-Einreichungen. Der Frontend-Abgleich prüft jeden hinterlegten Zeitraum anhand des passenden Unternehmensberichts. Bei allen sieben Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im Testlauf bestätigt. Die Bestätigung gilt nur für die konkret hinterlegten Kennzahltypen und Zeiträume.
 
 ### Realty Income (O)
 - [Q3 2026 – Finanz-Supplement](https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf)
@@ -55,11 +58,18 @@ Alle folgenden Links führen zu Unternehmensveröffentlichungen oder SEC-Einreic
 - [Q2 2026](https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Second-Quarter-2026-Results/default.aspx)
 - [Q3 2026](https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx)
 
-Die automatische Prüfung bestätigt keine Kennzahlen, die nicht explizit im jeweiligen Prüfprofil hinterlegt sind. Für AMT, CCI und IRM liegen hier FFO-Daten nicht als geprüfte Paare vor; deshalb zeigt Dividendenpilot dort bewusst AFFO, nicht einen geschätzten FFO.
+### Agree Realty (ADC)
+- [Q3 2025](https://investors.agreerealty.com/press-releases/press-releases-details/2025/Agree-Realty-Corporation-Reports-Third-Quarter-2025-Results/)
+- [Q4 2025](https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx)
+- [Q1 2026](https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-First-Quarter-2026-Results/default.aspx)
+- [Q2 2026](https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Second-Quarter-2026-Results/default.aspx)
+- [Q3 2026](https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Third-Quarter-2026-Results/default.aspx)
+
+Die automatische Prüfung bestätigt keine Kennzahlen, die nicht explizit im jeweiligen Prüfprofil hinterlegt sind. Für AMT, CCI und IRM liegen hier FFO-Daten nicht als geprüfte Paare vor; deshalb zeigt Dividendenpilot dort bewusst AFFO, nicht einen geschätzten FFO. Auch bei den anderen Gesellschaften sind FFO/AFFO-Kennzahlen nur dort geprüft, wo sie explizit im jeweiligen Originalberichtprofil hinterlegt sind.
 
 ## AFFO-Ausschüttungsquote und Ampel – Datenstand Q3 2026
 
-Die TTM-Quote vergleicht die Dividenden der letzten zwölf Monate bis zum jeweiligen AFFO-Quartalsende mit der Summe des AFFO je Aktie aus denselben vier Quartalen. Bei monatlich zahlenden REITs werden die zwölf Zahlungen genau auf dieses Quartalsende abgegrenzt. So werden spätere Monate nicht versehentlich in einen früheren AFFO-Zeitraum eingerechnet.
+Die TTM-Quote vergleicht die Dividenden der letzten zwölf Monate bis zum jeweiligen AFFO-Quartalsende mit der Summe des AFFO je Aktie aus denselben vier Quartalen. Bei monatlich zahlenden REITs werden die zwölf Zahlungen genau auf dieses Quartalsende abgegrenzt. Für Realty Income und Agree Realty summiert Dividendenpilot die tatsächlichen drei Monatszahlungen des Quartals und zwölf Monate bis zum AFFO-Berichtsquartal. So werden spätere Monate nicht versehentlich in einen früheren AFFO-Zeitraum eingerechnet.
 
 | Kürzel | AFFO/Aktie Q3 2026 | AFFO/Aktie YoY | Quartalsquote Q3 2026 | TTM-Quote | Ampel |
 |---|---:|---:|---:|---:|---|
@@ -69,6 +79,7 @@ Die TTM-Quote vergleicht die Dividenden der letzten zwölf Monate bis zum jeweil
 | CCI | 1,24 USD | +10,71 % | 85,7 % | 94,3 % | Rot |
 | GLPI | 1,04 USD | +7,22 % | 78,8 % | 78,4 % | Grün |
 | IRM | 1,53 USD | +15,91 % | 56,5 % | 59,2 % | Grün |
+| ADC | 1,15 USD | +4,55 % | 69,7 % | 69,9 % | Grün |
 
 ### Dividendenwachstum im Vergleich zum Vorjahreszeitraum
 
@@ -80,10 +91,11 @@ Die TTM-Quote vergleicht die Dividenden der letzten zwölf Monate bis zum jeweil
 | CCI | 1,063 USD | 0,00 % |
 | GLPI | 0,82 USD | +5,13 % |
 | IRM | 0,864 USD | +10,06 % |
+| ADC | 0,801 USD (Summe Juli–September) | +4,30 % (September 2026 gegenüber September 2025, Monatsvergleich) |
 
 **Einordnung:** Die Ampel ist ein vereinfachtes Kennzahlensignal und keine Kauf-/Verkaufsempfehlung. CCI fällt wegen einer TTM-AFFO-Ausschüttungsquote von 94,3 % in die rote Stufe, obwohl AFFO je Aktie im Q3-Jahresvergleich gestiegen ist. Das ist ein Hinweis auf geringe Ausschüttungsspielräume, kein eigenständiges Urteil über die langfristige Qualität oder den Wert des Unternehmens.
 
-Für Realty Income wird die Quartalsdividende aus den drei tatsächlichen Monatszahlungen gebildet. Die TTM-Zahlungssumme wird aus zwölf aufeinanderfolgenden Monatszahlungen bis September 2026 gebildet. Für die anderen Unternehmen wird der zum Quartal passende SEC-TTM-Wert verwendet.
+Für die Quartalsquote bei O und ADC wird die Summe der jeweiligen drei Monatszahlungen verwendet. Die TTM-Zahlungssumme wird jeweils aus zwölf aufeinanderfolgenden Monatszahlungen bis September 2026 gebildet. Bei den übrigen Unternehmen verwendet Dividendenpilot den zum Quartal passenden SEC-TTM-Wert oder eine gleichwertige Folge von vier aufeinanderfolgenden berichteten Quartalen.
 
 ## Datenqualitätsregeln im Frontend
 
@@ -96,8 +108,8 @@ Die Ampel bleibt grau, wenn Daten strukturell unzuverlässig sind oder auch nur 
 - Quellenangabe und HTTPS-Link zum Bericht,
 - Soll-Ist-Abgleich aller konkret hinterlegten Perioden.
 
-Ein absichtlich veränderter historischer GLPI-Wert wurde im Test erkannt und führte zu einer grauen Ampel. Die Frontend-Skripte bestehen den JavaScript-Syntaxcheck. Der Datenbestand wurde auf doppelte Quartals-/Kennzahlzeilen geprüft; es wurden keine Duplikate gefunden.
+Ein absichtlich veränderter historischer GLPI-Wert wurde im Test erkannt und führte zu einer grauen Ampel. Die Frontend-Skripte bestehen den JavaScript-Syntaxcheck. Der Datenbestand wurde auf doppelte Quartals-/Kennzahlzeilen geprüft; es wurden keine Duplikate gefunden. Die beiden Idempotenz-Skripte wurden erneut ausgeführt und erzeugten keine zusätzlichen Datensätze.
 
 ## Nächste Ausbaustufe
 
-Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer REITs aus dem vorhandenen Unternehmensuniversum (z. B. Public Storage, Simon Property Group, Essex Property Trust, Regency Centers, UDR und Federal Realty). Dazu sollten je Gesellschaft mindestens vier aufeinanderfolgende AFFO-Quartale samt Vorjahresvergleich aus offiziellen Berichten ergänzt werden. FFO/AFFO-Definitionen sind unternehmensspezifisch und dürfen nicht ohne Prüfung zwischen Emittenten gleichgesetzt werden.
+Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise Public Storage (PSA), Simon Property Group (SPG), Essex Property Trust (ESS), Regency Centers (REG), UDR und Federal Realty (FRT). Dazu sollten je Gesellschaft mindestens vier aufeinanderfolgende AFFO-Quartale samt Vorjahresvergleich aus offiziellen Berichten ergänzt werden. FFO/AFFO-Definitionen sind unternehmensspezifisch und dürfen nicht ohne Prüfung zwischen Emittenten gleichgesetzt werden.

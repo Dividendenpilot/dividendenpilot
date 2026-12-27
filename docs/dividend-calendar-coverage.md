@@ -37,6 +37,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
 | 01.02. | T | 0,2775 USD | 11.01.2027 | – |
 | 01.02. | VZ | 0,7075 USD | 08.01.2027 | 08.01.2027 |
+| 01.02. | AMT | 1,79 USD | 29.12.2026 | – |
 | 08.02. | DE | 1,70 USD | 31.12.2026 | – |
 | 08.02. | APD | 1,81 USD | 04.01.2027 | 04.01.2027 |
 | 08.02. | CPB | 0,25 USD | 14.01.2027 | – |
@@ -46,7 +47,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | 22.01.2027 |
-| 01.02. | AMT | 1,79 USD | 29.12.2026 | – |\n| 01.03. | FE | 0,465 USD | 05.02.2027 | – |
+| 01.03. | FE | 0,465 USD | 05.02.2027 | – |
 | 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
 | 05.03. | AMGN | 2,64 USD | 12.02.2027 | – |
 | 05.03. | PFE | 0,43 USD | 22.01.2027 | 22.01.2027 |
@@ -62,6 +63,8 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 31.12. | AVGO | 0,72 USD | 21.12.2026 | – |
 
 ## Primärquellen
+
+- [American Tower – SEC Form 8-K / Exhibit 99.1 vom 04.12.2026](https://www.sec.gov/Archives/edgar/data/1053507/000105350726000175/exhibit9912026q4dividend.htm) – 1,79 USD je Aktie, Record Date 29.12.2026, Zahlung 01.02.2027. Das Filing nennt keinen Ex-Tag; das Feld bleibt deshalb leer.
 
 - [Danaher – Quartalsdividende 08.12.2026](https://investors.danaher.com/2026-12-08-Danaher-Announces-Quarterly-Dividend)
 - [Ingersoll Rand – Quartalsdividende 22.10.2026](https://investors.irco.com/news/news-details/2026/Ingersoll-Rand-Declares-Regular-Quarterly-Cash-Dividend-1a2c9481e/default.aspx)

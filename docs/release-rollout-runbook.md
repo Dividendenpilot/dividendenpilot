@@ -11,7 +11,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
 - Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
-- Zweiundzwanzig noch nicht angewendete SQL-Dateien:
+- Dreiundzwanzig noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
   3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`
@@ -34,7 +34,8 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   20. `20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql`
   21. `20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql`
   22. `20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql`
-- Die sechzehn Seed-Migrationen ergänzen insgesamt 32 Unternehmen mit 32 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
+  23. `20261227230000_add_confirmed_february_2027_american_tower_dividend.sql`
+- Die siebzehn Seed-Migrationen ergänzen insgesamt 33 Unternehmen mit 33 bestätigten Zahlungsterminen; American Tower (AMT) ist der jüngste Seed; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
 - Die zwanzigste Migration begrenzt SEC-Dividenden-Rohfakten in den abgeleiteten Ansichten `company_dividend_quarters` und `company_dividend_declarations` auf plausible Werte von mehr als 0 bis maximal 100 Währungseinheiten je Aktie. Offensichtlich fehlerhafte Per-Share-Werte wie `220000 USD/shares` werden damit aus der Darstellung ausgeschlossen, bleiben aber in `company_facts` unverändert für Audit und spätere manuelle Prüfung erhalten. Die bestehende fünfzehnte Migration schützt zusätzlich den Aktienfinder vor annualisierten Renditen über 100 % bzw. über dem Aktienkurs.
 - Die fünfzehnte Migration ergänzt einen Plausibilitätsguard für die annualisierte laufende Dividendenrendite: frische, reguläre Unternehmensankündigungen werden bevorzugt; ein SEC-basierter oder aus einer Unternehmensankündigung annualisierter wiederkehrender Jahresbetrag über dem aktuellen Aktienkurs wird als `outlier` markiert und weder angezeigt noch als Mindest-Renditefilter akzeptiert. Diese Migration ändert keine SEC-Rohfakten.
 - Die achtzehnte Migration ergänzt `company_dividend_status_events` mit den quellenbestätigten Ereignistypen `suspended` und `reinstated`. Der erste Eintrag dokumentiert die von FMC am 21.12.2026 mit sofortiger Wirkung erklärte Aussetzung der regulären Quartalsdividende (*FMC Corporation Suspends Quarterly Dividend to Reinforce Liquidity*): https://investors.fmc.com/news/news-details/2026/FMC-Corporation-Suspends-Quarterly-Dividend-to-Reinforce-Liquidity-Reaffirms-Fourth-Quarter-2026-Adjusted-EBITDA-Outlook. Der Aktienfinder unterdrückt daraufhin sowohl SEC-basierte als auch ältere deklarierte wiederkehrende Renditen und kennzeichnet den Datenstatus `suspended`. Eine spätere offizielle Wiederaufnahme wird als neues `reinstated`-Ereignis ergänzt; SEC-Rohdaten und bisherige Ankündigungen werden nicht verändert. Die Ereignistabelle ist für direkte Lese-/Schreibzugriffe von `anon` und `authenticated` gesperrt; der Zugriff erfolgt über die Analyse-RPC bzw. `service_role`.
@@ -91,7 +92,7 @@ Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Die drei zusätzli
 
 Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei späteren Versionen sind dort nicht vorhanden. Auch die resultierenden Tabellen und Views existieren bereits live. Für die beiden Approval-Migrationen würde die erneute Ausführung insbesondere `approved_at = now()` setzen und damit historische Freigabezeitpunkte auffrischen; die dritte Datei ersetzt die bereits gleiche Quartals-View erneut.
 
-**Wichtig für den PR-Merge:** PR #1 zeigt weiterhin direkt auf den Feature-Branch. Dessen Drei-Punkt-Diff enthält die drei späteren, ausschließlich auf `main` liegenden Dateivarianten nicht als Löschungen. Ein Merge dieses ursprünglichen PR-Heads ohne Reconciliation würde die drei Duplikate zusätzlich zu den kanonischen älteren, bereits live angewendeten Versionen übernehmen und den Migrationsordner auf 88 SQL-Dateien erweitern. Der separate Integrationszweig `integration/reconcile-migration-duplicates` hat diese Reconciliation inzwischen durchgeführt und wurde nach der letzten Dokumentations-/Testaktualisierung erneut synchronisiert: Er enthält `main` als Parent, behält den aktuellen 85-Dateien-Tree und schließt die drei doppelten Varianten aus. Für eine spätere Zusammenführung ist ausschließlich dieser reconciliierte Integrationszweig zu verwenden, nicht der ursprüngliche PR-Head.
+**Wichtig für den PR-Merge:** PR #1 zeigt weiterhin direkt auf den Feature-Branch. Dessen Drei-Punkt-Diff enthält die drei späteren, ausschließlich auf `main` liegenden Dateivarianten nicht als Löschungen. Ein Merge dieses ursprünglichen PR-Heads ohne Reconciliation würde die drei Duplikate zusätzlich zu den kanonischen älteren, bereits live angewendeten Versionen übernehmen und den Migrationsordner auf 89 SQL-Dateien erweitern. Der separate Integrationszweig `integration/reconcile-migration-duplicates` hat diese Reconciliation inzwischen durchgeführt und wurde nach der letzten Dokumentations-/Testaktualisierung erneut synchronisiert: Er enthält `main` als Parent, behält den aktuellen 86-Dateien-Tree und schließt die drei doppelten Varianten aus. Für eine spätere Zusammenführung ist ausschließlich dieser reconciliierte Integrationszweig zu verwenden, nicht der ursprüngliche PR-Head.
 
 **Synchronisierungs-/Release-Blocker – Reconciliation auf separatem Integrationszweig · 27.12.2026**
 
@@ -123,13 +124,13 @@ supabase db push --dry-run --remote
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
 - Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die zweiundzwanzig oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der Dry Run listet exakt die dreiundzwanzig oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
 - Bank-View: 1.208 Live-Zeilen, simuliert 1.174 eindeutige Unternehmen-/Kennzahl-/Quartalsende-Kombinationen; alle ausgewählten Werte existieren bereits.
 - Suche nach erfolgreichem Push: `search_securities('Apple', 20)` wird durch die neue Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt. Vor dem Push gilt der oben dokumentierte Legacy-RPC-Befund (48/50 außerhalb des MVP bei Suchtext `a`).
-- Seed-Mappings: alle 32 Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; die zweiundzwanzig jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT, VICI) sind noch nicht vorhanden. KMB wird an der Nasdaq statt NYSE zugeordnet; PSA, PFE, CB, NUE, APH, MOS, APD und BEN sind an der NYSE gelistet; REG, CMCSA und CPB sind korrekt an der Nasdaq gelistet; GPC, MKC, FRT und VICI sind an der NYSE gelistet.
+- Seed-Mappings: alle 33 Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; die dreiundzwanzig jüngsten Zielankündigungen (AMT, GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT, VICI) sind noch nicht vorhanden. KMB wird an der Nasdaq statt NYSE zugeordnet; PSA, PFE, CB, NUE, APH, MOS, APD und BEN sind an der NYSE gelistet; REG, CMCSA und CPB sind korrekt an der Nasdaq gelistet; GPC, MKC, FRT und VICI sind an der NYSE gelistet.
 - CAT: Der bestehende Datensatz mit Ankündigung 15.12.2026, 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 besitzt noch `ex_date IS NULL`.
 - Erwarteter Caterpillar-Postcheck nach separat freigegebenem Rollout: derselbe Datensatz (1,63 USD; Zahlung 19.02.2027) bleibt genau eine Zeile und führt `ex_date = DATE '2027-01-22'`, `record_date = DATE '2027-01-22'` sowie die offizielle Dividend-History-Quelle. Vor dem Rollout bleibt der Live-Ex-Tag NULL.
 
@@ -186,7 +187,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 7. Rückfall- und Stoppregeln
 
-- Für diese zweiundzwanzig SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Für diese dreiundzwanzig SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
 - Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
 - Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
 - Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
@@ -195,7 +196,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 8. Aktueller Freigabestatus
 
-**Nicht ausgeführt.** Alle zweiundzwanzig Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+**Nicht ausgeführt.** Alle dreiundzwanzig Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
 
 ## Offizielle Supabase-CLI-Referenzen
 

@@ -118,7 +118,7 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
   assert.ok(runbook.includes("9b067319390c01be01447871a9dd6c0ec00c8484"));
   assert.ok(runbook.includes("9bc6b7988efc62715a5f5fc7e143d3c999065ba8"));
-  assert.ok(runbook.includes("aacf6d8f51de86ee902843e400ae7422c6c62a2f"));
+  assert.ok(runbook.includes("9641ec8f88ad6276cbf866888fc73c55aebfc6ad"));
   assert.ok(runbook.includes("85 SQL-Dateien mit 85 eindeutigen Versionsnummern"));
   assert.ok(runbook.includes("22 vorbereitete Release-Migrationen"));
   assert.ok(runbook.includes("271/271 Tests bestanden"));

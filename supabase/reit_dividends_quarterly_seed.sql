@@ -1,7 +1,6 @@
 -- Dividendenpilot quarterly REIT dividend seed (2026-12-27 snapshot)
--- Contains 14 quarterly dividend aggregates currently used by the REIT analysis,
--- including the verified quarterly dividend history for Agree Realty (ADC)
--- and Regency Centers (REG).
+-- Contains 19 quarterly dividend aggregates currently used by the REIT analysis,
+-- including verified quarterly dividend histories for ADC, REG and FRT.
 -- Idempotent: existing company_id + period_end rows are skipped.
 -- Monthly payment rows are maintained separately in reit_dividends_monthly_seed.sql.
 
@@ -12,6 +11,11 @@ select
   v.company_id, v.period_start, v.period_end, v.dividend_per_share, v.currency,
   v.payment_frequency, v.source, v.source_document_url, v.reported_at
 from (values
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, '2025-07-01'::date, '2025-09-30'::date, '1.130000'::numeric, 'USD', 'quarterly', 'Federal Realty Q3 2025 common dividend', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-third-quarter-2025', '2025-10-31'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, '2025-10-01'::date, '2025-12-31'::date, '1.130000'::numeric, 'USD', 'quarterly', 'Federal Realty Q4 2025 common dividend', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-fourth-quarter-and-full', '2026-02-12'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, '2026-01-01'::date, '2026-03-31'::date, '1.130000'::numeric, 'USD', 'quarterly', 'Federal Realty Q1 2026 common dividend', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-first-quarter-2026', '2026-05-01'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, '2026-04-01'::date, '2026-06-30'::date, '1.160000'::numeric, 'USD', 'quarterly', 'Federal Realty Q2 2026 common dividend', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-second-quarter-2026', '2026-07-31'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, '2026-07-01'::date, '2026-09-30'::date, '1.160000'::numeric, 'USD', 'quarterly', 'Federal Realty Q3 2026 common dividend', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter', '2026-10-30'::date),
   ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.768000'::numeric, 'USD', 'monthly', 'Agree Realty Q3 2025 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2025/Agree-Realty-Corporation-Reports-Third-Quarter-2025-Results/', '2025-10-21'::date),
   ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.786000'::numeric, 'USD', 'monthly', 'Agree Realty Q4 2025 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx', '2026-02-10'::date),
   ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.786000'::numeric, 'USD', 'monthly', 'Agree Realty Q1 2026 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-First-Quarter-2026-Results/default.aspx', '2026-04-21'::date),
@@ -34,4 +38,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 14 total rows.
+-- Expected result on the current database: zero inserted rows, 19 total rows.

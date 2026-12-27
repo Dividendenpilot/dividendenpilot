@@ -1123,3 +1123,69 @@ test("CSV-Parser schneidet zusätzliche Datenfelder nicht stillschweigend ab", (
     /mehr Felder als die Spaltenüberschrift/
   );
 });
+
+
+test("Trade-Republic-CSV mit aktuellem 23-Spalten-Export verarbeitet ISIN-Symbole und negative Verkäufe", () => {
+  const header = [
+    "datetime","date","account_type","category","type","asset_class","name","symbol",
+    "shares","price","amount","fee","tax","currency","original_amount","original_currency",
+    "fx_rate","description","transaction_id","counterparty_name","counterparty_iban",
+    "payment_reference","mcc_code"
+  ];
+  const makeRow = values => values.map(value =>
+    '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"'
+  ).join(",");
+  const csv = [
+    makeRow(header),
+    makeRow([
+      "2026-11-03T09:14:22.512Z","2026-11-03","DEFAULT","TRADING","BUY","STOCK",
+      "Apple","US0378331005","0.5000000000","245.1000000000","-122.55","-1.00",
+      "","EUR","","","","Buy trade US0378331005 APPLE INC.","tr-buy-real-1","","","",""
+    ]),
+    makeRow([
+      "2026-11-04T09:14:22.512Z","2026-11-04","DEFAULT","TRADING","SELL","STOCK",
+      "Apple","US0378331005","-0.5000000000","246.2000000000","123.10","-1.00",
+      "","EUR","","","","Sell trade US0378331005 APPLE INC.","tr-sell-real-1","","","",""
+    ]),
+    makeRow([
+      "2026-11-05T09:14:22.512Z","2026-11-05","DEFAULT","CASH","DIVIDEND",
+      "","Apple","US0378331005","","","","","","EUR","","","","Dividend","tr-div-real-1","","","",""
+    ]),
+    makeRow([
+      "2026-11-06T09:14:22.512Z","2026-11-06","DEFAULT","CORPORATE_ACTION",
+      "STOCK_SPLIT","STOCK","Apple","US0378331005","","","","","","EUR","","","","Stock split",
+      "tr-split-real-1","","","",""
+    ])
+  ].join("\n");
+
+  const parsed = api.parseBrokerCsv(csv, "trade_republic");
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].date, "2026-11-03");
+  assert.equal(parsed.trades[0].isin, "US0378331005");
+  assert.equal(parsed.trades[0].ticker, "");
+  assert.equal(parsed.trades[0].sharesDelta, 0.5);
+  assert.equal(parsed.trades[0].reference, "tr-buy-real-1");
+  assert.equal(parsed.trades[1].sharesDelta, -0.5);
+  assert.equal(parsed.trades[1].isin, "US0378331005");
+  assert.equal(parsed.ignored, 2);
+  assert.equal(parsed.corporateActions, 1);
+  assert.equal(parsed.rowCount, 4);
+});
+
+test("Scalable-Capital-CSV mit date/time/status/assetType verarbeitet Ausgeführt-Status und Dezimalkommas", () => {
+  const csv = [
+    "date;time;status;reference;description;assetType;type;isin;shares;price;amount;fee;tax;currency",
+    '2024-10-23;13:10:35;Executed;"SCALBUY01";"Uranium Energy Co";Security;Buy;US9168961038;0,5;7,34;-3,67;0,00;0,00;EUR',
+    '2024-10-22;16:04:22;Executed;"SCALSELL01";"Uranium Energy Co";Security;Sell;US9168961038;0,25;7,34;1,835;0,00;0,00;EUR'
+  ].join("\n");
+
+  const parsed = api.parseBrokerCsv(csv, "scalable_capital");
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].isin, "US9168961038");
+  assert.equal(parsed.trades[0].sharesDelta, 0.5);
+  assert.equal(parsed.trades[0].reference, "SCALBUY01");
+  assert.equal(parsed.trades[1].sharesDelta, -0.25);
+  assert.equal(parsed.trades[1].reference, "SCALSELL01");
+  assert.equal(parsed.unsupported, 0);
+  assert.equal(parsed.ignored, 0);
+});

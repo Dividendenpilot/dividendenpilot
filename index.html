@@ -3860,10 +3860,49 @@ function parseTradeRepublicCsv(parsed) {
   let ignored = 0;
   let unsupported = 0;
   let corporateActions = 0;
+  let transferReceipts = 0;
   const fallbackOccurrences = new Map();
   parsed.records.forEach(record => {
     const category = String(record.category || "").toUpperCase();
     const type = String(record.type || "").toUpperCase().replace(/\s+/g, "_");
+    if (category === "DELIVERY") {
+      if (type !== "FREE_RECEIPT") {
+        corporateActions++;
+        unsupported++;
+        return;
+      }
+      const rawShares = csvNumber(record.shares);
+      if (!Number.isFinite(rawShares) || rawShares === 0) {
+        unsupported++;
+        return;
+      }
+      const rawSymbol = record.symbol || record.ticker || record.isin;
+      const isin = normalizeIsin(rawSymbol) || normalizeIsin(record.isin);
+      const ticker = normalizeIsin(rawSymbol) ? normalizeTicker(record.ticker) : normalizeTicker(rawSymbol);
+      const delta = Math.abs(rawShares);
+      const trade = makeImportedTrade("trade_republic", record, {
+        date: record.date,
+        sharesDelta: delta,
+        isin,
+        ticker,
+        securityName: record.name || record.description,
+        type: "FREE_RECEIPT",
+        reference: record.transaction_id,
+        price: record.price,
+        amount: record.amount,
+        fallbackOccurrence: nextFallbackTradeOccurrence(fallbackOccurrences, {
+          date: record.date, isin, ticker, securityName: record.name || record.description, type: "FREE_RECEIPT",
+          sharesDelta: delta, price: record.price, amount: record.amount
+        })
+      });
+      if (trade) {
+        trades.push(trade);
+        transferReceipts++;
+      } else {
+        unsupported++;
+      }
+      return;
+    }
     if (category === "CORPORATE_ACTION") corporateActions++;
     if (category !== "TRADING") {
       ignored++;
@@ -3900,7 +3939,7 @@ function parseTradeRepublicCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, corporateActions, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, transferReceipts, rowCount: parsed.records.length };
 }
 
 function parseScalableCapitalCsv(parsed) {
@@ -3962,7 +4001,7 @@ function parseScalableCapitalCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, corporateActions, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, transferReceipts: 0, rowCount: parsed.records.length };
 }
 
 function parseBrokerCsv(rawText, provider) {
@@ -4159,6 +4198,7 @@ function renderPortfolioImportPreview() {
   if (state.parsed.ignored) notes.push(state.parsed.ignored + " andere Buchungen (z. B. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert; sie fließen nicht in die Bestandsberechnung ein.");
   if (state.parsed.unsupported) notes.push(state.parsed.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
   if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
+  if (state.parsed.transferReceipts) notes.push(state.parsed.transferReceipts + " Depotüberträge (FREE_RECEIPT) wurden als Zugang zur Stückzahl erfasst. Ursprüngliches Kaufdatum und Anschaffungswert können daraus nicht rekonstruiert werden; prüfe diese Position bei Bedarf separat.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
   if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen. Eine vorhandene ISIN muss eindeutig passen; nur ohne ISIN wird ein eindeutiger Ticker genutzt, und nur ohne beides der eindeutige Firmenname. Widersprüchliche oder mehrdeutige Angaben werden nicht erraten und können manuell zugeordnet werden.");
   if (negativePositions.length) notes.push(negativePositions.length + " Bestände haben eine negative Stückzahl. Das deutet häufig auf fehlende frühere Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen hin. Bitte den vollständigen Export und die Historie prüfen.");

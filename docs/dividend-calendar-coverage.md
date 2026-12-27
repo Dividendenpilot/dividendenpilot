@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 47 Zahlungstermine für 2027 aus 47 Unternehmen**
+**Datenstand: 27.12.2026 · 48 Zahlungstermine für 2027 aus 48 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -46,7 +46,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | 22.01.2027 |
-| 01.03. | FE | 0,465 USD | 05.02.2027 | – |
+| 01.02. | AMT | 1,79 USD | 29.12.2026 | – |\n| 01.03. | FE | 0,465 USD | 05.02.2027 | – |
 | 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
 | 05.03. | AMGN | 2,64 USD | 12.02.2027 | – |
 | 05.03. | PFE | 0,43 USD | 22.01.2027 | 22.01.2027 |

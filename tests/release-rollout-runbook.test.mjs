@@ -156,3 +156,15 @@ test("Release-Runbook führt alle sechzehn ausstehenden Migrationen und die best
   assert.match(runbook, /79\/79 Versionen vorhanden/);
   assert.match(runbook, /Der Push muss genau die sechzehn vorgeprüften Migrationen ausführen/);
 });
+
+
+test("Caterpillar ex-date correction is scoped to the confirmed February 2027 payment",()=>{
+ const migration=fs.readFileSync(path.join(root,"supabase/migrations/20261226111500_correct_caterpillar_february_2027_ex_date.sql"),"utf8");
+ assert.match(migration,/SET ex_date = DATE '2027-01-22'/);
+ assert.match(migration,/a\.announcement_date = DATE '2026-12-15'/);
+ assert.match(migration,/a\.record_date = DATE '2027-01-22'/);
+ assert.match(migration,/a\.payment_date = DATE '2027-02-19'/);
+ assert.match(migration,/a\.dividend_per_share = 1\.63/);
+ assert.match(migration,/a\.ex_date IS DISTINCT FROM DATE '2027-01-22'/);
+ assert.match(migration,/https:\/\/investors\.caterpillar\.com\/stock-info\/dividend-history\/default\.aspx/);
+});

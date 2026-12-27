@@ -59,3 +59,11 @@ as $function$
     s.ticker
   limit least(greatest(coalesce(result_limit, 20), 1), 50);
 $function$;
+
+-- SECURITY DEFINER functions receive EXECUTE for PUBLIC by default.
+-- Keep this deliberately public search callable by API client roles only.
+revoke all on function public.search_securities(text, integer) from public;
+grant execute on function public.search_securities(text, integer) to anon, authenticated;
+
+comment on function public.search_securities(text, integer) is
+  'Legacy public security search, bounded to active securities with an active verified Sparcero IEX MVP mapping.';

@@ -52,7 +52,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly twenty-two|genau die zweiundzwanzig|exakt die zweiundzwanzig/i);
+  assert.match(runbook, /exactly twenty-three|genau die dreiundzwanzig|exakt die dreiundzwanzig/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -149,7 +149,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle zweiundzwanzig ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle dreiundzwanzig ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -216,7 +216,7 @@ test("Release-Runbook führt alle zweiundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("FMC am 21.12.2026"));
   assert.ok(runbook.includes("reinstated"));
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /66 Unternehmen \/ 65 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /67 Unternehmen \/ 66 zukünftige Zahlungszeilen/);
   assert.match(runbook, /20261227150000_guard_implausible_recurring_dividend_yields\.sql/);
   assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
   assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));

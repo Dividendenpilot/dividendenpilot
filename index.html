@@ -994,7 +994,8 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   }
 
   // Datenalter prüfen: Quartalskennzahlen älter als 180 Tage erhalten keine Ampelfarbe.
-  const latestPeriod = latestAffoPerShare ? new Date(String(latestAffoPerShare.period_end) + "T00:00:00Z") : null;
+  const latestComparablePerShare = latestAffoPerShare || latestFfoPerShare || null;
+  const latestPeriod = latestComparablePerShare ? new Date(String(latestComparablePerShare.period_end) + "T00:00:00Z") : null;
   const daysSinceReport = latestPeriod && Number.isFinite(latestPeriod.getTime()) ? Math.floor((Date.now() - latestPeriod.getTime()) / 86400000) : null;
   const dataIsStale = daysSinceReport === null || daysSinceReport > 180;
   const latestOfficialMismatch = Boolean(matchedOfficialProfiles.length && newestMetricPeriod && officialVerificationIssues.some(note => note.startsWith(newestMetricPeriod + ":")));

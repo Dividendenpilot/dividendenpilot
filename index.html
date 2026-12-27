@@ -4318,12 +4318,95 @@ function renderPortfolioPositionsTable(parent, positions) {
     addTextElement(tr, "td", "", name);
     addTextElement(tr, "td", "", position.isin || "–");
     addTextElement(tr, "td", "num", formatPortfolioQuantity(position.quantity));
+    const statusCell = document.createElement("td");
     const status = position.quantity < 0
       ? "Historie prüfen · " + position.providers.join(", ")
       : position.security
         ? (position.security.exchange || "MVP-Wertpapier") + " · " + position.providers.join(", ")
         : "Nicht im MVP zugeordnet · " + position.providers.join(", ");
-    addTextElement(tr, "td", "", status);
+    addTextElement(statusCell, "div", "", status);
+
+    if (!position.security) {
+      const searchBox = document.createElement("div");
+      searchBox.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:8px;min-width:230px";
+      const searchInput = document.createElement("input");
+      searchInput.type = "search";
+      searchInput.autocomplete = "off";
+      searchInput.value = String(position.name || "").slice(0, 100);
+      searchInput.placeholder = "Name oder Ticker suchen";
+      searchInput.setAttribute("aria-label", "Wertpapier suchen, um " + String(position.name || position.isin || "diese Position") + " zuzuordnen");
+      searchInput.style.cssText = "width:100%;min-width:0;padding:8px;background:#071b14;border:1px solid #456b55;border-radius:8px;color:#f4fbf6;font:12px system-ui";
+      const searchButton = document.createElement("button");
+      searchButton.type = "button";
+      searchButton.className = "portfolio-button secondary";
+      searchButton.textContent = "Suchen";
+      searchButton.style.cssText = "padding:8px 10px;font-size:12px";
+      const choices = document.createElement("div");
+      choices.style.cssText = "display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px";
+      let requestId = 0;
+      searchButton.addEventListener("click", async () => {
+        const currentRequestId = ++requestId;
+        const query = searchInput.value.trim();
+        choices.replaceChildren();
+        if (query.length < 2) {
+          addTextElement(choices, "p", "portfolio-note", "Bitte gib mindestens zwei Zeichen ein.");
+          return;
+        }
+        searchButton.disabled = true;
+        searchButton.textContent = "Suche …";
+        try {
+          const matches = await searchPortfolioSecurities(query, 8);
+          if (currentRequestId !== requestId) return;
+          const securities = matches.map(portfolioSecurityFromSearchResult).filter(Boolean);
+          if (!securities.length) {
+            addTextElement(choices, "p", "portfolio-note", "Kein passendes Wertpapier im aktuellen MVP-Verzeichnis gefunden.");
+            return;
+          }
+          securities.forEach(security => {
+            portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, [security]);
+            const option = document.createElement("button");
+            option.type = "button";
+            option.className = "portfolio-manual-option";
+            option.textContent = (security.ticker || "–") + " · " +
+              (security.company_name || security.security_name || "") + " · " + (security.exchange || "MVP");
+            option.addEventListener("click", () => {
+              const next = {
+                ...portfolioData,
+                manualMappings: {
+                  ...(portfolioData.manualMappings || {}),
+                  [position.mappingKey]: String(security.security_id)
+                },
+                securityCache: mergePortfolioSecurityCache(portfolioData.securityCache, [security]),
+                updatedAt: new Date().toISOString()
+              };
+              try {
+                persistLocalPortfolio(next);
+                portfolioData = next;
+                renderPortfolioCurrent();
+              } catch (error) {
+                addTextElement(choices, "p", "portfolio-note", error instanceof Error ? error.message : String(error));
+              }
+            });
+            choices.appendChild(option);
+          });
+        } catch (error) {
+          if (currentRequestId === requestId) {
+            addTextElement(choices, "p", "portfolio-note", "Die Wertpapiersuche ist gerade nicht verfügbar. Bitte versuche es erneut.");
+          }
+          console.error("portfolio current-position mapping:", error);
+        } finally {
+          if (currentRequestId === requestId) {
+            searchButton.disabled = false;
+            searchButton.textContent = "Suchen";
+          }
+        }
+      });
+      searchBox.appendChild(searchInput);
+      searchBox.appendChild(searchButton);
+      statusCell.appendChild(searchBox);
+      statusCell.appendChild(choices);
+    }
+    tr.appendChild(statusCell);
     tbody.appendChild(tr);
   });
   table.appendChild(tbody);
@@ -5083,10 +5166,14 @@ async function initializePortfolio() {
     const legacyManualOnly = Object.keys(portfolioData.manualOverrides || {}).filter(id =>
       !portfolioDirectory.some(security => String(security.security_id) === String(id))
     ).length;
+    const legacyManualMappings = Object.values(portfolioData.manualMappings || {}).filter(id =>
+      !portfolioDirectory.some(security => String(security.security_id) === String(id))
+    ).length;
     status.classList.remove("error");
     status.textContent = "Bereit. " + resolution.matchedCount + " neue Zuordnungen abgeglichen; " +
       resolution.reusedCount + " aus dem lokalen Stammdatencache wiederverwendet. " +
-      (legacyManualOnly ? legacyManualOnly + " frühere manuelle Position(en) besitzen noch keine lokal gespeicherten Stammdaten; wähle sie bei Bedarf erneut über die Suche aus. " : "") +
+      (legacyManualMappings ? legacyManualMappings + " frühere manuelle Zuordnung(en) haben noch keine Stammdaten im Browsercache; nicht erkannte Positionen kannst du direkt in der Bestandstabelle über „Suchen“ zuordnen. " : "") +
+      (legacyManualOnly ? legacyManualOnly + " frühere manuelle Bestandskorrektur(en) besitzen noch keine lokalen Stammdaten; wähle sie bei Bedarf erneut über die Suche aus. " : "") +
       "CSV-Datei und Buchungen bleiben lokal; nur fehlende ISIN-/Namensangaben werden für den Abgleich übermittelt. Scalable stellt den CSV-Export laut Anbieter derzeit für PRIME+ bereit.";
   } catch (error) {
     status.classList.add("error");

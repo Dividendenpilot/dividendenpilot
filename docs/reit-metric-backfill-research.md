@@ -55,6 +55,40 @@ Primärquellen: [VNO Q3 2026](https://investors.vno.com/news-releases/news-relea
 
 Die Quellenprofile und die Darstellung der separaten FFO-Varianten wurden im Feature-Branch ergänzt. Die fünf VNO-Quartale sind **noch nicht** in `reit_metrics` eingetragen. Dafür ist eine separat vorbereitete, idempotente Migration mit drei Kennzahltypen je Quartal erforderlich: `FFO`, `FFO_PER_SHARE` und `FFOA_PER_SHARE`. Ein AFFO-Wert wird ausdrücklich nicht erfunden.
 
+
+#### VNO – vorbereitete, nicht ausgeführte Backfill-Vorlage
+
+Read-only-Schemaabgleich am 27.12.2026:
+- company_id: 59b55d79-e592-4e3f-a2aa-b6a02783fa57 (VORNADO REALTY TRUST).
+- Aktives Wertpapier: f60df563-d648-4a90-8b67-0ed169c09ba8, NYSE:VNO.
+- Aktives Provider-Mapping: sparcero_iex, mapping_status=verified, mapping_method=ticker_exchange, mapping_confidence=0.99.
+- reit_metrics akzeptiert laut Live-CHECK FFO, FFO_PER_SHARE und FFOA_PER_SHARE. FFOA_PER_SHARE ist ausdrücklich vorhanden; es gibt keinen freigegebenen Typ für FFOA als Gesamtbetrag. AFFO und AFFO_PER_SHARE werden für VNO nicht verwendet.
+- Live-Unique-Key: (company_id, metric_type, period_start, period_end, source). id wird generiert; currency und created_at haben Defaults. Die Vorlage setzt period_start dennoch explizit.
+
+Die folgende Tabelle beschreibt **15 Seed-Kandidaten**, drei Kennzahlen je Quartal. Sie ist Dokumentation und keine ausgeführte SQL-Migration.
+
+| period_start | period_end | reported_at | metric_type | metric_value | unit | source |
+|---|---|---|---|---:|---|---|
+| 2026-07-01 | 2026-09-30 | 2026-11-02 | FFO | 122646000 | USD | Vornado Q3 2026 earnings release – FFO |
+| 2026-07-01 | 2026-09-30 | 2026-11-02 | FFO_PER_SHARE | 0.62 | USD/share | Vornado Q3 2026 earnings release – diluted FFO/share |
+| 2026-07-01 | 2026-09-30 | 2026-11-02 | FFOA_PER_SHARE | 0.65 | USD/share | Vornado Q3 2026 earnings release – diluted FFO as adjusted/share |
+| 2026-04-01 | 2026-06-30 | 2026-08-03 | FFO | 144078000 | USD | Vornado Q2 2026 earnings release – FFO |
+| 2026-04-01 | 2026-06-30 | 2026-08-03 | FFO_PER_SHARE | 0.74 | USD/share | Vornado Q2 2026 earnings release – diluted FFO/share |
+| 2026-04-01 | 2026-06-30 | 2026-08-03 | FFOA_PER_SHARE | 0.67 | USD/share | Vornado Q2 2026 earnings release – diluted FFO as adjusted/share |
+| 2026-01-01 | 2026-03-31 | 2026-05-04 | FFO | 96263000 | USD | Vornado Q1 2026 earnings release – FFO |
+| 2026-01-01 | 2026-03-31 | 2026-05-04 | FFO_PER_SHARE | 0.49 | USD/share | Vornado Q1 2026 earnings release – diluted FFO/share |
+| 2026-01-01 | 2026-03-31 | 2026-05-04 | FFOA_PER_SHARE | 0.52 | USD/share | Vornado Q1 2026 earnings release – diluted FFO as adjusted/share |
+| 2025-10-01 | 2025-12-31 | 2026-02-09 | FFO | 112927000 | USD | Vornado Q4 2025 earnings release – FFO |
+| 2025-10-01 | 2025-12-31 | 2026-02-09 | FFO_PER_SHARE | 0.56 | USD/share | Vornado Q4 2025 earnings release – diluted FFO/share |
+| 2025-10-01 | 2025-12-31 | 2026-02-09 | FFOA_PER_SHARE | 0.55 | USD/share | Vornado Q4 2025 earnings release – diluted FFO as adjusted/share |
+| 2025-07-01 | 2025-09-30 | 2025-11-03 | FFO | 117372000 | USD | Vornado Q3 2025 earnings release – FFO |
+| 2025-07-01 | 2025-09-30 | 2025-11-03 | FFO_PER_SHARE | 0.58 | USD/share | Vornado Q3 2025 earnings release – diluted FFO/share |
+| 2025-07-01 | 2025-09-30 | 2025-11-03 | FFOA_PER_SHARE | 0.57 | USD/share | Vornado Q3 2025 earnings release – diluted FFO as adjusted/share |
+
+**Primärquellen je Quartal:** [VNO Q3 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results), [VNO Q2 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-second-quarter-2026-financial-results), [VNO Q1 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-first-quarter-2026-financial-results), [VNO Q4 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-fourth-quarter-2025-financial-results), [VNO Q3 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2025-financial-results).
+
+**Vor Anwendung noch erforderlich:** offizielle Supabase-CLI-/Migrationsumgebung verfügbar machen, die Seed-Vorlage als Migration mit dem Projekt-Workflow scaffolden, danach ON CONFLICT gegen den tatsächlichen Unique-Key vorsehen und die Migration erst nach ausdrücklicher Freigabe auf das Live-Projekt anwenden. Bis dahin bleibt die Live-Abdeckung bei 13/14 REITs.
+
 ### Offene Inhaltsprüfung des bestehenden Bestands
 
 Die 149 Zeilen bestehen die Strukturprüfung; eine vollständige manuelle Primärquellenprüfung sämtlicher 149 Zahlen bleibt ein eigener Arbeitsschritt. Auffällig für den nächsten Abgleich sind insbesondere:

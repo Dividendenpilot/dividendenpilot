@@ -106,6 +106,7 @@ Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den b
 - Suche nach erfolgreichem Push: `search_securities('Apple', 20)` wird durch die neue Migration auf aktive, verifizierte MVP-Zuordnungen begrenzt. Vor dem Push gilt der oben dokumentierte Legacy-RPC-Befund (48/50 außerhalb des MVP bei Suchtext `a`).
 - Seed-Mappings: alle 25 Unternehmen besitzen eine aktive `sparcero_iex`-Zuordnung mit `mapping_status = 'verified'`; die vierzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD) sind noch nicht vorhanden. KMB wird an der Nasdaq statt NYSE zugeordnet; PSA, PFE, CB, NUE, APH, MOS und APD sind an der NYSE gelistet.
 - CAT: Der bestehende Datensatz mit Ankündigung 15.12.2026, 1,63 USD, Record Date 22.01.2027 und Zahlung 19.02.2027 besitzt noch `ex_date IS NULL`.
+- Erwarteter Caterpillar-Postcheck nach separat freigegebenem Rollout: derselbe Datensatz (1,63 USD; Zahlung 19.02.2027) bleibt genau eine Zeile und führt `ex_date = DATE '2027-01-22'`, `record_date = DATE '2027-01-22'` sowie die offizielle Dividend-History-Quelle. Vor dem Rollout bleibt der Live-Ex-Tag NULL.
 
 ## 3. Freigabegrenze
 

@@ -111,3 +111,40 @@ test("Amphenol seed requires an active verified NYSE common-stock mapping and is
     assert.ok(amphenolMigration.includes(requiredSql), "Missing Amphenol seed guard: " + requiredSql);
   }
 });
+
+
+const mosaicMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227140000_add_confirmed_march_2027_mosaic_dividend.sql"),
+  "utf8"
+);
+
+test("Mosaic's declared amount, announcement, record and payment dates are preserved", () => {
+  assert.ok(mosaicMigration.includes("('MOS', DATE '2026-12-18', NULL::date, DATE '2027-03-08', DATE '2027-03-18',"));
+  assert.ok(mosaicMigration.includes("0.22::numeric, 'USD', 'quarterly'"));
+});
+
+test("Mosaic's official investor-relations release is retained as the primary source", () => {
+  assert.ok(mosaicMigration.includes("https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-d5a51834b/default.aspx"));
+});
+
+test("Mosaic's unpublished ex-date remains NULL", () => {
+  assert.ok(mosaicMigration.includes("release does not publish an ex-date"));
+  assert.ok(mosaicMigration.includes("keep ex_date NULL"));
+  assert.ok(mosaicMigration.includes("('MOS', DATE '2026-12-18', NULL::date,"));
+});
+
+test("Mosaic seed requires an active verified NYSE common-stock mapping and is idempotent", () => {
+  for (const requiredSql of [
+    "s.ticker = d.ticker",
+    "s.active = true",
+    "s.asset_type = 'stock'",
+    "s.currency = d.currency",
+    "upper(s.exchange) = 'NYSE'",
+    "ps.provider = 'sparcero_iex'",
+    "ps.active = true",
+    "ps.mapping_status = 'verified'",
+    "ON CONFLICT (company_id, announcement_date, payment_date, frequency) DO NOTHING"
+  ]) {
+    assert.ok(mosaicMigration.includes(requiredSql), "Missing Mosaic seed guard: " + requiredSql);
+  }
+});

@@ -1556,7 +1556,14 @@ function renderSearchResults() {
       addTextElement(card, "p", "search-result-price", "Letzter Schlusskurs: " + comparisonValue(item.market_price, item.market_price_currency || item.currency) + " · Stand " + priceDate);
     } else addTextElement(card, "p", "search-result-price", "Schlusskurs derzeit nicht verfügbar");
     if (item.dividend_yield_annualized_pct !== null && item.dividend_yield_annualized_pct !== undefined && Number.isFinite(Number(item.dividend_yield_annualized_pct))) addTextElement(card, "p", "search-result-yield", "Dividendenrendite (annualisiert): " + comparisonValue(item.dividend_yield_annualized_pct) + " %");
-    else addTextElement(card, "p", "search-result-yield muted", "Dividendenrendite derzeit nicht belastbar berechenbar");
+    else addTextElement(
+      card,
+      "p",
+      "search-result-yield muted",
+      item.dividend_data_status === "outlier"
+        ? "Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs. Das kann auf einen Datenfehler oder eine ungewöhnliche Ausschüttung hinweisen. Wir blenden die Rendite vorsichtshalber aus."
+        : "Dividendenrendite derzeit nicht belastbar berechenbar"
+    );
     if (item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
     else addTextElement(card, "p", "search-result-yield muted", item.pe_data_status === "non_positive_eps" ? "Kein KGV: Das letzte Geschäftsjahr weist ein nicht positives EPS aus." : "KGV derzeit nicht belastbar berechenbar");
     const compareButton=document.createElement("button");compareButton.type="button";compareButton.className="comparison-toggle";

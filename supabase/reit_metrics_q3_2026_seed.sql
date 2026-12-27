@@ -1,11 +1,11 @@
 -- Dividendenpilot REIT metrics seed (verified Q3 2026 coverage snapshot)
 -- Created: 2026-12-27
--- Scope: O, VICI, AMT, CCI, GLPI, IRM and ADC.
--- Complete snapshot: 94 metric rows across seven REIT companies.
--- Idempotent: existing company_id + metric_type + period_end rows are not duplicated.
--- Related ADC monthly/quarterly dividend data is seeded separately in
--- supabase/reit_dividends_monthly_seed.sql.
--- This is a data seed, not a schema migration; do not run automatically in production.
+-- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC and REG.
+-- Complete snapshot: 104 metric rows across eight REIT companies.
+-- REG AFFO_PER_SHARE rows are derived from reported AFFO divided by weighted
+-- average diluted shares/units, and are clearly marked in their source field.
+-- Idempotent: existing company_id + metric_type + period_end rows are skipped.
+-- This is a data seed, not a schema migration; never run automatically in production.
 
 insert into public.reit_metrics
   (company_id, metric_type, period_start, period_end, metric_value,
@@ -88,6 +88,16 @@ from (values
   ('c24f65db-ab12-4cb9-aa8b-c5ea0040caf9'::uuid, 'AFFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.040000'::numeric, 'USD', 'USD/share', 'GLPI Q3 2026 earnings release', 'https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm', '2026-10-29'::date),
   ('c24f65db-ab12-4cb9-aa8b-c5ea0040caf9'::uuid, 'FFO', '2026-07-01'::date, '2026-09-30'::date, '275900000.000000'::numeric, 'USD', 'USD', 'GLPI Q3 2026 earnings release', 'https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm', '2026-10-29'::date),
   ('c24f65db-ab12-4cb9-aa8b-c5ea0040caf9'::uuid, 'FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.920000'::numeric, 'USD', 'USD/share', 'GLPI Q3 2026 earnings release', 'https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm', '2026-10-29'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO', '2025-07-01'::date, '2025-09-30'::date, '176522000.000000'::numeric, 'USD', 'USD', 'Regency Centers Q3 2025 earnings release', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-third-quarter-2025-results-and-increases?rp=1775460777', '2025-10-28'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '0.951632'::numeric, 'USD', 'USD/share', 'Calculated from reported AFFO divided by weighted diluted shares – Regency Centers Q3 2025', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-third-quarter-2025-results-and-increases?rp=1775460777', '2025-10-28'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO', '2025-10-01'::date, '2025-12-31'::date, '169399000.000000'::numeric, 'USD', 'USD', 'Regency Centers Q4 2025 earnings release', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-fourth-quarter-and-full-year-2025?rp=1782293608', '2026-02-05'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '0.906119'::numeric, 'USD', 'USD/share', 'Calculated from reported AFFO divided by weighted diluted shares – Regency Centers Q4 2025', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-fourth-quarter-and-full-year-2025?rp=1782293608', '2026-02-05'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO', '2026-01-01'::date, '2026-03-31'::date, '197534000.000000'::numeric, 'USD', 'USD', 'Regency Centers Q1 2026 earnings release', 'https://investors.regencycenters.com/node/27486', '2026-04-29'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '1.055090'::numeric, 'USD', 'USD/share', 'Calculated from reported AFFO divided by weighted diluted shares – Regency Centers Q1 2026', 'https://investors.regencycenters.com/node/27486', '2026-04-29'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO', '2026-04-01'::date, '2026-06-30'::date, '185340000.000000'::numeric, 'USD', 'USD', 'Regency Centers Q2 2026 earnings release', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-second-quarter-2026-results', '2026-07-29'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '0.990117'::numeric, 'USD', 'USD/share', 'Calculated from reported AFFO divided by weighted diluted shares – Regency Centers Q2 2026', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-second-quarter-2026-results', '2026-07-29'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO', '2026-07-01'::date, '2026-09-30'::date, '193605000.000000'::numeric, 'USD', 'USD', 'Regency Centers Q3 2026 earnings release', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-third-quarter-2026-results-and-increases', '2026-11-05'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, 'AFFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.033635'::numeric, 'USD', 'USD/share', 'Calculated from reported AFFO divided by weighted diluted shares – Regency Centers Q3 2026', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-third-quarter-2026-results-and-increases', '2026-11-05'::date),
   ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, 'AFFO', '2025-07-01'::date, '2025-09-30'::date, '991988000.000000'::numeric, 'USD', 'USD', 'Realty Income Q3 2026 Financial Supplement', 'https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/realtyincomeq32026supple.htm', '2026-11-02'::date),
   ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, 'AFFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '1.080000'::numeric, 'USD', 'USD/share', 'Realty Income Q3 2026 Financial Supplement', 'https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/realtyincomeq32026supple.htm', '2026-11-02'::date),
   ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, 'FFO', '2025-07-01'::date, '2025-09-30'::date, '981050000.000000'::numeric, 'USD', 'USD', 'Realty Income Q3 2026 Financial Supplement', 'https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/realtyincomeq32026supple.htm', '2026-11-02'::date),
@@ -118,4 +128,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 94 total rows.
+-- Expected result on the current database: zero inserted rows, 104 total rows.

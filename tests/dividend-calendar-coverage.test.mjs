@@ -167,9 +167,9 @@ test("The current readiness summary stays aligned with calendar coverage and pre
     path.join(root, "docs/project-readiness-audit.md"),
     "utf8"
   );
-  assert.match(readiness, /siebzehn Dividendenseeds, die 23-teilige Release-Vorbereitung/);
+  assert.match(readiness, /siebzehn Dividendenseeds, die 24-teilige Release-Vorbereitung/);
   assert.match(readiness, /64 bestätigte Zahlungstermine für 2027 aus 64 Unternehmen/);
   assert.match(readiness, /siebzehn Seeds ergänzen 33 Unternehmen und 33 Zahlungen/);
   assert.match(readiness, /33 Titel aus den siebzehn Seed-Migrationen[^.]+\(33\/33\)/);
-  assert.match(readiness, /86-SQL-Dateien-Bestand \(63 remote angewendete \+ 23 ausstehende Versionen\)/);
+  assert.match(readiness, /87-SQL-Dateien-Bestand \(63 remote angewendete \+ 24 ausstehende Versionen\)/);
 });

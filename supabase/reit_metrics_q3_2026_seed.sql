@@ -1,9 +1,9 @@
 -- Dividendenpilot REIT metrics seed (verified Q3 2026 coverage snapshot)
 -- Created: 2026-12-27
--- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC and REG.
--- Complete snapshot: 104 metric rows across eight REIT companies.
--- REG AFFO_PER_SHARE rows are derived from reported AFFO divided by weighted
--- average diluted shares/units, and are clearly marked in their source field.
+-- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC, REG and FRT.
+-- Complete snapshot: 114 metric rows across nine REIT companies.
+-- REG AFFO_PER_SHARE is derived from reported AFFO divided by weighted diluted shares/units.
+-- FRT data is Nareit FFO, not AFFO; it is deliberately not used to calculate the AFFO payout ratio.
 -- Idempotent: existing company_id + metric_type + period_end rows are skipped.
 -- This is a data seed, not a schema migration; never run automatically in production.
 
@@ -14,6 +14,16 @@ select
   v.company_id, v.metric_type, v.period_start, v.period_end, v.metric_value,
   v.currency, v.unit, v.source, v.source_document_url, v.reported_at
 from (values
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO', '2025-07-01'::date, '2025-09-30'::date, '153000000.000000'::numeric, 'USD', 'USD', 'Federal Realty Q3 2026 report – comparative Q3 2025 Nareit FFO', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter', '2026-10-30'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '1.770000'::numeric, 'USD', 'USD/share', 'Federal Realty Q3 2026 report – comparative Q3 2025 Nareit FFO/share', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter', '2026-10-30'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO', '2025-10-01'::date, '2025-12-31'::date, '159200000.000000'::numeric, 'USD', 'USD', 'Federal Realty Q4 2025 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-fourth-quarter-and-full', '2026-02-12'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '1.840000'::numeric, 'USD', 'USD/share', 'Federal Realty Q4 2025 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-fourth-quarter-and-full', '2026-02-12'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO', '2026-01-01'::date, '2026-03-31'::date, '162600000.000000'::numeric, 'USD', 'USD', 'Federal Realty Q1 2026 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-first-quarter-2026', '2026-05-01'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '1.880000'::numeric, 'USD', 'USD/share', 'Federal Realty Q1 2026 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-first-quarter-2026', '2026-05-01'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO', '2026-04-01'::date, '2026-06-30'::date, '162800000.000000'::numeric, 'USD', 'USD', 'Federal Realty Q2 2026 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-second-quarter-2026', '2026-07-31'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '1.880000'::numeric, 'USD', 'USD/share', 'Federal Realty Q2 2026 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-second-quarter-2026', '2026-07-31'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO', '2026-07-01'::date, '2026-09-30'::date, '163000000.000000'::numeric, 'USD', 'USD', 'Federal Realty Q3 2026 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter', '2026-10-30'::date),
+  ('0102952e-e819-4051-91c4-3e102f6f3a80'::uuid, 'FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.870000'::numeric, 'USD', 'USD/share', 'Federal Realty Q3 2026 results', 'https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter', '2026-10-30'::date),
   ('07e0608d-2e0d-4a56-839c-407afac9d9f5'::uuid, 'AFFO', '2025-07-01'::date, '2025-09-30'::date, '490000000.000000'::numeric, 'USD', 'USD', 'Crown Castle Q3 2026 earnings release', 'https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates', '2026-10-21'::date),
   ('07e0608d-2e0d-4a56-839c-407afac9d9f5'::uuid, 'AFFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '1.120000'::numeric, 'USD', 'USD/share', 'Crown Castle Q3 2026 earnings release', 'https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates', '2026-10-21'::date),
   ('07e0608d-2e0d-4a56-839c-407afac9d9f5'::uuid, 'AFFO', '2025-10-01'::date, '2025-12-31'::date, '489000000.000000'::numeric, 'USD', 'USD', 'Crown Castle Q4 2025 Financial Supplement', 'https://investor.crowncastle.com/static-files/bea23792-6649-4b95-9395-aa837e68396c', '2026-02-04'::date),
@@ -128,4 +138,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 104 total rows.
+-- Expected result on the current database: zero inserted rows, 114 total rows.

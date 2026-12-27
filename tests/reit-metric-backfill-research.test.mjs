@@ -97,3 +97,25 @@ test("The REIT UI verifies Q3 2026 primary sources and labels calculated Regency
   assert.match(html, /Hinweis: AFFO je Aktie ist hier rechnerisch aus dem berichteten Gesamt-AFFO/);
   assert.match(html, /Array\.isArray\(matchedOfficialProfile\.notes\)/);
 });
+
+
+test("Q3 2026 AMT, BXP and ESS metrics match their primary reports without conflating FFO definitions", () => {
+  for (const source of [
+    "american-tower-corporation-reports-third-quarter-2026-financial",
+    "q32026pressrelease.htm",
+    "ef20084268_ex99-1.htm"
+  ]) assert.ok(html.includes('sourceUrlPart: "' + source + '"'), "Missing source profile " + source);
+  assert.match(html, /AFFO: 1335000000, AFFO_PER_SHARE: 2\.87/);
+  assert.match(html, /FFO: 302240000, FFO_PER_SHARE: 1\.89/);
+  assert.match(html, /FFO_PER_SHARE: 3\.98, CORE_FFO_PER_SHARE: 4\.00/);
+  assert.match(research, /AMT[\s\S]*1\.335 Mio\. USD[\s\S]*2,87 USD/);
+  assert.match(research, /BXP[\s\S]*302,240 Mio\. USD[\s\S]*1,89 USD/);
+  assert.match(research, /ESS[\s\S]*3,98 USD[\s\S]*4,00 USD/);
+});
+
+test("Existing O and VICI Q3 2026 source profiles also agree with the exact reported values", () => {
+  assert.match(html, /realtyincomeq32026supple\.htm/);
+  assert.match(html, /8c323d8b-8cba-49bc-bc9b-680632632829/);
+  assert.match(html, /FFO: 1041026000, FFO_PER_SHARE: 1\.10, AFFO: 1061097000, AFFO_PER_SHARE: 1\.12/);
+  assert.match(html, /FFO: 342534000, FFO_PER_SHARE: 0\.31, AFFO: 685205000, AFFO_PER_SHARE: 0\.62/);
+});

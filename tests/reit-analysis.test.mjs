@@ -285,7 +285,7 @@ test("REITs ohne hinterlegte FFO/AFFO-Daten erhalten einen klaren Hinweis statt 
   const englishMessage = renderedElements.map(item => item.value).join(" ");
   assert.ok(englishMessage.includes("REIT-Kennzahlen – FFO / AFFO"));
   assert.match(englishMessage, /EPS-basierte KGV ist für REITs nicht anwendbar/);
-  assert.match(englishMessage, /derzeit jedoch noch nicht vor/);
+  assert.match(englishMessage, /in Dividendenpilot derzeit jedoch noch nicht hinterlegt/);
   assert.match(englishMessage, /keine Kennzahlen geschätzt/);
 
   renderedElements.length = 0;

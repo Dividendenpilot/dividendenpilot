@@ -20,7 +20,7 @@ vm.createContext(sandbox);
 vm.runInContext(
   helperSource + "\nglobalThis.portfolioTestApi = {" +
     "normalizeIsin, normalizeTicker, normalizeSecurityName, normalizePortfolioSecurityCache, mergePortfolioSecurityCache, " +
-    "portfolioSecurityFromSearchResult, isSafePortfolioResolverMatch, makePortfolioMappingKey, "
+    "portfolioSecurityFromSearchResult, isSafePortfolioResolverMatch, makePortfolioMappingKey, " +
     "buildDirectoryIndexes, resolvePortfolioSecurity, samePortfolioMap, hasPortfolioImportChanges, parseCsvRecords, csvNumber, csvDate, " +
     "nextFallbackTradeOccurrence, makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
     "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup" +

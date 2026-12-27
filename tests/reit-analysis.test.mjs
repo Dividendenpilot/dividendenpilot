@@ -263,3 +263,27 @@ test("REIT-Renderer nutzt keine pauschalen USD-Defaults mehr für gespeicherte K
   assert.doesNotMatch(renderer, /row\.currency\s*\|\|\s*"USD"/);
   assert.doesNotMatch(renderer, /latestAffo\.currency\s*\|\|\s*"USD"/);
 });
+
+
+test("Monatlicher REIT-Zahler Realty Income hält Quartalssummen und Monatswachstum getrennt", () => {
+  const quarterlyReports = [
+    { period_start: "2026-07-01", period_end: "2026-09-30", dividend_per_share: 0.813, currency: "USD", payment_frequency: "monthly" },
+    { period_start: "2026-04-01", period_end: "2026-06-30", dividend_per_share: 0.8115, currency: "USD", payment_frequency: "monthly" },
+    { period_start: "2026-01-01", period_end: "2026-03-31", dividend_per_share: 0.81, currency: "USD", payment_frequency: "monthly" },
+    { period_start: "2025-10-01", period_end: "2025-12-31", dividend_per_share: 0.8085, currency: "USD", payment_frequency: "monthly" }
+  ];
+  const quarterlyRows = api.getAnalysisDividendRows([], quarterlyReports);
+  assert.ok(Math.abs(quarterlyRows[0].dividend_ttm - 3.243) < 1e-10);
+  assert.equal(quarterlyRows[0].declared_dividend_per_share, 0.813);
+  assert.equal(quarterlyRows[0].unit, "USD/share");
+
+  const monthlyPayments = [
+    { payment_month: "2026-12-01", dividend_per_share: 0.274, currency: "USD" },
+    { payment_month: "2025-12-01", dividend_per_share: 0.2695, currency: "USD" }
+  ];
+  const monthlyGrowth = api.calculateReitDividendGrowthForPeriod(
+    monthlyPayments, "payment_month", "2026-12", "2025-12", "dividend_per_share"
+  );
+  assert.ok(Math.abs(monthlyGrowth - (0.274 / 0.2695 - 1) * 100) < 1e-10);
+  assert.ok(Math.abs(quarterlyRows[0].dividend_ttm - (quarterlyReports.reduce((sum, row) => sum + row.dividend_per_share, 0))) < 1e-10);
+});

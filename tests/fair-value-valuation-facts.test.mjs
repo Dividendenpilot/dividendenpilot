@@ -16,7 +16,8 @@ const getMatchedAnnualEpsFact = vm.runInNewContext("(" + matcherSource + ")");
 
 const valuation = {
   pe_eps_fact_tag: "EarningsPerShareDiluted",
-  pe_eps_period_end: "2026-09-26"
+  pe_eps_period_end: "2026-09-26",
+  pe_eps_filed: "2026-11-03"
 };
 
 function validAnnualFact(overrides = {}) {
@@ -98,4 +99,27 @@ test("Fair Value labels a missing SEC raw fact as a rounded P/E approximation", 
   assert.match(html, /const eps = matchedEpsFact \? Number\(matchedEpsFact\.fact_value\) : currentPrice \/ peRatio/);
   assert.match(html, /Näherung aus Kurs\/KGV/);
   assert.match(html, /KGV auf zwei Dezimalstellen gerundet; EPS deshalb nur eine Näherung\./);
+});
+
+
+test("Fair Value matches the exact filing selected by the stock-finder KGV", () => {
+  const olderFiled = validAnnualFact({ fact_value: 8.90, filed: "2026-10-30" });
+  const selectedFiled = validAnnualFact({ fact_value: 8.98, filed: "2026-11-03" });
+  const laterFiled = validAnnualFact({ fact_value: 9.40, filed: "2026-11-15" });
+
+  assert.equal(
+    getMatchedAnnualEpsFact(valuation, [olderFiled, laterFiled, selectedFiled], "USD"),
+    selectedFiled
+  );
+  assert.equal(
+    getMatchedAnnualEpsFact({ ...valuation, pe_eps_filed: "2026-11-20" }, [olderFiled, selectedFiled], "USD"),
+    null
+  );
+});
+
+test("Fair Value bleibt ohne Filing-Datum im Suchdatensatz rückwärtskompatibel", () => {
+  const olderFiled = validAnnualFact({ fact_value: 8.90, filed: "2026-10-30" });
+  const laterFiled = validAnnualFact({ fact_value: 9.40, filed: "2026-11-15" });
+  const match = getMatchedAnnualEpsFact({ ...valuation, pe_eps_filed: undefined }, [olderFiled, laterFiled], "USD");
+  assert.equal(match, laterFiled);
 });

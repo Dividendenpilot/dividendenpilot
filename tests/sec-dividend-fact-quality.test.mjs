@@ -64,7 +64,7 @@ test("The SEC fact quarantine does not recreate search RPCs or duplicate Mosaic 
 test("The migration has a unique later timestamp than all existing dividend quality and seed guards", () => {
   assert.ok(fs.existsSync(path.join(root, quarantinePath)));
   const migrationNames = fs.readdirSync(path.join(root, "supabase/migrations"))
-    .filter(name => /^20261227\d{6}_.+\.sql$/.test(name))
+    .filter(name => /^2026122[78]\d{6}_.+\.sql$/.test(name))
     .sort();
   const targetName = path.basename(quarantinePath);
   assert.equal(migrationNames.filter(name => name === targetName).length, 1);

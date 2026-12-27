@@ -195,7 +195,7 @@ test("Release-Runbook führt alle einundzwanzig ausstehenden Migrationen und die
   assert.ok(runbook.includes("FMC am 21.12.2026"));
   assert.ok(runbook.includes("reinstated"));
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /63 Unternehmen \/ 62 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /66 Unternehmen \/ 65 zukünftige Zahlungszeilen/);
   assert.match(runbook, /20261227150000_guard_implausible_recurring_dividend_yields\.sql/);
   assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
   assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));

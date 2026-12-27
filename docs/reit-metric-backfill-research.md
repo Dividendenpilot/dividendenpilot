@@ -65,7 +65,7 @@ Die 149 Zeilen bestehen die Strukturprüfung; eine vollständige manuelle Primä
 
 ### Primärquellen-Stichprobe Q3 2026 – Abgleich mit den Live-Zeilen
 
-Am 27.12.2026 wurden vier Originalberichte direkt gegen die aktuellen reit_metrics-Werte verglichen. Die Stichprobe ergänzt die Strukturprüfung; sie ist noch kein Voll-Audit aller 149 Zeilen.
+Am 27.12.2026 wurden neun Originalberichte bzw. Quartals-Supplements direkt gegen die aktuellen Live-Werte verglichen. Die Stichprobe ergänzt die Strukturprüfung; sie ist noch kein Voll-Audit aller 149 Zeilen.
 
 | Ticker | Im Originalbericht ausgewiesen | Live-Wert | Prüfung / Konsequenz |
 |---|---|---|---|
@@ -73,14 +73,24 @@ Am 27.12.2026 wurden vier Originalberichte direkt gegen die aktuellen reit_metri
 | CCI | AFFO 530 Mio. USD; AFFO je Aktie 1,24 USD. | AFFO 530,000 Mio. USD; AFFO je Aktie 1,24 USD. | Der Bericht gibt den Gesamtbetrag auf volle Millionen gerundet an. Der Per-Share-Wert ist direkt gemeldet und der für die AFFO-Ausschüttungsquote maßgebliche Wert. |
 | GLPI | Detaillierte SEC-Tabelle: FFO 275,890 Mio. USD / 0,92 USD je Aktie; AFFO 311,670 Mio. USD / 1,04 USD je Aktie. | FFO 275,900 Mio. USD / 0,92 USD; AFFO 311,700 Mio. USD / 1,04 USD. | Die Gesamtbeträge liegen um 10.000 bzw. 30.000 USD über den detaillierten SEC-Tabellenwerten und entsprechen gerundeten Headlines. Beide Per-Share-Werte stimmen exakt mit dem Bericht. Die gespeicherten Gesamtsummen bleiben als gerundete Werte zu kennzeichnen. |
 | REG | Nareit FFO 230,798 Mio. USD / 1,23 USD je Aktie; Core Operating Earnings 220,619 Mio. USD / 1,18 USD je Aktie; AFFO 193,605 Mio. USD. Verwässerte gewichtete Aktien: 187,305 Mio. | FFO und AFFO stimmen mit den Gesamtbeträgen überein; FFO/Aktie 1,23 USD; AFFO/Aktie 1,033635 USD. | AFFO/Aktie wird aus 193,605 Mio. / 187,305 Mio. Aktien = 1,03363498 USD berechnet und auf sechs Nachkommastellen gespeichert. Es ist kein direkt gemeldeter Per-Share-Wert. Core Operating Earnings (1,18 USD) ist nicht AFFO. |
+| AMT | AFFO 1.335 Mio. USD; AFFO je Aktie 2,87 USD. | AFFO 1.335 Mio. USD; AFFO je Aktie 2,87 USD. | Gesamt-AFFO und Per-Share-Wert stimmen mit dem offiziellen Quartalsbericht überein. |
+| BXP | FFO 302,240 Mio. USD; FFO je verwässerte Aktie 1,89 USD. | FFO 302,240 Mio. USD; FFO je Aktie 1,89 USD. | Detaillierte SEC-Tabelle und Live-Zeilen stimmen exakt überein. |
+| ESS | Total FFO 3,98 USD und Core FFO 4,00 USD je verwässerte Aktie. | FFO je Aktie 3,98 USD; Core FFO je Aktie 4,00 USD. | Beide verschiedenen Per-Share-Kennzahlen stimmen überein. Core FFO wird nicht als AFFO interpretiert. |
+| O | FFO 1.041,026 Mio. USD / 1,10 USD je Aktie; AFFO 1.061,097 Mio. USD / 1,12 USD je Aktie. | Dieselben vier Werte in den Live-Daten. | Die Werte stimmen mit der SEC-Ergebnistabelle und dem Quartals-Supplement überein; der bestehende Fünf-Quartals-Quellencheck bleibt aktiv. |
+| VICI | FFO 342,534 Mio. USD / 0,31 USD je Aktie; AFFO 685,205 Mio. USD / 0,62 USD je Aktie. | Dieselben vier Werte in den Live-Daten. | Die detaillierte Ergebnistabelle weist alle Werte exakt aus; der bestehende Fünf-Quartals-Quellencheck bleibt aktiv. |
 
 **Primärquellen:**
 - [Federal Realty – Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter): Detailtabelle weist Nareit FFO 162,995 Mio. USD und Core FFO 162,995 Mio. USD aus; beide je Aktie 1,87 USD.
 - [Crown Castle – Q3 2026](https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates): AFFO 530 Mio. USD und AFFO je Aktie 1,24 USD; Gesamtbetrag auf volle Millionen gerundet.
 - [GLPI – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm): Detailtabelle führt FFO 275,890 Tsd. USD und AFFO 311,670 Tsd. USD, dazu direkt berichtete Werte von 0,92 bzw. 1,04 USD je Aktie.
 - [Regency Centers – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/910606/000119312526450159/reg-ex99_1.htm): AFFO-Überleitung mit 193,605 Tsd. USD und verwässerten gewichteten Aktien von 187,305 Tsd.; separate Core Operating Earnings von 1,18 USD je Aktie.
+- [American Tower – Q3 2026](https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial): AFFO von 1.335 Mio. USD und 2,87 USD je Aktie.
+- [BXP – SEC Exhibit 99.2, Q3 2026](https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm): detaillierte FFO-Tabelle mit 302,240 Mio. USD und 1,89 USD je verwässerte Aktie.
+- [Essex Property Trust – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/920522/000114036126040903/ef20084268_ex99-1.htm): Total FFO 3,98 USD und Core FFO 4,00 USD je verwässerte Aktie.
+- [Realty Income – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/o-991q32026.htm) sowie [Finanz-Supplement](https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/realtyincomeq32026supple.htm): FFO und AFFO inklusive Per-Share-Werte.
+- [VICI Properties – Q3 2026](https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-announces-third-quarter-2026-results): detaillierte Überleitung mit FFO 342,534 Mio. USD / 0,31 USD je Aktie und AFFO 685,205 Mio. USD / 0,62 USD je Aktie.
 
-**UI-/Datenregel:** Die vier Originalbericht-Profile prüfen diese Werte im REIT-Analysebereich. FRT und GLPI zeigen eine Quellenabweichung bei den gerundeten Gesamtbeträgen; die Berichtswerte je Aktie bleiben bestätigt. CCI wird anhand des direkt gemeldeten AFFO je Aktie geprüft. REG kennzeichnet den berechneten AFFO-je-Aktie-Wert ausdrücklich als mathematisch abgeleitet. Es wurde keine Korrektur an den Live-Zeilen vorgenommen; eine spätere Änderung wäre ein separater, freizugebender Datenbankschritt.
+**UI-/Datenregel:** Neun Q3-2026-Quellenprofile (O, VICI, AMT, BXP, ESS, FRT, CCI, GLPI und REG) gleichen die im Live-Bestand vorhandenen Werte im REIT-Analysebereich ab; VNO besitzt zusätzlich ein fünf Quartale umfassendes separates FFO-/FFOA-Profil. FRT und GLPI zeigen eine Quellenabweichung bei gerundeten Gesamtbeträgen; die Per-Share-Werte bleiben bestätigt. CCI ist beim Gesamt-AFFO gerundet. AMT, BXP, ESS, O und VICI stimmen mit den in den Berichten ausgewiesenen Werten überein. REG kennzeichnet den berechneten AFFO-je-Aktie-Wert ausdrücklich als mathematisch abgeleitet. Es wurde keine Korrektur an den Live-Zeilen vorgenommen; eine spätere Änderung wäre ein separater, freizugebender Datenbankschritt.
 
 
 ## Ziel und Grenzen

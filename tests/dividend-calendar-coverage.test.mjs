@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /46 Zahlungstermine für 2027 aus 46 Unternehmen/);
-  assert.equal(calendarRows.length, 46);
+  assert.match(coverage, /47 Zahlungstermine für 2027 aus 47 Unternehmen/);
+  assert.equal(calendarRows.length, 47);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -79,6 +79,12 @@ test("Federal Realty's confirmed January payment and explicit ex-date are docume
   assert.ok(calendarRows.includes("| 15.01. | FRT | 1,16 USD | 04.01.2027 | 04.01.2027 |"));
   assert.ok(coverage.includes("https://ir.federalrealty.com/dividend-information"));
   assert.ok(coverage.includes("https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter"));
+});
+
+test("VICI's confirmed January payment and both published dates are documented", () => {
+  assert.ok(calendarRows.includes("| 07.01. | VICI | 0,46 USD | 16.12.2026 | 16.12.2026 |"));
+  assert.ok(coverage.includes("https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-declares-regular-quarterly-dividend-25"));
+  assert.ok(coverage.includes("https://investors.viciproperties.com/stock-information/dividend-tax-info"));
 });
 
 test("Unpublished ex-dates are not inferred from record dates", () => {

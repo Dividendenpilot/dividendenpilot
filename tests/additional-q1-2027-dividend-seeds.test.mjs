@@ -281,3 +281,41 @@ test("Regency Centers seed requires an active verified Nasdaq common-stock mappi
     assert.ok(regencyCentersMigration.includes(requiredSql), "Missing Regency Centers seed guard: " + requiredSql);
   }
 });
+
+
+const viciMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261226100000_add_confirmed_january_2027_dividend_announcements.sql"),
+  "utf8"
+);
+
+test("VICI's declared amount, ex-date, record date and payment date are preserved", () => {
+  assert.ok(viciMigration.includes("('VICI', DATE '2026-12-03', DATE '2026-12-16', DATE '2026-12-16', DATE '2027-01-07',"));
+  assert.ok(viciMigration.includes("0.46::numeric, 'USD', 'quarterly'"));
+});
+
+test("VICI's official declaration and dividend history are retained as primary sources", () => {
+  assert.ok(viciMigration.includes("https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-declares-regular-quarterly-dividend-25"));
+  assert.ok(viciMigration.includes("https://investors.viciproperties.com/stock-information/dividend-tax-info"));
+  assert.ok(viciMigration.includes("VICI Properties Inc. Declares Regular Quarterly Dividend · 03.12.2026"));
+});
+
+test("VICI's published ex-date and record date are explicitly preserved", () => {
+  assert.ok(viciMigration.includes("DATE '2026-12-16', DATE '2026-12-16', DATE '2027-01-07'"));
+  assert.ok(viciMigration.includes("explicitly lists December 16, 2026 as both ex-date and record date"));
+});
+
+test("VICI seed requires an active verified NYSE common-stock mapping and is idempotent", () => {
+  for (const requiredSql of [
+    "s.ticker = d.ticker",
+    "s.active = true",
+    "s.asset_type = 'stock'",
+    "s.currency = d.currency",
+    "upper(s.exchange) = 'NYSE'",
+    "ps.provider = 'sparcero_iex'",
+    "ps.active = true",
+    "ps.mapping_status = 'verified'",
+    "ON CONFLICT (company_id, announcement_date, payment_date, frequency) DO NOTHING"
+  ]) {
+    assert.ok(viciMigration.includes(requiredSql), "Missing VICI seed guard: " + requiredSql);
+  }
+});

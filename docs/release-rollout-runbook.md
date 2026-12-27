@@ -266,3 +266,12 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 - Remote-Migrationen und Dry Run: https://supabase.com/docs/reference/cli/supabase-db-push
 - Edge Functions gezielt deployen: https://supabase.com/docs/guides/functions/deploy
 - CLI v3 – explizite Remote-Ziele und Bestätigungen bei Hosted-Änderungen: https://supabase.com/changelog/supabase-cli-v3
+
+
+## Preview-Build-Limit (27.12.2026)
+
+- **Letzter erfolgreicher Preview-Build:** `dpl_3j8wVbzD6wAJsPHhU7ZaemHX8kqU`, URL https://dividendenpilot-aywkwl2gg-dividendenpilot1.vercel.app, gebaut aus `9a17165eeb4fe16139ed2a98110898c4ac3cea29`.
+- **Aktueller Anwendungscode:** `73760f237bf68ee079f627744a500f05739e0ca2`. Seit dem letzten READY-Build kam eine weitere Frontend-Änderung hinzu: sonstige unbekannte `DELIVERY/...`-Buchungen werden getrennt von Kapitalmaßnahmen gezählt und erhalten einen eigenen Hinweis; sie werden nicht mit geratenem Vorzeichen importiert.
+- **Deployment-Versuch:** Vercel lehnte `POST /v13/deployments` am 27.12.2026 mit `402 payment_required` / `api-deployments-free-per-day` ab. Die Meldung nennt mehr als 100 Deployments am Tag und `retryAfter=86400` Sekunden.
+- **CLI-Fallback:** In der Arbeitsumgebung ist kein `vercel`-CLI installiert und kein bestehender Vercel-Sandbox-Session-Kontext verfügbar. Ein neuer Sandbox-Rechner wäre eine Team-Ressource und wird ohne ausdrückliche Kostenfreigabe nicht angelegt.
+- **Freigabestatus:** Kein Tarifwechsel, keine Abrechnungseinstellung, kein kostenpflichtiger Sandbox-Rechner und keine Production-Promotion wurden ausgelöst. Die Production bleibt unverändert. Bis ein Preview-Build nach dem Quota-Reset bzw. einer vom Projektinhaber autorisierten Lösung verfügbar ist, darf die letzte Preview nicht als Nachweis der jüngsten `DELIVERY/...`-Warnlogik ausgegeben werden.

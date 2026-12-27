@@ -81,6 +81,23 @@ test("Federal Realty's confirmed January payment and explicit ex-date are docume
   assert.ok(coverage.includes("https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter"));
 });
 
+test("Genuine Parts' confirmed January payment and primary sources are documented", () => {
+  assert.ok(calendarRows.includes("| 05.01. | GPC | 1,0625 USD | 04.12.2026 | – |"));
+  assert.ok(coverage.includes("https://www.genpt.com/2026-11-09-Genuine-Parts-Company-Declares-Regular-Quarterly-Dividend"));
+  assert.ok(coverage.includes("https://www.genpt.com/dividends"));
+});
+
+test("McCormick's confirmed January payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 11.01. | MKC | 0,51 USD | 28.12.2026 | – |"));
+  assert.ok(coverage.includes("https://mccormickcorporation.gcs-web.com/node/34116"));
+});
+
+test("Federal Realty's confirmed January payment and explicit ex-date are documented", () => {
+  assert.ok(calendarRows.includes("| 15.01. | FRT | 1,16 USD | 04.01.2027 | 04.01.2027 |"));
+  assert.ok(coverage.includes("https://ir.federalrealty.com/dividend-information"));
+  assert.ok(coverage.includes("https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter"));
+});
+
 test("Unpublished ex-dates are not inferred from record dates", () => {
   assert.ok(calendarRows.includes("| 13.01. | APH | 0,15 USD | 22.12.2026 | – |"));
   assert.match(coverage, /Ein Ex-Tag wird nur gespeichert, wenn er in der überprüften Unternehmens- oder SEC-Quelle ausdrücklich genannt wird/);

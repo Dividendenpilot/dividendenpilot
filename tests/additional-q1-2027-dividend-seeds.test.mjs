@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const migration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227110000_add_confirmed_january_2027_chubb_dividend.sql"),
+  "utf8"
+);
+
+test("Chubb's declared amount, announcement, record and payment dates are preserved", () => {
+  assert.ok(migration.includes(
+    "('CB', DATE '2026-11-19', NULL::date, DATE '2026-12-11', DATE '2027-01-05',\n     1.02::numeric"
+  ));
+  assert.match(migration, /Chubb Limited Board Declares Quarterly Dividend · 19\.11\.2026/);
+});
+
+test("Chubb's issuer release and dividend history are retained as primary sources", () => {
+  assert.match(migration, /https:\/\/investors\.chubb\.com\/News--Events\/news\/news-details\/2026\/Chubb-Limited-Board-Declares-Quarterly-Dividend-c7896a601\/default\.aspx/);
+  assert.match(migration, /https:\/\/investors\.chubb\.com\/stock-info\/Dividends\/default\.aspx/);
+});
+
+test("Chubb's unpublished ex-date remains NULL", () => {
+  assert.match(migration, /Neither the issuer release nor its dividend-history table lists an ex-date/);
+  assert.match(migration, /Keep ex_date NULL/);
+  assert.match(migration, /\('CB', DATE '[^']+', NULL::date,/);
+});
+
+test("Chubb seed requires an active verified NYSE common-stock mapping and is idempotent", () => {
+  assert.match(migration, /s\.ticker = d\.ticker/);
+  assert.match(migration, /s\.active = true/);
+  assert.match(migration, /s\.asset_type = 'stock'/);
+  assert.match(migration, /s\.currency = d\.currency/);
+  assert.match(migration, /upper\(s\.exchange\) = 'NYSE'/);
+  assert.match(migration, /ps\.provider = 'sparcero_iex'/);
+  assert.match(migration, /ps\.active = true/);
+  assert.match(migration, /ps\.mapping_status = 'verified'/);
+  assert.match(migration, /ON CONFLICT \(company_id, announcement_date, payment_date, frequency\) DO NOTHING/);
+});

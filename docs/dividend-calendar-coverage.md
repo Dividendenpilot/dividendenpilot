@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 34 Zahlungstermine für 2027 aus 34 Unternehmen**
+**Datenstand: 27.12.2026 · 35 Zahlungstermine für 2027 aus 35 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -8,6 +8,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 |---|---:|---:|---|---|
 | 01.01. | ADP | 1,90 USD | 11.12.2026 | – |
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
+| 05.01. | CB | 1,02 USD | 11.12.2026 | – |
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
 | 08.01. | PSA | 3,00 USD | 15.12.2026 | – |
@@ -87,6 +88,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Microsoft](https://news.microsoft.com/source/2026/12/02/microsoft-announces-quarterly-dividend-30/)
 
 - [Public Storage – vierte Quartalsdividende 2026, angekündigt am 03.11.2026](https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Declares-Fourth-Quarter-2026-Dividends/default.aspx)
+- [Chubb – Quartalsdividende, angekündigt am 19.11.2026](https://investors.chubb.com/News--Events/news/news-details/2026/Chubb-Limited-Board-Declares-Quarterly-Dividend-c7896a601/default.aspx)
 - [Pfizer – Q1-2027-Dividende, angekündigt am 10.12.2026](https://www.pfizer.com/print/pdf/node/563840)
 
 ## Datenregeln und Grenzen

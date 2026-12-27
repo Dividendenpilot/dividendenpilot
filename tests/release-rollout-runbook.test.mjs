@@ -114,11 +114,11 @@ test("Release-Runbook records the verified isolated main migration reconciliatio
   ]) {
     assert.ok(runbook.includes(duplicate), "Missing duplicate migration mapping: " + duplicate);
   }
-  assert.ok(runbook.includes("85 SQL-Dateien statt der hier geprüften 82"));
+  assert.ok(runbook.includes("Ordner mit 88 SQL-Dateien"));
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
   assert.ok(runbook.includes("a12f29b79adafdae3ec1f4f8f05290047de0a1a9"));
   assert.ok(runbook.includes("5bd768c19bab1002a1db03abc77c5cb9522e1921"));
-  assert.ok(runbook.includes("84 SQL-Dateien mit 84 eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("Der damalige Integrations-Snapshot enthielt 82 SQL-Dateien"));
   assert.ok(runbook.includes("249/249 Tests"));
   assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch"));
 });

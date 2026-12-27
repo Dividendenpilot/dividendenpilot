@@ -162,3 +162,41 @@ test("The public calendar event counter is labeled as payments, not unique payme
   assert.ok(!html.includes('<div><strong id="calendarCount">–</strong><span>bestätigte Zahlungstage</span></div>'));
   assert.ok(html.includes('$("calendarCount").textContent = String(events.length)'));
 });
+
+
+const calendarDateStart = html.indexOf("function isValidIsoCalendarDate(");
+const calendarDateEnd = html.indexOf("function formatDividendPerShare(", calendarDateStart);
+assert.ok(calendarDateStart >= 0 && calendarDateEnd > calendarDateStart,
+  "Die strenge Kalender-Datumsprüfung muss vorhanden sein.");
+const calendarDateContext = {};
+vm.createContext(calendarDateContext);
+vm.runInContext(
+  html.slice(calendarDateStart, calendarDateEnd) +
+  "\\nglobalThis.validateCalendarDate = isValidIsoCalendarDate;" +
+  "\\nglobalThis.filterCalendarYear = filterCalendarEventsForYear;",
+  calendarDateContext
+);
+
+test("Kalender-Datumsprüfung akzeptiert Schaltjahre und verwirft unmögliche oder nicht kanonische Daten", () => {
+  for (const date of ["2000-02-29", "2024-02-29", "2027-01-01", "2027-12-31", "0001-01-01"]) {
+    assert.equal(calendarDateContext.validateCalendarDate(date), true, "valid date rejected: " + date);
+  }
+  for (const date of ["1900-02-29", "2027-02-29", "2027-04-31", "2027-13-01", "2027-00-10", "2027-2-03", "2027-01-00", "2027-01-01T00:00:00Z", "not-a-date"]) {
+    assert.equal(calendarDateContext.validateCalendarDate(date), false, "invalid date accepted: " + date);
+  }
+});
+
+test("Der öffentliche Kalender filtert strikt nach Jahr und gültigem ISO-Zahlungstag", () => {
+  const events = [
+    { id: "in-year", payment_date: "2027-03-15" },
+    { id: "other-year", payment_date: "2026-12-31" },
+    { id: "invalid-leap-day", payment_date: "2027-02-29" },
+    { id: "invalid-month", payment_date: "2027-13-01" },
+    { id: "timestamp", payment_date: "2027-03-15T00:00:00Z" },
+    { id: "missing-date" }
+  ];
+  const filtered = calendarDateContext.filterCalendarYear(events, 2027);
+  assert.deepEqual(JSON.parse(JSON.stringify(filtered)), [{ id: "in-year", payment_date: "2027-03-15" }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calendarDateContext.filterCalendarYear(events, "not-a-year"))), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(calendarDateContext.filterCalendarYear(null, 2027)), []);
+});

@@ -94,7 +94,7 @@ Am 27.12.2026 wurden dreizehn Originalberichte bzw. Quartals-Supplements direkt 
 - [UDR – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm): FFO je verwässerte Aktie 0,62 USD und FFO as Adjusted (FFOA) je Aktie 0,65 USD.
 - [American Tower – Q3 2026](https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial): AFFO von 1.335 Mio. USD und 2,87 USD je Aktie.
 - [BXP – SEC Exhibit 99.2, Q3 2026](https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm): detaillierte FFO-Tabelle mit 302,240 Mio. USD und 1,89 USD je verwässerte Aktie.
-- [Essex Property Trust – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/920522/000114036126040903/ef20084268_ex99-1.htm): Total FFO 3,98 USD und Core FFO 4,00 USD je verwässerte Aktie.
+- [Essex Property Trust – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm): Total FFO 3,98 USD und Core FFO 4,00 USD je verwässerte Aktie.
 - [Realty Income – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/o-991q32026.htm) sowie [Finanz-Supplement](https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/realtyincomeq32026supple.htm): FFO und AFFO inklusive Per-Share-Werte.
 - [VICI Properties – Q3 2026](https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-announces-third-quarter-2026-results): detaillierte Überleitung mit FFO 342,534 Mio. USD / 0,31 USD je Aktie und AFFO 685,205 Mio. USD / 0,62 USD je Aktie.
 

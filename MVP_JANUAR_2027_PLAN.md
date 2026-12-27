@@ -13,7 +13,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 | Aktienfinder | Filteroberfläche integriert | Name/Ticker, Sektor, Branche, Mindestdividendenrendite, KGV-Spanne, Sortierung und Datenwarnungen |
 | Unternehmensanalyse | Backend vorhanden | Quellen, Datenalter, Währungen und fehlende Werte eindeutig anzeigen |
 | Dividendenkalender | Frontend integriert | Monatsraster, bestätigte Zahlungstermine, Quellenlink und Depotfilter |
-| CSV-Depotimport | Frontend integriert, Parserprüfung erweitert | Trade Republic; Scalable Capital nur mit PRIME+ CSV-Export; ISIN-Zuordnung; Sparpläne und Bruchstücke; Stückbestand lokal speichern |
+| CSV-Depotimport | Parser und sichere Namens-/ISIN-Auflösung integriert | Trade Republic; Scalable Capital nur mit PRIME+ CSV-Export; eindeutige Zuordnung; mehrdeutige Titel bleiben offen; Stückbestand lokal speichern |
 | Eigener Dividendenkalender | Erste Version integriert | Nur bestätigte Termine für zugeordnete Depotpositionen und rechnerischer Bruttobetrag je Zahlung |
 | REIT-Analyse | Datenbasis ausgebaut | AFFO-Ampel nur mit vollständigen und vergleichbaren AFFO-Daten; FFO-Varianten separat |
 
@@ -24,7 +24,8 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 - Für den Kalender sind 200 Wertpapierzuordnungen mit Status „verified“ vorhanden.
 - Zum Stand dieses Dokuments sind 32 offiziell hinterlegte Zahlungstermine für 2027 aus 32 Unternehmen gespeichert.
 - Der Kalender fragt ausschließlich offiziell hinterlegte Zahlungstermine ab; er leitet keine Zahlungstage aus Rendite oder historischen Quartalswerten ab.
-- Die CSV-Datei wird im Browser verarbeitet. Nur ISINs werden an Supabase übermittelt, damit das Wertpapier zugeordnet werden kann. Stückzahlen und CSV-Inhalte werden nicht hochgeladen.
+- Die CSV-Datei wird im Browser verarbeitet. Zur Wertpapier-Zuordnung werden ISIN und der normalisierte Unternehmensname an eine eng begrenzte RPC übermittelt, die ausschließlich die 200 verifizierten MVP-Wertpapiere durchsucht. Stückzahlen und CSV-Inhalte werden nicht hochgeladen.
+- Da im aktuellen Bestand nur eine der 200 verifizierten Zuordnungen eine ISIN hinterlegt hat, wird die ISIN zuerst versucht und bei fehlender Stammdaten-ISIN nur ein exakter, normalisierter Namensabgleich zugelassen. Mehrdeutige oder unbekannte Positionen werden nicht automatisch verknüpft.
 - Das lokale Depot bleibt auf dem verwendeten Browser gespeichert. Eine Anmeldung oder Cloud-Synchronisierung gehört nicht zum MVP.
 - Die REIT-Datenbasis umfasst 25 Unternehmen und 264 Kennzahlzeilen; 16 Unternehmen haben AFFO-Reihen.
 
@@ -44,7 +45,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 
 ### 3. Kalender und Depot testen
 - Zahlungstag, Ex-Tag, Währung und Ausschüttung pro Aktie sauber unterscheiden.
-- Depotfilter gegen echte ISIN-Zuordnungen testen.
+- Depotfilter gegen echte ISIN- und eindeutige Namenszuordnungen testen.
 - Bei nicht zugeordneten Wertpapieren deutlich sagen, dass keine persönliche Zahlungsschätzung möglich ist.
 - Bei mehreren Wertpapierlinien desselben Unternehmens keine Stückzahl ungeprüft zusammenfassen.
 
@@ -89,3 +90,7 @@ Ungewöhnliche SEC-Dividendenwerte werden im Aktienfinder mit `review_scale` ode
  
 ## Zusätzliche Dividenden-Datenprüfung in der Unternehmensanalyse
 Die Unternehmensanalyse verwendet dieselbe konservative SEC-Dividendenprüfung wie der Aktienfinder. Auffällige Größenordnungen und ungewöhnliche Sprünge werden in der Dividendenhistorie und den daraus abgeleiteten TTM-/REIT-Berechnungen ausgeblendet und mit einem Hinweis versehen. Originalwerte in den SEC-Rohdaten bleiben unverändert.
+
+ 
+## CSV-Zuordnung: nur verifizierte Wertpapiere
+Die Funktion `resolve_mvp_portfolio_positions` sucht zuerst nach einer exakten ISIN, anschließend nach einem normalisierten exakten Namen des Wertpapiers oder Emittenten. Die Suche ist auf aktive, verifizierte Sparcero-IEX-Zuordnungen begrenzt. Es werden nur Positionen mit genau einem Emittenten-Treffer automatisch zugeordnet. Mehrdeutige und unbekannte Namen bleiben ohne `company_id` und tauchen nicht im persönlichen Dividendenkalender auf. Die Stückzahl wird niemals an diese Funktion übermittelt.

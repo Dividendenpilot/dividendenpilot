@@ -41,7 +41,9 @@
 .import-drop input{max-width:100%;color:#c5d8cc}
 .file-help{font-size:12px;color:#9eb9a8;line-height:1.55}
 .status-line{min-height:22px;margin:12px 0;color:#b4f2c5;font-size:13px}
-.portfolio-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.portfolio-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.portfolio-name-match td:first-child{color:#e6c77e}
+.portfolio-unmatched td:first-child{color:#e6a8a8}
 .portfolio-summary .metric{min-width:0}
 .portfolio-table{width:100%;border-collapse:collapse;font-size:13px}
 .portfolio-table th,.portfolio-table td{padding:10px 8px;border-bottom:1px solid #294b39;text-align:right}
@@ -2285,39 +2287,40 @@ function dpExchangeRank(value) {
 }
 
 async function dpResolvePortfolioPositions(positions) {
-  const isins = [...new Set(positions.map(row => row.isin))];
-  const securities = [];
-  for (let i = 0; i < isins.length; i += 75) {
-    const batch = isins.slice(i, i + 75);
-    const { data, error } = await supabaseClient
-      .from("securities")
-      .select("id,company_id,ticker,exchange,name,isin,currency,asset_type")
-      .eq("active", true)
-      .in("isin", batch);
+  const resolved = [];
+  for (let i = 0; i < positions.length; i += 75) {
+    const batch = positions.slice(i,i+75);
+    const { data,error } = await supabaseClient.rpc("resolve_mvp_portfolio_positions", {
+      isin_values: batch.map(row => row.isin),
+      name_values: batch.map(row => row.name || "")
+    });
     if (error) throw new Error("Wertpapier-Zuordnung fehlgeschlagen: " + error.message);
-    securities.push(...(data || []));
-  }
+    if (!Array.isArray(data) || data.length !== batch.length) {
+      throw new Error("Die Wertpapier-Zuordnung lieferte nicht für jede Depotposition ein Ergebnis.");
+    }
 
-  const byIsin = new Map();
-  securities.sort((a,b) => dpExchangeRank(a.exchange) - dpExchangeRank(b.exchange));
-  for (const security of securities) {
-    if (!byIsin.has(String(security.isin || "").toUpperCase())) byIsin.set(String(security.isin || "").toUpperCase(), security);
+    data.forEach((match,index) => {
+      const position = batch[index];
+      const matchStatus = String(match.match_status || "unmatched");
+      const isMapped = matchStatus === "matched_isin" || matchStatus === "matched_name";
+      resolved.push({
+        isin: position.isin,
+        name: isMapped && match.security_name ? match.security_name : position.name,
+        ticker: isMapped ? (match.ticker || "") : "",
+        exchange: isMapped ? (match.exchange || "") : "",
+        company_id: isMapped ? (match.company_id || "") : "",
+        security_id: isMapped ? (match.security_id || "") : "",
+        quantity: position.quantity,
+        currency: isMapped ? (match.currency || position.currency || "EUR") : (position.currency || "EUR"),
+        mapped: isMapped,
+        match_status: matchStatus,
+        match_count: Number(match.match_count) || 0
+      });
+    });
   }
-
-  return positions.map(position => {
-    const security = byIsin.get(position.isin);
-    return {
-      isin: position.isin,
-      name: security?.name || position.name,
-      ticker: security?.ticker || "",
-      exchange: security?.exchange || "",
-      company_id: security?.company_id || "",
-      quantity: position.quantity,
-      currency: security?.currency || position.currency || "EUR",
-      mapped: Boolean(security?.company_id),
-    };
-  });
+  return resolved;
 }
+
 
 function dpRenderPortfolio() {
   const holdings = $("portfolioHoldings");
@@ -2327,11 +2330,14 @@ function dpRenderPortfolio() {
   summary.replaceChildren();
 
   const matched = dpPortfolio.filter(row => row.mapped && row.company_id);
-  const unmatched = dpPortfolio.length - matched.length;
+  const isinMatched = dpPortfolio.filter(row => row.match_status === "matched_isin").length;
+  const nameMatched = dpPortfolio.filter(row => row.match_status === "matched_name").length;
+  const unmatched = dpPortfolio.filter(row => !row.mapped).length;
   const stats = [
     ["Positionen", String(dpPortfolio.length)],
-    ["Zugeordnet", String(matched.length)],
-    ["Ohne Zuordnung", String(unmatched)]
+    ["ISIN-Treffer", String(isinMatched)],
+    ["Namens-Treffer", String(nameMatched)],
+    ["Offen / mehrdeutig", String(unmatched)]
   ];
   stats.forEach(([label,value]) => {
     const item = document.createElement("div");
@@ -2363,7 +2369,15 @@ function dpRenderPortfolio() {
   const tbody = document.createElement("tbody");
   dpPortfolio.forEach(row => {
     const tr = document.createElement("tr");
-    addTextElement(tr,"td","",row.name + (row.mapped ? "" : " · nicht zugeordnet"));
+    const statusText = row.match_status === "matched_isin"
+      ? " · ISIN bestätigt"
+      : row.match_status === "matched_name"
+        ? " · namensbasiert zugeordnet"
+        : row.match_status === "ambiguous"
+          ? " · mehrdeutig – manuell prüfen"
+          : " · nicht zugeordnet";
+    tr.className = row.match_status === "matched_name" ? "portfolio-name-match" : !row.mapped ? "portfolio-unmatched" : "";
+    addTextElement(tr,"td","",row.name + statusText);
     addTextElement(tr,"td","",row.ticker || "–");
     addTextElement(tr,"td","",formatNumber(row.quantity,8));
     tbody.appendChild(tr);
@@ -2390,10 +2404,13 @@ async function dpImportPortfolioFile(file) {
   if (!dpSavePortfolio(dpPortfolio)) return;
   dpRenderPortfolio();
 
-  const mappedCount = dpPortfolio.filter(row => row.mapped).length;
-  const unmatchedCount = dpPortfolio.length - mappedCount;
-  let message = parsed.broker + ": " + dpPortfolio.length + " offene Positionen übernommen; " + mappedCount + " davon zugeordnet.";
-  if (unmatchedCount) message += " " + unmatchedCount + " Position(en) sind noch nicht zugeordnet.";
+  const isinMatches = dpPortfolio.filter(row => row.match_status === "matched_isin").length;
+  const nameMatches = dpPortfolio.filter(row => row.match_status === "matched_name").length;
+  const unmatchedCount = dpPortfolio.filter(row => !row.mapped).length;
+  let message = parsed.broker + ": " + dpPortfolio.length + " offene Positionen übernommen; " + (isinMatches + nameMatches) + " davon zugeordnet.";
+  if (isinMatches) message += " " + isinMatches + " per ISIN.";
+  if (nameMatches) message += " " + nameMatches + " über exakten Unternehmensnamen – bitte die angezeigte Zuordnung prüfen.";
+  if (unmatchedCount) message += " " + unmatchedCount + " Position(en) sind mehrdeutig oder nicht zugeordnet und erscheinen nicht im persönlichen Dividendenkalender.";
   if (parsed.skippedRows) message += " " + parsed.skippedRows + " sonstige Buchungszeilen (z. B. Dividenden, Steuern oder Barbewegungen) wurden nicht als Stückbestand übernommen.";
   if (parsed.specialRows) message += " " + parsed.specialRows + " Kapitalmaßnahmen/Überträge bitte manuell prüfen.";
   if (parsed.negativeBalanceRows) message += " " + parsed.negativeBalanceRows + " Position(en) mit negativer Nettostückzahl wurden nicht übernommen. Exportzeitraum und frühere Überträge prüfen.";

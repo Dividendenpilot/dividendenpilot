@@ -1,12 +1,16 @@
 -- Seed three additional January 2027 common-share dividend declarations.
 -- Dates and amounts are limited to official issuer disclosures.
 -- Ex-dates are left NULL where the reviewed issuer release did not explicitly confirm them.
+-- VICI's official dividend history explicitly lists Dec 16, 2026 as ex-date and record date;
+-- its Dec 3, 2026 declaration confirms the $0.46 amount and Jan 7, 2027 payment.
+-- https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-declares-regular-quarterly-dividend-25
+-- https://investors.viciproperties.com/stock-information/dividend-tax-info
 WITH seed(ticker, announcement_date, ex_date, record_date, payment_date,
           dividend_per_share, currency, frequency, source, source_document_url) AS (
   VALUES
     ('VICI', DATE '2026-12-03', DATE '2026-12-16', DATE '2026-12-16', DATE '2027-01-07',
      0.46::numeric, 'USD', 'quarterly',
-     'VICI Properties official dividend history and declaration · 03.12.2026',
+     'VICI Properties Inc. Declares Regular Quarterly Dividend · 03.12.2026',
      'https://investors.viciproperties.com/stock-information/dividend-tax-info'),
     ('RF', DATE '2026-10-14', NULL::date, DATE '2026-12-01', DATE '2027-01-04',
      0.30::numeric, 'USD', 'quarterly',
@@ -27,7 +31,9 @@ FROM seed d
 JOIN public.securities s
   ON s.ticker = d.ticker
  AND s.active = true
- AND s.exchange = 'NYSE'
+ AND s.asset_type = 'stock'
+ AND s.currency = d.currency
+ AND upper(s.exchange) = 'NYSE'
 JOIN public.provider_symbols ps
   ON ps.security_id = s.id
  AND ps.provider = 'sparcero_iex'

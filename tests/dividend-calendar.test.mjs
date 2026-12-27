@@ -201,3 +201,36 @@ test("Der öffentliche Kalender filtert strikt nach Jahr und gültigem ISO-Zahlu
   assert.deepEqual(JSON.parse(JSON.stringify(calendarDateContext.filterCalendarYear(events, "not-a-year"))), []);
   assert.deepEqual(JSON.parse(JSON.stringify(calendarDateContext.filterCalendarYear(null, 2027))), []);
 });
+
+test("Öffentliche Dividendennachweise akzeptieren nur sichere HTTPS-Links ohne Zugangsdaten", () => {
+  const start = html.indexOf("function isSafeDividendSourceUrl(");
+  const end = html.indexOf("\n}", start) + 2;
+  assert.ok(start >= 0 && end > start, "Die sichere Quellenlink-Prüfung muss vorhanden sein.");
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(
+    html.slice(start, end) + "\nglobalThis.isSafeDividendSourceUrl = isSafeDividendSourceUrl;",
+    context
+  );
+
+  for (const url of [
+    "https://www.sec.gov/Archives/edgar/data/example.htm",
+    "https://investors.example.com/dividends?year=2027"
+  ]) {
+    assert.equal(context.isSafeDividendSourceUrl(url), true, "valid HTTPS source rejected: " + url);
+  }
+
+  for (const url of [
+    "http://investors.example.com/dividends",
+    "javascript:alert(1)",
+    "data:text/html,example",
+    "ftp://investors.example.com/dividends",
+    "//investors.example.com/dividends",
+    "https://user:password@investors.example.com/dividends",
+    "https://",
+    "",
+    null
+  ]) {
+    assert.equal(context.isSafeDividendSourceUrl(url), false, "unsafe source accepted: " + url);
+  }
+});

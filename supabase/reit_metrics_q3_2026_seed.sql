@@ -1,7 +1,8 @@
 -- Dividendenpilot REIT metrics seed (verified Q3 2026 coverage snapshot)
 -- Created: 2026-12-27
--- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC, REG, FRT, ESS, PSA and SPG.
--- Complete snapshot: 139 metric rows across twelve REIT companies.
+-- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC, REG, FRT, ESS, PSA, SPG, BXP and UDR.
+-- Complete snapshot: 159 metric rows across fourteen REIT companies.
+-- UDR FFO as Adjusted (FFOA) is stored as FFOA_PER_SHARE, never as AFFO or Core FFO.
 -- REG AFFO_PER_SHARE is calculated from reported AFFO / weighted diluted shares/units.
 -- FRT stores Nareit FFO; ESS stores Nareit FFO and Core FFO per share;
 -- PSA stores Core FFO per share; SPG stores FFO and Real Estate FFO per share.
@@ -154,7 +155,28 @@ from (values
   ('fd9b7e3a-aa8a-478c-90dc-0bfac6dde730'::uuid, 'FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '3.120000'::numeric, 'USD', 'USD/share', 'Simon Q2 2026 results – FFO/share', 'https://simonpg.gcs-web.com/news-releases/news-release-details/simonr-reports-second-quarter-2026-results-and-increases', '2026-08-10'::date),
   ('fd9b7e3a-aa8a-478c-90dc-0bfac6dde730'::uuid, 'REAL_ESTATE_FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '3.290000'::numeric, 'USD', 'USD/share', 'Simon Q2 2026 results – Real Estate FFO/share', 'https://simonpg.gcs-web.com/news-releases/news-release-details/simonr-reports-second-quarter-2026-results-and-increases', '2026-08-10'::date),
   ('fd9b7e3a-aa8a-478c-90dc-0bfac6dde730'::uuid, 'FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '3.090000'::numeric, 'USD', 'USD/share', 'Simon Q3 2026 results – FFO/share', 'https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm', '2026-11-05'::date),
-  ('fd9b7e3a-aa8a-478c-90dc-0bfac6dde730'::uuid, 'REAL_ESTATE_FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '3.370000'::numeric, 'USD', 'USD/share', 'Simon Q3 2026 results – Real Estate FFO/share', 'https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm', '2026-11-05'::date)
+  ('fd9b7e3a-aa8a-478c-90dc-0bfac6dde730'::uuid, 'REAL_ESTATE_FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '3.370000'::numeric, 'USD', 'USD/share', 'Simon Q3 2026 results – Real Estate FFO/share', 'https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm', '2026-11-05'::date),
+
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO', '2025-07-01'::date, '2025-09-30'::date, '276674000.000000'::numeric, 'USD', 'USD', 'BXP Q3 2026 report – comparative Q3 2025 Nareit FFO', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm', '2026-10-27'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '1.740000'::numeric, 'USD', 'USD/share', 'BXP Q3 2026 report – comparative Q3 2025 diluted Nareit FFO/share', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm', '2026-10-27'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO', '2025-10-01'::date, '2025-12-31'::date, '280155000.000000'::numeric, 'USD', 'USD', 'BXP Q4 2025 results – Nareit FFO attributable to BXP', 'https://investors.bxp.com/news-releases/news-release-details/bxp-announces-fourth-quarter-and-full-year-2025-results/', '2026-01-27'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '1.760000'::numeric, 'USD', 'USD/share', 'BXP Q4 2025 results – diluted Nareit FFO/share', 'https://investors.bxp.com/news-releases/news-release-details/bxp-announces-fourth-quarter-and-full-year-2025-results/', '2026-01-27'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO', '2026-01-01'::date, '2026-03-31'::date, '252236000.000000'::numeric, 'USD', 'USD', 'BXP Q1 2026 results – Nareit FFO attributable to BXP', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000015/q12026pressrelease.htm', '2026-04-28'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '1.590000'::numeric, 'USD', 'USD/share', 'BXP Q1 2026 results – diluted Nareit FFO/share', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000015/q12026pressrelease.htm', '2026-04-28'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO', '2026-04-01'::date, '2026-06-30'::date, '283412000.000000'::numeric, 'USD', 'USD', 'BXP Q2 2026 results – Nareit FFO attributable to BXP', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000031/q22026pressrelease.htm', '2026-07-28'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '1.780000'::numeric, 'USD', 'USD/share', 'BXP Q2 2026 results – diluted Nareit FFO/share', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000031/q22026pressrelease.htm', '2026-07-28'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO', '2026-07-01'::date, '2026-09-30'::date, '302240000.000000'::numeric, 'USD', 'USD', 'BXP Q3 2026 results – Nareit FFO attributable to BXP', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm', '2026-10-27'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, 'FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.890000'::numeric, 'USD', 'USD/share', 'BXP Q3 2026 results – diluted Nareit FFO/share', 'https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm', '2026-10-27'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '0.620000'::numeric, 'USD', 'USD/share', 'UDR Q3 2026 report – comparative Q3 2025 diluted FFO/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '0.650000'::numeric, 'USD', 'USD/share', 'UDR Q3 2026 report – comparative Q3 2025 FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '0.620000'::numeric, 'USD', 'USD/share', 'UDR Q4 2025 results – diluted FFO/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000009/udr-20260209xex99d1.htm', '2026-02-09'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '0.640000'::numeric, 'USD', 'USD/share', 'UDR Q4 2025 results – diluted FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000009/udr-20260209xex99d1.htm', '2026-02-09'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '0.630000'::numeric, 'USD', 'USD/share', 'UDR Q1 2026 results – diluted FFO/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000045/udr-20260429xex99d1.htm', '2026-04-29'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '0.620000'::numeric, 'USD', 'USD/share', 'UDR Q1 2026 results – diluted FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000045/udr-20260429xex99d1.htm', '2026-04-29'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '0.600000'::numeric, 'USD', 'USD/share', 'UDR Q2 2026 results – diluted FFO/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000070/udr-20260727xex99d1.htm', '2026-07-27'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '0.640000'::numeric, 'USD', 'USD/share', 'UDR Q2 2026 results – diluted FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000070/udr-20260727xex99d1.htm', '2026-07-27'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.620000'::numeric, 'USD', 'USD/share', 'UDR Q3 2026 results – diluted FFO/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.650000'::numeric, 'USD', 'USD/share', 'UDR Q3 2026 results – diluted FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date)
 ) as v(company_id, metric_type, period_start, period_end, metric_value,
        currency, unit, source, source_document_url, reported_at)
 where not exists (
@@ -165,4 +187,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 139 total rows.
+-- Expected result on the current database: zero inserted rows, 159 total rows.

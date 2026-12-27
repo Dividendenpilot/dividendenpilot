@@ -1,6 +1,6 @@
 -- Dividendenpilot quarterly REIT dividend seed (2026-12-27 snapshot)
--- Contains 19 quarterly dividend aggregates currently used by the REIT analysis,
--- including verified quarterly dividend histories for ADC, REG and FRT.
+-- Contains 29 quarterly dividend aggregates for O, ADC, REG, FRT, BXP and UDR.
+-- UDR aggregates Q2/Q3 2026 three monthly installments per quarter.
 -- Idempotent: existing company_id + period_end rows are skipped.
 -- Monthly payment rows are maintained separately in reit_dividends_monthly_seed.sql.
 
@@ -29,7 +29,18 @@ from (values
   ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.808500'::numeric, 'USD', 'monthly', 'Realty Income 2025 Annual Report', 'https://www.realtyincome.com/sites/realty-income/files/realty-income/investors/quartely-and-annual-result/2025-annual-report.pdf', '2026-02-25'::date),
   ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.810000'::numeric, 'USD', 'monthly', 'Realty Income Q3 2026 10-Q', 'https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf', '2026-11-02'::date),
   ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.811500'::numeric, 'USD', 'monthly', 'Realty Income Q3 2026 10-Q', 'https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf', '2026-11-02'::date),
-  ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.813000'::numeric, 'USD', 'monthly', 'Realty Income Q3 2026 10-Q', 'https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf', '2026-11-02'::date)
+  ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.813000'::numeric, 'USD', 'monthly', 'Realty Income Q3 2026 10-Q', 'https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf', '2026-11-02'::date),
+
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.700000'::numeric, 'USD', 'quarterly', 'BXP declared Q3 2025 regular dividend – record date 2025-09-30', 'https://bostonproperties.gcs-web.com/stock-information/dividend-history', '2025-09-08'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.700000'::numeric, 'USD', 'quarterly', 'BXP declared Q4 2025 regular dividend – record date 2025-12-31', 'https://bostonproperties.gcs-web.com/stock-information/dividend-history', '2025-12-18'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.700000'::numeric, 'USD', 'quarterly', 'BXP declared Q1 2026 regular dividend – record date 2026-03-31', 'https://bostonproperties.gcs-web.com/stock-information/dividend-history', '2026-03-18'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.700000'::numeric, 'USD', 'quarterly', 'BXP declared Q2 2026 regular dividend – record date 2026-06-30', 'https://bostonproperties.gcs-web.com/stock-information/dividend-history', '2026-06-17'::date),
+  ('4d9a5bfe-8883-4b7e-abd9-f06298c66a67'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.700000'::numeric, 'USD', 'quarterly', 'BXP declared Q3 2026 regular dividend – record date 2026-09-30', 'https://bostonproperties.gcs-web.com/stock-information/dividend-history', '2026-09-16'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.430000'::numeric, 'USD', 'quarterly', 'UDR declared Q3 2025 quarterly common dividend', 'https://www.nasdaq.com/press-release/udr-declares-quarterly-dividends-2025-09-18', '2025-09-18'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.430000'::numeric, 'USD', 'quarterly', 'UDR Q4 2025 quarterly common dividend', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000009/udr-20260209xex99d1.htm', '2026-02-09'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.435000'::numeric, 'USD', 'quarterly', 'UDR Q1 2026 quarterly common dividend', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000045/udr-20260429xex99d1.htm', '2026-04-29'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.435000'::numeric, 'USD', 'monthly', 'UDR Q2 2026 aggregate of three monthly common dividends at USD 0.145', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000045/udr-20260429xex99d1.htm', '2026-04-29'::date),
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.435000'::numeric, 'USD', 'monthly', 'UDR Q3 2026 aggregate of three monthly common dividends at USD 0.145', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date)
 ) as v(company_id, period_start, period_end, dividend_per_share, currency,
        payment_frequency, source, source_document_url, reported_at)
 where not exists (
@@ -38,4 +49,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 19 total rows.
+-- Expected result on the current database: zero inserted rows, 29 total rows.

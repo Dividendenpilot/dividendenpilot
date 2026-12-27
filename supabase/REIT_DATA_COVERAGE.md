@@ -2,7 +2,7 @@
 
 ## Datenbestand
 
-`public.reit_metrics` enthält **139 Datensätze für zwölf REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
+`public.reit_metrics` enthält **159 Datensätze für vierzehn REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
 
 | Unternehmen | Kürzel | Abdeckung | Kennzahlen | Datensätze |
 |---|---:|---|---|---:|
@@ -18,17 +18,19 @@
 | Essex Property Trust | ESS | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, Core FFO/Aktie | 10 |
 | Public Storage | PSA | Q3 2025–Q3 2026, 5 Quartale | Core FFO/Aktie | 5 |
 | Simon Property Group | SPG | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, Real Estate FFO/Aktie | 10 |
-| **Gesamt** | | | | **139** |
+| Boston Properties | BXP | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO, FFO/Aktie | 10 |
+| UDR, Inc. | UDR | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, FFO as Adjusted/Aktie | 10 |
+| **Gesamt** | | | | **159** |
 
-AMT, CCI, GLPI, IRM, ADC und REG verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA und SPG werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
+AMT, CCI, GLPI, IRM, ADC und REG verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA, SPG, BXP und UDR werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
 
-Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 139-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
+Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 159-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
 
-Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE` und `REAL_ESTATE_FFO_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert und wurde im Entwicklungsprojekt angewendet. Dadurch bleiben Core FFO und Real Estate FFO technisch getrennt von AFFO.
+Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE` und `FFOA_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert und wurde im Entwicklungsprojekt angewendet. Dadurch bleiben Core FFO und Real Estate FFO technisch getrennt von AFFO.
 
-Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE` und `REAL_ESTATE_FFO_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert. Sie hält Core FFO und Real Estate FFO ausdrücklich getrennt von AFFO.
+Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE` und `FFOA_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert. Sie hält Core FFO und Real Estate FFO ausdrücklich getrennt von AFFO.
 
-Die 19 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O und ADC) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.
+Die 29 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O, ADC und UDR) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.
 
 ## Neu ergänzter REIT: Regency Centers (REG)
 
@@ -219,3 +221,52 @@ Ein absichtlich veränderter historischer GLPI-Wert wurde im Test erkannt und f�
 ## Nächste Ausbaustufe
 
 Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise BXP, UDR und andere REITs mit gut dokumentierten Unternehmenskennzahlen. Bei PSA, SPG, ESS und FRT veröffentlichen die Unternehmen teilweise Core FFO oder Real Estate FFO statt AFFO. Diese Kennzahlen sollten als eigene Typen gespeichert und nicht stillschweigend mit AFFO gleichgesetzt werden. Erst nach einer getrennten, fachlich passenden Auswertung sollte dafür eine eigene FFO-basierte Ausschüttungsquote eingeführt werden.
+
+
+## Neu ergänzte FFO-REITs: BXP und UDR
+
+BXP und UDR erweitern die FFO-Abdeckung auf insgesamt sechs Unternehmen ohne derzeit vergleichbare AFFO-Reihe. Ihre FFO-Kennzahlen werden angezeigt, aber nicht in eine AFFO-basierte Ausschüttungsquote oder Ampelfarbe umgerechnet.
+
+### Boston Properties (BXP)
+
+BXP weist Nareit FFO als Gesamtbetrag attributable to BXP, Inc. und je verwässerter Aktie aus. Die Werte für Q3 2025 bis Q3 2026 sind gespeichert und mit den offiziellen Veröffentlichungen im Frontend abgeglichen.
+
+| Quartal | Nareit FFO gesamt | Nareit FFO je verwässerter Aktie |
+|---|---:|---:|
+| Q3 2025 | 276,674 Mio. USD | 1,74 USD |
+| Q4 2025 | 280,155 Mio. USD | 1,76 USD |
+| Q1 2026 | 252,236 Mio. USD | 1,59 USD |
+| Q2 2026 | 283,412 Mio. USD | 1,78 USD |
+| Q3 2026 | 302,240 Mio. USD | 1,89 USD |
+
+**Originalberichte und Dividendenquelle**
+- [Q3 2026 – SEC-Ergebnisbericht (enthält Q3-2025-Vergleich)](https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm)
+- [Q4 2025 – Ergebnisbericht](https://investors.bxp.com/news-releases/news-release-details/bxp-announces-fourth-quarter-and-full-year-2025-results/)
+- [Q1 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1037540/000103754026000015/q12026pressrelease.htm)
+- [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1037540/000103754026000031/q22026pressrelease.htm)
+- [Historie der regulären Dividenden](https://bostonproperties.gcs-web.com/stock-information/dividend-history)
+
+BXP zahlte in den fünf gespeicherten Quartalen jeweils 0,70 USD je Aktie. Die im Dezember 2026 erklärte Ausschüttung für Q4 2026 wird nicht als bereits abgeschlossenes Quartal in die Daten bis Q3 2026 aufgenommen.
+
+### UDR, Inc. (UDR)
+
+UDR veröffentlicht Nareit FFO je verwässerter Aktie und zusätzlich eine unternehmenseigene Kennzahl **FFO as Adjusted (FFOA)**. FFOA wird in Dividendenpilot als eigener Typ `FFOA_PER_SHARE` gespeichert. Es wird weder zu AFFO noch zu Core FFO umbenannt.
+
+| Quartal | Nareit FFO je Aktie | FFO as Adjusted (FFOA) je Aktie |
+|---|---:|---:|
+| Q3 2025 | 0,62 USD | 0,65 USD |
+| Q4 2025 | 0,62 USD | 0,64 USD |
+| Q1 2026 | 0,63 USD | 0,62 USD |
+| Q2 2026 | 0,60 USD | 0,64 USD |
+| Q3 2026 | 0,62 USD | 0,65 USD |
+
+**Originalberichte und Dividendenquellen**
+- [Q3 2026 – SEC-Ergebnisbericht (enthält Q3-2025-Vergleich)](https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm)
+- [Q4 2025 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/74208/000007420826000009/udr-20260209xex99d1.htm)
+- [Q1 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/74208/000007420826000045/udr-20260429xex99d1.htm)
+- [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/74208/000007420826000070/udr-20260727xex99d1.htm)
+- [Q3 2025 – Dividendenbeschluss (syndizierte Originalmitteilung)](https://www.nasdaq.com/press-release/udr-declares-quarterly-dividends-2025-09-18)
+
+UDR zahlte bis Q1 2026 quartalsweise; ab Q2 2026 wurde auf monatliche Zahlungen von 0,145 USD je Aktie umgestellt. Die Quartalsaggregate Q2 und Q3 2026 betragen jeweils 0,435 USD. Die sechs Monatsraten Juli bis Dezember 2026 sind separat in `supabase/reit_dividends_udr_monthly_seed.sql` hinterlegt.
+
+**Wichtig:** BXP und UDR erhalten weiterhin keine AFFO-Ampelfarbe. Die fehlende AFFO-Reihe verhindert eine nicht vergleichbare Ausschüttungsquote; sie ist kein negatives Urteil über das Unternehmen.

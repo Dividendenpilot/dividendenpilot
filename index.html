@@ -1782,7 +1782,16 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   // Sie ersetzt keinen Abgleich mit dem Originalbericht und bewertet nicht die Qualität des Geschäftsmodells.
   const qualityIssues = [];
   const metricGroups = new Map();
-  const allowedMetricTypes = new Set(["FFO", "FFO_PER_SHARE", "AFFO", "AFFO_PER_SHARE"]);
+  const allowedMetricTypes = new Set([
+    "FFO",
+    "FFO_PER_SHARE",
+    "AFFO",
+    "AFFO_PER_SHARE",
+    "CORE_FFO_PER_SHARE",
+    "REAL_ESTATE_FFO_PER_SHARE",
+    "FFOA_PER_SHARE",
+    "NORMALIZED_FFO_PER_SHARE"
+  ]);
   validMetrics.forEach(row => {
     const period = String(row.period_end);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(period) || Number.isNaN(Date.parse(period + "T00:00:00Z"))) {
@@ -1821,13 +1830,6 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       }
     });
   });
-  const newestMetricPeriod = [...metricGroups.keys()].sort().reverse()[0];
-  if (newestMetricPeriod) {
-    const newestRows = metricGroups.get(newestMetricPeriod) || [];
-    if (!newestRows.some(row => row.metric_type === "AFFO") || !newestRows.some(row => row.metric_type === "AFFO_PER_SHARE")) {
-      qualityIssues.push("Für das jüngste Quartal fehlen AFFO oder AFFO je Aktie.");
-    }
-  }
   const qualityBox = document.createElement("div");
   qualityBox.className = "reit-rating";
   const qualityTitle = document.createElement("strong");
@@ -1896,6 +1898,40 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         "2025-09-30": { FFO: 981050000, FFO_PER_SHARE: 1.07, AFFO: 991988000, AFFO_PER_SHARE: 1.08 }
       }
     }
+    {
+      name: "Vornado Realty Trust – Q3 2026 bis Q3 2025",
+      sourceUrlPart: "investors.vno.com",
+      reportUrl: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results",
+      reportLinks: [
+        {
+          label: "Q3 2026 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results"
+        },
+        {
+          label: "Q2 2026 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-second-quarter-2026-financial-results"
+        },
+        {
+          label: "Q1 2026 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-first-quarter-2026-financial-results"
+        },
+        {
+          label: "Q4 2025 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-fourth-quarter-2025-financial-results"
+        },
+        {
+          label: "Q3 2025 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2025-financial-results"
+        }
+      ],
+      periods: {
+        "2026-09-30": { FFO: 122646000, FFO_PER_SHARE: 0.62, FFOA_PER_SHARE: 0.65 },
+        "2026-06-30": { FFO: 144078000, FFO_PER_SHARE: 0.74, FFOA_PER_SHARE: 0.67 },
+        "2026-03-31": { FFO: 96263000, FFO_PER_SHARE: 0.49, FFOA_PER_SHARE: 0.52 },
+        "2025-12-31": { FFO: 112927000, FFO_PER_SHARE: 0.56, FFOA_PER_SHARE: 0.55 },
+        "2025-09-30": { FFO: 117372000, FFO_PER_SHARE: 0.58, FFOA_PER_SHARE: 0.57 }
+      }
+    },
   ];
   const matchedOfficialProfile = officialReportProfiles.find(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))
@@ -1948,7 +1984,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     officialCheckTitle.textContent = confirmedSourcePeriods.size === totalPeriods
       ? "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " Quartale bestätigt"
       : "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " von " + totalPeriods + " Quartalen bestätigt";
-    officialCheckDescription.textContent = "FFO, FFO je Aktie, AFFO und AFFO je Aktie wurden für die hinterlegten Quartale mit den hinterlegten offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur vollständige Wertepaare innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die konkret aufgeführten Perioden.";
+    officialCheckDescription.textContent = "Die im jeweiligen Unternehmensprofil hinterlegten FFO-/AFFO-Kennzahlen wurden für die aufgeführten Quartale mit den offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur vollständige Referenzwerte innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die konkret aufgeführten Perioden.";
     if (officialVerificationIssues.length) {
       const issueList = document.createElement("ul");
       officialVerificationIssues.forEach(note => {
@@ -2027,6 +2063,10 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const latestAffoPerShare = getLatestUniqueReitMetric(validMetrics, "AFFO_PER_SHARE");
   const latestFfo = getLatestUniqueReitMetric(validMetrics, "FFO");
   const latestFfoPerShare = getLatestUniqueReitMetric(validMetrics, "FFO_PER_SHARE");
+
+  if (!latestAffoPerShare) {
+    addTextElement(panel, "p", "analysis-note", "Keine AFFO-basierte Ausschüttungsquote berechenbar: Für dieses Unternehmen ist derzeit kein AFFO je Aktie hinterlegt. Ein gemeldetes FFO wird nicht ersatzweise als AFFO behandelt.");
+  }
 
   const cards = document.createElement("div");
   cards.className = "analysis-grid";
@@ -2185,6 +2225,35 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     return [formatDate(period),getValue("FFO"),getValue("FFO_PER_SHARE"),getValue("AFFO"),getValue("AFFO_PER_SHARE")];
   });
   if (rows.length) buildTable(panel,["Quartalsende","FFO","FFO je Aktie","AFFO","AFFO je Aktie"],rows);
+
+  // Zusätzliche, vom Unternehmen ausdrücklich verwendete FFO-Varianten getrennt anzeigen.
+  // Core FFO, Real Estate FFO, FFO as Adjusted und Normalized FFO werden nicht zu AFFO umbenannt.
+  const additionalMetricDefinitions = [
+    ["CORE_FFO_PER_SHARE", "Core FFO je Aktie"],
+    ["REAL_ESTATE_FFO_PER_SHARE", "Real Estate FFO je Aktie"],
+    ["FFOA_PER_SHARE", "FFO (bereinigt) je Aktie"],
+    ["NORMALIZED_FFO_PER_SHARE", "Normalisiertes FFO je Aktie"]
+  ];
+  const reportedAdditionalMetrics = additionalMetricDefinitions.filter(([type]) =>
+    validMetrics.some(row => row.metric_type === type)
+  );
+  if (reportedAdditionalMetrics.length) {
+    const additionalRows = periods.map(period => {
+      const periodRows = validMetrics.filter(row => row.period_end === period);
+      const values = reportedAdditionalMetrics.map(([type]) => {
+        const matching = periodRows.filter(row => row.metric_type === type);
+        if (!matching.length) return "–";
+        if (matching.length !== 1) return "Mehrere Einträge – prüfen";
+        return formatReitMetricValue(matching[0]);
+      });
+      return [formatDate(period), ...values];
+    });
+    buildTable(
+      panel,
+      ["Quartalsende", ...reportedAdditionalMetrics.map(([, label]) => label)],
+      additionalRows
+    );
+  }
 
   const sources = [...new Set(validMetrics.map(row => row.source).filter(Boolean))];
   const sourceLine = addTextElement(panel,"p","analysis-note","Quelle: "+(sources.length?sources.join("; "):"Unternehmensberichte")+". Kennzahlen werden nur angezeigt, wenn entsprechende Unternehmensangaben in der Datenbank vorliegen.");

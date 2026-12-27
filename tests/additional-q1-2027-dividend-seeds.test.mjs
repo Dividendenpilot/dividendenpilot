@@ -148,3 +148,40 @@ test("Mosaic seed requires an active verified NYSE common-stock mapping and is i
     assert.ok(mosaicMigration.includes(requiredSql), "Missing Mosaic seed guard: " + requiredSql);
   }
 });
+
+
+const airProductsMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227140000_add_confirmed_february_2027_air_products_dividend.sql"),
+  "utf8"
+);
+
+test("Air Products' declared dividend amount and all published dates are preserved", () => {
+  assert.ok(airProductsMigration.includes("('APD', DATE '2026-10-22', DATE '2027-01-04', DATE '2027-01-04', DATE '2027-02-08',"));
+  assert.ok(airProductsMigration.includes("1.81::numeric, 'USD', 'quarterly'"));
+});
+
+test("Air Products' official investor-relations dividend history is retained as the source", () => {
+  assert.ok(airProductsMigration.includes("https://investors.airproducts.com/stock-information"));
+  assert.ok(airProductsMigration.includes("Air Products Stock Information – Dividend History · 22.10.2026"));
+});
+
+test("Air Products seed preserves the explicitly published ex-date and record date", () => {
+  assert.ok(airProductsMigration.includes("DATE '2027-01-04', DATE '2027-01-04', DATE '2027-02-08'"));
+  assert.ok(airProductsMigration.includes("issuer's dividend history records the declaration"));
+});
+
+test("Air Products seed requires an active verified NYSE common-stock mapping and is idempotent", () => {
+  for (const requiredSql of [
+    "s.ticker = d.ticker",
+    "s.active = true",
+    "s.asset_type = 'stock'",
+    "s.currency = d.currency",
+    "upper(s.exchange) = 'NYSE'",
+    "ps.provider = 'sparcero_iex'",
+    "ps.active = true",
+    "ps.mapping_status = 'verified'",
+    "ON CONFLICT (company_id, announcement_date, payment_date, frequency) DO NOTHING"
+  ]) {
+    assert.ok(airProductsMigration.includes(requiredSql), "Missing Air Products seed guard: " + requiredSql);
+  }
+});

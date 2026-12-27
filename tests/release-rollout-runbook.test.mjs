@@ -26,10 +26,11 @@ const expectedMigrations = [
     "20261227150000_guard_implausible_recurring_dividend_yields.sql",
     "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
     "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
-    "20261227180000_add_dividend_status_event_guard.sql"
+    "20261227180000_add_dividend_status_event_guard.sql",
+    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql"
 ];
 
-test("Release-Runbook listet alle achtzehn vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle neunzehn vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -47,7 +48,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly eighteen|genau die achtzehn|exakt die achtzehn/i);
+  assert.match(runbook, /exactly nineteen|genau die neunzehn|exakt die neunzehn/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -136,7 +137,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle achtzehn ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle neunzehn ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -155,14 +156,15 @@ test("Release-Runbook führt alle achtzehn ausstehenden Migrationen und die best
     "20261227150000_guard_implausible_recurring_dividend_yields.sql",
     "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
     "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
-    "20261227180000_add_dividend_status_event_guard.sql"
+    "20261227180000_add_dividend_status_event_guard.sql",
+    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Achtzehn noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die dreizehn Seed-Migrationen ergänzen insgesamt 26 Unternehmen/);
+  assert.match(runbook, /Neunzehn noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die vierzehn Seed-Migrationen ergänzen insgesamt 27 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
-  assert.ok(runbook.includes("fünfzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN)"));
+  assert.ok(runbook.includes("sechzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG)"));
   assert.ok(runbook.includes("Amphenol (APH: 0,15 USD am 13.01.2027"));
   assert.ok(runbook.includes("Mosaic (MOS: 0,22 USD am 18.03.2027"));
   assert.ok(runbook.includes("search_mvp_securities_with_valuation_filters_v4"));
@@ -176,16 +178,19 @@ test("Release-Runbook führt alle achtzehn ausstehenden Migrationen und die best
   assert.ok(runbook.includes("Franklin Templeton (BEN: 0,34 USD am 08.01.2027"));
   assert.ok(runbook.includes("Record Date 30.12.2026"));
   assert.ok(runbook.includes("Franklin Templeton Inc. Announces Quarterly Dividend"));
+  assert.ok(runbook.includes("Regency Centers (REG: 0,80 USD am 05.01.2027"));
+  assert.ok(runbook.includes("Ex- und Record Date jeweils 14.12.2026"));
+  assert.ok(runbook.includes("Regency Centers Reports Third Quarter 2026 Results and Increases Common Stock Dividend"));
   assert.ok(runbook.includes("company_dividend_status_events"));
   assert.ok(runbook.includes("FMC Corporation Suspends Quarterly Dividend to Reinforce Liquidity"));
   assert.ok(runbook.includes("FMC am 21.12.2026"));
   assert.ok(runbook.includes("reinstated"));
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /60 Unternehmen \/ 59 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /61 Unternehmen \/ 60 zukünftige Zahlungszeilen/);
   assert.match(runbook, /20261227150000_guard_implausible_recurring_dividend_yields\.sql/);
-  assert.match(runbook, /81 Einträge insgesamt – 63 bisherige Versionen plus achtzehn neue/);
-  assert.match(runbook, /81\/81 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die achtzehn vorgeprüften Migrationen ausführen/);
+  assert.match(runbook, /82 Einträge insgesamt – 63 bisherige Versionen plus neunzehn neue/);
+  assert.match(runbook, /82\/82 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die neunzehn vorgeprüften Migrationen ausführen/);
 });
 
 

@@ -74,7 +74,7 @@ Eine read-only Abfrage der aktiven 200 MVP-Unternehmen ergab für die aktuell ge
 Diese Zählung belegt nur das Vorhandensein mindestens eines passenden Facts, nicht die Vollständigkeit oder Periodenkonsistenz einer mehrjährigen FCF-Reihe. Besonders fehlt aktuell eine verwendbare Aktienanzahl pro Unternehmen. Ein verlässlicher FCF je Aktie und daraus resultierender DCF-Wert lässt sich damit nicht flächendeckend ableiten. Vor einem DCF-Ausbau müssten Aktienanzahl, passende Kapitalflussperioden, Vorzeichenkonventionen der Investitionsausgaben und gegebenenfalls Nettofinanzschulden sauber ergänzt und geprüft werden.
 
 
-Die Rohdatenabfrage umfasst die SEC-EPS-Tags `EarningsPerShareDiluted`, `EarningsPerShareBasic`, `DilutedEarningsLossPerShare` und `BasicEarningsLossPerShare`. Die UI wählt ausschließlich den vom Such-RPC verwendeten Fact-Tag mit identischem Periodenende, gleicher Aktienwährung und einer Jahresdauer von 350–380 Tagen; bei mehreren Filing-Versionen gewinnt das jüngste Filing-Datum. So wird keine Quartalszahl und kein abweichender Fact-Tag in die EPS-Bewertung gemischt.
+Die Rohdatenabfrage umfasst die SEC-EPS-Tags `EarningsPerShareDiluted`, `EarningsPerShareBasic`, `DilutedEarningsLossPerShare` und `BasicEarningsLossPerShare`. Die UI wählt ausschließlich den vom Such-RPC verwendeten Fact-Tag mit identischem Periodenende, identischem Filing-Datum, gleicher Aktienwährung und einer Jahresdauer von 350–380 Tagen; bei mehreren Filing-Versionen gewinnt das jüngste Filing-Datum. So wird keine Quartalszahl und kein abweichender Fact-Tag in die EPS-Bewertung gemischt.
 
 
 ## Anzeige der tatsächlich verwendeten EPS-Datenbasis

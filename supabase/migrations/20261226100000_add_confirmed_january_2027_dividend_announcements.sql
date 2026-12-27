@@ -1,7 +1,7 @@
 -- Seed three additional January 2027 common-share dividend declarations.
 -- Dates and amounts are limited to official issuer disclosures.
 -- Ex-dates are left NULL where the reviewed issuer release did not explicitly confirm them.
--- VICI's official dividend history explicitly lists Dec 16, 2026 as ex-date and record date;
+-- VICI's official dividend history explicitly lists December 16, 2026 as both ex-date and record date;
 -- its Dec 3, 2026 declaration confirms the $0.46 amount and Jan 7, 2027 payment.
 -- https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-declares-regular-quarterly-dividend-25
 -- https://investors.viciproperties.com/stock-information/dividend-tax-info

@@ -9,7 +9,8 @@ const coverage = fs.readFileSync(
   path.join(root, "docs/dividend-calendar-coverage.md"),
   "utf8"
 );
-const calendarRows = coverage.split("\n").filter(line =>
+const calendarYear2027 = coverage.split("## Zusätzlich bestätigter Zahlungstermin im Kalenderjahr 2026")[0];
+const calendarRows = calendarYear2027.split("\n").filter(line =>
   /^\|\s\d{2}\.\d{2}\.\s\|\s[A-Z.]+\s\|/.test(line)
 );
 

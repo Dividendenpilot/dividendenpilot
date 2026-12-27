@@ -126,10 +126,10 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("87 SQL-Dateien mit 87 eindeutigen Versionsnummern"));
   assert.ok(runbook.includes("behält den aktuellen 162-Dateien-Tree"));
   assert.ok(runbook.includes("335/335 Tests"));
-  assert.ok(runbook.includes("52140843705"));
+  assert.ok(runbook.includes("52141082350"));
   assert.ok(runbook.includes("24 vorbereitete Release-Migrationen"));
   assert.ok(runbook.includes("335/335 Tests"));
-  assert.ok(runbook.includes("52140843705"));
+  assert.ok(runbook.includes("52141082350"));
   assert.ok(runbook.includes("behind 0"));
   assert.ok(runbook.includes("Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert"));
   assert.ok(runbook.includes("Keine `migration repair`-Aktion"));
@@ -262,7 +262,7 @@ test("Pfizer's official dividend history supplies the confirmed January 2027 ex-
 
 test("Release-Runbook unterscheidet den letzten READY-Preview vom aktuellen Frontend-Head nach Vercel-Tageslimit", () => {
   assert.ok(runbook.includes("dpl_3j8wVbzD6wAJsPHhU7ZaemHX8kqU"));
-  assert.ok(runbook.includes("73760f237bf68ee079f627744a500f05739e0ca2"));
+  assert.ok(runbook.includes("a09e7ac9201f426f757a14d393183537c159bb3b"));
   assert.ok(runbook.includes("api-deployments-free-per-day"));
   assert.ok(runbook.includes("retryAfter=86400"));
   assert.ok(runbook.includes("wird ohne ausdrückliche Kostenfreigabe nicht angelegt"));

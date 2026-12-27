@@ -2,7 +2,7 @@
 
 ## Datenbestand
 
-`public.reit_metrics` enthält **159 Datensätze für vierzehn REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
+`public.reit_metrics` enthält **179 Datensätze für sechzehn REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
 
 | Unternehmen | Kürzel | Abdeckung | Kennzahlen | Datensätze |
 |---|---:|---|---|---:|
@@ -20,15 +20,17 @@
 | Simon Property Group | SPG | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, Real Estate FFO/Aktie | 10 |
 | Boston Properties | BXP | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO, FFO/Aktie | 10 |
 | UDR, Inc. | UDR | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, FFO as Adjusted/Aktie | 10 |
-| **Gesamt** | | | | **159** |
+| NNN REIT | NNN | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
+| W. P. Carey | WPC | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
+| **Gesamt** | | | | **179** |
 
-AMT, CCI, GLPI, IRM, ADC und REG verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA, SPG, BXP und UDR werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
+AMT, CCI, GLPI, IRM, ADC, REG, NNN und WPC verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA, SPG, BXP und UDR werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
 
-Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 159-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
+Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 179-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
 
 Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE` und `FFOA_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert und wurde im Entwicklungsprojekt angewendet. Dadurch bleiben Core FFO und Real Estate FFO technisch getrennt von AFFO.
 
-Die 29 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen sind getrennt gespeichert: O und ADC in `supabase/reit_dividends_monthly_seed.sql`, UDR in `supabase/reit_dividends_udr_monthly_seed.sql`. Beide Importarten sind idempotent.
+Die 39 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen sind getrennt gespeichert: O und ADC in `supabase/reit_dividends_monthly_seed.sql`, UDR in `supabase/reit_dividends_udr_monthly_seed.sql`. Beide Importarten sind idempotent.
 
 ## Neu ergänzter REIT: Regency Centers (REG)
 
@@ -48,7 +50,7 @@ Die Monats-/Quartalsdividende wird anhand der von Regency veröffentlichten Quar
 
 ## Originalberichte
 
-Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen vierzehn Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
+Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen sechzehn Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
 
 ### Realty Income (O)
 - [Q3 2026 – Finanz-Supplement](https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf)
@@ -218,7 +220,7 @@ Ein absichtlich veränderter historischer GLPI-Wert wurde im Test erkannt und f�
 
 ## Nächste Ausbaustufe
 
-Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise BXP, UDR und andere REITs mit gut dokumentierten Unternehmenskennzahlen. Bei PSA, SPG, ESS und FRT veröffentlichen die Unternehmen teilweise Core FFO oder Real Estate FFO statt AFFO. Diese Kennzahlen sollten als eigene Typen gespeichert und nicht stillschweigend mit AFFO gleichgesetzt werden. Erst nach einer getrennten, fachlich passenden Auswertung sollte dafür eine eigene FFO-basierte Ausschüttungsquote eingeführt werden.
+Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise Prologis und Welltower, sofern die veröffentlichten Kennzahlen periodengenau mit Originalberichten abgleichbar sind. Bei PSA, SPG, ESS und FRT veröffentlichen die Unternehmen teilweise Core FFO oder Real Estate FFO statt AFFO. Diese Kennzahlen sollten als eigene Typen gespeichert und nicht stillschweigend mit AFFO gleichgesetzt werden. Erst nach einer getrennten, fachlich passenden Auswertung sollte dafür eine eigene FFO-basierte Ausschüttungsquote eingeführt werden.
 
 
 ## Neu ergänzte FFO-REITs: BXP und UDR
@@ -268,3 +270,46 @@ UDR veröffentlicht Nareit FFO je verwässerter Aktie und zusätzlich eine unter
 UDR zahlte bis Q1 2026 quartalsweise; ab Q2 2026 wurde auf monatliche Zahlungen von 0,145 USD je Aktie umgestellt. Die Quartalsaggregate Q2 und Q3 2026 betragen jeweils 0,435 USD. Die sechs Monatsraten Juli bis Dezember 2026 sind separat in `supabase/reit_dividends_udr_monthly_seed.sql` hinterlegt.
 
 **Wichtig:** BXP und UDR erhalten weiterhin keine AFFO-Ampelfarbe. Die fehlende AFFO-Reihe verhindert eine nicht vergleichbare Ausschüttungsquote; sie ist kein negatives Urteil über das Unternehmen.
+
+
+## Neu ergänzte AFFO-REITs: NNN REIT und W. P. Carey
+
+NNN REIT und W. P. Carey erweitern die AFFO-basierte Abdeckung auf zehn REITs. Beide veröffentlichen AFFO als Gesamtbetrag und als verwässerten Per-Share-Wert. Deshalb können für beide Unternehmen die AFFO-Ampel und die TTM-Ausschüttungsquote ohne eigene Rückrechnung der Kennzahl genutzt werden.
+
+### NNN REIT (NNN)
+
+| Quartal | AFFO gesamt | AFFO je verwässerter Aktie | Dividende je Aktie |
+|---|---:|---:|---:|
+| Q3 2025 | 161,063 Mio. USD | 0,86 USD | 0,60 USD |
+| Q4 2025 | 164,977 Mio. USD | 0,87 USD | 0,60 USD |
+| Q1 2026 | 165,679 Mio. USD | 0,87 USD | 0,60 USD |
+| Q2 2026 | 170,020 Mio. USD | 0,90 USD | 0,60 USD |
+| Q3 2026 | 174,366 Mio. USD | 0,91 USD | 0,62 USD |
+
+**Originalberichte**
+- [Q3 2026 – SEC-Ergebnisbericht (mit Q3-2025-Vergleich)](https://www.sec.gov/Archives/edgar/data/751364/000075136426000002/nnn-ex99_1.htm)
+- [Q4 2025 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/751364/000119312526045612/nnn-ex99_1.htm)
+- [Q1 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/751364/000119312526194205/nnn-ex99_1.htm)
+- [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/751364/000119312526333958/nnn-ex99_1.htm)
+- [Q2 2026 – Quartalsabschluss mit Dividendenangaben](https://www.sec.gov/Archives/edgar/data/751364/000119312526333967/nnn-20260630.htm)
+
+NNN weist die AFFO-Daten direkt aus. Die Werte werden unverändert gespeichert; es wird weder AFFO aus Core FFO hergeleitet noch eine Per-Share-Kennzahl aus Aktienkursen rekonstruiert.
+
+### W. P. Carey (WPC)
+
+| Quartal | AFFO gesamt | AFFO je verwässerter Aktie | Dividende je Aktie |
+|---|---:|---:|---:|
+| Q3 2025 | 276,629 Mio. USD | 1,25 USD | 0,91 USD |
+| Q4 2025 | 281,124 Mio. USD | 1,27 USD | 0,92 USD |
+| Q1 2026 | 288,657 Mio. USD | 1,30 USD | 0,93 USD |
+| Q2 2026 | 305,444 Mio. USD | 1,34 USD | 0,94 USD |
+| Q3 2026 | 308,235 Mio. USD | 1,33 USD | 0,95 USD |
+
+**Originalberichte**
+- [Q3 2026 – SEC-Ergebnisbericht (mit Q3-2025-Vergleich)](https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm)
+- [Q4 2025 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1025378/000102537826000036/wpc2025q48-kerexh991.htm)
+- [Q1 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1025378/000102537826000074/wpc2026q18-kerexh991.htm)
+- [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1025378/000102537826000114/wpc2026q28-kerexh991.htm)
+- [Q3 2025 – SEC-Ergebnisbericht und Dividendendetails](https://www.sec.gov/Archives/edgar/data/1025378/000102537825000141/wpc2025q38-kerexh991.htm)
+
+Auch bei W. P. Carey entsprechen AFFO-Gesamtbetrag und AFFO je verwässerter Aktie den veröffentlichten Tabellen. Die Quartalsdividenden werden separat gespeichert und nicht aus der annualisierten Dividende rückgerechnet.

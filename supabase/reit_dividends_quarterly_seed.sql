@@ -1,5 +1,5 @@
 -- Dividendenpilot quarterly REIT dividend seed (2026-12-27 snapshot)
--- Contains 29 quarterly dividend aggregates for O, ADC, REG, FRT, BXP and UDR.
+-- Contains 39 quarterly dividend aggregates for O, ADC, REG, FRT, BXP, UDR, NNN and WPC.
 -- UDR aggregates Q2/Q3 2026 three monthly installments per quarter.
 -- Idempotent: existing company_id + period_end rows are skipped.
 -- Monthly payment rows are maintained separately in reit_dividends_monthly_seed.sql.
@@ -40,7 +40,18 @@ from (values
   ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.430000'::numeric, 'USD', 'quarterly', 'UDR Q4 2025 quarterly common dividend', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000009/udr-20260209xex99d1.htm', '2026-02-09'::date),
   ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.435000'::numeric, 'USD', 'quarterly', 'UDR Q1 2026 quarterly common dividend', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000045/udr-20260429xex99d1.htm', '2026-04-29'::date),
   ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.435000'::numeric, 'USD', 'monthly', 'UDR Q2 2026 aggregate of three monthly common dividends at USD 0.145', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000045/udr-20260429xex99d1.htm', '2026-04-29'::date),
-  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.435000'::numeric, 'USD', 'monthly', 'UDR Q3 2026 aggregate of three monthly common dividends at USD 0.145', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date)
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.435000'::numeric, 'USD', 'monthly', 'UDR Q3 2026 aggregate of three monthly common dividends at USD 0.145', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date),
+
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.600000'::numeric, 'USD', 'quarterly', 'NNN Q3 2025 dividend per Q3 2025 company release', 'https://www.sec.gov/Archives/edgar/data/751364/000119312525263635/nnn-ex99_1.htm', '2025-11-04'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.600000'::numeric, 'USD', 'quarterly', 'NNN Q4 2025 dividend per Q3 2025 company release', 'https://www.sec.gov/Archives/edgar/data/751364/000119312525263635/nnn-ex99_1.htm', '2025-11-04'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.600000'::numeric, 'USD', 'quarterly', 'NNN Q1 2026 dividend per Q1 financial statements', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526194215/nnn-20260331.htm', '2026-04-30'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.600000'::numeric, 'USD', 'quarterly', 'NNN Q2 2026 dividend per Q2 financial statements', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526333967/nnn-20260630.htm', '2026-08-05'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.620000'::numeric, 'USD', 'quarterly', 'NNN Q3 2026 dividend per Q3 financial statements', 'https://www.sec.gov/Archives/edgar/data/751364/000075136426000002/nnn-ex99_1.htm', '2026-11-04'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.910000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q3 2025 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537825000141/wpc2025q38-kerexh991.htm', '2025-10-28'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.920000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q4 2025 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000036/wpc2025q48-kerexh991.htm', '2026-02-10'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.930000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q1 2026 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000074/wpc2026q18-kerexh991.htm', '2026-04-28'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.940000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q2 2026 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000114/wpc2026q28-kerexh991.htm', '2026-07-28'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.950000'::numeric, 'USD', 'quarterly', 'W. P. Carey Q3 2026 cash dividend', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm', '2026-10-27'::date)
 ) as v(company_id, period_start, period_end, dividend_per_share, currency,
        payment_frequency, source, source_document_url, reported_at)
 where not exists (
@@ -49,4 +60,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 29 total rows.
+-- Expected result on the current database: zero inserted rows, 39 total rows.

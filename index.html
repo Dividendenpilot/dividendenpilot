@@ -840,6 +840,61 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       reportUrl: "https://www.sec.gov/Archives/edgar/data/74208/000007420826000070/udr-20260727xex99d1.htm",
       periods: { "2026-06-30": { FFO_PER_SHARE: 0.60, FFOA_PER_SHARE: 0.64 } }
     }
+,
+    {
+      name: "NNN Q3 2026 AFFO (including Q3 2025 comparison)",
+      sourceUrlPart: "000075136426000002/nnn-ex99_1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/751364/000075136426000002/nnn-ex99_1.htm",
+      periods: {
+        "2025-09-30": { AFFO: 161063000, AFFO_PER_SHARE: 0.86 },
+        "2026-09-30": { AFFO: 174366000, AFFO_PER_SHARE: 0.91 }
+      }
+    },
+    {
+      name: "NNN Q4 2025 AFFO",
+      sourceUrlPart: "000119312526045612/nnn-ex99_1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/751364/000119312526045612/nnn-ex99_1.htm",
+      periods: { "2025-12-31": { AFFO: 164977000, AFFO_PER_SHARE: 0.87 } }
+    },
+    {
+      name: "NNN Q1 2026 AFFO",
+      sourceUrlPart: "000119312526194205/nnn-ex99_1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/751364/000119312526194205/nnn-ex99_1.htm",
+      periods: { "2026-03-31": { AFFO: 165679000, AFFO_PER_SHARE: 0.87 } }
+    },
+    {
+      name: "NNN Q2 2026 AFFO",
+      sourceUrlPart: "000119312526333958/nnn-ex99_1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/751364/000119312526333958/nnn-ex99_1.htm",
+      periods: { "2026-06-30": { AFFO: 170020000, AFFO_PER_SHARE: 0.90 } }
+    },
+    {
+      name: "W. P. Carey Q3 2026 AFFO (including Q3 2025 comparison)",
+      sourceUrlPart: "wpc2026q38-kerexh991.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm",
+      periods: {
+        "2025-09-30": { AFFO: 276629000, AFFO_PER_SHARE: 1.25 },
+        "2026-09-30": { AFFO: 308235000, AFFO_PER_SHARE: 1.33 }
+      }
+    },
+    {
+      name: "W. P. Carey Q4 2025 AFFO",
+      sourceUrlPart: "wpc2025q48-kerexh991.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1025378/000102537826000036/wpc2025q48-kerexh991.htm",
+      periods: { "2025-12-31": { AFFO: 281124000, AFFO_PER_SHARE: 1.27 } }
+    },
+    {
+      name: "W. P. Carey Q1 2026 AFFO",
+      sourceUrlPart: "wpc2026q18-kerexh991.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1025378/000102537826000074/wpc2026q18-kerexh991.htm",
+      periods: { "2026-03-31": { AFFO: 288657000, AFFO_PER_SHARE: 1.30 } }
+    },
+    {
+      name: "W. P. Carey Q2 2026 AFFO",
+      sourceUrlPart: "wpc2026q28-kerexh991.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1025378/000102537826000114/wpc2026q28-kerexh991.htm",
+      periods: { "2026-06-30": { AFFO: 305444000, AFFO_PER_SHARE: 1.34 } }
+    }
   ];
   const matchedOfficialProfiles = officialReportProfiles.filter(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))

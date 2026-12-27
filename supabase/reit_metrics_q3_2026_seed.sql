@@ -1,7 +1,7 @@
 -- Dividendenpilot REIT metrics seed (verified Q3 2026 coverage snapshot)
 -- Created: 2026-12-27
--- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC, REG, FRT, ESS, PSA, SPG, BXP and UDR.
--- Complete snapshot: 159 metric rows across fourteen REIT companies.
+-- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC, REG, FRT, ESS, PSA, SPG, BXP, UDR, NNN and WPC.
+-- Complete snapshot: 179 metric rows across sixteen REIT companies.
 -- UDR FFO as Adjusted (FFOA) is stored as FFOA_PER_SHARE, never as AFFO or Core FFO.
 -- REG AFFO_PER_SHARE is calculated from reported AFFO / weighted diluted shares/units.
 -- FRT stores Nareit FFO; ESS stores Nareit FFO and Core FFO per share;
@@ -176,7 +176,28 @@ from (values
   ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '0.600000'::numeric, 'USD', 'USD/share', 'UDR Q2 2026 results – diluted FFO/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000070/udr-20260727xex99d1.htm', '2026-07-27'::date),
   ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '0.640000'::numeric, 'USD', 'USD/share', 'UDR Q2 2026 results – diluted FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000070/udr-20260727xex99d1.htm', '2026-07-27'::date),
   ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.620000'::numeric, 'USD', 'USD/share', 'UDR Q3 2026 results – diluted FFO/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date),
-  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.650000'::numeric, 'USD', 'USD/share', 'UDR Q3 2026 results – diluted FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date)
+  ('199fc86a-0903-4cdc-b775-52901f8e99ee'::uuid, 'FFOA_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.650000'::numeric, 'USD', 'USD/share', 'UDR Q3 2026 results – diluted FFO as Adjusted (FFOA)/share', 'https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm', '2026-11-02'::date),
+
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO', '2025-07-01'::date, '2025-09-30'::date, '161063000.000000'::numeric, 'USD', 'USD', 'NNN Q3 2026 report – comparative Q3 2025 AFFO', 'https://www.sec.gov/Archives/edgar/data/751364/000075136426000002/nnn-ex99_1.htm', '2026-11-04'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '0.860000'::numeric, 'USD', 'USD/share', 'NNN Q3 2026 report – comparative Q3 2025 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/751364/000075136426000002/nnn-ex99_1.htm', '2026-11-04'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO', '2025-10-01'::date, '2025-12-31'::date, '164977000.000000'::numeric, 'USD', 'USD', 'NNN Q4 2025 AFFO', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526045612/nnn-ex99_1.htm', '2026-02-11'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '0.870000'::numeric, 'USD', 'USD/share', 'NNN Q4 2025 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526045612/nnn-ex99_1.htm', '2026-02-11'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO', '2026-01-01'::date, '2026-03-31'::date, '165679000.000000'::numeric, 'USD', 'USD', 'NNN Q1 2026 AFFO', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526194205/nnn-ex99_1.htm', '2026-04-30'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '0.870000'::numeric, 'USD', 'USD/share', 'NNN Q1 2026 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526194205/nnn-ex99_1.htm', '2026-04-30'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO', '2026-04-01'::date, '2026-06-30'::date, '170020000.000000'::numeric, 'USD', 'USD', 'NNN Q2 2026 AFFO', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526333958/nnn-ex99_1.htm', '2026-08-05'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '0.900000'::numeric, 'USD', 'USD/share', 'NNN Q2 2026 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/751364/000119312526333958/nnn-ex99_1.htm', '2026-08-05'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO', '2026-07-01'::date, '2026-09-30'::date, '174366000.000000'::numeric, 'USD', 'USD', 'NNN Q3 2026 AFFO', 'https://www.sec.gov/Archives/edgar/data/751364/000075136426000002/nnn-ex99_1.htm', '2026-11-04'::date),
+  ('41038d4e-31fd-43f2-aa66-8d443544f3ef'::uuid, 'AFFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.910000'::numeric, 'USD', 'USD/share', 'NNN Q3 2026 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/751364/000075136426000002/nnn-ex99_1.htm', '2026-11-04'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO', '2025-07-01'::date, '2025-09-30'::date, '276629000.000000'::numeric, 'USD', 'USD', 'W. P. Carey Q3 2026 report – comparative Q3 2025 AFFO', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm', '2026-10-27'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '1.250000'::numeric, 'USD', 'USD/share', 'W. P. Carey Q3 2026 report – comparative Q3 2025 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm', '2026-10-27'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO', '2025-10-01'::date, '2025-12-31'::date, '281124000.000000'::numeric, 'USD', 'USD', 'W. P. Carey Q4 2025 AFFO', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000036/wpc2025q48-kerexh991.htm', '2026-02-10'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '1.270000'::numeric, 'USD', 'USD/share', 'W. P. Carey Q4 2025 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000036/wpc2025q48-kerexh991.htm', '2026-02-10'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO', '2026-01-01'::date, '2026-03-31'::date, '288657000.000000'::numeric, 'USD', 'USD', 'W. P. Carey Q1 2026 AFFO', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000074/wpc2026q18-kerexh991.htm', '2026-04-28'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '1.300000'::numeric, 'USD', 'USD/share', 'W. P. Carey Q1 2026 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000074/wpc2026q18-kerexh991.htm', '2026-04-28'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO', '2026-04-01'::date, '2026-06-30'::date, '305444000.000000'::numeric, 'USD', 'USD', 'W. P. Carey Q2 2026 AFFO', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000114/wpc2026q28-kerexh991.htm', '2026-07-28'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '1.340000'::numeric, 'USD', 'USD/share', 'W. P. Carey Q2 2026 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000114/wpc2026q28-kerexh991.htm', '2026-07-28'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO', '2026-07-01'::date, '2026-09-30'::date, '308235000.000000'::numeric, 'USD', 'USD', 'W. P. Carey Q3 2026 AFFO', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm', '2026-10-27'::date),
+  ('958d4bc3-f265-48a1-9b8c-a8947c828383'::uuid, 'AFFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.330000'::numeric, 'USD', 'USD/share', 'W. P. Carey Q3 2026 AFFO per diluted share', 'https://www.sec.gov/Archives/edgar/data/1025378/000102537826000129/wpc2026q38-kerexh991.htm', '2026-10-27'::date)
 ) as v(company_id, metric_type, period_start, period_end, metric_value,
        currency, unit, source, source_document_url, reported_at)
 where not exists (
@@ -187,4 +208,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 159 total rows.
+-- Expected result on the current database: zero inserted rows, 179 total rows.

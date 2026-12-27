@@ -3005,6 +3005,20 @@ function formatDividendPerShare(value, currency) {
   }
 }
 
+function isSafeDividendSourceUrl(value) {
+  const candidate = String(value || "").trim();
+  if (!candidate) return false;
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === "https:" &&
+      Boolean(parsed.hostname) &&
+      !parsed.username &&
+      !parsed.password;
+  } catch (_) {
+    return false;
+  }
+}
+
 function renderDividendCalendar(payload) {
   const year = Number(payload.year);
   const events = filterCalendarEventsForYear(payload.events, year);
@@ -3100,13 +3114,7 @@ function renderDividendCalendar(payload) {
         }
 
         const sourceUrl = String(event.source_document_url || "");
-        let validSourceUrl = false;
-        try {
-          const parsed = new URL(sourceUrl);
-          validSourceUrl = parsed.protocol === "https:" || parsed.protocol === "http:";
-        } catch (_) {
-          validSourceUrl = false;
-        }
+        const validSourceUrl = isSafeDividendSourceUrl(sourceUrl);
         if (validSourceUrl) {
           const link = document.createElement("a");
           link.className = "calendar-event-source";

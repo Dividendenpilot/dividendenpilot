@@ -20,7 +20,7 @@ test("FMC's issuer-confirmed suspension is recorded with its effective date and 
 
 test("Dividend status events support both suspension and a later reinstatement", () => {
   assert.ok(migration.includes("event_type text not null check (event_type in ('suspended','reinstated'))"));
-  assert.ok(migration.includes("order by e.effective_date desc,e.announcement_date desc"));
+  assert.ok(migration.includes("and e.effective_date<=current_date"));\n  assert.ok(migration.includes("order by e.effective_date desc,e.announcement_date desc"));
   assert.ok(migration.includes("company_dividend_status_events e"));
 });
 

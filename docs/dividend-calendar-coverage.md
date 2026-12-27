@@ -1,13 +1,16 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 48 Zahlungstermine für 2027 aus 48 Unternehmen**
+**Datenstand: 27.12.2026 · 58 Zahlungstermine für 2027 aus 58 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
 | Zahlungstag 2027 | Ticker | Dividende je Aktie | Record Date | Ex-Tag |
 |---|---:|---:|---|---|
 | 01.01. | ADP | 1,90 USD | 11.12.2026 | – |
+| 04.01. | NKE | 0,41 USD | 01.12.2026 | 01.12.2026 |
+| 04.01. | RF | 0,30 USD | 01.12.2026 | – |
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
+| 05.01. | BBY | 0,96 USD | 15.12.2026 | – |
 | 05.01. | CB | 1,02 USD | 11.12.2026 | – |
 | 05.01. | GPC | 1,0625 USD | 04.12.2026 | – |
 | 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |
@@ -18,9 +21,12 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
 | 08.01. | BEN | 0,34 USD | 30.12.2026 | – |
 | 11.01. | MKC | 0,51 USD | 28.12.2026 | – |
+| 11.01. | MO | 1,11 USD | 28.12.2026 | 28.12.2026 |
 | 13.01. | APH | 0,15 USD | 22.12.2026 | – |
 | 14.01. | STT | 0,92 USD | 04.01.2027 | – |
 | 15.01. | ECL | 0,83 USD | 15.12.2026 | – |
+| 15.01. | FITB | 0,42 USD | 31.12.2026 | – |
+| 15.01. | MDT | 0,72 USD | 23.12.2026 | 23.12.2026 |
 | 15.01. | FRT | 1,16 USD | 04.01.2027 | 04.01.2027 |
 | 15.01. | KDP | 0,23 USD | 04.01.2027 | – |
 | 15.01. | O | 0,2745 USD | 31.12.2026 | – |
@@ -32,12 +38,14 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 20.01. | PM | 1,60 USD | 24.12.2026 | 24.12.2026 |
 | 25.01. | ORCL | 0,50 USD | 08.01.2027 | – |
 | 27.01. | CMCSA | 0,33 USD | 06.01.2027 | – |
+| 28.01. | BXP | 0,70 USD | 31.12.2026 | – |
 | 29.01. | DHR | 0,40 USD | 23.12.2026 | – |
 | 31.01. | JPM | 1,65 USD | 06.01.2027 | – |
 | 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
 | 01.02. | T | 0,2775 USD | 11.01.2027 | – |
 | 01.02. | VZ | 0,7075 USD | 08.01.2027 | 08.01.2027 |
 | 01.02. | AMT | 1,79 USD | 29.12.2026 | – |
+| 03.02. | LOW | 1,25 USD | 20.01.2027 | – |
 | 08.02. | DE | 1,70 USD | 31.12.2026 | – |
 | 08.02. | APD | 1,81 USD | 04.01.2027 | 04.01.2027 |
 | 08.02. | CPB | 0,25 USD | 14.01.2027 | – |
@@ -47,8 +55,10 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | 22.01.2027 |
+| 01.03. | AFL | 0,64 USD | 17.02.2027 | 17.02.2027 |
 | 01.03. | FE | 0,465 USD | 05.02.2027 | – |
 | 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
+| 04.03. | TJX | 0,48 USD | 11.02.2027 | – |
 | 05.03. | AMGN | 2,64 USD | 12.02.2027 | – |
 | 05.03. | PFE | 0,43 USD | 22.01.2027 | 22.01.2027 |
 | 10.03. | LLY | 1,99 USD | 12.02.2027 | – |
@@ -63,6 +73,17 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 31.12. | AVGO | 0,72 USD | 21.12.2026 | – |
 
 ## Primärquellen
+
+- [NIKE – Dividend History](https://investors.nike.com/stock-info/dividends) und [Deklaration 19.11.2026](https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend) – 0,41 USD, Zahlung 04.01.2027, Ex-/Record Date 01.12.2026.
+- [Regions Financial – Quartalsdividende](https://ir.regions.com/news-events/press-releases/news-details/2026/Regions-Financial-Corp--Declares-Quarterly-Common-and-Preferred-Stock-Dividends-99c582f64/default.aspx) – 0,30 USD, Zahlung 04.01.2027, Record Date 01.12.2026; kein Ex-Tag im Release.
+- [Best Buy – Quartalsdividende](https://investors.bestbuy.com/News--Events/news/news-details/2026/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/default.aspx) – 0,96 USD, Zahlung 05.01.2027, Record Date 15.12.2026.
+- [Altria – Quartalsdividende](https://investor.altria.com/press-releases/news-details/2026/Altria-Declares-Regular-Quarterly-Dividend-of-1-11-Per-Share/default.aspx) – 1,11 USD, Zahlung 11.01.2027, Ex-/Record Date 28.12.2026.
+- [Fifth Third – Bardividenden](https://ir.53.com/news/news-details/2026/Fifth-Third-Bancorp-Announces-Cash-Dividends-8693e4ba1/default.aspx) – 0,42 USD, Zahlung 15.01.2027, Record Date 31.12.2026.
+- [Medtronic – Dividend History](https://investorrelations.medtronic.com/dividend-history) und [Deklaration 03.12.2026](https://news.medtronic.com/2026-12-03-Medtronic-announces-cash-dividend-for-third-quarter-of-fiscal-year-2027) – 0,72 USD, Zahlung 15.01.2027, Ex-/Record Date 23.12.2026.
+- [BXP – Quartalsdividende](https://investors.bxp.com/news-releases/news-release-details/bxp-declares-regular-quarterly-dividend-16) und [Dividend History](https://investors.bxp.com/stock-information/dividend-history/) – 0,70 USD, Zahlung 28.01.2027, Record Date 31.12.2026.
+- [Lowe's – Quartalsdividende](https://corporate.lowes.com/newsroom/press-releases/lowes-companies-inc-declares-cash-dividend) – 1,25 USD, Zahlung 03.02.2027, Record Date 20.01.2027.
+- [Aflac – Q1-2027-Dividende](https://investors.aflac.com/press-releases/press-release-details/2026/Aflac-Incorporated-Announces-4-9-Increase-in-the-First-Quarter-2027-Dividend/default.aspx) und [Cash Dividend History](https://investors.aflac.com/stock/cash-dividend-history/default.aspx) – 0,64 USD, Zahlung 01.03.2027, Ex-/Record Date 17.02.2027.
+- [TJX – Quartalsdividende](https://investor.tjx.com/news-releases/news-release-details/tjx-companies-inc-announces-quarterly-common-stock-dividend-78) – 0,48 USD, Zahlung 04.03.2027, Record Date 11.02.2027.
 
 - [American Tower – SEC Form 8-K / Exhibit 99.1 vom 04.12.2026](https://www.sec.gov/Archives/edgar/data/1053507/000105350726000175/exhibit9912026q4dividend.htm) – 1,79 USD je Aktie, Record Date 29.12.2026, Zahlung 01.02.2027. Das Filing nennt keinen Ex-Tag; das Feld bleibt deshalb leer.
 

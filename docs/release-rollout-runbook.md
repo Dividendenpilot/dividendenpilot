@@ -96,6 +96,8 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 - GitHub vergleicht den Integrationszweig mit `main` als ahead, behind 0; die drei Migrationsdateien werden als Umbenennungen auf die älteren kanonischen Versionen erkannt. Keine doppelte ausführbare SQL-Version bleibt im Integrationsergebnis.
 - Die erfolgreiche CI [52102758358](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52102758358) mit **249/249 Tests** und erfolgreichem Deno-Typecheck wurde auf exakt demselben Tree-SHA ausgeführt. Der Integrations-Merge-Commit ändert nur die Elternhistorie, nicht den geprüften Dateibaum.
 
+Keine `migration repair`-Aktion, keine manuelle Änderung der Remote-Migrationshistorie und kein Hosted-Push wurden ausgeführt.
+
 **Verbleibende Freigabegrenze:** PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch und wurde noch nicht auf den separaten Integrationszweig umgestellt. Der Integrationszweig ist vorbereitet und geprüft, aber es wurde weder ein Merge nach `main` noch eine Live-Migration, eine Migrations-Historien-Reparatur oder ein Hosted-Push ausgeführt. Die Freigabe für eine spätere PR-Zusammenführung und für jegliche Hosted-Aktion bleibt separat erforderlich.
 
 

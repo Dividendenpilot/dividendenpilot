@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /43 Zahlungstermine für 2027 aus 43 Unternehmen/);
-  assert.equal(calendarRows.length, 43);
+  assert.match(coverage, /46 Zahlungstermine für 2027 aus 46 Unternehmen/);
+  assert.equal(calendarRows.length, 46);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -62,6 +62,23 @@ test("Comcast's confirmed January payment and primary sources are documented", (
 test("Campbell's confirmed February payment and primary source are documented", () => {
   assert.ok(calendarRows.includes("| 08.02. | CPB | 0,25 USD | 14.01.2027 | – |"));
   assert.ok(coverage.includes("https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-declares-quarterly-dividend-5"));
+});
+
+test("Genuine Parts' confirmed January payment and primary sources are documented", () => {
+  assert.ok(calendarRows.includes("| 05.01. | GPC | 1,0625 USD | 04.12.2026 | – |"));
+  assert.ok(coverage.includes("https://www.genpt.com/2026-11-09-Genuine-Parts-Company-Declares-Regular-Quarterly-Dividend"));
+  assert.ok(coverage.includes("https://www.genpt.com/dividends"));
+});
+
+test("McCormick's confirmed January payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 11.01. | MKC | 0,51 USD | 28.12.2026 | – |"));
+  assert.ok(coverage.includes("https://mccormickcorporation.gcs-web.com/node/34116"));
+});
+
+test("Federal Realty's confirmed January payment and explicit ex-date are documented", () => {
+  assert.ok(calendarRows.includes("| 15.01. | FRT | 1,16 USD | 04.01.2027 | 04.01.2027 |"));
+  assert.ok(coverage.includes("https://ir.federalrealty.com/dividend-information"));
+  assert.ok(coverage.includes("https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter"));
 });
 
 test("Unpublished ex-dates are not inferred from record dates", () => {

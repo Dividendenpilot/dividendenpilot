@@ -3753,6 +3753,9 @@ function parseScalableCapitalCsv(parsed) {
 }
 
 function parseBrokerCsv(rawText, provider) {
+  if (provider !== "trade_republic" && provider !== "scalable_capital") {
+    throw new Error("Unbekannter Broker. Bitte wähle Trade Republic oder Scalable Capital.");
+  }
   const parsed = parseCsvRecords(rawText);
   return provider === "trade_republic"
     ? parseTradeRepublicCsv(parsed)

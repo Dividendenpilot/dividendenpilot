@@ -1762,6 +1762,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     if (!metricGroups.has(period)) metricGroups.set(period, []);
     metricGroups.get(period).push(row);
     if (Number(row.metric_value) <= 0) qualityIssues.push(row.metric_type + " ist für " + period + " nicht positiv.");
+    if (!getReitRowCurrency(row)) qualityIssues.push("Währung fehlt oder ist ungültig bei " + row.metric_type + " für " + period + ".");
     if (!row.source || !row.source_document_url || !/^https:\/\//i.test(String(row.source_document_url))) {
       qualityIssues.push("Quellenangabe oder Finanzbericht-Link fehlt bei " + row.metric_type + " für " + period + ".");
     }
@@ -1775,7 +1776,19 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     [["FFO", "FFO_PER_SHARE"], ["AFFO", "AFFO_PER_SHARE"]].forEach(pair => {
       const hasTotal = rows.some(row => row.metric_type === pair[0]);
       const hasPerShare = rows.some(row => row.metric_type === pair[1]);
-      if (hasTotal !== hasPerShare) qualityIssues.push("Unvollständiges " + pair[0] + "-Wertepaar für " + period + ".");
+      if (hasTotal !== hasPerShare) {
+        qualityIssues.push("Unvollständiges " + pair[0] + "-Wertepaar für " + period + ".");
+      } else if (hasTotal && hasPerShare) {
+        const totalRows = rows.filter(row => row.metric_type === pair[0]);
+        const perShareRows = rows.filter(row => row.metric_type === pair[1]);
+        if (totalRows.length === 1 && perShareRows.length === 1) {
+          const totalCurrency = getReitRowCurrency(totalRows[0]);
+          const perShareCurrency = getReitRowCurrency(perShareRows[0]);
+          if (!totalCurrency || totalCurrency !== perShareCurrency) {
+            qualityIssues.push(pair[0] + " und " + pair[1] + " haben für " + period + " keine übereinstimmende, eindeutig angegebene Währung.");
+          }
+        }
+      }
     });
   });
   const newestMetricPeriod = [...metricGroups.keys()].sort().reverse()[0];
@@ -1953,19 +1966,9 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   periodsForShareCheck.forEach(period => {
     const rows = validMetrics.filter(row => String(row.period_end) === period);
     const valueOf = type => rows.find(row => row.metric_type === type);
-    const ffo = valueOf("FFO");
-    const ffoPerShare = valueOf("FFO_PER_SHARE");
-    const affo = valueOf("AFFO");
-    const affoPerShare = valueOf("AFFO_PER_SHARE");
-    if (ffo && ffoPerShare && affo && affoPerShare) {
-      const ffoShares = Number(ffo.metric_value) / Number(ffoPerShare.metric_value);
-      const affoShares = Number(affo.metric_value) / Number(affoPerShare.metric_value);
-      if ([ffoShares, affoShares].every(Number.isFinite) && ffoShares > 0 && affoShares > 0) {
-        const differencePct = Math.abs(ffoShares - affoShares) / Math.max(ffoShares, affoShares) * 100;
-        if (differencePct > 5) {
-          crossChecks.push("Die aus FFO und AFFO je Aktie abgeleitete Aktienzahl weicht für " + period + " um " + formatNumber(differencePct, 1) + " % ab. Bitte Rundungen, gewichtete Aktienzahlen und Berichtswerte prüfen.");
-        }
-      }
+    const differencePct = calculateReitShareCountDifference(rows);
+    if (differencePct !== null && differencePct > 5) {
+      crossChecks.push("Die aus FFO und AFFO je Aktie abgeleitete Aktienzahl weicht für " + period + " um " + formatNumber(differencePct, 1) + " % ab. Bitte Rundungen, gewichtete Aktienzahlen und Berichtswerte prüfen.");
     }
   });
 
@@ -1990,40 +1993,26 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   }
   panel.appendChild(crossCheckBox);
 
-  const latestByType = {};
-  validMetrics.forEach(row => {
-    if (!latestByType[row.metric_type] || String(row.period_end) > String(latestByType[row.metric_type].period_end)) latestByType[row.metric_type] = row;
-  });
+  const latestAffo = getLatestUniqueReitMetric(validMetrics, "AFFO");
+  const latestAffoPerShare = getLatestUniqueReitMetric(validMetrics, "AFFO_PER_SHARE");
+  const latestFfo = getLatestUniqueReitMetric(validMetrics, "FFO");
+  const latestFfoPerShare = getLatestUniqueReitMetric(validMetrics, "FFO_PER_SHARE");
 
   const cards = document.createElement("div");
   cards.className = "analysis-grid";
-  const latestAffo = latestByType.AFFO;
-  const latestAffoPerShare = latestByType.AFFO_PER_SHARE;
-  const latestFfo = latestByType.FFO;
-  const latestFfoPerShare = latestByType.FFO_PER_SHARE;
 
-  if (latestAffo) addMetric(cards, "AFFO im letzten Quartal", formatLargeMoney(latestAffo.metric_value, latestAffo.currency || "USD"), "Quartal bis " + formatDate(latestAffo.period_end));
-  if (latestAffoPerShare) addMetric(cards, "AFFO je Aktie", formatNumber(latestAffoPerShare.metric_value, 4) + " " + (latestAffoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestAffoPerShare.period_end));
-  if (latestFfo) addMetric(cards, "FFO im letzten Quartal", formatLargeMoney(latestFfo.metric_value, latestFfo.currency || "USD"), "Quartal bis " + formatDate(latestFfo.period_end));
-  if (latestFfoPerShare) addMetric(cards, "FFO je Aktie", formatNumber(latestFfoPerShare.metric_value, 4) + " " + (latestFfoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestFfoPerShare.period_end));
+  if (latestAffo) addMetric(cards, "AFFO im letzten Quartal", formatReitMetricValue(latestAffo), "Quartal bis " + formatDate(latestAffo.period_end));
+  if (latestAffoPerShare) addMetric(cards, "AFFO je Aktie", formatReitMetricValue(latestAffoPerShare), "Quartal bis " + formatDate(latestAffoPerShare.period_end));
+  if (latestFfo) addMetric(cards, "FFO im letzten Quartal", formatReitMetricValue(latestFfo), "Quartal bis " + formatDate(latestFfo.period_end));
+  if (latestFfoPerShare) addMetric(cards, "FFO je Aktie", formatReitMetricValue(latestFfoPerShare), "Quartal bis " + formatDate(latestFfoPerShare.period_end));
 
-  const priorYearEnd = value => String(value).replace(/^(\d{4})/, year => String(Number(year) - 1));
-  const findPrior = (type, period) => validMetrics.find(row => row.metric_type === type && String(row.period_end) === priorYearEnd(period));
-  let affoTotalGrowth = null;
-  let affoPerShareGrowth = null;
-  if (latestAffo) {
-    const prior = findPrior("AFFO", latestAffo.period_end);
-    if (prior && Number(prior.metric_value) !== 0) {
-      affoTotalGrowth = (Number(latestAffo.metric_value) / Number(prior.metric_value) - 1) * 100;
-      addMetric(cards, "AFFO-Wachstum (gesamt)", formatPercent(affoTotalGrowth), "Gegenüber Vorjahresquartal");
-    }
+  const affoTotalGrowth = calculateReitMetricGrowth(validMetrics, "AFFO", latestAffo);
+  const affoPerShareGrowth = calculateReitMetricGrowth(validMetrics, "AFFO_PER_SHARE", latestAffoPerShare);
+  if (affoTotalGrowth !== null) {
+    addMetric(cards, "AFFO-Wachstum (gesamt)", formatPercent(affoTotalGrowth), "Gegenüber Vorjahresquartal in identischer Währung");
   }
-  if (latestAffoPerShare) {
-    const prior = findPrior("AFFO_PER_SHARE", latestAffoPerShare.period_end);
-    if (prior && Number(prior.metric_value) !== 0) {
-      affoPerShareGrowth = (Number(latestAffoPerShare.metric_value) / Number(prior.metric_value) - 1) * 100;
-      addMetric(cards, "AFFO je Aktie – Wachstum", formatPercent(affoPerShareGrowth), "Gegenüber Vorjahresquartal; auf Basis gespeicherter Werte");
-    }
+  if (affoPerShareGrowth !== null) {
+    addMetric(cards, "AFFO je Aktie – Wachstum", formatPercent(affoPerShareGrowth), "Gegenüber Vorjahresquartal in identischer Währung");
   }
 
   let payoutRatio = null;
@@ -2158,9 +2147,10 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const rows = periods.map(period => {
     const periodRows = validMetrics.filter(row => row.period_end === period);
     const getValue = type => {
-      const row = periodRows.find(item => item.metric_type === type);
-      if (!row) return "–";
-      return type.endsWith("_PER_SHARE") ? formatNumber(row.metric_value,4)+" "+(row.currency||"USD") : formatLargeMoney(row.metric_value,row.currency||"USD");
+      const matching = periodRows.filter(item => item.metric_type === type);
+      if (!matching.length) return "–";
+      if (matching.length !== 1) return "Mehrere Einträge – prüfen";
+      return formatReitMetricValue(matching[0]);
     };
     return [formatDate(period),getValue("FFO"),getValue("FFO_PER_SHARE"),getValue("AFFO"),getValue("AFFO_PER_SHARE")];
   });
@@ -2180,6 +2170,77 @@ function getReitRowCurrency(row) {
     row?.currency || String(row?.unit || "").split("/")[0] || ""
   ).trim().toUpperCase();
   return /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : "";
+}
+
+function getUniqueReitMetricForPeriod(metrics, metricType, periodEnd) {
+  const matches = (Array.isArray(metrics) ? metrics : []).filter(row =>
+    row && row.metric_type === metricType && String(row.period_end || "") === String(periodEnd || "")
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function getLatestUniqueReitMetric(metrics, metricType) {
+  const rows = (Array.isArray(metrics) ? metrics : [])
+    .filter(row => row && row.metric_type === metricType && row.period_end);
+  if (!rows.length) return null;
+  const latestPeriod = rows.reduce((latest, row) =>
+    String(row.period_end) > latest ? String(row.period_end) : latest, ""
+  );
+  return getUniqueReitMetricForPeriod(rows, metricType, latestPeriod);
+}
+
+function calculateReitMetricGrowth(metrics, metricType, currentRow) {
+  if (!currentRow || !currentRow.period_end) return null;
+  const currency = getReitRowCurrency(currentRow);
+  const currentValue = Number(currentRow.metric_value);
+  if (!currency || !Number.isFinite(currentValue) || currentValue <= 0) return null;
+
+  const period = String(currentRow.period_end);
+  const yearMatch = period.match(/^(\d{4})(.*)$/);
+  if (!yearMatch) return null;
+  const previousPeriod = String(Number(yearMatch[1]) - 1) + yearMatch[2];
+  const current = getUniqueReitMetricForPeriod(metrics, metricType, period);
+  const previous = getUniqueReitMetricForPeriod(metrics, metricType, previousPeriod);
+  if (!current || !previous) return null;
+  if (getReitRowCurrency(previous) !== currency) return null;
+
+  const previousValue = Number(previous.metric_value);
+  if (!Number.isFinite(previousValue) || previousValue <= 0) return null;
+  return (currentValue / previousValue - 1) * 100;
+}
+
+function calculateReitShareCountDifference(periodRows) {
+  const rows = Array.isArray(periodRows) ? periodRows : [];
+  const types = ["FFO", "FFO_PER_SHARE", "AFFO", "AFFO_PER_SHARE"];
+  const values = {};
+  for (const type of types) {
+    const matches = rows.filter(row => row && row.metric_type === type);
+    if (matches.length !== 1) return null;
+    values[type] = matches[0];
+  }
+
+  const currencies = types.map(type => getReitRowCurrency(values[type]));
+  if (!currencies[0] || currencies.some(currency => currency !== currencies[0])) return null;
+
+  const ffo = Number(values.FFO.metric_value);
+  const ffoPerShare = Number(values.FFO_PER_SHARE.metric_value);
+  const affo = Number(values.AFFO.metric_value);
+  const affoPerShare = Number(values.AFFO_PER_SHARE.metric_value);
+  if (![ffo, ffoPerShare, affo, affoPerShare].every(value => Number.isFinite(value) && value > 0)) return null;
+
+  const ffoShares = ffo / ffoPerShare;
+  const affoShares = affo / affoPerShare;
+  if (![ffoShares, affoShares].every(value => Number.isFinite(value) && value > 0)) return null;
+  return Math.abs(ffoShares - affoShares) / Math.max(ffoShares, affoShares) * 100;
+}
+
+function formatReitMetricValue(row) {
+  if (!row || row.metric_value === null || row.metric_value === undefined) return "–";
+  const currency = getReitRowCurrency(row) || "Währung unbekannt";
+  if (String(row.metric_type || "").endsWith("_PER_SHARE")) {
+    return formatNumber(row.metric_value, 4) + " " + currency + "/Aktie";
+  }
+  return formatLargeMoney(row.metric_value, currency);
 }
 
 function matchReitDividendForAffo(dividends, affoPerShare) {

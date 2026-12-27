@@ -1160,6 +1160,11 @@ test("Trade-Republic-CSV mit aktuellem 23-Spalten-Export verarbeitet ISIN-Symbol
       "2026-11-07T09:14:22.512Z","2026-11-07","DEFAULT","DELIVERY","FREE_RECEIPT",
       "STOCK","Apple","US0378331005","2.0000000000","","","","","EUR","","","","Free receipt from depot transfer",
       "tr-transfer-real-1","","","",""
+    ]),
+    makeRow([
+      "2026-11-08T09:14:22.512Z","2026-11-08","DEFAULT","DELIVERY","MIGRATION",
+      "STOCK","Apple","US0378331005","2.0000000000","","","","","EUR","","","","Technical migration",
+      "tr-migration-1","","","",""
     ])
   ].join("\n");
 
@@ -1178,9 +1183,13 @@ test("Trade-Republic-CSV mit aktuellem 23-Spalten-Export verarbeitet ISIN-Symbol
   assert.equal(parsed.ignored, 2);
   assert.equal(parsed.corporateActions, 1);
   assert.equal(parsed.transferReceipts, 1);
-  assert.equal(parsed.rowCount, 5);
+  assert.equal(parsed.otherDeliveryEntries, 1);
+  assert.equal(parsed.unsupported, 1);
+  assert.equal(parsed.rowCount, 6);
   assert.match(html, /state\.parsed\.transferReceipts/);
   assert.match(html, /als Zugang zur Stückzahl erfasst/);
+  assert.match(html, /state\.parsed\.otherDeliveryEntries/);
+  assert.match(html, /weitere Depotbewegungen \(DELIVERY\/\.\.\.\) wurden nicht übernommen/);
 
   api.setPortfolioDirectory([aapl]);
   const positions = plain(api.buildPortfolioPositions(parsed.trades, {}, {}));

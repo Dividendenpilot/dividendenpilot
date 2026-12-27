@@ -13,7 +13,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 | Aktienfinder | Filteroberfläche integriert | Name/Ticker, Sektor, Branche, Mindestdividendenrendite, KGV-Spanne, Sortierung und Datenwarnungen |
 | Unternehmensanalyse | Backend vorhanden | Quellen, Datenalter, Währungen und fehlende Werte eindeutig anzeigen |
 | Dividendenkalender | Frontend integriert | Monatsraster, bestätigte Zahlungstermine, Quellenlink und Depotfilter |
-| CSV-Depotimport | Frontend integriert | Trade Republic und Scalable Capital; ISIN-Zuordnung; Stückbestand lokal speichern |
+| CSV-Depotimport | Frontend integriert, Parserprüfung erweitert | Trade Republic; Scalable Capital nur mit PRIME+ CSV-Export; ISIN-Zuordnung; Sparpläne und Bruchstücke; Stückbestand lokal speichern |
 | Eigener Dividendenkalender | Erste Version integriert | Nur bestätigte Termine für zugeordnete Depotpositionen und rechnerischer Bruttobetrag je Zahlung |
 | REIT-Analyse | Datenbasis ausgebaut | AFFO-Ampel nur mit vollständigen und vergleichbaren AFFO-Daten; FFO-Varianten separat |
 
@@ -31,10 +31,10 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 ## Noch vor Veröffentlichung erforderlich
 
 ### 1. CSV-Import mit echten Exportdateien abnehmen
-- Je eine unveränderte Beispiel-CSV von Trade Republic und Scalable Capital testen.
-- Käufe, Verkäufe, Sparpläne, Bruchstücke, Teilverkäufe, mehrere ISINs und Fremdwährungen prüfen.
+- Je eine unveränderte Beispiel-CSV von Trade Republic und Scalable Capital testen. Der Scalable-CSV-Export ist laut Anbieter auf PRIME+ beschränkt; ohne Export ist eine manuelle ISIN-/Stückliste der vorgesehene Weg.
+- Käufe, Verkäufe, Sparpläne (bei Scalable als `Savings plan`), Bruchstücke, Teilverkäufe, mehrere ISINs und Fremdwährungen prüfen. Sparpläne werden als Käufe in den Nettobestand eingerechnet.
 - Kapitalmaßnahmen, Depotüberträge und Stornos müssen entweder korrekt verarbeitet oder sichtbar als manuell zu prüfende Fälle ausgewiesen werden.
-- Ein Import darf keine bestehenden Bestände unbemerkt verdoppeln.
+- Ein Import darf keine bestehenden Bestände unbemerkt verdoppeln. Negative Nettostückzahlen aus unvollständigen Exportzeiträumen werden ausgeschlossen und mit einer klaren Meldung angezeigt.
 
 ### 2. Aktienfinder vervollständigen
 - Filter für Dividendenrendite und Ausschüttungsqualität.
@@ -78,3 +78,10 @@ Ein Januar-Launch ist das Ziel, kein Grund, unsichere Finanzdaten oder ungeprüf
  
 ## Aktienfinder-Datenprüfung
 Ungewöhnliche SEC-Dividendenwerte werden im Aktienfinder mit `review_scale` oder `review_change` gekennzeichnet und nicht für die Renditeberechnung verwendet. Diese konservative Sperre verhindert falsche Extremwerte; sie ersetzt keine Prüfung des Originalberichts. Vor Veröffentlichung sind weitere bekannte Dividenden-Ausreißer stichprobenartig zu prüfen.
+
+
+## CSV-Parser-Prüfung – 27. Dezember 2026
+- Trade-Republic-Beispielformat mit Kauf, Teilverkauf und Dividendenzeile: Bestand korrekt berechnet; Barbuchung bleibt außerhalb des Stückbestands.
+- Scalable-Beispielformat mit Kauf, Sparplan, Verkauf und Ausschüttung: Sparplan-Käufe werden als Zugang gerechnet; Ausschüttung ohne Stückzahl wird nicht als Position übernommen.
+- Unvollständige Historie mit Verkauf ohne vorherigen Kauf: keine negative Position wird erzeugt; der Import fordert den vollständigen Zeitraum bzw. die fehlenden Überträge an.
+- Diese Tests sind synthetische Formatprüfungen. Vor Freigabe müssen unveränderte echte Exportdateien der beiden Broker mit Zustimmung des Nutzers geprüft werden.

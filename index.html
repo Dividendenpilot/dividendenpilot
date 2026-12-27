@@ -158,7 +158,7 @@
         <div class="import-drop">
           <div>
             <strong>Broker-Datei auswählen</strong>
-            <div class="file-help">CSV-Datei · max. 5 MB · TR: vollständiger Transaktionsexport · Scalable: PRIME/PRIME+ (wenn im Tarif verfügbar)</div>
+            <div class="file-help">CSV-Datei · max. 5 MB · TR: vollständiger Transaktionsexport · Scalable: CSV-Export nur mit PRIME+ · alternativ ISIN-/Stückliste</div>
           </div>
           <input id="portfolioCsvFile" type="file" accept=".csv,text/csv">
         </div>
@@ -2167,7 +2167,11 @@ function dpParseBrokerTransactions(content) {
         skippedRows++;
         continue;
       }
-      if (!["BUY", "SELL"].includes(type)) {
+      // Scalable exports savings-plan executions as "Savings plan".
+      // They represent purchases and must increase the security balance.
+      const isPurchase = ["BUY", "SAVINGS_PLAN", "SAVING_PLAN", "SPARPLAN"].includes(type);
+      const isSale = type === "SELL";
+      if (!isPurchase && !isSale) {
         if (type.includes("SPLIT") || type.includes("TRANSFER") || type.includes("SPIN")) specialRows++;
         skippedRows++;
         continue;
@@ -2176,16 +2180,26 @@ function dpParseBrokerTransactions(content) {
         skippedRows++;
         continue;
       }
-      addPosition(row, isin, Math.abs(rawShares) * (type === "SELL" ? -1 : 1), get(row, ["currency"]));
+      addPosition(row, isin, Math.abs(rawShares) * (isSale ? -1 : 1), get(row, ["currency"]));
     }
   }
 
-  const positions = [...holdings.values()]
+  const allPositions = [...holdings.values()]
     .map(item => ({ ...item, quantity: Math.round(item.quantity * 1e8) / 1e8 }))
-    .filter(item => Math.abs(item.quantity) > 0.00000001)
+    .filter(item => Math.abs(item.quantity) > 0.00000001);
+  const negativeBalanceRows = allPositions.filter(item => item.quantity < -0.00000001).length;
+  // A negative balance usually means the export omits an earlier purchase or transfer-in.
+  // Never show such an incomplete history as a short position in the personal dividend forecast.
+  const positions = allPositions
+    .filter(item => item.quantity > 0.00000001)
     .sort((a,b) => a.name.localeCompare(b.name, "de"));
-  if (!positions.length) throw new Error("Es wurden keine offenen Wertpapierpositionen erkannt. Prüfe, ob die Datei Kauf-/Verkaufsbuchungen mit ISIN und Stückzahl enthält.");
-  return { broker, positions, totalRows: matrix.length - 1, processedRows, skippedRows, specialRows, duplicateRows };
+  if (!positions.length) {
+    if (negativeBalanceRows) {
+      throw new Error("Der Export enthält Verkäufe ohne die zugehörigen früheren Käufe oder Überträge. Bitte den vollständigen Transaktionszeitraum ab der ersten Position exportieren; negative Stückbestände werden nicht übernommen.");
+    }
+    throw new Error("Es wurden keine offenen Wertpapierpositionen erkannt. Prüfe, ob die Datei Kauf-/Verkaufsbuchungen mit ISIN und Stückzahl enthält.");
+  }
+  return { broker, positions, totalRows: matrix.length - 1, processedRows, skippedRows, specialRows, duplicateRows, negativeBalanceRows };
 }
 
 function dpLoadPortfolio() {
@@ -2328,7 +2342,9 @@ async function dpImportPortfolioFile(file) {
   const unmatchedCount = dpPortfolio.length - mappedCount;
   let message = parsed.broker + ": " + dpPortfolio.length + " offene Positionen übernommen; " + mappedCount + " davon zugeordnet.";
   if (unmatchedCount) message += " " + unmatchedCount + " Position(en) sind noch nicht zugeordnet.";
+  if (parsed.skippedRows) message += " " + parsed.skippedRows + " sonstige Buchungszeilen (z. B. Dividenden, Steuern oder Barbewegungen) wurden nicht als Stückbestand übernommen.";
   if (parsed.specialRows) message += " " + parsed.specialRows + " Kapitalmaßnahmen/Überträge bitte manuell prüfen.";
+  if (parsed.negativeBalanceRows) message += " " + parsed.negativeBalanceRows + " Position(en) mit negativer Nettostückzahl wurden nicht übernommen. Exportzeitraum und frühere Überträge prüfen.";
   if (parsed.duplicateRows) message += " " + parsed.duplicateRows + " doppelte Buchungszeilen wurden übersprungen.";
   $("portfolioStatus").textContent = message;
   await dpLoadCalendar(Number($("calendarYear").value), true);

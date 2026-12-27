@@ -39,3 +39,38 @@ test("Chubb seed requires an active verified NYSE common-stock mapping and is id
   assert.match(migration, /ps\.mapping_status = 'verified'/);
   assert.match(migration, /ON CONFLICT \(company_id, announcement_date, payment_date, frequency\) DO NOTHING/);
 });
+
+
+const nucorMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227120000_add_confirmed_february_2027_nucor_dividend.sql"),
+  "utf8"
+);
+
+test("Nucor's declared amount, announcement, record and payment dates are preserved", () => {
+  assert.ok(nucorMigration.includes(
+    "('NUE', DATE '2026-12-15', NULL::date, DATE '2026-12-31', DATE '2027-02-11',\n     0.58::numeric"
+  ));
+  assert.match(nucorMigration, /Nucor Announces Increase in Cash Dividend · 15\.12\.2026/);
+});
+
+test("Nucor's official investor-relations announcement is retained as the primary source", () => {
+  assert.match(nucorMigration, /https:\/\/investors\.nucor\.com\/news\/news-details\/2026\/Nucor-Announces-Increase-in-Cash-Dividend\/default\.aspx/);
+});
+
+test("Nucor's unpublished ex-date remains NULL", () => {
+  assert.match(nucorMigration, /issuer's declaration does not publish an ex-date/);
+  assert.match(nucorMigration, /keep ex_date NULL/);
+  assert.match(nucorMigration, /\('NUE', DATE '[^']+', NULL::date,/);
+});
+
+test("Nucor seed requires an active verified NYSE common-stock mapping and is idempotent", () => {
+  assert.match(nucorMigration, /s\.ticker = d\.ticker/);
+  assert.match(nucorMigration, /s\.active = true/);
+  assert.match(nucorMigration, /s\.asset_type = 'stock'/);
+  assert.match(nucorMigration, /s\.currency = d\.currency/);
+  assert.match(nucorMigration, /upper\(s\.exchange\) = 'NYSE'/);
+  assert.match(nucorMigration, /ps\.provider = 'sparcero_iex'/);
+  assert.match(nucorMigration, /ps\.active = true/);
+  assert.match(nucorMigration, /ps\.mapping_status = 'verified'/);
+  assert.match(nucorMigration, /ON CONFLICT \(company_id, announcement_date, payment_date, frequency\) DO NOTHING/);
+});

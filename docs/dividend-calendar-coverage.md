@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 35 Zahlungstermine für 2027 aus 35 Unternehmen**
+**Datenstand: 27.12.2026 · 36 Zahlungstermine für 2027 aus 36 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -32,6 +32,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 08.02. | DE | 1,70 USD | 31.12.2026 | – |
 | 09.02. | MA | 1,00 USD | 08.01.2027 | – |
 | 10.02. | AXP | 0,95 USD | 08.01.2027 | – |
+| 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | – |
@@ -90,6 +91,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Public Storage – vierte Quartalsdividende 2026, angekündigt am 03.11.2026](https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Declares-Fourth-Quarter-2026-Dividends/default.aspx)
 - [Chubb – Quartalsdividende, angekündigt am 19.11.2026](https://investors.chubb.com/News--Events/news/news-details/2026/Chubb-Limited-Board-Declares-Quarterly-Dividend-c7896a601/default.aspx)
 - [Pfizer – Q1-2027-Dividende, angekündigt am 10.12.2026](https://www.pfizer.com/print/pdf/node/563840)
+- [Nucor – Dividendenerhöhung, angekündigt am 15.12.2026](https://investors.nucor.com/news/news-details/2026/Nucor-Announces-Increase-in-Cash-Dividend/default.aspx)
 
 ## Datenregeln und Grenzen
 

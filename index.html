@@ -2070,7 +2070,11 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     }
   }
   if (latestAffoPerShare && Array.isArray(dividends)) {
-    matchingDividend = dividends.find(row => String(row.quarter_end) === String(latestAffoPerShare.period_end));
+    const dividendMatch = matchReitDividendForAffo(dividends, latestAffoPerShare);
+    matchingDividend = dividendMatch.row;
+    if (dividendMatch.warning) {
+      addTextElement(panel, "p", "analysis-note", dividendMatch.warning);
+    }
     const affoValue = Number(latestAffoPerShare.metric_value);
     const dividendValue = matchingDividend ? Number(matchingDividend.declared_dividend_per_share) : NaN;
     if (Number.isFinite(affoValue) && affoValue > 0 && Number.isFinite(dividendValue)) {
@@ -2177,6 +2181,44 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
 }
 // Vereinheitlicht die beiden möglichen Dividendenquellen für die REIT-Auswertung.
 // SEC-Daten haben Vorrang; falls sie fehlen, werden die REIT-Quartalsdaten verwendet.
+function getReitRowCurrency(row) {
+  const rawCurrency = String(
+    row?.currency || String(row?.unit || "").split("/")[0] || ""
+  ).trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : "";
+}
+
+function matchReitDividendForAffo(dividends, affoPerShare) {
+  const period = String(affoPerShare?.period_end || "");
+  const affoCurrency = getReitRowCurrency(affoPerShare);
+  if (!period || !affoCurrency || !Array.isArray(dividends)) {
+    return { row: null, warning: "AFFO-Ausschüttungsquote nicht berechnet: Berichtszeitraum oder AFFO-Währung fehlt." };
+  }
+
+  const candidates = dividends.filter(row =>
+    row && String(row.quarter_end || "") === period
+  );
+  if (!candidates.length) return { row: null, warning: null };
+  if (candidates.length !== 1) {
+    return { row: null, warning: "AFFO-Ausschüttungsquote ausgeblendet: Für das Quartal liegen mehrere Dividendeneinträge vor." };
+  }
+
+  const candidate = candidates[0];
+  const dividendCurrency = getReitRowCurrency(candidate);
+  if (!dividendCurrency || dividendCurrency !== affoCurrency) {
+    return {
+      row: null,
+      warning: "AFFO-Ausschüttungsquote ausgeblendet: Dividende und AFFO je Aktie haben keine übereinstimmende, eindeutig angegebene Währung."
+    };
+  }
+
+  const amount = Number(candidate.declared_dividend_per_share);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { row: null, warning: "AFFO-Ausschüttungsquote ausgeblendet: Die passende Quartalsdividende ist nicht positiv oder ungültig." };
+  }
+  return { row: candidate, warning: null };
+}
+
 function getAnalysisDividendRows(secDividends, reitDividends) {
   if (Array.isArray(secDividends) && secDividends.length) return secDividends;
   if (!Array.isArray(reitDividends) || !reitDividends.length) return [];
@@ -2194,8 +2236,11 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
 
   return rows.map((row, index) => {
     const four = rows.slice(index, index + 4);
-    const hasFourQuarters = four.length === 4 && four.every((entry, i) =>
-      Number(entry.dividend_per_share) > 0 && (!i || isConsecutiveQuarter(four[i - 1].period_end, entry.period_end))
+    const currency = getReitRowCurrency(row);
+    const hasFourQuarters = Boolean(currency) && four.length === 4 && four.every((entry, i) =>
+      getReitRowCurrency(entry) === currency &&
+      Number(entry.dividend_per_share) > 0 &&
+      (!i || isConsecutiveQuarter(four[i - 1].period_end, entry.period_end))
     );
     return {
       quarter_start: row.period_start,
@@ -2205,7 +2250,7 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
         ? four.reduce((sum, entry) => sum + Number(entry.dividend_per_share), 0)
         : null,
       dividend_ttm_growth_yoy_pct: null,
-      unit: (row.currency || "USD") + "/share",
+      unit: currency ? currency + "/share" : "",
       source: row.source || "Unternehmensbericht",
       source_document_url: row.source_document_url || null,
       payment_frequency: row.payment_frequency || null

@@ -79,7 +79,7 @@ test("Vornado uses official FFO and FFO-as-adjusted data, never an invented AFFO
 test("Q3 2026 FRT, CCI, GLPI and REG values are checked against primary reports with rounding distinctions", () => {
   assert.match(research, /FRT[\s\S]*162,995 Mio\. USD[\s\S]*163,000 Mio\. USD/);
   assert.match(research, /CCI[\s\S]*530 Mio\. USD[\s\S]*volle Millionen gerundet/);
-  assert.match(research, /GLPI[\s\S]*275,890 Mio\. USD[\s\S]*275,900 Mio\. USD[\s\S]*311,670 Mio\. USD[\s\S]*311,700 Mio\. USD/);
+  assert.match(research, /GLPI[\s\S]*275,890 Mio\. USD[\s\S]*311,670 Mio\. USD[\s\S]*275,900 Mio\. USD[\s\S]*311,700 Mio\. USD/);
   assert.match(research, /REG[\s\S]*193,605 Mio\.[\s\S]*187,305 Mio\.[\s\S]*1,03363498 USD/);
   assert.match(research, /Core Operating Earnings \(1,18 USD\) ist nicht AFFO/);
 });

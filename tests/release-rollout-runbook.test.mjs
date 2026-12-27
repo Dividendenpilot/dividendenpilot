@@ -132,6 +132,9 @@ test("Release-Runbook führt alle dreizehn ausstehenden Migrationen und die best
   assert.match(runbook, /Dreizehn noch nicht angewendete SQL-Dateien/);
   assert.match(runbook, /Die zehn Seed-Migrationen ergänzen insgesamt 23 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
+  assert.match(runbook, /zwölf jüngsten Zielankündigungen \\(GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH\\)/);
+  assert.match(runbook, /Amphenol \\(APH: 0,15 USD am 13\\.01\\.2027/);
+  assert.match(runbook, /Record Date 22\\.12\\.2026/);
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
   assert.match(runbook, /57 Unternehmen \/ 56 zukünftige Zahlungszeilen/);
   assert.match(runbook, /76 Einträge insgesamt – 63 bisherige Versionen plus dreizehn neue/);

@@ -11,7 +11,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
 - Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
-- Siebzehn noch nicht angewendete SQL-Dateien:
+- Achtzehn noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
   3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`
@@ -29,8 +29,10 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   15. `20261227150000_guard_implausible_recurring_dividend_yields.sql`
   16. `20261227160000_add_confirmed_february_2027_air_products_dividend.sql`
   17. `20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql`
+  18. `20261227180000_add_dividend_status_event_guard.sql`
 - Die dreizehn Seed-Migrationen ergänzen insgesamt 26 Unternehmen mit 26 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
 - Die fünfzehnte Migration ergänzt einen Plausibilitätsguard für die annualisierte laufende Dividendenrendite: frische, reguläre Unternehmensankündigungen werden bevorzugt; ein SEC-basierter oder aus einer Unternehmensankündigung annualisierter wiederkehrender Jahresbetrag über dem aktuellen Aktienkurs wird als `outlier` markiert und weder angezeigt noch als Mindest-Renditefilter akzeptiert. Rohdaten in `company_facts` und `company_dividend_analysis` bleiben unverändert.
+- Die achtzehnte Migration ergänzt `company_dividend_status_events` mit den quellenbestätigten Ereignistypen `suspended` und `reinstated`. Der erste Eintrag dokumentiert die von FMC am 21.12.2026 mit sofortiger Wirkung erklärte Aussetzung der regulären Quartalsdividende. Der Aktienfinder unterdrückt daraufhin sowohl SEC-basierte als auch ältere deklarierte wiederkehrende Renditen und kennzeichnet den Datenstatus `suspended`. Eine spätere offizielle Wiederaufnahme wird als neues `reinstated`-Ereignis ergänzt; SEC-Rohdaten und bisherige Ankündigungen werden nicht verändert. Die Ereignistabelle ist für direkte Lese-/Schreibzugriffe von `anon` und `authenticated` gesperrt; der Zugriff erfolgt über die Analyse-RPC bzw. `service_role`.
 - Die sechste Seed-Datei ergänzt GIS, CLX, HRL, EIX, CAG, KMB und CCI. Alle sieben besitzen aktive, verifizierte `sparcero_iex`-Zuordnungen; KMB ist korrekt an der Nasdaq gelistet. Nur bei CCI wird der offiziell ausdrücklich bestätigte Ex-Tag 15.12.2026 eingetragen; die übrigen sechs Ex-Tage bleiben NULL.
 - Die siebte Seed-Datei ergänzt PSA (3,00 USD am 08.01.2027; angekündigt 03.11.2026, Record Date 15.12.2026) und PFE (0,43 USD am 05.03.2027; angekündigt 10.12.2026, Ex- und Record Date 22.01.2027). Beide besitzen ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; beide Datensätze fehlen live. Bei PSA veröffentlichen die geprüften Quellen keinen Ex-Tag, daher bleibt er NULL. Die offizielle Pfizer Dividend History bestätigt ausdrücklich den Ex-Tag 22.01.2027: https://investors.pfizer.com/Investors/stock-dividend/dividend-split-history/default.aspx.
 - Die achte Seed-Datei ergänzt Chubb (CB: 1,02 USD am 05.01.2027; angekündigt 19.11.2026, Record Date 11.12.2026). Das Wertpapier besitzt ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; der passende Datensatz fehlt live. Die geprüfte Unternehmensmitteilung und die Dividendenhistorie nennen keinen Ex-Tag; dieser bleibt NULL.
@@ -100,7 +102,7 @@ supabase db push --dry-run --remote
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
 - Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die siebzehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der Dry Run listet exakt die achtzehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
@@ -131,7 +133,7 @@ Erst nach erfolgreicher Vorprüfung und ausdrücklicher Freigabe:
 supabase db push --yes --remote
 ```
 
-Der Push muss genau die siebzehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
+Der Push muss genau die achtzehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
 
 Nach Erfolg:
 
@@ -139,7 +141,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung: 80 Einträge insgesamt – 63 bisherige Versionen plus siebzehn neue.
+Erwartung: 81 Einträge insgesamt – 63 bisherige Versionen plus achtzehn neue.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 
@@ -153,16 +155,16 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 6. Postchecks
 
-1. **Migrationen:** 80/80 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+1. **Migrationen:** 81/81 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
-5. **Dividendendaten:** Die dreizehn Seeds ergänzen 26 Unternehmen mit 26 bestätigten Zahlungen. Erwarteter Gesamtstand: 60 Unternehmen / 59 zukünftige Zahlungszeilen. Neu hinzugekommen sind Nucor (NUE: 0,58 USD je Aktie, Zahlung 11.02.2027, Record Date 31.12.2026; angekündigt am 15.12.2026) und Amphenol (APH: 0,15 USD je Aktie, Zahlung 13.01.2027, Record Date 22.12.2026; veröffentlicht am 28.10.2026). Beide Quellen nennen keinen Ex-Tag; dieser bleibt jeweils NULL. Zusätzlich ist Mosaic (MOS: 0,22 USD je Aktie, Zahlung 18.03.2027, Record Date 08.03.2027; angekündigt am 18.12.2026) enthalten; auch dort bleibt der nicht genannte Ex-Tag NULL. Chubb, PSA und PFE sowie die vorherigen 18 Seed-Zahlungen bleiben unverändert. Nur bei CCI ist der Ex-Tag 15.12.2026 ausdrücklich bestätigt; CAT erhält weiterhin ausschließlich die gezielte Ex-Tag-Korrektur auf 22.01.2027. Air Products (APD: 1,81 USD je Aktie, Zahlung 08.02.2027, Ex- und Record Date 04.01.2027; angekündigt am 22.10.2026) kommt hinzu. Ex- und Record Date sind beide ausdrücklich in der offiziellen Dividendenhistorie aufgeführt. Franklin Templeton (BEN: 0,34 USD je Aktie, Zahlung 08.01.2027, Record Date 30.12.2026; angekündigt 18.12.2026) kommt als dreizehnte Seed-Datei hinzu; die Quelle nennt keinen Ex-Tag, daher bleibt er NULL.
+5. **Dividendendaten:** Die dreizehn Seeds ergänzen 26 Unternehmen mit 26 bestätigten Zahlungen. Erwarteter Gesamtstand: 60 Unternehmen / 59 zukünftige Zahlungszeilen. Neu hinzugekommen sind Nucor (NUE: 0,58 USD je Aktie, Zahlung 11.02.2027, Record Date 31.12.2026; angekündigt am 15.12.2026) und Amphenol (APH: 0,15 USD je Aktie, Zahlung 13.01.2027, Record Date 22.12.2026; veröffentlicht am 28.10.2026). Beide Quellen nennen keinen Ex-Tag; dieser bleibt jeweils NULL. Zusätzlich ist Mosaic (MOS: 0,22 USD je Aktie, Zahlung 18.03.2027, Record Date 08.03.2027; angekündigt am 18.12.2026) enthalten; auch dort bleibt der nicht genannte Ex-Tag NULL. Chubb, PSA und PFE sowie die vorherigen 18 Seed-Zahlungen bleiben unverändert. Nur bei CCI ist der Ex-Tag 15.12.2026 ausdrücklich bestätigt; CAT erhält weiterhin ausschließlich die gezielte Ex-Tag-Korrektur auf 22.01.2027. Air Products (APD: 1,81 USD je Aktie, Zahlung 08.02.2027, Ex- und Record Date 04.01.2027; angekündigt am 22.10.2026) kommt hinzu. Ex- und Record Date sind beide ausdrücklich in der offiziellen Dividendenhistorie aufgeführt. Franklin Templeton (BEN: 0,34 USD je Aktie, Zahlung 08.01.2027, Record Date 30.12.2026; angekündigt 18.12.2026) kommt als dreizehnte Seed-Datei hinzu; die Quelle nennt keinen Ex-Tag, daher bleibt er NULL. Zusätzlich muss der neue FMC-Dividendenstatus als `suspended` aus dem Ereignis vom 21.12.2026 hervorgehen. Für FMC dürfen weder SEC-basierte noch ältere deklarierte wiederkehrende Raten als laufende Rendite oder Mindest-Renditefilter erscheinen. Die Quellenangabe bleibt sichtbar; `company_facts` und `company_dividend_analysis` bleiben unverändert. Eine spätere offizielle Wiederaufnahme wird durch ein neues `reinstated`-Ereignis abgebildet.
 6. **Frontend:** Kalender, persönlicher Depotkalender und Datenqualitätsstatus funktionieren. Bei fehlenden Analyse-Rohdaten bleibt der Kurs/KGV-Fallback ausdrücklich als Näherung gekennzeichnet.
 
 ## 7. Rückfall- und Stoppregeln
 
-- Für diese siebzehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Für diese achtzehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
 - Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
 - Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
 - Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
@@ -171,7 +173,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 8. Aktueller Freigabestatus
 
-**Nicht ausgeführt.** Alle siebzehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+**Nicht ausgeführt.** Alle achtzehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
 
 ## Offizielle Supabase-CLI-Referenzen
 

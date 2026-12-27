@@ -116,7 +116,7 @@ test("Release-Runbook records the verified isolated main migration reconciliatio
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
   assert.ok(runbook.includes("a12f29b79adafdae3ec1f4f8f05290047de0a1a9"));
   assert.ok(runbook.includes("5bd768c19bab1002a1db03abc77c5cb9522e1921"));
-  assert.ok(runbook.includes("82 SQL-Dateien mit 82 eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("83 SQL-Dateien mit 83 eindeutigen Versionsnummern"));
   assert.ok(runbook.includes("249/249 Tests"));
   assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch"));
 });

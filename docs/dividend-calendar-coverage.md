@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 64 Zahlungstermine für 2027 aus 64 Unternehmen**
+**Datenstand: 27.12.2026 · 66 Zahlungstermine für 2027 aus 66 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -49,6 +49,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.02. | GIS | 0,61 USD | 11.01.2027 | – |
 | 01.02. | AMT | 1,79 USD | 29.12.2026 | – |
 | 03.02. | LOW | 1,25 USD | 20.01.2027 | – |
+| 05.02. | GD | 1,59 USD | 15.01.2027 | – |
 | 08.02. | DE | 1,70 USD | 31.12.2026 | – |
 | 08.02. | APD | 1,81 USD | 04.01.2027 | 04.01.2027 |
 | 08.02. | CPB | 0,25 USD | 14.01.2027 | – |
@@ -57,6 +58,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
 | 12.02. | CLX | 1,25 USD | 27.01.2027 | – |
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
+| 16.02. | ABT | 0,67 USD | 15.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
 | 16.02. | HRL | 0,295 USD | 11.01.2027 | – |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | 22.01.2027 |
@@ -156,6 +158,9 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [McCormick – Dividendenerhöhung auf 0,51 USD, angekündigt am 17.11.2026](https://mccormickcorporation.gcs-web.com/node/34116)
 - [Federal Realty – Quartalsdividende 1,16 USD, Zahlung am 15.01.2027](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)
 - [Federal Realty – offizielle Dividendenhistorie mit Ex-/Record Date](https://ir.federalrealty.com/dividend-information)
+
+- [General Dynamics – Dividendenerklärung vom 02.12.2026](https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/) – 1,59 USD je Aktie; Record Date 15.01.2027, Zahlung 05.02.2027. Die Mitteilung nennt keinen Ex-Tag.
+- [Abbott – Dividendenerhöhung vom 11.12.2026](https://abbott.mediaroom.com/2026-12-11-Abbott-increases-quarterly-dividend-for-55th-consecutive-year) – 0,67 USD je Aktie; Record Date 15.01.2027, Zahlung 16.02.2027. Die Mitteilung nennt keinen Ex-Tag.
 
 ## Datenregeln und Grenzen
 

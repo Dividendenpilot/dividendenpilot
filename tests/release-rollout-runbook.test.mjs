@@ -114,10 +114,10 @@ test("Release-Runbook records the current verified main migration reconciliation
   ]) {
     assert.ok(runbook.includes(duplicate), "Missing duplicate migration mapping: " + duplicate);
   }
-  assert.ok(runbook.includes("Ordner mit 88 SQL-Dateien"));
+  assert.ok(runbook.includes("Migrationsordner auf 88 SQL-Dateien erweitern"));
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
-  assert.ok(runbook.includes("affefc56502352f3f2b3c7afd16e23bc6da0e8cc"));
-  assert.ok(runbook.includes("de1d544a0b80ad01ae786914987f13e819ba3766"));
+  assert.ok(runbook.includes("9b067319390c01be01447871a9dd6c0ec00c8484"));
+  assert.ok(runbook.includes("9bc6b7988efc62715a5f5fc7e143d3c999065ba8"));
   assert.ok(runbook.includes("aacf6d8f51de86ee902843e400ae7422c6c62a2f"));
   assert.ok(runbook.includes("85 SQL-Dateien mit 85 eindeutigen Versionsnummern"));
   assert.ok(runbook.includes("22 vorbereitete Release-Migrationen"));

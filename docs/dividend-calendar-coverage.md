@@ -12,7 +12,8 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 06.01. | PEP | 1,48 USD | 04.12.2026 | – |
 | 06.01. | HPQ | 0,31 USD | 09.12.2026 | – |
 | 08.01. | PSA | 3,00 USD | 15.12.2026 | – |
-| 08.01. | MRK | 0,88 USD | 15.12.2026 | – |\n| 08.01. | BEN | 0,34 USD | 30.12.2026 | – |
+| 08.01. | MRK | 0,88 USD | 15.12.2026 | – |
+| 08.01. | BEN | 0,34 USD | 30.12.2026 | – |
 | 13.01. | APH | 0,15 USD | 22.12.2026 | – |
 | 14.01. | STT | 0,92 USD | 04.01.2027 | – |
 | 15.01. | ECL | 0,83 USD | 15.12.2026 | – |
@@ -98,7 +99,8 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Nucor – Dividendenerhöhung, angekündigt am 15.12.2026](https://investors.nucor.com/news/news-details/2026/Nucor-Announces-Increase-in-Cash-Dividend/default.aspx)
 - [Amphenol – Dividendenerhöhung, veröffentlicht am 28.10.2026](https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx)
 - [Mosaic – Quartalsdividende, angekündigt am 18.12.2026](https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-d5a51834b/default.aspx)
-- [Air Products – Quartalsdividende 1,81 USD, deklariert am 22.10.2026](https://investors.airproducts.com/stock-information)\n- [Franklin Templeton – Quartalsdividende 0,34 USD, angekündigt am 18.12.2026](https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx)
+- [Air Products – Quartalsdividende 1,81 USD, deklariert am 22.10.2026](https://investors.airproducts.com/stock-information)
+- [Franklin Templeton – Quartalsdividende 0,34 USD, angekündigt am 18.12.2026](https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx)
 
 ## Datenregeln und Grenzen
 

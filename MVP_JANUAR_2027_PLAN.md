@@ -107,3 +107,14 @@ Die Funktion `resolve_mvp_portfolio_positions` sucht zuerst nach einer exakten I
 - Mehrere passende Wertpapierlinien (auch mit unterschiedlichen ISINs): Zahlung bleibt sichtbar, aber ohne ungeprüfte Addition; Anzeige fordert manuelle Zuordnungsprüfung an.
 - Kein Ticker-Treffer und mehrere Wertpapierlinien desselben Unternehmens: Ereignis wird nicht still ausgeblendet, sondern als mehrdeutig angezeigt.
 - Keine passende Depotposition: Ereignis erscheint nicht im persönlichen Kalender.
+
+
+## Supabase-Sicherheitsprüfung – 27. Dezember 2026
+- Direkte Tabellenrechte geprüft: die RLS-geschützten internen Tabellen gewähren anon und authenticated kein SELECT; Edge Functions arbeiten mit Service Role.
+- Öffentliche RPC-Oberfläche auf die drei vom Browser tatsächlich verwendeten Funktionen begrenzt: Filteroptionen, Stock-Finder v5 und Depotpositionen-Auflösung.
+- Zehn nicht mehr verwendete alte Such-/Listen-RPCs für anon und authenticated gesperrt. service_role behält den internen Zugriff.
+- Zwölf aktive Edge Functions und die aktuellen Frontend-RPC-Aufrufe auf Alt-Endpoint-Abhängigkeiten geprüft; keine gefunden.
+- Anonymer SQL-Smoke-Test für die Depotzuordnung erfolgreich (Apple → AAPL).
+- pg_trgm und pg_net liegen weiterhin im Schema public; kein riskanter Schemawechsel vor dem Launch ohne Abhängigkeitsprüfung.
+- Die entsprechende SQL-Migration und Sicherheitsnotiz liegen unter supabase/MVP_LEGACY_RPC_HARDENING.sql und supabase/MVP_RPC_SECURITY_REVIEW.md.
+- Die Migration muss vor dem Live-Start auch in Produktion angewendet werden; bis zur Freigabe wurde nichts deployed.

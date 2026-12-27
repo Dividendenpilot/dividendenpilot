@@ -160,3 +160,16 @@ test("Pfizer's official dividend history confirms the March 2027 payment ex-date
   assert.ok(coverage.includes("https://investors.pfizer.com/Investors/stock-dividend/dividend-split-history/default.aspx"));
   assert.ok(coverage.includes("https://www.pfizer.com/print/pdf/node/563840"));
 });
+
+
+test("The current readiness summary stays aligned with calendar coverage and prepared migrations", () => {
+  const readiness = fs.readFileSync(
+    path.join(root, "docs/project-readiness-audit.md"),
+    "utf8"
+  );
+  assert.match(readiness, /siebzehn Dividendenseeds, die 23-teilige Release-Vorbereitung/);
+  assert.match(readiness, /64 bestätigte Zahlungstermine für 2027 aus 64 Unternehmen/);
+  assert.match(readiness, /siebzehn Seeds ergänzen 33 Unternehmen und 33 Zahlungen/);
+  assert.match(readiness, /33 Titel aus den siebzehn Seed-Migrationen[^.]+\(33\/33\)/);
+  assert.match(readiness, /86-SQL-Dateien-Bestand \(63 remote angewendete \+ 23 ausstehende Versionen\)/);
+});

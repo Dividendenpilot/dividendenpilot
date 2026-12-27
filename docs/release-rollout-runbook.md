@@ -90,17 +90,17 @@ Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Die drei zusätzli
 
 Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei späteren Versionen sind dort nicht vorhanden. Auch die resultierenden Tabellen und Views existieren bereits live. Für die beiden Approval-Migrationen würde die erneute Ausführung insbesondere `approved_at = now()` setzen und damit historische Freigabezeitpunkte auffrischen; die dritte Datei ersetzt die bereits gleiche Quartals-View erneut.
 
-**Wichtig für den PR-Merge:** Die drei späteren Dateien liegen derzeit ausschließlich auf `main`; sie wurden nach dem gemeinsamen Git-Ausgangspunkt erstellt und erscheinen deshalb im aktuellen Drei-Punkt-PR-Diff nicht als Löschungen. Ein normaler Merge würde die drei `main`-Dateien zusätzlich zu den drei bereits im Feature-Branch enthaltenen und live angewendeten älteren Versionen übernehmen. Der zusammengeführte Ordner hätte dann 85 SQL-Dateien statt der hier geprüften 82; Supabase würde die drei späteren Versionen als neue, noch nicht angewendete Migrationen erkennen.
+**Wichtig für den PR-Merge:** Die drei späteren Dateien liegen weiterhin ausschließlich auf `main`; sie wurden nach dem gemeinsamen Git-Ausgangspunkt erstellt und erscheinen deshalb nicht als Löschungen im Drei-Punkt-PR-Diff. Ein normaler Merge würde sie zusätzlich zu den kanonischen älteren, bereits live angewendeten Versionen übernehmen. Für den aktuellen Branch mit 85 SQL-Dateien (63 Remote-Historienversionen + 22 vorbereitete Release-Dateien) entstünde so ein Ordner mit 88 SQL-Dateien. Die drei späteren Versionen würden von Supabase als neue, noch nicht angewendete Migrationen erkannt. Vor einer Zusammenführung muss daher eine frische Reconciliation des aktuellen Branch-Heads erfolgen; der unten dokumentierte Integrationszweig ist ein historischer Prüfstand und gibt den aktuellen 22-Migrations-Branch nicht frei.
 
 **Synchronisierungs-/Release-Blocker – Reconciliation auf separatem Integrationszweig · 27.12.2026**
 
 - Separater Zweig: `integration/reconcile-migration-duplicates`.
-- Merge-Commit: `a12f29b79adafdae3ec1f4f8f05290047de0a1a9`; erster Parent ist der geprüfte Feature-Head `fcb1e5ce2d71935b61ade4546b8d177342d0a2fe`, zweiter Parent ist `main` `c3e20cdcbeed27b08014fcdfe00d5857d031ddde`.
-- Der Merge-Commit verwendet bewusst den bereits getesteten Feature-Tree `5bd768c19bab1002a1db03abc77c5cb9522e1921`. Der Baum ist exakt identisch mit dem Tree des erfolgreichen Feature-Commits; es wurden keine Anwendungs-, SQL-, Test- oder Dokumentationsdateien im Merge-Commit zusätzlich verändert.
-- Nach dem Sync enthält `supabase/migrations/` exakt **85 SQL-Dateien mit 85 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 22 vorbereitete Release-Migrationen.
+- **Historischer Integrations-Snapshot (27.12.2026, vor den späteren Seed-Erweiterungen):** Der folgende separate Merge-Commit `a12f29b79adafdae3ec1f4f8f05290047de0a1a9` wurde mit dem damaligen Feature-Head `fcb1e5ce2d71935b61ade4546b8d177342d0a2fe` und `main` geprüft. Er ist nicht der aktuelle PR-Head.
+- Der historische Merge-Commit verwendete bewusst den damals getesteten Feature-Tree
+- Der damalige Integrations-Snapshot enthielt 82 SQL-Dateien; diese Zahl gehört ausschließlich zu diesem historischen Test-Tree und ist nicht der aktuelle Feature-Branch-Stand.
 - Die drei neueren `main`-Dateivarianten sind im Integrationsergebnis nicht vorhanden: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446`, `20261224101951` und `20261224102325` bleiben erhalten. Vorherige SHA-Prüfung bestätigte jeweils byteidentischen Inhalt.
 - GitHub vergleicht den Integrationszweig mit `main` als ahead, behind 0; die drei Migrationsdateien werden als Umbenennungen auf die älteren kanonischen Versionen erkannt. Keine doppelte ausführbare SQL-Version bleibt im Integrationsergebnis.
-- Die erfolgreiche CI [52102758358](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52102758358) mit **249/249 Tests** und erfolgreichem Deno-Typecheck wurde auf exakt demselben Tree-SHA ausgeführt. Der Integrations-Merge-Commit ändert nur die Elternhistorie, nicht den geprüften Dateibaum.
+- Die damalige erfolgreiche CI [52102758358]
 
 Keine `migration repair`-Aktion, keine manuelle Änderung der Remote-Migrationshistorie und kein Hosted-Push wurden ausgeführt.
 

@@ -26,7 +26,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 - Der Kalender fragt ausschließlich offiziell hinterlegte Zahlungstermine ab; er leitet keine Zahlungstage aus Rendite oder historischen Quartalswerten ab.
 - Die CSV-Datei wird im Browser verarbeitet. Nur ISINs werden an Supabase übermittelt, damit das Wertpapier zugeordnet werden kann. Stückzahlen und CSV-Inhalte werden nicht hochgeladen.
 - Das lokale Depot bleibt auf dem verwendeten Browser gespeichert. Eine Anmeldung oder Cloud-Synchronisierung gehört nicht zum MVP.
-- Die REIT-Datenbasis umfasst 23 Unternehmen und 244 Kennzahlzeilen; 14 Unternehmen haben AFFO-Reihen.
+- Die REIT-Datenbasis umfasst 25 Unternehmen und 264 Kennzahlzeilen; 16 Unternehmen haben AFFO-Reihen.
 
 ## Noch vor Veröffentlichung erforderlich
 

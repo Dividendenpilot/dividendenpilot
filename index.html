@@ -1330,6 +1330,31 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         "2026-09-30": { AFFO: 37506000, AFFO_PER_SHARE: 0.35 }
       }
     }
+,
+    {
+      name: "EPR Properties Q3 2026 Supplemental – revised AFFO definition, five quarters",
+      sourceUrlPart: "Ex_99.3-EPR-9.30.2026_Supplemental.pdf",
+      reportUrl: "https://d1io3yog0oux5.cloudfront.net/_b696341f4a5d10778bfa13750061f7aa/eprkc/db/3706/34920/supplemental_operating_and_financial_data/Ex_99.3-EPR-9.30.2026_Supplemental.pdf",
+      periods: {
+        "2025-09-30": { AFFO: 108634000, AFFO_PER_SHARE: 1.39 },
+        "2025-12-31": { AFFO: 102905000, AFFO_PER_SHARE: 1.32 },
+        "2026-03-31": { AFFO: 100342000, AFFO_PER_SHARE: 1.29 },
+        "2026-06-30": { AFFO: 112259000, AFFO_PER_SHARE: 1.43 },
+        "2026-09-30": { AFFO: 121069000, AFFO_PER_SHARE: 1.54 }
+      }
+    },
+    {
+      name: "Broadstone Net Lease Q3 2026 Supplemental – five-quarter AFFO",
+      sourceUrlPart: "Q32026_Supplemental.pdf",
+      reportUrl: "https://s205.q4cdn.com/607960604/files/content_files/Q32026_Supplemental.pdf",
+      periods: {
+        "2025-09-30": { AFFO: 74314000, AFFO_PER_SHARE: 0.37 },
+        "2025-12-31": { AFFO: 75846000, AFFO_PER_SHARE: 0.38 },
+        "2026-03-31": { AFFO: 76850000, AFFO_PER_SHARE: 0.38 },
+        "2026-06-30": { AFFO: 78211000, AFFO_PER_SHARE: 0.39 },
+        "2026-09-30": { AFFO: 77805000, AFFO_PER_SHARE: 0.39 }
+      }
+    }
   ];
   const matchedOfficialProfiles = officialReportProfiles.filter(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))

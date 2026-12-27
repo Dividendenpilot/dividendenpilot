@@ -1413,3 +1413,16 @@ test("Portfolio-Resolver nutzt den lokalen Cache erneut und sendet nur neue Kenn
   assert.equal(fresh.securityCache.length, 1);
   assert.equal(fresh.matchedCount, 1);
 });
+
+
+test("Nicht zugeordnete Bestandszeilen lassen sich direkt über v5 suchen und lokal zuordnen", () => {
+  const start = html.indexOf("function renderPortfolioPositionsTable(");
+  const end = html.indexOf("\nfunction renderPortfolioCurrent(", start);
+  assert.ok(start >= 0 && end > start);
+  const source = html.slice(start, end);
+  assert.match(source, /if \(!position\.security\)/);
+  assert.match(source, /searchPortfolioSecurities\(query, 8\)/);
+  assert.match(source, /\[position\.mappingKey\]: String\(security\.security_id\)/);
+  assert.match(source, /securityCache: mergePortfolioSecurityCache\(portfolioData\.securityCache, \[security\]\)/);
+  assert.match(source, /persistLocalPortfolio\(next\)/);
+});

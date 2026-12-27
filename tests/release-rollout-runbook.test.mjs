@@ -100,7 +100,7 @@ test("Release-Runbook warnt vor doppelten main-Migrationsversionen", () => {
 });
 
 
-test("Release-Runbook explains why main-only duplicate SQL files need an isolated sync before merge", () => {
+test("Release-Runbook records the verified isolated main migration reconciliation", () => {
   for (const duplicate of [
     "20261224103000_add_verified_revenue_tag_approvals.sql",
     "20261224110000_add_bank_metric_history.sql",
@@ -111,11 +111,13 @@ test("Release-Runbook explains why main-only duplicate SQL files need an isolate
   ]) {
     assert.ok(runbook.includes(duplicate), "Missing duplicate migration mapping: " + duplicate);
   }
-  assert.ok(runbook.includes("gemeinsamen Git-Ausgangspunkt"));
   assert.ok(runbook.includes("85 SQL-Dateien statt der hier geprüften 82"));
-  assert.ok(runbook.includes("Einen separaten Integrationszweig"));
-  assert.ok(runbook.includes("63 bereits remote angewendete Versionen plus 18 neue Release-Migrationen"));
-  assert.ok(runbook.includes("Diese Bereinigung wurde noch nicht ausgeführt"));
+  assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
+  assert.ok(runbook.includes("a12f29b79adafdae3ec1f4f8f05290047de0a1a9"));
+  assert.ok(runbook.includes("5bd768c19bab1002a1db03abc77c5cb9522e1921"));
+  assert.ok(runbook.includes("82 SQL-Dateien mit 82 eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("249/249 Tests"));
+  assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch"));
 });
 
 

@@ -123,3 +123,24 @@ test("Fair Value bleibt ohne Filing-Datum im Suchdatensatz rückwärtskompatibel
   const match = getMatchedAnnualEpsFact({ ...valuation, pe_eps_filed: undefined }, [olderFiled, laterFiled], "USD");
   assert.equal(match, laterFiled);
 });
+
+
+test("Readiness-Audit dokumentiert den vollständigen 200er-KGV-EPS-Abgleich", () => {
+  const readiness = fs.readFileSync(
+    path.join(root, "docs/project-readiness-audit.md"),
+    "utf8"
+  );
+  const sectionStart = readiness.indexOf("## 32. Vollständiger Read-only-Abgleich der SEC-Jahres-EPS-Basis");
+  assert.ok(sectionStart >= 0, "Der aktuelle Live-Abgleich muss im Audit dokumentiert sein.");
+  const section = readiness.slice(sectionStart);
+  assert.match(section, /200\/200 aktive, verifizierte MVP-Wertpapiere/);
+  assert.match(section, /183\/200 besitzen ein positives/);
+  assert.match(section, /183\/183.*genau ein passender SEC-Rohfakt/);
+  assert.match(section, /Fehlende passende Rohfakten: \*\*0\*\*/);
+  assert.match(section, /Doppelte passende Rohfakten: \*\*0\*\*/);
+  assert.match(section, /Kurs-\/Aktienwährungsabweichungen: \*\*0\*\*/);
+  assert.match(section, /12.*nicht positiver Jahres-EPS-Rohwert/);
+  assert.match(section, /5.*fehlt ein passender aktueller Jahres-EPS-Fakt/);
+  assert.match(section, /EXC, FCX, HSY, REG, V/);
+  assert.match(section, /ausschließlich lesend geprüft/);
+});

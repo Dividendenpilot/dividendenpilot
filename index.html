@@ -1015,6 +1015,14 @@ function getFairValueBasisNote(matchedEpsFact) {
   return calculation + " " + basis + " " + limits;
 }
 
+function getFairValueCurrency(valuation, security) {
+  const marketCurrency = String(valuation?.market_price_currency || "").trim().toUpperCase();
+  const listingCurrency = String(security?.currency || "").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(marketCurrency)) return "";
+  if (listingCurrency && (!/^[A-Z]{3}$/.test(listingCurrency) || listingCurrency !== marketCurrency)) return "";
+  return marketCurrency;
+}
+
 function renderFairValueModule(panel, valuation, security, company, reitMetrics, bankMetrics, valuationFacts = []) {
   const section = document.createElement("section");
   section.className = "fair-value-section";
@@ -1054,7 +1062,13 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
     return;
   }
 
-  const currency = valuation.market_price_currency || security?.currency || "USD";
+  const currency = getFairValueCurrency(valuation, security);
+  if (!currency) {
+    addTextElement(section, "p", "fair-value-status",
+      "Die Berichtswährung des aktuellen Kurses fehlt oder stimmt nicht mit der Wertpapierwährung überein. Deshalb wird kein Fair Value berechnet.");
+    panel.appendChild(section);
+    return;
+  }
   const matchedEpsFact = getMatchedAnnualEpsFact(valuation, valuationFacts, currency);
   const eps = matchedEpsFact ? Number(matchedEpsFact.fact_value) : currentPrice / peRatio;
   const period = valuation.pe_eps_period_end || "Berichtszeitraum nicht angegeben";

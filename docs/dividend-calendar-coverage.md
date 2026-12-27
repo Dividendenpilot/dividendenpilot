@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 58 Zahlungstermine für 2027 aus 58 Unternehmen**
+**Datenstand: 27.12.2026 · 64 Zahlungstermine für 2027 aus 64 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -11,6 +11,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 04.01. | RF | 0,30 USD | 01.12.2026 | – |
 | 04.01. | WMT | 0,2475 USD | 11.12.2026 | – |
 | 05.01. | BBY | 0,96 USD | 15.12.2026 | – |
+| 05.01. | KMB | 1,28 USD | 04.12.2026 | – |
 | 05.01. | CB | 1,02 USD | 11.12.2026 | – |
 | 05.01. | GPC | 1,0625 USD | 04.12.2026 | – |
 | 05.01. | REG | 0,80 USD | 14.12.2026 | 14.12.2026 |
@@ -40,10 +41,12 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 27.01. | CMCSA | 0,33 USD | 06.01.2027 | – |
 | 28.01. | BXP | 0,70 USD | 31.12.2026 | – |
 | 29.01. | DHR | 0,40 USD | 23.12.2026 | – |
+| 31.01. | EIX | 0,93 USD | 07.01.2027 | – |
 | 31.01. | JPM | 1,65 USD | 06.01.2027 | – |
 | 01.02. | BMY | 0,635 USD | 31.12.2026 | – |
 | 01.02. | T | 0,2775 USD | 11.01.2027 | – |
 | 01.02. | VZ | 0,7075 USD | 08.01.2027 | 08.01.2027 |
+| 01.02. | GIS | 0,61 USD | 11.01.2027 | – |
 | 01.02. | AMT | 1,79 USD | 29.12.2026 | – |
 | 03.02. | LOW | 1,25 USD | 20.01.2027 | – |
 | 08.02. | DE | 1,70 USD | 31.12.2026 | – |
@@ -52,13 +55,16 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 09.02. | MA | 1,00 USD | 08.01.2027 | – |
 | 10.02. | AXP | 0,95 USD | 08.01.2027 | – |
 | 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
+| 12.02. | CLX | 1,25 USD | 27.01.2027 | – |
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
+| 16.02. | HRL | 0,295 USD | 11.01.2027 | – |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | 22.01.2027 |
 | 01.03. | AFL | 0,64 USD | 17.02.2027 | 17.02.2027 |
 | 01.03. | FE | 0,465 USD | 05.02.2027 | – |
 | 01.03. | PNW | 0,925 USD | 01.02.2027 | – |
 | 04.03. | TJX | 0,48 USD | 11.02.2027 | – |
+| 03.03. | CAG | 0,175 USD | 26.01.2027 | – |
 | 05.03. | AMGN | 2,64 USD | 12.02.2027 | – |
 | 05.03. | PFE | 0,43 USD | 22.01.2027 | 22.01.2027 |
 | 10.03. | LLY | 1,99 USD | 12.02.2027 | – |
@@ -74,6 +80,12 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 
 ## Primärquellen
 
+- [General Mills](https://investors.generalmills.com/press-releases/press-release-details/2026/General-Mills-Quarterly-Dividend-Declared-183fb67d5/default.aspx) – 0,61 USD, Zahlung 01.02.2027, Record Date 11.01.2027.
+- [Clorox](https://investors.thecloroxcompany.com/news/news-details/2026/Clorox-Declares-Regular-Quarterly-Dividend-of-1-25-Per-Share-553801cb4/default.aspx) – 1,25 USD, Zahlung 12.02.2027, Record Date 27.01.2027.
+- [Hormel Foods](https://investor.hormelfoods.com/news-and-events/news/news-details/2026/Hormel-Foods-Corporation-Announces-Increase-to-Quarterly-Dividend-Marking-61st-Consecutive-Year-with-a-Quarterly-Increase/default.aspx) – 0,295 USD, Zahlung 16.02.2027, Record Date 11.01.2027.
+- [Edison International](https://newsroom.edison.com/releases/edison-international-raises-common-stock-dividend-6-23rd-consecutive-annual-increase) – 0,93 USD, Zahlung 31.01.2027, Record Date 07.01.2027.
+- [Conagra Brands](https://www.conagrabrands.com/news-room/news-conagra-brands-announces-quarterly-dividend-payment-prn-122977) – 0,175 USD, Zahlung 03.03.2027, Record Date 26.01.2027.
+- [Kimberly-Clark](https://www.investor.kimberly-clark.com/news-releases/news-release-details/kimberly-clark-declares-quarterly-dividend-72) – 1,28 USD, Zahlung 05.01.2027, Record Date 04.12.2026.
 - [NIKE – Dividend History](https://investors.nike.com/stock-info/dividends) und [Deklaration 19.11.2026](https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend) – 0,41 USD, Zahlung 04.01.2027, Ex-/Record Date 01.12.2026.
 - [Regions Financial – Quartalsdividende](https://ir.regions.com/news-events/press-releases/news-details/2026/Regions-Financial-Corp--Declares-Quarterly-Common-and-Preferred-Stock-Dividends-99c582f64/default.aspx) – 0,30 USD, Zahlung 04.01.2027, Record Date 01.12.2026; kein Ex-Tag im Release.
 - [Best Buy – Quartalsdividende](https://investors.bestbuy.com/News--Events/news/news-details/2026/Best-Buy-Announces-Regular-Quarterly-Cash-Dividend-bf0d2fad5/default.aspx) – 0,96 USD, Zahlung 05.01.2027, Record Date 15.12.2026.

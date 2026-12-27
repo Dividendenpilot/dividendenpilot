@@ -39,3 +39,15 @@ test("A new REIT metric migration is not hand-authored without the Supabase CLI 
   assert.match(research, /bewusst keine Migrationsdatei von Hand erzeugt/);
   assert.match(research, /weder eine Migration noch ein Backfill wurde erstellt oder angewendet/);
 });
+
+
+test("The REIT seed plan follows the exact live schema and non-destructive conflict rule", () => {
+  for (const column of ["metric_value", "reported_at", "source_document_url"]) {
+    assert.ok(research.includes("`" + column + "`"), "Missing live-schema column " + column);
+  }
+  assert.match(research, /period_start` \| `date NULL/);
+  assert.match(research, /period_end` \| `date NOT NULL/);
+  assert.match(research, /metric_type` \| `text NOT NULL/);
+  assert.match(research, /ON CONFLICT \(company_id, metric_type, period_start, period_end, source\) DO NOTHING/);
+  assert.match(research, /keine UUIDs fest eincodieren/);
+});

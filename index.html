@@ -3861,13 +3861,14 @@ function parseTradeRepublicCsv(parsed) {
   let unsupported = 0;
   let corporateActions = 0;
   let transferReceipts = 0;
+  let otherDeliveryEntries = 0;
   const fallbackOccurrences = new Map();
   parsed.records.forEach(record => {
     const category = String(record.category || "").toUpperCase();
     const type = String(record.type || "").toUpperCase().replace(/\s+/g, "_");
     if (category === "DELIVERY") {
       if (type !== "FREE_RECEIPT") {
-        corporateActions++;
+        otherDeliveryEntries++;
         unsupported++;
         return;
       }
@@ -3939,7 +3940,7 @@ function parseTradeRepublicCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, corporateActions, transferReceipts, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, transferReceipts, otherDeliveryEntries, rowCount: parsed.records.length };
 }
 
 function parseScalableCapitalCsv(parsed) {
@@ -4001,7 +4002,7 @@ function parseScalableCapitalCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, corporateActions, transferReceipts: 0, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, transferReceipts: 0, otherDeliveryEntries: 0, rowCount: parsed.records.length };
 }
 
 function parseBrokerCsv(rawText, provider) {
@@ -4199,6 +4200,7 @@ function renderPortfolioImportPreview() {
   if (state.parsed.unsupported) notes.push(state.parsed.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
   if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
   if (state.parsed.transferReceipts) notes.push(state.parsed.transferReceipts + " Depotüberträge (FREE_RECEIPT) wurden als Zugang zur Stückzahl erfasst. Ursprüngliches Kaufdatum und Anschaffungswert können daraus nicht rekonstruiert werden; prüfe diese Position bei Bedarf separat.");
+  if (state.parsed.otherDeliveryEntries) notes.push(state.parsed.otherDeliveryEntries + " weitere Depotbewegungen (DELIVERY/...) wurden nicht übernommen, weil ihr Buchungstyp nicht eindeutig unterstützt wird. Bitte diese Bewegungen und den resultierenden Bestand manuell prüfen.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
   if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen. Eine vorhandene ISIN muss eindeutig passen; nur ohne ISIN wird ein eindeutiger Ticker genutzt, und nur ohne beides der eindeutige Firmenname. Widersprüchliche oder mehrdeutige Angaben werden nicht erraten und können manuell zugeordnet werden.");
   if (negativePositions.length) notes.push(negativePositions.length + " Bestände haben eine negative Stückzahl. Das deutet häufig auf fehlende frühere Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen hin. Bitte den vollständigen Export und die Historie prüfen.");

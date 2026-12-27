@@ -119,11 +119,14 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("85 SQL-Dateien mit 85 eindeutigen Versionsnummern"));
   assert.ok(runbook.includes("22 vorbereitete Release-Migrationen"));
   assert.ok(runbook.includes("276/276 Tests"));
-  assert.ok(runbook.includes("52110131962"));
-  assert.ok(runbook.includes("Zwei-Eltern-Merge"));
+  assert.ok(runbook.includes("52110225768"));
   assert.ok(runbook.includes("behind 0"));
+  assert.ok(runbook.includes("denselben Datei-Tree wie der aktuelle Feature-Branch"));
   assert.ok(runbook.includes("Keine `migration repair`-Aktion"));
   assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch"));
+  assert.ok(runbook.includes("VICI Properties (VICI: 0,46 USD am 07.01.2027"));
+  assert.ok(runbook.includes("Regions Financial (RF: 0,30 USD am 04.01.2027"));
+  assert.ok(runbook.includes("Fifth Third (FITB: 0,42 USD am 15.01.2027"));
 });
 
 

@@ -1,8 +1,10 @@
 -- Dividendenpilot REIT metrics seed (verified Q3 2026 coverage snapshot)
 -- Created: 2026-12-27
--- Scope: O, VICI, AMT, CCI, GLPI and IRM.
--- Contains the current 84-row snapshot with original sources and report dates.
+-- Scope: O, VICI, AMT, CCI, GLPI, IRM and ADC.
+-- Complete snapshot: 94 metric rows across seven REIT companies.
 -- Idempotent: existing company_id + metric_type + period_end rows are not duplicated.
+-- Related ADC monthly/quarterly dividend data is seeded separately in
+-- supabase/reit_dividends_monthly_seed.sql.
 -- This is a data seed, not a schema migration; do not run automatically in production.
 
 insert into public.reit_metrics
@@ -62,6 +64,16 @@ from (values
   ('7900a3c7-2374-4903-ad91-5d5c51312616'::uuid, 'AFFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '2.710000'::numeric, 'USD', 'USD/share', 'American Tower Q2 2026 earnings release', 'https://americantower.gcs-web.com/node/29136', '2026-07-28'::date),
   ('7900a3c7-2374-4903-ad91-5d5c51312616'::uuid, 'AFFO', '2026-07-01'::date, '2026-09-30'::date, '1335000000.000000'::numeric, 'USD', 'USD', 'American Tower Q3 2026 earnings release', 'https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial', '2026-10-27'::date),
   ('7900a3c7-2374-4903-ad91-5d5c51312616'::uuid, 'AFFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '2.870000'::numeric, 'USD', 'USD/share', 'American Tower Q3 2026 earnings release', 'https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial', '2026-10-27'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO', '2025-07-01'::date, '2025-09-30'::date, '123100000.000000'::numeric, 'USD', 'USD', 'Agree Realty Q3 2025 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2025/Agree-Realty-Corporation-Reports-Third-Quarter-2025-Results/', '2025-10-21'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '1.100000'::numeric, 'USD', 'USD/share', 'Agree Realty Q3 2025 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2025/Agree-Realty-Corporation-Reports-Third-Quarter-2025-Results/', '2025-10-21'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO', '2025-10-01'::date, '2025-12-31'::date, '128000000.000000'::numeric, 'USD', 'USD', 'Agree Realty Q4 2025 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx', '2026-02-10'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '1.110000'::numeric, 'USD', 'USD/share', 'Agree Realty Q4 2025 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx', '2026-02-10'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO', '2026-01-01'::date, '2026-03-31'::date, '137600000.000000'::numeric, 'USD', 'USD', 'Agree Realty Q1 2026 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-First-Quarter-2026-Results/default.aspx', '2026-04-21'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '1.140000'::numeric, 'USD', 'USD/share', 'Agree Realty Q1 2026 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-First-Quarter-2026-Results/default.aspx', '2026-04-21'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO', '2026-04-01'::date, '2026-06-30'::date, '138000000.000000'::numeric, 'USD', 'USD', 'Agree Realty Q2 2026 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Second-Quarter-2026-Results/default.aspx', '2026-07-30'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '1.140000'::numeric, 'USD', 'USD/share', 'Agree Realty Q2 2026 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Second-Quarter-2026-Results/default.aspx', '2026-07-30'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO', '2026-07-01'::date, '2026-09-30'::date, '144200000.000000'::numeric, 'USD', 'USD', 'Agree Realty Q3 2026 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Third-Quarter-2026-Results/default.aspx', '2026-10-20'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, 'AFFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.150000'::numeric, 'USD', 'USD/share', 'Agree Realty Q3 2026 results', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Third-Quarter-2026-Results/default.aspx', '2026-10-20'::date),
   ('c24f65db-ab12-4cb9-aa8b-c5ea0040caf9'::uuid, 'AFFO', '2025-07-01'::date, '2025-09-30'::date, '282000000.000000'::numeric, 'USD', 'USD', 'GLPI Q3 2026 earnings release', 'https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm', '2026-10-29'::date),
   ('c24f65db-ab12-4cb9-aa8b-c5ea0040caf9'::uuid, 'AFFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '0.970000'::numeric, 'USD', 'USD/share', 'GLPI Q3 2026 earnings release', 'https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm', '2026-10-29'::date),
   ('c24f65db-ab12-4cb9-aa8b-c5ea0040caf9'::uuid, 'FFO', '2025-07-01'::date, '2025-09-30'::date, '315500000.000000'::numeric, 'USD', 'USD', 'GLPI Q3 2026 earnings release', 'https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm', '2026-10-29'::date),
@@ -106,5 +118,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result when applied to the current database: zero inserted rows,
--- 84 total rows across six REIT companies.
+-- Expected result on the current database: zero inserted rows, 94 total rows.

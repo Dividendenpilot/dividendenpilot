@@ -56,7 +56,7 @@ test("The REIT seed plan follows the exact live schema and non-destructive confl
 test("The current REIT live snapshot supersedes the historical 0/12 starting point", () => {
   assert.match(research, /13 von 14 REITs sind mit jeweils fünf Berichtsperioden/);
   assert.match(research, /insgesamt 149 Zeilen/);
-  assert.match(research, /VNO\\s*\\|\\s*0\\s*\\|\\s*0/);
+  assert.ok(research.includes("| VNO | 0 | 0 |"), "VNO must remain the only REIT without stored metrics");
   assert.match(research, /genau ein aktives, verifiziertes sparcero_iex-Mapping/);
   assert.match(research, /0 fehlende bzw\\. nicht sichere HTTPS-Quellenlinks/);
   assert.match(research, /0 doppelte Schlüssel/);

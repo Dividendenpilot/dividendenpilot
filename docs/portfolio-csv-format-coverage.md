@@ -20,6 +20,7 @@ Der Importer:
 - setzt das Vorzeichen anhand des Buchungstyps, sodass ein negativer Verkaufswert nicht doppelt negiert wird;
 - ignoriert Cash-Dividenden für die Stückzahlberechnung; sie sind keine Kauf-/Verkaufsbuchungen.
 - importiert `DELIVERY/FREE_RECEIPT` als positiven Bestandszugang. Das ursprüngliche Kaufdatum und der Anschaffungswert des übertragenen Bestands sind in dieser Buchung nicht enthalten; der Import weist deshalb ausdrücklich auf diese fehlenden historischen Angaben hin.
+- andere `DELIVERY`-Typen werden getrennt gezählt und mit einem eigenen Hinweis zur manuellen Bestandsprüfung angezeigt. Die recherchierten Exportbeispiele belegen `FREE_RECEIPT`, aber keinen ausreichend verlässlichen separaten Ausbuchungstyp `FREE_DELIVERY`; deshalb wird für unbekannte Typen kein Vorzeichen geraten.
 - lässt andere Kapitalmaßnahmen wie `CORPORATE_ACTION/SPLIT`, `SPIN_OFF` oder Umtausch unverrechnet und zeigt eine Bestandswarnung. Die Stückzahl kann deshalb ohne manuelle Korrektur abweichen.
 
 Quellenhinweis: Trade Republic beschreibt den CSV-Spaltenaufbau nicht öffentlich als technisches Schema. Die getestete 23-Spalten-Struktur basiert daher auf jüngeren unabhängigen Dokumentationen und dort wiedergegebenen Exportbeispielen; die Importfunktion sollte mit einem echten, anonymisierten Nutzerexport gegengeprüft werden:

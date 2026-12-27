@@ -29,9 +29,10 @@ const expectedMigrations = [
   "20261227180000_add_dividend_status_event_guard.sql",
   "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
   "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"
+    "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
 ];
 
-test("Release-Runbook listet alle zwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle einundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -49,7 +50,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly twenty|genau die zwanzig|exakt die zwanzig/i);
+  assert.match(runbook, /exactly twenty-one|genau die einundzwanzig|exakt die einundzwanzig/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -140,7 +141,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle zwanzig ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle einundzwanzig ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -162,13 +163,14 @@ test("Release-Runbook führt alle zwanzig ausstehenden Migrationen und die best�
     "20261227180000_add_dividend_status_event_guard.sql",
     "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
     "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"
+    "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Zwanzig noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die vierzehn Seed-Migrationen ergänzen insgesamt 27 Unternehmen/);
+  assert.match(runbook, /Einundzwanzig noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die fünfzehn Seed-Migrationen ergänzen insgesamt 29 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
-  assert.ok(runbook.includes("sechzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG)"));
+  assert.ok(runbook.includes("achtzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB)"));
   assert.ok(runbook.includes("Amphenol (APH: 0,15 USD am 13.01.2027"));
   assert.ok(runbook.includes("Mosaic (MOS: 0,22 USD am 18.03.2027"));
   assert.ok(runbook.includes("search_mvp_securities_with_valuation_filters_v4"));
@@ -183,6 +185,9 @@ test("Release-Runbook führt alle zwanzig ausstehenden Migrationen und die best�
   assert.ok(runbook.includes("Record Date 30.12.2026"));
   assert.ok(runbook.includes("Franklin Templeton Inc. Announces Quarterly Dividend"));
   assert.ok(runbook.includes("Regency Centers (REG: 0,80 USD am 05.01.2027"));
+  assert.ok(runbook.includes("Comcast (CMCSA: 0,33 USD am 27.01.2027"));
+  assert.ok(runbook.includes("The Campbell's Company (CPB: 0,25 USD am 08.02.2027"));
+  assert.ok(runbook.includes("20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql"));
   assert.ok(runbook.includes("Ex- und Record Date jeweils 14.12.2026"));
   assert.ok(runbook.includes("Regency Centers Reports Third Quarter 2026 Results and Increases Common Stock Dividend"));
   assert.ok(runbook.includes("company_dividend_status_events"));
@@ -195,9 +200,9 @@ test("Release-Runbook führt alle zwanzig ausstehenden Migrationen und die best�
   assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
   assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
   assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
-  assert.match(runbook, /83 Einträge insgesamt – 63 bisherige Versionen plus zwanzig neue/);
-  assert.match(runbook, /83\/83 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die zwanzig vorgeprüften Migrationen ausführen/);
+  assert.match(runbook, /84 Einträge insgesamt – 63 bisherige Versionen plus einundzwanzig neue/);
+  assert.match(runbook, /84\/84 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die einundzwanzig vorgeprüften Migrationen ausführen/);
 });
 
 

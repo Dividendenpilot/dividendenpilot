@@ -112,7 +112,7 @@ test("Release-Runbook explains why main-only duplicate SQL files need an isolate
     assert.ok(runbook.includes(duplicate), "Missing duplicate migration mapping: " + duplicate);
   }
   assert.ok(runbook.includes("gemeinsamen Git-Ausgangspunkt"));
-  assert.ok(runbook.includes("84 SQL-Dateien statt der hier geprüften 81"));
+  assert.ok(runbook.includes("85 SQL-Dateien statt der hier geprüften 82"));
   assert.ok(runbook.includes("Einen separaten Integrationszweig"));
   assert.ok(runbook.includes("63 bereits remote angewendete Versionen plus 18 neue Release-Migrationen"));
   assert.ok(runbook.includes("Diese Bereinigung wurde noch nicht ausgeführt"));

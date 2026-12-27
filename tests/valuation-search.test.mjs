@@ -9,6 +9,7 @@ const migration=fs.readFileSync(path.join(root,"supabase/migrations/202612241302
 const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224130909_add_sec_eps_based_pe_filters.sql"),"utf8");
 const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224133008_add_server_side_search_sorting.sql"),"utf8");
 const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224142633_handle_non_positive_annual_eps.sql"),"utf8");
+const dividendYieldGuardMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261227150000_guard_implausible_recurring_dividend_yields.sql"),"utf8");
 
 test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
  assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);
@@ -150,4 +151,37 @@ test("Invalid KGV range clears stale search cards before returning", () => {
  assert.ok(panelHide>resultsClear);
  assert.ok(message>panelHide);
  assert.ok(returnIndex>message);
+});
+
+
+test("Recurring stock-finder yields prefer fresh issuer declarations over SEC-derived fallback rates",()=>{
+ assert.match(dividendYieldGuardMigration,/public\.company_dividend_announcements/);
+ assert.match(dividendYieldGuardMigration,/a\.announcement_date>=current_date-548/);
+ assert.match(dividendYieldGuardMigration,/a\.currency=s\.currency/);
+ assert.match(dividendYieldGuardMigration,/a\.frequency in \('monthly','quarterly','semiannual','annual'\)/);
+ assert.match(dividendYieldGuardMigration,/when 'monthly' then 12::numeric/);
+ assert.match(dividendYieldGuardMigration,/when 'quarterly' then 4::numeric/);
+ assert.match(dividendYieldGuardMigration,/when 'semiannual' then 2::numeric/);
+ assert.match(dividendYieldGuardMigration,/when 'annual' then 1::numeric/);
+ assert.match(dividendYieldGuardMigration,/announced_dividend\.annualized_current_rate is not null/);
+});
+
+test("Annualized SEC fallback dividends above 100 percent of the share price are suppressed",()=>{
+ assert.match(dividendYieldGuardMigration,/dividend\.annualized_current_rate<=price\.close_price/);
+ assert.match(dividendYieldGuardMigration,/dividend\.annualized_current_rate>price\.close_price and price\.close_price>0 then 'outlier'/);
+ assert.match(dividendYieldGuardMigration,/candidate_rows\.annualized_dividend_per_share<=candidate_rows\.market_price/);
+ assert.match(dividendYieldGuardMigration,/candidate_rows\.dividend_yield_annualized_pct<=100/);
+});
+
+test("Implausible declarations are also suppressed and status is marked as an outlier",()=>{
+ assert.match(dividendYieldGuardMigration,/announced_dividend\.annualized_current_rate<=price\.close_price/);
+ assert.match(dividendYieldGuardMigration,/announced_dividend\.annualized_current_rate>price\.close_price and price\.close_price>0 then 'outlier'/);
+ assert.match(dividendYieldGuardMigration,/else null end annualized_dividend_per_share/);
+});
+
+test("Dividend-yield outlier guard preserves the v4 RPC signature and public read grants",()=>{
+ assert.match(dividendYieldGuardMigration,/create or replace function public\.search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(dividendYieldGuardMigration,/revoke all on function public\.search_mvp_securities_with_valuation_filters_v4\(text,text,text,numeric,numeric,numeric,integer,text\) from public/);
+ assert.match(dividendYieldGuardMigration,/grant execute on function public\.search_mvp_securities_with_valuation_filters_v4\(text,text,text,numeric,numeric,numeric,integer,text\) to anon,authenticated,service_role/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
 });

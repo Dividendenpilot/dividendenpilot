@@ -19,7 +19,8 @@ const sandbox = { portfolioDirectory: [], MAX_PORTFOLIO_SHARES: 1000000000000 };
 vm.createContext(sandbox);
 vm.runInContext(
   helperSource + "\nglobalThis.portfolioTestApi = {" +
-    "normalizeIsin, normalizeTicker, normalizeSecurityName, makePortfolioMappingKey, " +
+    "normalizeIsin, normalizeTicker, normalizeSecurityName, normalizePortfolioSecurityCache, mergePortfolioSecurityCache, " +
+    "portfolioSecurityFromSearchResult, isSafePortfolioResolverMatch, makePortfolioMappingKey, "
     "buildDirectoryIndexes, resolvePortfolioSecurity, samePortfolioMap, hasPortfolioImportChanges, parseCsvRecords, csvNumber, csvDate, " +
     "nextFallbackTradeOccurrence, makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
     "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup" +
@@ -1233,4 +1234,98 @@ test("Scalable-Capital-CSV mit date/time/status/assetType verarbeitet Kauf, Verk
   assert.equal(parsed.trades[2].reference, "SCALSAVE01");
   assert.equal(parsed.unsupported, 0);
   assert.equal(parsed.ignored, 0);
+});
+
+
+test("Portfolio-Resolver übernimmt nur eindeutige und identifier-konsistente Treffer", () => {
+  const appleTrade = { isin: "US0378331005", ticker: "", securityName: "Apple Inc." };
+  const exactIsin = {
+    security_id: "security-aapl",
+    verified_isin: "US0378331005",
+    match_status: "matched_isin",
+    match_count: 1
+  };
+  assert.equal(api.isSafePortfolioResolverMatch(appleTrade, exactIsin), true);
+  assert.equal(api.isSafePortfolioResolverMatch(appleTrade, {
+    ...exactIsin,
+    verified_isin: "US5949181045"
+  }), false);
+  assert.equal(api.isSafePortfolioResolverMatch(appleTrade, {
+    ...exactIsin,
+    match_count: 2
+  }), false);
+  assert.equal(api.isSafePortfolioResolverMatch(appleTrade, {
+    ...exactIsin,
+    match_status: "ambiguous"
+  }), false);
+
+  const appleNameOnly = { isin: "US0378331005", ticker: "", securityName: "Apple Inc." };
+  assert.equal(api.isSafePortfolioResolverMatch(appleNameOnly, {
+    security_id: "security-aapl",
+    verified_isin: null,
+    ticker: "AAPL",
+    match_status: "matched_name",
+    match_count: 1
+  }), true);
+  assert.equal(api.isSafePortfolioResolverMatch(appleNameOnly, {
+    security_id: "security-aapl",
+    verified_isin: "US5949181045",
+    ticker: "AAPL",
+    match_status: "matched_name",
+    match_count: 1
+  }), false);
+  assert.equal(api.isSafePortfolioResolverMatch({
+    ...appleNameOnly,
+    ticker: "MSFT"
+  }, {
+    security_id: "security-aapl",
+    verified_isin: null,
+    ticker: "AAPL",
+    match_status: "matched_name",
+    match_count: 1
+  }), false);
+});
+
+test("Wertpapier-Stammdaten bleiben im lokalen Portfolio-Backup erhalten und alte Backups bleiben lesbar", () => {
+  const securityCache = [{
+    security_id: "5722411b-57ba-4054-90ec-25aeef172602",
+    company_id: "b06d6344-9866-43a8-92d8-f8e18567d54c",
+    ticker: "AAPL",
+    verified_isin: null,
+    exchange: "Nasdaq",
+    security_name: "Apple Inc.",
+    company_name: "Apple Inc.",
+    currency: "USD",
+    asset_type: "stock"
+  }];
+  const normalized = plain(api.normalizePortfolioSecurityCache(securityCache));
+  assert.equal(normalized.length, 1);
+  assert.equal(normalized[0].ticker, "AAPL");
+  assert.equal(normalized[0].isin, "");
+
+  const snapshot = {
+    version: 1,
+    transactions: [],
+    manualMappings: {},
+    manualOverrides: {},
+    securityCache: normalized,
+    updatedAt: "2026-12-27T12:00:00.000Z"
+  };
+  const backup = api.createPortfolioBackup(snapshot);
+  const restored = plain(api.parsePortfolioBackup(JSON.stringify(backup)));
+  assert.equal(restored.securityCache.length, 1);
+  assert.equal(restored.securityCache[0].security_id, securityCache[0].security_id);
+  assert.equal(restored.securityCache[0].ticker, "AAPL");
+
+  const legacyBackup = {
+    format: "dividendenpilot-portfolio",
+    formatVersion: 1,
+    portfolio: {
+      version: 1,
+      transactions: [],
+      manualMappings: {},
+      manualOverrides: {}
+    }
+  };
+  assert.deepEqual(plain(api.parsePortfolioBackup(JSON.stringify(legacyBackup))).securityCache, []);
 });

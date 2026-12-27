@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /58 Zahlungstermine für 2027 aus 58 Unternehmen/);
-  assert.equal(calendarRows.length, 58);
+  assert.match(coverage, /64 Zahlungstermine für 2027 aus 64 Unternehmen/);
+  assert.equal(calendarRows.length, 64);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -42,6 +42,12 @@ test("Previously seeded January-to-March 2027 dividends are all present in the p
     "| 28.01. | BXP | 0,70 USD | 31.12.2026 | – |",
     "| 03.02. | LOW | 1,25 USD | 20.01.2027 | – |",
     "| 01.03. | AFL | 0,64 USD | 17.02.2027 | 17.02.2027 |",
+    "| 05.01. | KMB | 1,28 USD | 04.12.2026 | – |",
+    "| 31.01. | EIX | 0,93 USD | 07.01.2027 | – |",
+    "| 01.02. | GIS | 0,61 USD | 11.01.2027 | – |",
+    "| 12.02. | CLX | 1,25 USD | 27.01.2027 | – |",
+    "| 16.02. | HRL | 0,295 USD | 11.01.2027 | – |",
+    "| 03.03. | CAG | 0,175 USD | 26.01.2027 | – |",
     "| 04.03. | TJX | 0,48 USD | 11.02.2027 | – |"
   ];
   for (const row of expectedRows) assert.ok(calendarRows.includes(row), "Missing calendar row: " + row);
@@ -57,6 +63,21 @@ test("Previously seeded January-to-March 2027 dividends are all present in the p
     "https://investors.aflac.com/stock/cash-dividend-history/default.aspx",
     "https://investor.tjx.com/news-releases/news-release-details/tjx-companies-inc-announces-quarterly-common-stock-dividend-78"
   ]) assert.ok(coverage.includes(source), "Missing issuer source: " + source);
+});
+
+test("Every prepared 2027 dividend seed is represented in the public coverage calendar", () => {
+  const migrationDirectory = path.join(root, "supabase/migrations");
+  const seededTickers = new Set();
+  for (const filename of fs.readdirSync(migrationDirectory).filter(name => name.endsWith(".sql"))) {
+    const sql = fs.readFileSync(path.join(migrationDirectory, filename), "utf8");
+    const rows = sql.matchAll(/\(\s*'([A-Z.]{1,6})'\s*,\s*DATE\s*'[^']+'\s*,\s*(?:NULL::date|DATE\s*'[^']+')\s*,\s*DATE\s*'[^']+'\s*,\s*DATE\s*'(2027-\d{2}-\d{2})'/g);
+    for (const match of rows) seededTickers.add(match[1]);
+  }
+  assert.equal(seededTickers.size, 52, "Expected 52 distinct 2027 dividend seed tickers across the migration history");
+  const coveredTickers = new Set(calendarRows.map(line => line.split("|")[2].trim()));
+  for (const ticker of seededTickers) {
+    assert.ok(coveredTickers.has(ticker), "Prepared dividend seed missing from public calendar: " + ticker);
+  }
 });
 
 test("American Tower's confirmed February payment and primary source are documented", () => {

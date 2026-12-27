@@ -35,7 +35,7 @@ const expectedMigrations = [
   "20261228000000_make_reit_pe_not_applicable.sql",
 ];
 
-test("Release-Runbook listet alle dreiundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle vierundzwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -53,7 +53,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly twenty-three|genau die dreiundzwanzig|exakt die vierundzwanzig/i);
+  assert.match(runbook, /exactly twenty-four|genau die vierundzwanzig|exakt die vierundzwanzig/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -229,8 +229,8 @@ test("Release-Runbook führt alle vierundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
   assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
   assert.match(runbook, /87 Einträge insgesamt – 63 bisherige Versionen plus vierundzwanzig neue/);
-  assert.match(runbook, /86\/86 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die dreiundzwanzig vorgeprüften Migrationen ausführen/);
+  assert.match(runbook, /87\/87 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die vierundzwanzig vorgeprüften Migrationen ausführen/);
 });
 
 

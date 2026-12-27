@@ -109,6 +109,7 @@ with candidate_rows as (
   select e.event_type,e.announcement_date
   from public.company_dividend_status_events e
   where e.company_id=s.company_id
+    and e.effective_date<=current_date
   order by e.effective_date desc,e.announcement_date desc
   limit 1
  ) dividend_status_event on true

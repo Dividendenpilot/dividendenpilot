@@ -1181,6 +1181,27 @@ test("Trade-Republic-CSV mit aktuellem 23-Spalten-Export verarbeitet ISIN-Symbol
   assert.equal(parsed.rowCount, 5);
   assert.match(html, /state\.parsed\.transferReceipts/);
   assert.match(html, /als Zugang zur Stückzahl erfasst/);
+
+  api.setPortfolioDirectory([aapl]);
+  const positions = plain(api.buildPortfolioPositions(parsed.trades, {}, {}));
+  assert.equal(positions.length, 1);
+  assert.equal(positions[0].quantity, 2);
+
+  const backup = api.createPortfolioBackup({
+    version: 1,
+    transactions: parsed.trades,
+    manualMappings: {},
+    manualOverrides: {},
+    updatedAt: "2026-11-07T09:14:22.512Z"
+  });
+  const restored = plain(api.parsePortfolioBackup(JSON.stringify(backup)));
+  const restoredReceipt = restored.transactions.find(trade => trade.type === "FREE_RECEIPT");
+  assert.ok(restoredReceipt);
+  assert.equal(restoredReceipt.sharesDelta, 2);
+  assert.equal(
+    plain(api.buildPortfolioPositions(restored.transactions, {}, {}))[0].quantity,
+    2
+  );
 });
 
 test("Scalable-Capital-CSV mit date/time/status/assetType verarbeitet Kauf, Verkauf und Sparplan mit Dezimalkommas", () => {

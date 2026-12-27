@@ -64,8 +64,8 @@ Die bestehende vorbereitete Scope-Migration begrenzt diese Legacy-Funktion. Vor 
 
 ## 3. Erweiterungen und ungenutzte Indizes
 
-- pg_trgm liegt im Schema public. Vor einer Verlagerung muss geprüft werden, ob Suchoperatoren und Indizes davon abhängen.
-- pg_net liegt ebenfalls in public. Vor einer Verlagerung müssen bestehende Datenbankfunktionen, Cron-Jobs und HTTP-Aufrufpfade geprüft werden.
+- pg_trgm liegt im Schema public und wird von drei vorhandenen GIN-Trigramm-Indizes auf companies.name, securities.name und securities.ticker verwendet (idx_companies_name_trgm, idx_securities_name_trgm, idx_securities_ticker_trgm). Eine Verlagerung erfordert eine geplante Extension-/Index-Migration und anschließende Such-Regressionstests.
+- pg_net liegt im Schema public und wird von vier aktiven pg_cron-Jobs verwendet: Job 3 (SEC-Facts-Worker, minütlich), Job 6 (Market-Data-Worker, minütlich), Job 7 (SEC-Dividendenmonitor, minütlich) und Job 8 (Dividend-Newswire-Monitor, alle fünf Minuten). Jeder dieser Jobs ruft net.http_post auf, um interne Edge Functions zu starten. pg_net darf daher nicht entfernt oder unkoordiniert verschoben werden.
 - Sieben Indizes werden vom Advisor als bisher ungenutzt gemeldet. Das kann bei noch geringer Nutzung erwartbar sein. Erst nach ausreichender Laufzeit und Abfrageanalyse über Beibehaltung oder Entfernung entscheiden.
 
 ## 4. Vorgehen für einen späteren Security-Hardening-Release

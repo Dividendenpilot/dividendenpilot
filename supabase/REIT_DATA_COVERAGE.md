@@ -2,7 +2,7 @@
 
 ## Datenbestand
 
-`public.reit_metrics` enthält **199 Datensätze für achtzehn REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
+`public.reit_metrics` enthält **214 Datensätze für zwanzig REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
 
 | Unternehmen | Kürzel | Abdeckung | Kennzahlen | Datensätze |
 |---|---:|---|---|---:|
@@ -24,15 +24,17 @@
 | W. P. Carey | WPC | Q3 2025–Q3 2026, 5 Quartale | AFFO, AFFO/Aktie | 10 |
 | Prologis | PLD | Q3 2025–Q3 2026, 5 Quartale | AFFO, berechnetes AFFO/Aktie, Core FFO/Aktie | 15 |
 | Welltower | WELL | Q3 2025–Q3 2026, 5 Quartale | Normalized FFO/Aktie | 5 |
-| **Gesamt** | | | | **199** |
+| Ventas | VTR | Q3 2025–Q3 2026, 5 Quartale | Normalized FFO/Aktie | 5 |
+| Extra Space Storage | EXR | Q3 2025–Q3 2026, 5 Quartale | Nareit FFO/Aktie, Core FFO/Aktie | 10 |
+| **Gesamt** | | | | **214** |
 
-AMT, CCI, GLPI, IRM, ADC, REG, NNN, WPC und PLD verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA, SPG, BXP, UDR und WELL werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
+AMT, CCI, GLPI, IRM, ADC, REG, NNN, WPC und PLD verfügen über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren. FRT, ESS, PSA, SPG, BXP, UDR, WELL, VTR und EXR werden mit den jeweiligen FFO-Varianten separat geführt und erhalten keine AFFO-basierte Ausschüttungsquote, solange keine passende AFFO-Reihe vorliegt.
 
-Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 199-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
+Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 214-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
 
 Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE`, `FFOA_PER_SHARE` und `NORMALIZED_FFO_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert und wurde im Entwicklungsprojekt angewendet. Dadurch bleiben unternehmenseigene FFO-Varianten wie Core FFO, Real Estate FFO, FFO as Adjusted und Normalized FFO technisch getrennt von AFFO.
 
-Die 49 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen sind getrennt gespeichert: O und ADC in `supabase/reit_dividends_monthly_seed.sql`, UDR in `supabase/reit_dividends_udr_monthly_seed.sql`. Beide Importarten sind idempotent.
+Die 59 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen sind getrennt gespeichert: O und ADC in `supabase/reit_dividends_monthly_seed.sql`, UDR in `supabase/reit_dividends_udr_monthly_seed.sql`. Beide Importarten sind idempotent.
 
 ## Neu ergänzter REIT: Regency Centers (REG)
 
@@ -52,7 +54,7 @@ Die Monats-/Quartalsdividende wird anhand der von Regency veröffentlichten Quar
 
 ## Originalberichte
 
-Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen achtzehn Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
+Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen zwanzig Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
 
 ### Realty Income (O)
 - [Q3 2026 – Finanz-Supplement](https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf)
@@ -125,7 +127,7 @@ Der Frontend-Quellencheck bestätigt alle fünf Quartale. FRT zeigt die FFO-Kenn
 
 ## Weitere veröffentlichte FFO-Kennzahlen jenseits von AFFO
 
-Für diese sieben Unternehmen werden die veröffentlichten FFO-Varianten separat gespeichert. Sie werden ausdrücklich **nicht** als AFFO behandelt und fließen daher nicht in die AFFO-basierte Ausschüttungsquote oder die grün/gelb/rote AFFO-Ampel ein. Die Kennzahlen und Berichtsperioden sind im Frontend jeweils fünf Quartale lang mit Originalbericht-Sollwerten hinterlegt.
+Für diese neun Unternehmen werden die veröffentlichten FFO-Varianten separat gespeichert. Sie werden ausdrücklich **nicht** als AFFO behandelt und fließen daher nicht in die AFFO-basierte Ausschüttungsquote oder die grün/gelb/rote AFFO-Ampel ein. Die Kennzahlen und Berichtsperioden sind im Frontend jeweils fünf Quartale lang mit Originalbericht-Sollwerten hinterlegt.
 
 | Unternehmen | Kürzel | Q3 2026 – ausgewiesene Kennzahl(en) je Aktie | Gegenüber Q3 2025 |
 |---|---:|---|---:|
@@ -136,8 +138,10 @@ Für diese sieben Unternehmen werden die veröffentlichten FFO-Varianten separat
 | Boston Properties | BXP | Nareit FFO 1,89 USD | +8,62 % |
 | UDR, Inc. | UDR | Nareit FFO 0,62 USD; FFO as Adjusted 0,65 USD | Nareit 0,00 %; FFOA 0,00 % |
 | Welltower | WELL | Normalized FFO 1,67 USD | +24,63 % |
+| Ventas | VTR | Normalized FFO 0,99 USD | +10,00 % |
+| Extra Space Storage | EXR | Nareit FFO 2,12 USD; Core FFO 2,17 USD | Nareit +5,47 %; Core +4,33 % |
 
-**Methodik:** Bei ESS, PSA und SPG veröffentlichen die Quartalsberichte die jeweiligen Kennzahlen je verwässerter Aktie direkt; sie werden daher als Per-Share-Werte gespeichert, ohne einen Gesamtbetrag zu erfinden. FRT weist Nareit FFO sowohl als Gesamtbetrag als auch je Aktie aus. Alle sieben Unternehmen erhalten bei der AFFO-Ampel bewusst den Status „Noch keine ausreichenden Daten“, solange keine passende AFFO-Reihe vorliegt. Das ist keine negative Bewertung des Unternehmens, sondern eine Abgrenzung der Datenbasis.
+**Methodik:** Bei ESS, PSA und SPG veröffentlichen die Quartalsberichte die jeweiligen Kennzahlen je verwässerter Aktie direkt; sie werden daher als Per-Share-Werte gespeichert, ohne einen Gesamtbetrag zu erfinden. FRT weist Nareit FFO sowohl als Gesamtbetrag als auch je Aktie aus. Alle neun Unternehmen erhalten bei der AFFO-Ampel bewusst den Status „Noch keine ausreichenden Daten“, solange keine passende AFFO-Reihe vorliegt. Das ist keine negative Bewertung des Unternehmens, sondern eine Abgrenzung der Datenbasis.
 
 ### Federal Realty (FRT) – Originalberichte
 - [Q3 2025 Vergleich und Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)
@@ -279,7 +283,7 @@ UDR zahlte bis Q1 2026 quartalsweise; ab Q2 2026 wurde auf monatliche Zahlungen 
 
 ## Neu ergänzte AFFO-REITs: NNN REIT und W. P. Carey
 
-NNN REIT und W. P. Carey erweitern die AFFO-basierte Abdeckung auf zehn REITs. Beide veröffentlichen AFFO als Gesamtbetrag und als verwässerten Per-Share-Wert. Deshalb können für beide Unternehmen die AFFO-Ampel und die TTM-Ausschüttungsquote ohne eigene Rückrechnung der Kennzahl genutzt werden.
+NNN REIT und W. P. Carey erweitern die AFFO-basierte Abdeckung auf elf REITs. Beide veröffentlichen AFFO als Gesamtbetrag und als verwässerten Per-Share-Wert. Deshalb können für beide Unternehmen die AFFO-Ampel und die TTM-Ausschüttungsquote ohne eigene Rückrechnung der Kennzahl genutzt werden.
 
 ### NNN REIT (NNN)
 
@@ -365,3 +369,50 @@ Die separat berechnete Normalized-FFO-Ausschüttungsquote der letzten vier Quart
 - [Welltower – offizielle Dividendenhistorie](https://welltower.com/investors/dividend-history/)
 
 **Wichtig:** Welltower erhält weiterhin keine AFFO-Ampelfarbe. Die Normalized-FFO-Kennzahl und ihre Ausschüttungsquote bleiben separat sichtbar und dienen nicht als Ersatz für fehlende AFFO-Daten.
+
+
+## Neu ergänzte FFO-Reihen: Ventas (VTR) und Extra Space Storage (EXR)
+
+Beide Unternehmen werden bewusst außerhalb der AFFO-Ampel geführt. Ventas verwendet **Normalized FFO**; Extra Space Storage weist **Nareit FFO** und **Core FFO** aus. Die Kennzahlen sind nicht gleichbedeutend mit AFFO und werden daher als eigene Typen gespeichert.
+
+### Ventas (VTR) – Normalized FFO je Aktie
+
+| Quartal | Normalized FFO je Aktie | Dividende je Aktie |
+|---|---:|---:|
+| Q3 2025 | 0,90 USD* | 0,48 USD |
+| Q4 2025 | 0,89 USD | 0,48 USD |
+| Q1 2026 | 0,94 USD | 0,52 USD |
+| Q2 2026 | 0,97 USD | 0,52 USD |
+| Q3 2026 | 0,99 USD | 0,52 USD |
+
+*Vent﻿as aktualisierte die Berechnung des Normalized FFO ab Q1 2026 um den Ausschluss nicht zahlungswirksamer aktienbasierter Vergütungsaufwendungen und passte Vorperioden entsprechend an. Deshalb verwenden wir für Q3 2025 den im Q3-2026-Bericht ausgewiesenen Vergleichswert von 0,90 USD statt des ursprünglich im Q3-2025-Bericht genannten Werts von 0,88 USD. Das hält die Reihe methodisch vergleichbar.
+
+Die eigenständige Normalized-FFO-Ausschüttungsquote der letzten vier Quartale beträgt **53,8 %** (2,04 USD Dividende / 3,79 USD Normalized FFO je Aktie). Das Normalized FFO je Aktie liegt im Q3-2026-Vergleich rund **10 %** über dem angepassten Vorjahreswert.
+
+**Originalberichte und Dividendenquelle**
+- [Q3 2026 – SEC-Bericht mit aktualisiertem Q3-2025-Vergleich](https://www.sec.gov/Archives/edgar/data/740260/000074026026000026/q32026earningsrelease.htm)
+- [Q4 2025 – SEC-Jahresbericht](https://www.sec.gov/Archives/edgar/data/740260/000074026026000003/fullyear2025earningsrelease.htm)
+- [Q1 2026 – SEC-Bericht](https://www.sec.gov/Archives/edgar/data/740260/000074026026000016/q12026earningsrelease.htm)
+- [Q2 2026 – SEC-Bericht](https://www.sec.gov/Archives/edgar/data/740260/000074026026000022/q22026earningsrelease.htm)
+- [Offizielle Ventas-Dividendenhistorie](https://ir.ventasreit.com/stock-info/dividend-history/default.aspx)
+
+### Extra Space Storage (EXR) – Nareit FFO und Core FFO je Aktie
+
+| Quartal | Nareit FFO je Aktie | Core FFO je Aktie | Dividende je Aktie |
+|---|---:|---:|---:|
+| Q3 2025 | 2,01 USD | 2,08 USD | 1,62 USD |
+| Q4 2025 | 1,99 USD | 2,08 USD | 1,62 USD |
+| Q1 2026 | 1,97 USD | 2,04 USD | 1,62 USD |
+| Q2 2026 | 2,07 USD | 2,15 USD | 1,62 USD |
+| Q3 2026 | 2,12 USD | 2,17 USD | 1,62 USD |
+
+Auf Basis der vier Quartale Q4 2025 bis Q3 2026 liegt die separate **Core-FFO-Ausschüttungsquote bei 76,8 %** (6,48 USD Dividende / 8,44 USD Core FFO je Aktie). Der Wert ist ausdrücklich keine AFFO-Ampelfarbe. Core FFO je Aktie stieg gegenüber Q3 2025 um rund **4,3 %**.
+
+**Originalberichte**
+- [Q3 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1289490/000128949026000061/q32026ex991earningsrelease.htm)
+- [Q2 2026 – offizieller Ergebnisbericht](https://extraspace.gcs-web.com/news-releases/news-release-details/extra-space-storage-inc-reports-2026-second-quarter-results)
+- [Q1 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1289490/000128949026000034/q12026ex991earningsrelease.htm)
+- [Q4 2025 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1289490/000128949026000007/q42025ex991earningsrelease.htm)
+- [Q3 2025 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1289490/000128949025000020/q32025ex991earningsrelease.htm)
+
+**Wichtig:** Ventas und Extra Space Storage erhalten keine AFFO-Ampelfarbe, solange keine vergleichbare AFFO-Reihe vorliegt. Ihre eigenen FFO-Kennzahlen und Ausschüttungsquoten bleiben davon getrennt.

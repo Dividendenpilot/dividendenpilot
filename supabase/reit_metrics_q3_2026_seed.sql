@@ -1,9 +1,10 @@
 -- Dividendenpilot REIT metrics seed (verified Q3 2026 coverage snapshot)
 -- Created: 2026-12-27
--- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC, REG, FRT, ESS, PSA, SPG, BXP, UDR, NNN, WPC, PLD and WELL.
--- Complete snapshot: 199 metric rows across eighteen REIT companies.
+-- Scope: O, VICI, AMT, CCI, GLPI, IRM, ADC, REG, FRT, ESS, PSA, SPG, BXP, UDR, NNN, WPC, PLD, WELL, VTR and EXR.
+-- Complete snapshot: 214 metric rows across twenty REIT companies.
 -- Prologis AFFO/share is calculated from reported AFFO total / reported weighted diluted shares.
--- Welltower Normalized FFO/share is stored separately and never treated as AFFO.
+-- Welltower and Ventas Normalized FFO/share are stored separately and never treated as AFFO.
+-- Extra Space Storage Nareit FFO/share and Core FFO/share are separate company-reported series.
 -- UDR FFO as Adjusted (FFOA) is stored as FFOA_PER_SHARE, never as AFFO or Core FFO.
 -- REG AFFO_PER_SHARE is calculated from reported AFFO / weighted diluted shares/units.
 -- FRT stores Nareit FFO; ESS stores Nareit FFO and Core FFO per share;
@@ -219,7 +220,22 @@ from (values
   ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '1.450000'::numeric, 'USD', 'USD/share', 'Welltower 2025-12-31 Normalized FFO per diluted share (company-reported, separate from AFFO)', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000005/a4q25earningsrelease991.htm', '2026-02-10'::date),
   ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '1.470000'::numeric, 'USD', 'USD/share', 'Welltower 2026-03-31 Normalized FFO per diluted share (company-reported, separate from AFFO)', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000018/a1q26earningsrelease991.htm', '2026-04-28'::date),
   ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '1.600000'::numeric, 'USD', 'USD/share', 'Welltower 2026-06-30 Normalized FFO per diluted share (company-reported, separate from AFFO)', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000026/a2q26earningsrelease991.htm', '2026-07-27'::date),
-  ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.670000'::numeric, 'USD', 'USD/share', 'Welltower 2026-09-30 Normalized FFO per diluted share (company-reported, separate from AFFO)', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000043/a3q26combinedearningsrel.htm', '2026-10-26'::date)
+  ('80bf4c90-82dd-4043-a436-35d67beec28d'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '1.670000'::numeric, 'USD', 'USD/share', 'Welltower 2026-09-30 Normalized FFO per diluted share (company-reported, separate from AFFO)', 'https://www.sec.gov/Archives/edgar/data/766704/000076670426000043/a3q26combinedearningsrel.htm', '2026-10-26'::date),
+  ('561e6bf9-f6b4-4ac4-ac6d-4291219a1266'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '0.900000'::numeric, 'USD', 'USD/share', 'Ventas Normalized FFO per share; Q3 2025 restated comparative under updated methodology', 'https://www.sec.gov/Archives/edgar/data/740260/000074026026000026/q32026earningsrelease.htm', '2026-10-27'::date),
+  ('561e6bf9-f6b4-4ac4-ac6d-4291219a1266'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '0.890000'::numeric, 'USD', 'USD/share', 'Ventas Normalized FFO per share; Q4 2025 company-reported', 'https://www.sec.gov/Archives/edgar/data/740260/000074026026000003/fullyear2025earningsrelease.htm', '2026-02-05'::date),
+  ('561e6bf9-f6b4-4ac4-ac6d-4291219a1266'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '0.940000'::numeric, 'USD', 'USD/share', 'Ventas Normalized FFO per share; Q1 2026 company-reported', 'https://www.sec.gov/Archives/edgar/data/740260/000074026026000016/q12026earningsrelease.htm', '2026-04-27'::date),
+  ('561e6bf9-f6b4-4ac4-ac6d-4291219a1266'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '0.970000'::numeric, 'USD', 'USD/share', 'Ventas Normalized FFO per share; Q2 2026 company-reported', 'https://www.sec.gov/Archives/edgar/data/740260/000074026026000022/q22026earningsrelease.htm', '2026-07-29'::date),
+  ('561e6bf9-f6b4-4ac4-ac6d-4291219a1266'::uuid, 'NORMALIZED_FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '0.990000'::numeric, 'USD', 'USD/share', 'Ventas Normalized FFO per share; Q3 2026 company-reported', 'https://www.sec.gov/Archives/edgar/data/740260/000074026026000026/q32026earningsrelease.htm', '2026-10-27'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'FFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '2.010000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Nareit FFO per diluted share; 2025-09-30', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949025000020/q32025ex991earningsrelease.htm', '2025-10-29'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'CORE_FFO_PER_SHARE', '2025-07-01'::date, '2025-09-30'::date, '2.080000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Core FFO per diluted share; 2025-09-30', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949025000020/q32025ex991earningsrelease.htm', '2025-10-29'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'FFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '1.990000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Nareit FFO per diluted share; 2025-12-31', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949026000007/q42025ex991earningsrelease.htm', '2026-02-19'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'CORE_FFO_PER_SHARE', '2025-10-01'::date, '2025-12-31'::date, '2.080000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Core FFO per diluted share; 2025-12-31', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949026000007/q42025ex991earningsrelease.htm', '2026-02-19'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'FFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '1.970000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Nareit FFO per diluted share; 2026-03-31', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949026000034/q12026ex991earningsrelease.htm', '2026-04-28'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'CORE_FFO_PER_SHARE', '2026-01-01'::date, '2026-03-31'::date, '2.040000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Core FFO per diluted share; 2026-03-31', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949026000034/q12026ex991earningsrelease.htm', '2026-04-28'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '2.070000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Nareit FFO per diluted share; 2026-06-30', 'https://extraspace.gcs-web.com/news-releases/news-release-details/extra-space-storage-inc-reports-2026-second-quarter-results', '2026-07-28'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'CORE_FFO_PER_SHARE', '2026-04-01'::date, '2026-06-30'::date, '2.150000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Core FFO per diluted share; 2026-06-30', 'https://extraspace.gcs-web.com/news-releases/news-release-details/extra-space-storage-inc-reports-2026-second-quarter-results', '2026-07-28'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '2.120000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Nareit FFO per diluted share; 2026-09-30', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949026000061/q32026ex991earningsrelease.htm', '2026-10-27'::date),
+  ('6160712f-4f11-4dc7-811a-f78d55142ce3'::uuid, 'CORE_FFO_PER_SHARE', '2026-07-01'::date, '2026-09-30'::date, '2.170000'::numeric, 'USD', 'USD/share', 'Extra Space Storage Core FFO per diluted share; 2026-09-30', 'https://www.sec.gov/Archives/edgar/data/1289490/000128949026000061/q32026ex991earningsrelease.htm', '2026-10-27'::date)
 ) as v(company_id, metric_type, period_start, period_end, metric_value,
        currency, unit, source, source_document_url, reported_at)
 where not exists (
@@ -230,4 +246,4 @@ where not exists (
     and existing.period_end = v.period_end
 );
 
--- Expected result on the current database: zero inserted rows, 199 total rows.
+-- Expected result on the current database: zero inserted rows, 214 total rows.

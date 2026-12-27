@@ -956,6 +956,61 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       reportUrl: "https://www.sec.gov/Archives/edgar/data/766704/000076670425000037/a3q25earningsrelease991.htm",
       periods: { "2025-09-30": { NORMALIZED_FFO_PER_SHARE: 1.34 } }
     }
+,
+    {
+      name: "Ventas Q3 2026 Normalized FFO (with Q3 2025 updated comparative)",
+      sourceUrlPart: "000074026026000026/q32026earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/740260/000074026026000026/q32026earningsrelease.htm",
+      periods: { "2025-09-30": { NORMALIZED_FFO_PER_SHARE: 0.90 }, "2026-09-30": { NORMALIZED_FFO_PER_SHARE: 0.99 } }
+    },
+    {
+      name: "Ventas Q4 2025 Normalized FFO",
+      sourceUrlPart: "000074026026000003/fullyear2025earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/740260/000074026026000003/fullyear2025earningsrelease.htm",
+      periods: { "2025-12-31": { NORMALIZED_FFO_PER_SHARE: 0.89 } }
+    },
+    {
+      name: "Ventas Q1 2026 Normalized FFO",
+      sourceUrlPart: "000074026026000016/q12026earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/740260/000074026026000016/q12026earningsrelease.htm",
+      periods: { "2026-03-31": { NORMALIZED_FFO_PER_SHARE: 0.94 } }
+    },
+    {
+      name: "Ventas Q2 2026 Normalized FFO",
+      sourceUrlPart: "000074026026000022/q22026earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/740260/000074026026000022/q22026earningsrelease.htm",
+      periods: { "2026-06-30": { NORMALIZED_FFO_PER_SHARE: 0.97 } }
+    },
+    {
+      name: "Extra Space Storage Q3 2026 FFO and Core FFO",
+      sourceUrlPart: "000128949026000061/q32026ex991earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1289490/000128949026000061/q32026ex991earningsrelease.htm",
+      periods: { "2026-09-30": { FFO_PER_SHARE: 2.12, CORE_FFO_PER_SHARE: 2.17 } }
+    },
+    {
+      name: "Extra Space Storage Q3 2025 FFO and Core FFO",
+      sourceUrlPart: "000128949025000020/q32025ex991earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1289490/000128949025000020/q32025ex991earningsrelease.htm",
+      periods: { "2025-09-30": { FFO_PER_SHARE: 2.01, CORE_FFO_PER_SHARE: 2.08 } }
+    },
+    {
+      name: "Extra Space Storage Q4 2025 FFO and Core FFO",
+      sourceUrlPart: "000128949026000007/q42025ex991earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1289490/000128949026000007/q42025ex991earningsrelease.htm",
+      periods: { "2025-12-31": { FFO_PER_SHARE: 1.99, CORE_FFO_PER_SHARE: 2.08 } }
+    },
+    {
+      name: "Extra Space Storage Q1 2026 FFO and Core FFO",
+      sourceUrlPart: "000128949026000034/q12026ex991earningsrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1289490/000128949026000034/q12026ex991earningsrelease.htm",
+      periods: { "2026-03-31": { FFO_PER_SHARE: 1.97, CORE_FFO_PER_SHARE: 2.04 } }
+    },
+    {
+      name: "Extra Space Storage Q2 2026 FFO and Core FFO",
+      sourceUrlPart: "extra-space-storage-inc-reports-2026-second-quarter-results",
+      reportUrl: "https://extraspace.gcs-web.com/news-releases/news-release-details/extra-space-storage-inc-reports-2026-second-quarter-results",
+      periods: { "2026-06-30": { FFO_PER_SHARE: 2.07, CORE_FFO_PER_SHARE: 2.15 } }
+    }
   ];
   const matchedOfficialProfiles = officialReportProfiles.filter(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))
@@ -1304,6 +1359,31 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       if (normalizedFfoTtm > 0) {
         const normalizedPayout = normalizedDividendTtm / normalizedFfoTtm * 100;
         addMetric(cards, "Normalized-FFO-Ausschüttungsquote (TTM)", formatNumber(normalizedPayout,1) + " %", formatNumber(normalizedDividendTtm,4) + " USD Dividende / " + formatNumber(normalizedFfoTtm,4) + " USD Normalized FFO je Aktie (4 Quartale); getrennt von der AFFO-Ampel");
+      }
+    }
+  }
+
+  // Separate Ausschüttungsquote für Core FFO; ausdrücklich keine AFFO-Ampel.
+  if (latestCoreFfoPerShare && Array.isArray(dividends)) {
+    const coreFfoRows = validMetrics
+      .filter(row => row.metric_type === "CORE_FFO_PER_SHARE")
+      .sort((a,b) => String(b.period_end).localeCompare(String(a.period_end)));
+    const coreFfoFour = coreFfoRows.slice(0,4);
+    const consecutiveCoreFfo = (newer, older) => {
+      const date = new Date(String(newer) + "T00:00:00Z");
+      date.setUTCMonth(date.getUTCMonth() - 3);
+      return Math.abs((new Date(String(older) + "T00:00:00Z") - date) / 86400000) <= 8;
+    };
+    const coreFfoFourValid = coreFfoFour.length === 4
+      && coreFfoFour[0].period_end === latestCoreFfoPerShare.period_end
+      && coreFfoFour.every((row,i) => Number(row.metric_value) > 0 && (!i || consecutiveCoreFfo(coreFfoFour[i-1].period_end,row.period_end)));
+    const coreFfoDividendRow = dividends.find(row => String(row.quarter_end) === String(latestCoreFfoPerShare.period_end));
+    const coreFfoDividendTtm = coreFfoDividendRow ? Number(coreFfoDividendRow.dividend_ttm) : NaN;
+    if (coreFfoFourValid && Number.isFinite(coreFfoDividendTtm) && coreFfoDividendTtm > 0) {
+      const coreFfoTtm = coreFfoFour.reduce((sum,row) => sum + Number(row.metric_value), 0);
+      if (coreFfoTtm > 0) {
+        const coreFfoPayout = coreFfoDividendTtm / coreFfoTtm * 100;
+        addMetric(cards, "Core-FFO-Ausschüttungsquote (TTM)", formatNumber(coreFfoPayout,1) + " %", formatNumber(coreFfoDividendTtm,4) + " USD Dividende / " + formatNumber(coreFfoTtm,4) + " USD Core FFO je Aktie (4 Quartale); getrennt von der AFFO-Ampel");
       }
     }
   }

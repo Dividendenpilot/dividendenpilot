@@ -12,7 +12,14 @@ const start = html.indexOf("function getReitRowCurrency(");
 const end = html.indexOf("function selectTrendFundamentals(", start);
 assert.ok(start >= 0 && end > start, "REIT-Währungs- und Dividendenabgleich muss vorhanden sein.");
 
-const sandbox = {};
+const renderedElements = [];
+const sandbox = {
+  addTextElement(_parent, tag, className, value) { renderedElements.push({ tag, className, value: String(value) }); },
+  isReitCompany(company) {
+    const industryText = [company?.industry, company?.industry_de].filter(Boolean).join(' ');
+    return /\\breits?\\b|real estate investment trusts?/i.test(industryText);
+  }
+};
 vm.createContext(sandbox);
 vm.runInContext(
   html.slice(start, end) +
@@ -249,6 +256,58 @@ test("REIT-Anzeige wählt keine mehrdeutige neueste Kennzahl willkürlich aus", 
   assert.equal(api.getLatestUniqueReitMetric(rows, "AFFO"), null);
   assert.equal(api.getUniqueReitMetricForPeriod(rows, "AFFO", "2026-09-30"), null);
   assert.equal(api.getUniqueReitMetricForPeriod(rows, "AFFO", "2026-06-30").metric_value, 95);
+});
+
+test("REITs ohne hinterlegte FFO/AFFO-Daten erhalten einen klaren Hinweis statt eines leeren Bereichs", () => {
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  const context = {
+    addTextElement(_parent, tag, className, value) {
+      renderedElements.push({ tag, className, value: String(value) });
+    },
+    isReitCompany(company) {
+      const industryText = [company?.industry, company?.industry_de].filter(Boolean).join(" ");
+      return /\\breits?\\b|real estate investment trusts?/i.test(industryText);
+    }
+  };
+  vm.createContext(context);
+  vm.runInContext(
+    html.slice(rendererStart, rendererEnd) + "\\nglobalThis.renderReitAnalysis = renderReitAnalysis;",
+    context
+  );
+
+  context.renderReitAnalysis({}, [], [], [], [], { industry: "Real Estate Investment Trusts" });
+  const englishMessage = renderedElements.map(item => item.value).join(" ");
+  assert.match(englishMessage, /REIT-Kennzahlen – FFO \\/ AFFO/);
+  assert.match(englishMessage, /EPS-basierte KGV ist für REITs nicht anwendbar/);
+  assert.match(englishMessage, /derzeit jedoch noch nicht vor/);
+  assert.match(englishMessage, /keine Kennzahlen geschätzt/);
+
+  renderedElements.length = 0;
+  context.renderReitAnalysis({}, [], [], [], [], { industry_de: "Immobiliengesellschaften (REITs)" });
+  assert.match(renderedElements.map(item => item.value).join(" "), /FFO \\/ AFFO/);
+
+  renderedElements.length = 0;
+  context.renderReitAnalysis({}, [], [], [], [], { industry: "Utilities" });
+  assert.deepEqual(renderedElements, []);
+});
+
+test("REIT-Einträge ohne validierbaren FFO/AFFO-Wert werden nicht stillschweigend ausgeblendet", () => {
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
+  const context = {
+    addTextElement(_parent, tag, className, value) { renderedElements.push(String(value)); },
+    isReitCompany() { return true; }
+  };
+  vm.createContext(context);
+  vm.runInContext(
+    html.slice(rendererStart, rendererEnd) + "\\nglobalThis.renderReitAnalysis = renderReitAnalysis;",
+    context
+  );
+  renderedElements.length = 0;
+  context.renderReitAnalysis({}, [{ metric_type: "AFFO", period_end: null, metric_value: null }], [], [], [], {});
+  assert.match(renderedElements.join(" "), /keinen vollständig validierbaren Zeitraum und Zahlenwert/);
 });
 
 test("REIT-Renderer nutzt keine pauschalen USD-Defaults mehr für gespeicherte Kennzahlen", () => {

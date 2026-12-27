@@ -75,3 +75,13 @@ Diese Zählung belegt nur das Vorhandensein mindestens eines passenden Facts, ni
 
 
 Die Rohdatenabfrage umfasst die SEC-EPS-Tags `EarningsPerShareDiluted`, `EarningsPerShareBasic`, `DilutedEarningsLossPerShare` und `BasicEarningsLossPerShare`. Die UI wählt ausschließlich den vom Such-RPC verwendeten Fact-Tag mit identischem Periodenende, gleicher Aktienwährung und einer Jahresdauer von 350–380 Tagen; bei mehreren Filing-Versionen gewinnt das jüngste Filing-Datum. So wird keine Quartalszahl und kein abweichender Fact-Tag in die EPS-Bewertung gemischt.
+
+
+## Anzeige der tatsächlich verwendeten EPS-Datenbasis
+
+Die Erklärung direkt unter dem Rechenweg unterscheidet die beiden Berechnungswege ausdrücklich:
+
+- Wenn ein SEC-Fact mit passendem Fact-Tag, identischem Periodenende, gleicher Aktienwährung und 350–380 Tagen Berichtszeitraum vorliegt, wird der SEC-Jahres-EPS-Rohwert direkt verwendet. Das KGV dient in diesem Fall nur als Aktualitäts- und Datenqualitätsfilter.
+- Nur wenn kein exakt passender SEC-Rohwert verfügbar ist, wird EPS näherungsweise aus dem Kurs und dem auf zwei Dezimalstellen gerundeten KGV zurückgerechnet.
+
+Die Oberfläche darf den exakten SEC-Rohwert nicht gleichzeitig als KGV-Näherung bezeichnen. Beide Texte werden getrennt getestet.

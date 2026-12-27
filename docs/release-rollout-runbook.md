@@ -100,7 +100,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 - Der damalige Integrations-Snapshot enthielt 82 SQL-Dateien; diese Zahl gehört ausschließlich zu diesem historischen Test-Tree und ist nicht der aktuelle Feature-Branch-Stand.
 - Die drei neueren `main`-Dateivarianten sind im Integrationsergebnis nicht vorhanden: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446`, `20261224101951` und `20261224102325` bleiben erhalten. Vorherige SHA-Prüfung bestätigte jeweils byteidentischen Inhalt.
 - GitHub vergleicht den Integrationszweig mit `main` als ahead, behind 0; die drei Migrationsdateien werden als Umbenennungen auf die älteren kanonischen Versionen erkannt. Keine doppelte ausführbare SQL-Version bleibt im Integrationsergebnis.
-- Die damalige erfolgreiche CI [52102758358]
+- Die damalige erfolgreiche CI [52102758358](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52102758358) bestand mit **249/249 Tests** und erfolgreichem Deno-Typecheck. Dieser Lauf bezieht sich ausschließlich auf den damaligen historischen Integrations-Tree, nicht auf den aktuellen 22-Migrations-Branch.
 
 Keine `migration repair`-Aktion, keine manuelle Änderung der Remote-Migrationshistorie und kein Hosted-Push wurden ausgeführt.
 

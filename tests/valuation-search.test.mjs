@@ -10,6 +10,7 @@ const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/2026122413
 const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224133008_add_server_side_search_sorting.sql"),"utf8");
 const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224142633_handle_non_positive_annual_eps.sql"),"utf8");
 const dividendYieldGuardMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261227150000_guard_implausible_recurring_dividend_yields.sql"),"utf8");
+const reitPeMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261227240000_make_reit_pe_not_applicable.sql"),"utf8");
 
 test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
  assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);
@@ -193,3 +194,20 @@ test("Stock-finder cards explain why implausible dividend yields are hidden",()=
  assert.match(html,/Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs/);
  assert.match(html,/Wir blenden die Rendite vorsichtshalber aus/);
 });
+
+
+test("REITs are marked not applicable for EPS-based KGV and stay visible without a KGV filter",()=>{
+ assert.match(reitPeMigration,/create or replace function public\\.search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(reitPeMigration,/real estate investment trusts/);
+ assert.match(reitPeMigration,/immobiliengesellschaften \\(reits\\)/);
+ assert.match(reitPeMigration,/from public\\.reit_metrics rm/);
+ assert.match(reitPeMigration,/then null[\\s\\S]*end pe_ratio/);
+ assert.match(reitPeMigration,/then 'not_applicable_reit'/);
+ assert.match(reitPeMigration,/min_pe_ratio is null or \\(candidate_rows\\.pe_ratio is not null/);
+ assert.match(reitPeMigration,/max_pe_ratio is null or \\(candidate_rows\\.pe_ratio is not null/);
+ assert.match(reitPeMigration,/revoke all on function public\\.search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(reitPeMigration,/to anon,authenticated,service_role/);
+ assert.match(html,/KGV nicht anwendbar: Für REITs sind FFO\\/AFFO aussagekräftiger/);
+ assert.match(html,/Nicht anwendbar \\(REIT; FFO\\/AFFO\\)/);
+});
+

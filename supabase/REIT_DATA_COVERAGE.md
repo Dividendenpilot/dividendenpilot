@@ -2,7 +2,7 @@
 
 ## Datenbestand
 
-`public.reit_metrics` enthält **114 Datensätze für neun REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
+`public.reit_metrics` enthält **139 Datensätze für zwölf REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
 
 | Unternehmen | Kürzel | Abdeckung | Kennzahlen | Datensätze |
 |---|---:|---|---|---:|
@@ -18,7 +18,7 @@
 
 AMT, CCI, GLPI, IRM, ADC und REG verfügen nun über vier aufeinanderfolgende AFFO-Quartale Q4 2025 bis Q3 2026 sowie Q3 2025 als Vorjahresvergleich. Damit ist eine TTM-Ausschüttungsquote möglich, ohne Quartale zu schätzen oder zu interpolieren.
 
-Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 104-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
+Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 139-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
 
 Die 19 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O und ADC) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.
 
@@ -40,7 +40,7 @@ Die Monats-/Quartalsdividende wird anhand der von Regency veröffentlichten Quar
 
 ## Originalberichte
 
-Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen neun Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
+Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen zwölf Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
 
 ### Realty Income (O)
 - [Q3 2026 – Finanz-Supplement](https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf)
@@ -111,6 +111,43 @@ Der Frontend-Quellencheck bestätigt alle fünf Quartale. FRT zeigt die FFO-Kenn
 - [Q2 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-second-quarter-2026)
 - [Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)
 
+## Ergänzte FFO-Varianten: Federal Realty, Essex, Public Storage und Simon
+
+Für diese vier Unternehmen werden die veröffentlichten FFO-Varianten separat gespeichert. Sie werden ausdrücklich **nicht** als AFFO behandelt und fließen daher nicht in die AFFO-basierte Ausschüttungsquote oder die grün/gelb/rote AFFO-Ampel ein. Die Kennzahlen und Berichtsperioden sind im Frontend jeweils fünf Quartale lang mit Originalbericht-Sollwerten hinterlegt.
+
+| Unternehmen | Kürzel | Q3 2026 – ausgewiesene Kennzahl(en) je Aktie | Gegenüber Q3 2025 |
+|---|---:|---|---:|
+| Federal Realty | FRT | Nareit FFO 1,87 USD | +5,65 % |
+| Essex Property Trust | ESS | Nareit FFO 3,98 USD; Core FFO 4,00 USD | Nareit -1,24 %; Core +0,76 % |
+| Public Storage | PSA | Core FFO 4,34 USD | +0,70 % |
+| Simon Property Group | SPG | Nareit FFO 3,09 USD; Real Estate FFO 3,37 USD | Nareit -4,92 %; Real Estate +4,66 % |
+
+**Methodik:** Bei ESS, PSA und SPG veröffentlichen die Quartalsberichte die jeweiligen Kennzahlen je verwässerter Aktie direkt; sie werden daher als Per-Share-Werte gespeichert, ohne einen Gesamtbetrag zu erfinden. FRT weist Nareit FFO sowohl als Gesamtbetrag als auch je Aktie aus. Die vier Unternehmen erhalten bei der AFFO-Ampel bewusst den Status „Noch keine ausreichenden Daten“, solange keine passende AFFO-Reihe vorliegt. Das ist keine negative Bewertung des Unternehmens, sondern eine Abgrenzung der Datenbasis.
+
+### Federal Realty (FRT) – Originalberichte
+- [Q3 2025 Vergleich und Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)
+- [Q4 2025](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-fourth-quarter-and-full)
+- [Q1 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-first-quarter-2026)
+- [Q2 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-second-quarter-2026)
+
+### Essex Property Trust (ESS) – Originalberichte
+- [Q3 2025 Vergleich und Q3 2026](https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm)
+- [Q4 2025](https://www.sec.gov/Archives/edgar/data/920522/000114036126003709/ef20064474_ex99-1.htm)
+- [Q1 2026](https://www.sec.gov/Archives/edgar/data/1053059/000114036126017477/ef20071359_ex99-1.htm)
+- [Q2 2026](https://www.sec.gov/Archives/edgar/data/1053059/000114036126030060/ef20078746_ex99-1.htm)
+
+### Public Storage (PSA) – Originalberichte
+- [Q3 2025 Vergleich und Q3 2026](https://www.sec.gov/Archives/edgar/data/1393311/000162828026067283/psa-102626xex99_1.htm)
+- [Q4 2025](https://investors.publicstorage.com/news-events/press-releases/news-details/2026/Public-Storage-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx)
+- [Q1 2026](https://www.sec.gov/Archives/edgar/data/1393311/000162828026027486/psaq1268-k425filing.htm)
+- [Q2 2026](https://www.sec.gov/Archives/edgar/data/1393311/000162828026050608/psa-072926xex99_1.htm)
+
+### Simon Property Group (SPG) – Originalberichte
+- [Q3 2025 Vergleich und Q3 2026](https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm)
+- [Q4 2025](https://investors.simon.com/news-releases/news-release-details/simonr-reports-fourth-quarter-and-full-year-2025-results)
+- [Q1 2026](https://investors.simon.com/news-releases/news-release-details/simonr-reports-first-quarter-2026-results-increases-full-year)
+- [Q2 2026](https://simonpg.gcs-web.com/news-releases/news-release-details/simonr-reports-second-quarter-2026-results-and-increases)
+
 ## AFFO-Ausschüttungsquote und Ampel – Datenstand Q3 2026
 
 Die TTM-Quote vergleicht die Dividenden der letzten zwölf Monate bis zum jeweiligen AFFO-Quartalsende mit der Summe des AFFO je Aktie aus denselben vier Quartalen. Bei monatlich zahlenden REITs werden die zwölf Zahlungen genau auf dieses Quartalsende abgegrenzt. Für O und ADC werden die tatsächlichen monatlichen Zahlungen verwendet; bei quartalsweise zahlenden REITs werden vier aufeinanderfolgende Quartalsdividenden herangezogen.
@@ -160,4 +197,4 @@ Ein absichtlich veränderter historischer GLPI-Wert wurde im Test erkannt und f�
 
 ## Nächste Ausbaustufe
 
-Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise Public Storage (PSA), Simon Property Group (SPG) und Essex Property Trust (ESS). Bei PSA, SPG, ESS und FRT veröffentlichen die Unternehmen teilweise Core FFO oder Real Estate FFO statt AFFO. Diese Kennzahlen sollten als eigene Typen gespeichert und nicht stillschweigend mit AFFO gleichgesetzt werden. Erst nach einer getrennten, fachlich passenden Auswertung sollte dafür eine eigene FFO-basierte Ausschüttungsquote eingeführt werden.
+Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise BXP, UDR und andere REITs mit gut dokumentierten Unternehmenskennzahlen. Bei PSA, SPG, ESS und FRT veröffentlichen die Unternehmen teilweise Core FFO oder Real Estate FFO statt AFFO. Diese Kennzahlen sollten als eigene Typen gespeichert und nicht stillschweigend mit AFFO gleichgesetzt werden. Erst nach einer getrennten, fachlich passenden Auswertung sollte dafür eine eigene FFO-basierte Ausschüttungsquote eingeführt werden.

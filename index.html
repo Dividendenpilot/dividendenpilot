@@ -845,7 +845,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const latestPeriod = latestAffoPerShare ? new Date(String(latestAffoPerShare.period_end) + "T00:00:00Z") : null;
   const daysSinceReport = latestPeriod && Number.isFinite(latestPeriod.getTime()) ? Math.floor((Date.now() - latestPeriod.getTime()) / 86400000) : null;
   const dataIsStale = daysSinceReport === null || daysSinceReport > 180;
-  const latestOfficialMismatch = Boolean(matchedOfficialProfile && newestMetricPeriod && officialVerificationIssues.some(note => note.startsWith(newestMetricPeriod + ":")));
+  const latestOfficialMismatch = Boolean(matchedOfficialProfiles.length && newestMetricPeriod && officialVerificationIssues.some(note => note.startsWith(newestMetricPeriod + ":")));
   const latestPeriodIsReliable = Boolean(newestMetricPeriod) && latestPeriodIssues.length === 0 && !latestOfficialMismatch;
 
   const rating = document.createElement("div");

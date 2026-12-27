@@ -132,14 +132,14 @@
   <label class="finder-field finder-search-field"><span>Unternehmen oder Börsenkürzel</span><input id="securitySearch" type="text" placeholder="z. B. Microsoft, VICI, Coca-Cola"></label>
   <label class="finder-field"><span>Sektor</span><select id="finderSector"><option value="">Alle Sektoren</option></select></label>
   <label class="finder-field"><span>Branche</span><select id="finderIndustry"><option value="">Alle Branchen</option></select></label>
-  <label class="finder-field"><span>Mind. Dividendenrendite</span><select id="finderMinYield"><option value="">Keine Mindestgrenze</option><option value="3">Ab 3 %</option><option value="4">Ab 4 %</option><option value="5">Ab 5 %</option><option value="6">Ab 6 %</option></select></label>
+  <label class="finder-field"><span>Mind. Dividendenrendite</span><select id="finderMinYield"><option value="">Keine Mindestgrenze</option><option value="3" selected>Ab 3 %</option><option value="4">Ab 4 %</option><option value="5">Ab 5 %</option><option value="6">Ab 6 %</option></select></label>
   <label class="finder-field"><span>KGV mindestens</span><input id="finderMinPe" type="number" min="0" max="200" step="0.5" placeholder="z. B. 8"></label>
   <label class="finder-field"><span>KGV höchstens</span><input id="finderMaxPe" type="number" min="0" max="200" step="0.5" placeholder="z. B. 12"></label>
-  <label class="finder-field"><span>Sortierung</span><select id="finderSort"><option value="relevance">Relevanz</option><option value="yield">Höchste Rendite</option><option value="pe">Niedrigstes KGV</option><option value="name">Unternehmensname</option><option value="ticker">Börsenkürzel</option></select></label>
+  <label class="finder-field"><span>Sortierung</span><select id="finderSort"><option value="relevance">Relevanz</option><option value="yield" selected>Höchste Rendite</option><option value="pe">Niedrigstes KGV</option><option value="name">Unternehmensname</option><option value="ticker">Börsenkürzel</option></select></label>
   <label class="finder-field"><span>Ergebnisse</span><select id="finderLimit"><option value="20">20 Treffer</option><option value="50">50 Treffer</option></select></label>
   <div class="finder-submit"><button class="btn" id="searchButton" type="button">Aktien finden</button></div>
 </div>
-<p class="finder-explainer">Die Dividendenrendite wird nur angezeigt, wenn Kurs- und Dividendenangaben aktuell und plausibel sind. Ungewöhnliche SEC-Werte werden als prüfbedürftig markiert. Das KGV basiert auf dem letzten verfügbaren Jahres-EPS und ist kein garantierter Zukunftswert.</p>
+<p class="finder-explainer">Standardmäßig werden nur Aktien mit mindestens 3 % aktueller Dividendenrendite angezeigt – sortiert nach höchster Rendite. Die Dividendenrendite erscheint nur bei aktuellen, plausiblen Kurs- und Dividendendaten. Ungewöhnliche SEC-Werte werden nicht zur Renditeberechnung verwendet. Das KGV basiert auf dem letzten verfügbaren Jahres-EPS und ist kein Zukunftswert. Bei REITs ist das KGV wegen Abschreibungen oft wenig aussagekräftig; dort sind FFO und AFFO die wichtigeren Kennzahlen.</p>
 <p id="searchStatus" class="sub" style="margin-top:18px" role="status" aria-live="polite">Suche nach einem Namen oder Börsenkürzel – oder kombiniere die Filter.</p>
 <div id="searchResults"></div>
 <div id="analysisPanel" class="card analysis-panel" hidden aria-live="polite"></div>

@@ -19,7 +19,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 
 ## Bereits erledigt
 
-- Der Aktienfinder greift auf die verifizierte Wertpapier-Suche in Supabase zu; Sektor-, Branchen-, Rendite- und KGV-Filter sind integriert.
+- Der Aktienfinder greift auf die verifizierte Wertpapier-Suche in Supabase zu; Sektor-, Branchen-, Rendite- und KGV-Filter sind integriert. Standardmäßig startet er mit mindestens 3 % Dividendenrendite und sortiert nach höchster Rendite; REITs erhalten einen Hinweis auf FFO/AFFO statt KGV.
 - Die Unternehmensanalyse wird über eine öffentliche, nur lesende Edge Function bereitgestellt und bei der Suche auf bestätigte MVP-Wertpapierzuordnungen begrenzt.
 - Für den Kalender sind 200 Wertpapierzuordnungen mit Status „verified“ vorhanden.
 - Zum Stand dieses Dokuments sind 32 offiziell hinterlegte Zahlungstermine für 2027 aus 32 Unternehmen gespeichert.
@@ -80,6 +80,12 @@ Ein Januar-Launch ist das Ziel, kein Grund, unsichere Finanzdaten oder ungeprüf
 ## Aktienfinder-Datenprüfung
 Ungewöhnliche SEC-Dividendenwerte werden im Aktienfinder mit `review_scale` oder `review_change` gekennzeichnet und nicht für die Renditeberechnung verwendet. Diese konservative Sperre verhindert falsche Extremwerte; sie ersetzt keine Prüfung des Originalberichts. Vor Veröffentlichung sind weitere bekannte Dividenden-Ausreißer stichprobenartig zu prüfen.
 
+
+## Aktienfinder-Prüfung – 27. Dezember 2026
+- 200 verifizierte Mapping-Zeilen entsprechen 200 eindeutigen Wertpapieren.
+- Die Mindestdividendenrendite von 3 % liefert ausschließlich aktuelle, plausibel berechnete Renditen; nicht plausible SEC-Werte sind nicht als Treffer enthalten.
+- Kombinierter Test mit mindestens 3 % Rendite und KGV 8–12 liefert passende Treffer (u. a. T, VICI, RF, PRU, USB und KEY).
+- Der Standardfilter startet mit 3 % und sortiert absteigend nach Rendite; der Nutzer kann die Mindestgrenze weiterhin aufheben.
 
 ## CSV-Parser-Prüfung – 27. Dezember 2026
 - Trade-Republic-Beispielformat mit Kauf, Teilverkauf und Dividendenzeile: Bestand korrekt berechnet; Barbuchung bleibt außerhalb des Stückbestands.

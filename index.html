@@ -1203,13 +1203,15 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
 // Vereinheitlicht die beiden möglichen Dividendenquellen für die REIT-Auswertung.
 // SEC-Daten haben Vorrang; falls sie fehlen, werden die REIT-Quartalsdaten verwendet.
 function getAnalysisDividendRows(secDividends, reitDividends) {
-  if (Array.isArray(secDividends) && secDividends.length) return secDividends;
-  if (!Array.isArray(reitDividends) || !reitDividends.length) return [];
-
-  const rows = reitDividends
-    .filter(row => row && row.period_end && Number.isFinite(Number(row.dividend_per_share)))
-    .slice()
-    .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)));
+  const secRows = Array.isArray(secDividends)
+    ? secDividends.filter(row => row && row.quarter_end).map(row => ({ ...row }))
+    : [];
+  const quarterlyRows = Array.isArray(reitDividends)
+    ? reitDividends
+        .filter(row => row && row.period_end && Number.isFinite(Number(row.dividend_per_share)) && Number(row.dividend_per_share) > 0)
+        .slice()
+        .sort((a, b) => String(b.period_end).localeCompare(String(a.period_end)))
+    : [];
 
   const isConsecutiveQuarter = (newer, older) => {
     const date = new Date(String(newer) + "T00:00:00Z");
@@ -1217,8 +1219,8 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
     return Math.abs((new Date(String(older) + "T00:00:00Z") - date) / 86400000) <= 8;
   };
 
-  return rows.map((row, index) => {
-    const four = rows.slice(index, index + 4);
+  const reportedQuarterRows = quarterlyRows.map((row, index) => {
+    const four = quarterlyRows.slice(index, index + 4);
     const hasFourQuarters = four.length === 4 && four.every((entry, i) =>
       Number(entry.dividend_per_share) > 0 && (!i || isConsecutiveQuarter(four[i - 1].period_end, entry.period_end))
     );
@@ -1236,6 +1238,37 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
       payment_frequency: row.payment_frequency || null
     };
   });
+
+  // SEC remains the primary source for each quarter. Company-reported REIT
+  // rows fill missing quarters and provide a four-quarter TTM fallback where
+  // the SEC record has no TTM aggregate. Never discard newer official REIT rows.
+  const combined = new Map();
+  secRows.forEach(row => combined.set(String(row.quarter_end), row));
+  reportedQuarterRows.forEach(reitRow => {
+    const key = String(reitRow.quarter_end);
+    const secRow = combined.get(key);
+    if (!secRow) {
+      combined.set(key, reitRow);
+      return;
+    }
+    const secDividend = Number(secRow.declared_dividend_per_share);
+    const secTtm = Number(secRow.dividend_ttm);
+    combined.set(key, {
+      ...reitRow,
+      ...secRow,
+      quarter_start: secRow.quarter_start || reitRow.quarter_start,
+      declared_dividend_per_share: Number.isFinite(secDividend) && secDividend > 0
+        ? secRow.declared_dividend_per_share
+        : reitRow.declared_dividend_per_share,
+      dividend_ttm: Number.isFinite(secTtm) && secTtm > 0 ? secRow.dividend_ttm : reitRow.dividend_ttm,
+      unit: secRow.unit || reitRow.unit,
+      source: secRow.source || reitRow.source,
+      source_document_url: secRow.source_document_url || reitRow.source_document_url,
+      payment_frequency: secRow.payment_frequency || reitRow.payment_frequency
+    });
+  });
+
+  return [...combined.values()].sort((a, b) => String(b.quarter_end).localeCompare(String(a.quarter_end)));
 }
 
 function renderCompanyAnalysis(panel, data) {

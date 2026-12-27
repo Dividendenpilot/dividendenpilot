@@ -34,7 +34,6 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 09.02. | MA | 1,00 USD | 08.01.2027 | – |
 | 10.02. | AXP | 0,95 USD | 08.01.2027 | – |
 | 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
-| 18.03. | MOS | 0,22 USD | 08.03.2027 | – |
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | – |
@@ -44,6 +43,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 05.03. | PFE | 0,43 USD | 22.01.2027 | – |
 | 10.03. | LLY | 1,99 USD | 12.02.2027 | – |
 | 11.03. | MSFT | 0,98 USD | 18.02.2027 | 18.02.2027 |
+| 18.03. | MOS | 0,22 USD | 08.03.2027 | – |
 
 ## Zusätzlich bestätigter Zahlungstermin im Kalenderjahr 2026
 

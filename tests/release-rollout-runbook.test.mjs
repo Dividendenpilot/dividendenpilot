@@ -23,10 +23,11 @@ const expectedMigrations = [
   "20261227120000_add_confirmed_february_2027_nucor_dividend.sql",
   "20261227130000_add_confirmed_january_2027_amphenol_dividend.sql",
   "20261227140000_add_confirmed_march_2027_mosaic_dividend.sql",
-    "20261227150000_guard_implausible_recurring_dividend_yields.sql"
+    "20261227150000_guard_implausible_recurring_dividend_yields.sql",
+    "20261227160000_add_confirmed_february_2027_air_products_dividend.sql"
 ];
 
-test("Release-Runbook listet alle fünfzehn vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle sechzehn vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -44,7 +45,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly fifteen|genau die fünfzehn|exakt die fünfzehn/i);
+  assert.match(runbook, /exactly sixteen|genau die sechzehn|exakt die sechzehn/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -113,7 +114,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle fünfzehn ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle sechzehn ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -129,14 +130,15 @@ test("Release-Runbook führt alle fünfzehn ausstehenden Migrationen und die bes
     "20261227120000_add_confirmed_february_2027_nucor_dividend.sql",
     "20261227130000_add_confirmed_january_2027_amphenol_dividend.sql",
     "20261227140000_add_confirmed_march_2027_mosaic_dividend.sql",
-    "20261227150000_guard_implausible_recurring_dividend_yields.sql"
+    "20261227150000_guard_implausible_recurring_dividend_yields.sql",
+    "20261227160000_add_confirmed_february_2027_air_products_dividend.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Fünfzehn noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die elf Seed-Migrationen ergänzen insgesamt 24 Unternehmen/);
+  assert.match(runbook, /Sechzehn noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die zwölf Seed-Migrationen ergänzen insgesamt 25 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
-  assert.ok(runbook.includes("dreizehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS)"));
+  assert.ok(runbook.includes("vierzehn jüngsten Zielankündigungen (GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD)"));
   assert.ok(runbook.includes("Amphenol (APH: 0,15 USD am 13.01.2027"));
   assert.ok(runbook.includes("Mosaic (MOS: 0,22 USD am 18.03.2027"));
   assert.ok(runbook.includes("search_mvp_securities_with_valuation_filters_v4"));
@@ -145,10 +147,12 @@ test("Release-Runbook führt alle fünfzehn ausstehenden Migrationen und die bes
   assert.ok(runbook.includes("outlier"));
   assert.ok(runbook.includes("Record Date 08.03.2027"));
   assert.ok(runbook.includes("Record Date 22.12.2026"));
+  assert.ok(runbook.includes("Air Products (APD: 1,81 USD am 08.02.2027"));
+  assert.ok(runbook.includes("Ex- und Record Date jeweils 04.01.2027"));
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /58 Unternehmen \/ 57 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /59 Unternehmen \/ 58 zukünftige Zahlungszeilen/);
   assert.match(runbook, /20261227150000_guard_implausible_recurring_dividend_yields\.sql/);
-  assert.match(runbook, /78 Einträge insgesamt – 63 bisherige Versionen plus fünfzehn neue/);
-  assert.match(runbook, /78\/78 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die fünfzehn vorgeprüften Migrationen ausführen/);
+  assert.match(runbook, /79 Einträge insgesamt – 63 bisherige Versionen plus sechzehn neue/);
+  assert.match(runbook, /79\/79 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die sechzehn vorgeprüften Migrationen ausführen/);
 });

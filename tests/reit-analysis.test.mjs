@@ -401,3 +401,35 @@ test("Vornado-Originalberichtprofil sichert fünf Quartale mit FFO, FFO je Aktie
     assert.ok(renderer.includes(expected), "Vornado-Referenzwert fehlt: " + expected);
   }
 });
+
+
+test("FFOA, Core FFO and Real Estate FFO are never fallback values for AFFO payout calculations", () => {
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf("\nfunction ", rendererStart + 10);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  const renderer = html.slice(rendererStart, rendererEnd);
+
+  const nonAffoMetrics = [
+    { metric_type: "FFOA_PER_SHARE", period_end: "2026-09-30", metric_value: 0.65, currency: "USD" },
+    { metric_type: "CORE_FFO_PER_SHARE", period_end: "2026-09-30", metric_value: 4.00, currency: "USD" },
+    { metric_type: "REAL_ESTATE_FFO_PER_SHARE", period_end: "2026-09-30", metric_value: 3.37, currency: "USD" },
+    { metric_type: "FFO_PER_SHARE", period_end: "2026-09-30", metric_value: 0.62, currency: "USD" }
+  ];
+
+  const absentAffo = api.getLatestUniqueReitMetric(nonAffoMetrics, "AFFO_PER_SHARE");
+  assert.equal(absentAffo, null);
+  assert.equal(api.calculateReitTtmAffoPerShare(nonAffoMetrics, absentAffo), null);
+
+  const validAffo = {
+    metric_type: "AFFO_PER_SHARE",
+    period_end: "2026-09-30",
+    metric_value: 1.12,
+    currency: "USD"
+  };
+  const metricsWithAffo = [...nonAffoMetrics, validAffo];
+  assert.equal(api.getLatestUniqueReitMetric(metricsWithAffo, "AFFO_PER_SHARE"), validAffo);
+
+  assert.match(renderer, /getLatestUniqueReitMetric\(validMetrics, "AFFO_PER_SHARE"\)/);
+  assert.match(renderer, /if \(latestAffoPerShare && Array\.isArray\(dividends\)\)/);
+  assert.match(renderer, /calculateReitTtmAffoPerShare\(validMetrics, latestAffoPerShare\)/);
+});

@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 38 Zahlungstermine für 2027 aus 38 Unternehmen**
+**Datenstand: 27.12.2026 · 39 Zahlungstermine für 2027 aus 39 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -31,6 +31,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 01.02. | T | 0,2775 USD | 11.01.2027 | – |
 | 01.02. | VZ | 0,7075 USD | 08.01.2027 | 08.01.2027 |
 | 08.02. | DE | 1,70 USD | 31.12.2026 | – |
+| 08.02. | APD | 1,81 USD | 04.01.2027 | 04.01.2027 |
 | 09.02. | MA | 1,00 USD | 08.01.2027 | – |
 | 10.02. | AXP | 0,95 USD | 08.01.2027 | – |
 | 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
@@ -96,6 +97,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Nucor – Dividendenerhöhung, angekündigt am 15.12.2026](https://investors.nucor.com/news/news-details/2026/Nucor-Announces-Increase-in-Cash-Dividend/default.aspx)
 - [Amphenol – Dividendenerhöhung, veröffentlicht am 28.10.2026](https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx)
 - [Mosaic – Quartalsdividende, angekündigt am 18.12.2026](https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-d5a51834b/default.aspx)
+- [Air Products – Quartalsdividende 1,81 USD, deklariert am 22.10.2026](https://investors.airproducts.com/stock-information)
 
 ## Datenregeln und Grenzen
 

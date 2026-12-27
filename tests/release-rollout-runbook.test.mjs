@@ -20,10 +20,11 @@ const expectedMigrations = [
   "20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql",
   "20261227100000_add_confirmed_january_march_2027_pfe_psa_dividends.sql",
   "20261227110000_add_confirmed_january_2027_chubb_dividend.sql",
-  "20261227120000_add_confirmed_february_2027_nucor_dividend.sql"
+  "20261227120000_add_confirmed_february_2027_nucor_dividend.sql",
+  "20261227130000_add_confirmed_january_2027_amphenol_dividend.sql"
 ];
 
-test("Release-Runbook listet alle zwölf vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
+test("Release-Runbook listet alle dreizehn vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
   const numberedFiles = [...runbook.matchAll(/^\s*\d+\. `(2026\d{10}_[^\`]+\.sql)`$/gm)]
     .map(match => match[1]);
   assert.deepEqual(numberedFiles, expectedMigrations);
@@ -41,7 +42,7 @@ test("Release-Runbook verlangt Remote-Dry-Run und explizites Ziel beim Hosted-Pu
   assert.ok(runbook.includes("node --test tests/*.test.mjs"));
   assert.ok(runbook.includes("supabase db push --dry-run --remote"));
   assert.ok(runbook.includes("supabase db push --yes --remote"));
-  assert.match(runbook, /exactly twelve|genau die zwölf|exakt die zwölf/i);
+  assert.match(runbook, /exactly thirteen|genau die dreizehn|exakt die dreizehn/i);
   assert.match(runbook, /supabase migration repair/);
   assert.match(runbook, /supabase db push --include-all/);
 });
@@ -110,7 +111,7 @@ test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair
   assert.match(runbook, /Kurs\/KGV-Fallback/);
 });
 
-test("Release-Runbook führt alle zwölf ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
+test("Release-Runbook führt alle dreizehn ausstehenden Migrationen und die bestätigten Q1-Dividenden korrekt auf", () => {
   for (const migrationName of [
     "20261225120000_bank_metric_quarter_dedup.sql",
     "20261225130000_scope_public_security_search_to_verified_mvp.sql",
@@ -123,16 +124,17 @@ test("Release-Runbook führt alle zwölf ausstehenden Migrationen und die bestä
     "20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql",
     "20261227100000_add_confirmed_january_march_2027_pfe_psa_dividends.sql",
     "20261227110000_add_confirmed_january_2027_chubb_dividend.sql",
-    "20261227120000_add_confirmed_february_2027_nucor_dividend.sql"
+    "20261227120000_add_confirmed_february_2027_nucor_dividend.sql",
+    "20261227130000_add_confirmed_january_2027_amphenol_dividend.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
-  assert.match(runbook, /Zwölf noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die neun Seed-Migrationen ergänzen insgesamt 22 Unternehmen/);
+  assert.match(runbook, /Dreizehn noch nicht angewendete SQL-Dateien/);
+  assert.match(runbook, /Die zehn Seed-Migrationen ergänzen insgesamt 23 Unternehmen/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
-  assert.match(runbook, /56 Unternehmen \/ 55 zukünftige Zahlungszeilen/);
-  assert.match(runbook, /75 Einträge insgesamt – 63 bisherige Versionen plus zwölf neue/);
-  assert.match(runbook, /75\/75 Versionen vorhanden/);
-  assert.match(runbook, /Der Push muss genau die zwölf vorgeprüften Migrationen ausführen/);
+  assert.match(runbook, /57 Unternehmen \/ 56 zukünftige Zahlungszeilen/);
+  assert.match(runbook, /76 Einträge insgesamt – 63 bisherige Versionen plus dreizehn neue/);
+  assert.match(runbook, /76\/76 Versionen vorhanden/);
+  assert.match(runbook, /Der Push muss genau die dreizehn vorgeprüften Migrationen ausführen/);
 });

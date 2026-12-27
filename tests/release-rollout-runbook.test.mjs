@@ -103,7 +103,7 @@ test("Release-Runbook warnt vor doppelten main-Migrationsversionen", () => {
 });
 
 
-test("Release-Runbook records the verified isolated main migration reconciliation", () => {
+test("Release-Runbook records the current verified main migration reconciliation", () => {
   for (const duplicate of [
     "20261224103000_add_verified_revenue_tag_approvals.sql",
     "20261224110000_add_bank_metric_history.sql",
@@ -116,11 +116,15 @@ test("Release-Runbook records the verified isolated main migration reconciliatio
   }
   assert.ok(runbook.includes("Ordner mit 88 SQL-Dateien"));
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
-  assert.ok(runbook.includes("a12f29b79adafdae3ec1f4f8f05290047de0a1a9"));
-  assert.ok(runbook.includes("5bd768c19bab1002a1db03abc77c5cb9522e1921"));
-  assert.ok(runbook.includes("Der damalige Integrations-Snapshot enthielt 82 SQL-Dateien"));
-  assert.ok(runbook.includes("249/249 Tests"));
-  assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch"));
+  assert.ok(runbook.includes("affefc56502352f3f2b3c7afd16e23bc6da0e8cc"));
+  assert.ok(runbook.includes("de1d544a0b80ad01ae786914987f13e819ba3766"));
+  assert.ok(runbook.includes("aacf6d8f51de86ee902843e400ae7422c6c62a2f"));
+  assert.ok(runbook.includes("85 SQL-Dateien mit 85 eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("22 vorbereitete Release-Migrationen"));
+  assert.ok(runbook.includes("271/271 Tests bestanden"));
+  assert.ok(runbook.includes("52108034459"));
+  assert.ok(runbook.includes("nur noch Elternhistorie"));
+  assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den Feature-Branch"));
 });
 
 

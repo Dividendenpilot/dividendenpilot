@@ -167,6 +167,7 @@ test("Scalable-Capital-Import erkennt deutsche Buchungstypen und Dezimalkommas",
   assert.equal(parsed.trades[1].sharesDelta, -0.25);
   assert.equal(parsed.ignored, 1);
   assert.equal(parsed.trades[0].isin, "US9256521090");
+  assert.throws(() => api.parseBrokerCsv(csv, "unknown"), /Unbekannter Broker/);
 });
 
 test("Importvorschau erkennt Änderungen an Zuordnungen auch ohne neue Buchungen", () => {

@@ -108,6 +108,9 @@ test("Q3 2026 AMT, BXP and ESS metrics match their primary reports without confl
   assert.match(html, /AFFO: 1335000000, AFFO_PER_SHARE: 2\.87/);
   assert.match(html, /FFO: 302240000, FFO_PER_SHARE: 1\.89/);
   assert.match(html, /FFO_PER_SHARE: 3\.98, CORE_FFO_PER_SHARE: 4\.00/);
+  assert.ok(html.includes("https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm"));
+  assert.ok(!html.includes("https://www.sec.gov/Archives/edgar/data/920522/000114036126040903/ef20084268_ex99-1.htm"));
+  assert.ok(research.includes("https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm"));
   assert.match(research, /AMT[\s\S]*1\.335 Mio\. USD[\s\S]*2,87 USD/);
   assert.match(research, /BXP[\s\S]*302,240 Mio\. USD[\s\S]*1,89 USD/);
   assert.match(research, /ESS[\s\S]*3,98 USD[\s\S]*4,00 USD/);

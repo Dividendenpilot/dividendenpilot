@@ -94,3 +94,26 @@ Read-only-Stichprobe vom 27.12.2026. Alle sieben vom Advisor gemeldeten Indizes 
 | idx_reit_metrics_type | reit_metrics / ca. 40 | 16 kB | Die Unternehmensanalyse lädt REIT-Metriken derzeit anhand company_id; aggregierte Kennzahlenauswertungen arbeiten über wenige Datensätze. Die Indexreihenfolge metric_type, period_end ist für diesen Zugriff nicht der führende Filter. Bei 40 Datensätzen ist ein messbarer Vorteil aktuell nicht zu erwarten. |
 
 **Entscheidung:** Keine Löschung. Die Advisor-Warnung ist ein Hinweis auf bislang nicht verwendete Indizes, aber kein Beweis, dass sie dauerhaft entbehrlich sind. Vor einer späteren Bereinigung sind reale Query-Pläne, Last über einen repräsentativen Zeitraum, geplante MVP-Ausbaustufen sowie Rückfallmöglichkeiten zu prüfen. Besonders die beiden Newswire-Indizes sind bewusst für den noch nicht gefüllten Review-Bestand angelegt.
+
+
+### Aufrufstatistik: kein belastbarer Client-Nachweis
+
+Die pg_stat_statements-Zähler seit dem letzten Reset am 20.12.2026 enthalten auch Aufrufe älterer RPC-Namen. Beobachtete Summen waren unter anderem:
+
+| RPC | Beobachtete Aufrufe |
+|---|---:|
+| search_mvp_securities | 9 |
+| search_mvp_securities_with_filters | 5 |
+| search_mvp_securities_with_sector | 3 |
+| search_mvp_securities_with_sector_v2 | 1 |
+| search_mvp_securities_with_valuation_filters | 10 |
+| search_mvp_securities_with_valuation_filters_v2 | 15 |
+| search_mvp_securities_with_valuation_filters_v3 | 5 |
+| search_securities (Legacy) | 9 |
+| search_mvp_securities_with_valuation_filters_v4 | 13 |
+| list_mvp_securities | 31 |
+| get_mvp_search_filter_options | 3 |
+
+Diese Zähler dürfen nicht als Besucher- oder Frontend-Aufrufzahlen interpretiert werden: Die Sammlung enthält auch direkte SQL-Diagnoseabfragen aus Projektprüfungen sowie PostgREST-generierte Statements; pg_stat_statements liefert hier keinen belastbaren Benutzer-/Client-Nachweis. Dass die aktuelle index.html nur drei RPC-Namen enthält, beweist deshalb nicht, dass keine externen oder älteren Clients eine der übrigen Funktionen aufrufen.
+
+**Sichere Konsequenz:** Vor einem Entzug von EXECUTE-Rechten für alte RPC-Versionen muss der tatsächliche externe Verbrauch separat geprüft werden (z. B. andere Repositories/Clients, Logs mit verlässlicher Client-Zuordnung und angekündigte Integrationspartner). Bis dahin bleibt jede bestehende Berechtigung unverändert. Der öffentliche Legacy-Blocker search_securities bleibt davon getrennt: Die vorbereitete Scope-Migration begrenzt die Ergebnisdaten, ohne die Funktion einfach für alle Verbraucher zu entfernen.

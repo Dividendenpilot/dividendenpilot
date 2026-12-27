@@ -2,7 +2,7 @@
 
 ## Datenbestand
 
-`public.reit_metrics` enthält **104 Datensätze für acht REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
+`public.reit_metrics` enthält **114 Datensätze für neun REIT-Unternehmen**. Jeder Eintrag enthält Unternehmen, Kennzahltyp, Zeitraum, Wert, Währung/Einheit, Quelle, Berichtslink und Veröffentlichungsdatum.
 
 | Unternehmen | Kürzel | Abdeckung | Kennzahlen | Datensätze |
 |---|---:|---|---|---:|
@@ -20,7 +20,7 @@ AMT, CCI, GLPI, IRM, ADC und REG verfügen nun über vier aufeinanderfolgende AF
 
 Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 104-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
 
-Die Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O und ADC) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.
+Die 19 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O und ADC) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.
 
 ## Neu ergänzter REIT: Regency Centers (REG)
 
@@ -40,7 +40,7 @@ Die Monats-/Quartalsdividende wird anhand der von Regency veröffentlichten Quar
 
 ## Originalberichte
 
-Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen acht Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
+Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen neun Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
 
 ### Realty Income (O)
 - [Q3 2026 – Finanz-Supplement](https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf)
@@ -89,6 +89,27 @@ Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder of
 - [Q2 2026](https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-second-quarter-2026-results)
 - [Q3 2026](https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-third-quarter-2026-results-and-increases)
 - [Dividend history](https://investors.regencycenters.com/stock-information/dividends-splits)
+
+## Neu ergänzter FFO-REIT: Federal Realty (FRT)
+
+Federal Realty wird bewusst als **Nareit-FFO** geführt. Die fünf Quartalswerte wurden aus den offiziellen Ergebnisveröffentlichungen ergänzt. Sie sind nicht AFFO und werden deshalb nicht in eine AFFO-basierte Ausschüttungsquote oder eine grüne/gelbe/rote AFFO-Ampel umgedeutet.
+
+| Quartal | Nareit FFO gesamt | Nareit FFO je Aktie |
+|---|---:|---:|
+| Q3 2025 | 153,0 Mio. USD | 1,77 USD |
+| Q4 2025 | 159,2 Mio. USD | 1,84 USD |
+| Q1 2026 | 162,6 Mio. USD | 1,88 USD |
+| Q2 2026 | 162,8 Mio. USD | 1,88 USD |
+| Q3 2026 | 163,0 Mio. USD | 1,87 USD |
+
+Der Frontend-Quellencheck bestätigt alle fünf Quartale. FRT zeigt die FFO-Kennzahlen und den Dividendensatz, erhält aber keine AFFO-Ampelfarbe, solange keine vergleichbare AFFO-Reihe vorliegt.
+
+### Federal Realty (FRT) – Originalberichte
+- [Q3 2025 – Vergleichsdaten im Q3-2026-Bericht](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)
+- [Q4 2025](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-fourth-quarter-and-full)
+- [Q1 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-first-quarter-2026)
+- [Q2 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-second-quarter-2026)
+- [Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)
 
 ## AFFO-Ausschüttungsquote und Ampel – Datenstand Q3 2026
 
@@ -139,4 +160,4 @@ Ein absichtlich veränderter historischer GLPI-Wert wurde im Test erkannt und f�
 
 ## Nächste Ausbaustufe
 
-Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise Public Storage (PSA), Simon Property Group (SPG), Essex Property Trust (ESS) und Federal Realty (FRT). Bei PSA, SPG, ESS und FRT veröffentlichen die Unternehmen teilweise Core FFO oder Real Estate FFO statt AFFO. Diese Kennzahlen sollten als eigene Typen gespeichert und nicht stillschweigend mit AFFO gleichgesetzt werden. Erst nach einer getrennten, fachlich passenden Auswertung sollte dafür eine eigene FFO-basierte Ausschüttungsquote eingeführt werden.
+Die nächste sinnvolle Erweiterung ist die Abdeckung weiterer aktiver REITs aus dem vorhandenen Unternehmensuniversum, beispielsweise Public Storage (PSA), Simon Property Group (SPG) und Essex Property Trust (ESS). Bei PSA, SPG, ESS und FRT veröffentlichen die Unternehmen teilweise Core FFO oder Real Estate FFO statt AFFO. Diese Kennzahlen sollten als eigene Typen gespeichert und nicht stillschweigend mit AFFO gleichgesetzt werden. Erst nach einer getrennten, fachlich passenden Auswertung sollte dafür eine eigene FFO-basierte Ausschüttungsquote eingeführt werden.

@@ -20,6 +20,7 @@ with candidate_rows as (
   price.close_price market_price,price.currency market_price_currency,price.price_date market_price_date,
   case
    when announced_dividend.annualized_current_rate is not null
+    and announced_dividend.annualized_current_rate<=price.close_price
     and announced_dividend.unit=price.currency||'/shares'
     and price.currency=s.currency and price.close_price>0
    then announced_dividend.annualized_current_rate
@@ -43,7 +44,8 @@ with candidate_rows as (
    else null end dividend_yield_annualized_pct,
   coalesce(announced_dividend.filed,dividend.filed) dividend_filed,
   case
-   when announced_dividend.annualized_current_rate is not null then 'current'
+   when announced_dividend.annualized_current_rate is not null and announced_dividend.annualized_current_rate<=price.close_price then 'current'
+   when announced_dividend.annualized_current_rate>price.close_price and price.close_price>0 then 'outlier'
    when dividend.annualized_current_rate>price.close_price and price.close_price>0 then 'outlier'
    else coalesce(dividend_status.status,'unknown')
   end dividend_data_status,

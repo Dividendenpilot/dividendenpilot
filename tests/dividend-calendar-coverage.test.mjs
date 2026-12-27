@@ -67,7 +67,7 @@ test("Every prepared 2027 dividend seed is represented in the public coverage ca
     const rows = sql.matchAll(/\(\s*'([A-Z.]{1,6})'\s*,\s*DATE\s*'[^']+'\s*,\s*(?:NULL::date|DATE\s*'[^']+')\s*,\s*DATE\s*'[^']+'\s*,\s*DATE\s*'(2027-\d{2}-\d{2})'/g);
     for (const match of rows) seededTickers.add(match[1]);
   }
-  assert.equal(seededTickers.size, 33, "Expected 33 prepared 2027 dividend seed tickers");
+  assert.equal(seededTickers.size, 52, "Expected 52 distinct 2027 dividend seed tickers across the migration history");
   const coveredTickers = new Set(calendarRows.map(line => line.split("|")[2].trim()));
   for (const ticker of seededTickers) {
     assert.ok(coveredTickers.has(ticker), "Prepared dividend seed missing from public calendar: " + ticker);

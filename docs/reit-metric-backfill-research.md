@@ -4,9 +4,69 @@
 **Periode:** 01.07.2026 bis 30.09.2026  
 **Status:** Quellen und Kandidaten geprüft; noch keine Migration erstellt oder ausgeführt.
 
+**Aktueller Live-Abgleich:** 27.12.2026, 21:35 Uhr MEZ. Seit dem ursprünglichen Preflight wurden die historischen Backfills tatsächlich in der Live-Datenbank ergänzt. Die ältere Aussage „0/12 bestehende Metrikdatensätze“ beschreibt ausschließlich den damaligen Ausgangsstand und ist kein aktueller Status.
+
+## Aktueller Live-Abgleich – REIT-Abdeckung
+
+Die read-only Prüfung der 14 aktiven MVP-REIT-Stammaktien ergibt:
+
+| Ticker | Live-Zeilen | Berichtsperioden | Letzte Periode |
+|---|---:|---:|---|
+| O | 20 | 5 | 30.09.2026 |
+| VICI | 20 | 5 | 30.09.2026 |
+| AMT | 10 | 5 | 30.09.2026 |
+| BXP | 10 | 5 | 30.09.2026 |
+| CCI | 10 | 5 | 30.09.2026 |
+| ESS | 10 | 5 | 30.09.2026 |
+| FRT | 10 | 5 | 30.09.2026 |
+| GLPI | 14 | 5 | 30.09.2026 |
+| IRM | 10 | 5 | 30.09.2026 |
+| PSA | 5 | 5 | 30.09.2026 |
+| REG | 10 | 5 | 30.09.2026 |
+| SPG | 10 | 5 | 30.09.2026 |
+| UDR | 10 | 5 | 30.09.2026 |
+| VNO | 0 | 0 | – |
+
+**Ergebnis:** 13 von 14 REITs sind mit jeweils fünf Berichtsperioden bis Q3 2026 abgedeckt. In `reit_metrics` befinden sich für diese 14 Unternehmen insgesamt 149 Zeilen. Die Berichtsperioden sind Q3 2025, Q4 2025, Q1 2026, Q2 2026 und Q3 2026. Nur Vornado (VNO) besitzt noch keine REIT-Metriken. Sein aktives NYSE-Listing und genau ein aktives, verifiziertes `sparcero_iex`-Mapping (Ticker VNO, Konfidenz 0,99) wurden read-only bestätigt.
+
+### Technische Strukturprüfung der 149 Live-Zeilen
+
+- 0 fehlende bzw. nicht sichere HTTPS-Quellenlinks.
+- 0 fehlende `period_start`-Werte.
+- 0 Perioden außerhalb der fünf dokumentierten Quartalsenden.
+- 0 Einheitenkonflikte zwischen Gesamtwerten und Werten je Aktie.
+- 0 doppelte Schlüssel nach der Live-Unique-Regel `(company_id, metric_type, period_start, period_end, source)`.
+
+Diese Prüfung bestätigt die strukturelle Konsistenz, **nicht** automatisch die inhaltliche Richtigkeit jedes einzelnen Zahlenwerts. Die Werte müssen weiterhin gegen die jeweilige Originalveröffentlichung abgeglichen werden. Besonders bei veröffentlichten, gerundeten Gesamtbeträgen darf eine gerundete Mio.-Angabe nicht ohne Beleg als exakter Wert ausgegeben werden.
+
+### Letzter fehlender Titel: Vornado (VNO)
+
+Die offiziellen Vornado-Ergebnisberichte enthalten FFO und FFO je Aktie sowie eine separate Kennzahl „FFO as adjusted“. VNO veröffentlicht in diesen Unterlagen keine AFFO-Kennzahl. Die Daten dürfen deshalb nicht als AFFO gespeichert oder für eine AFFO-Ausschüttungsquote verwendet werden.
+
+| Bericht | FFO | FFO je Aktie | FFO as adjusted je Aktie | Veröffentlichungsdatum |
+|---|---:|---:|---:|---|
+| Q3 2026 | 122.646.000 USD | 0,62 USD | 0,65 USD | 02.11.2026 |
+| Q2 2026 | 144.078.000 USD | 0,74 USD | 0,67 USD | 03.08.2026 |
+| Q1 2026 | 96.263.000 USD | 0,49 USD | 0,52 USD | 04.05.2026 |
+| Q4 2025 | 112.927.000 USD | 0,56 USD | 0,55 USD | 09.02.2026 |
+| Q3 2025 | 117.372.000 USD | 0,58 USD | 0,57 USD | 03.11.2025 |
+
+Primärquellen: [VNO Q3 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results), [VNO Q2 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-second-quarter-2026-financial-results), [VNO Q1 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-first-quarter-2026-financial-results), [VNO Q4 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-fourth-quarter-2025-financial-results), [VNO Q3 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2025-financial-results).
+
+Die Quellenprofile und die Darstellung der separaten FFO-Varianten wurden im Feature-Branch ergänzt. Die fünf VNO-Quartale sind **noch nicht** in `reit_metrics` eingetragen. Dafür ist eine separat vorbereitete, idempotente Migration mit drei Kennzahltypen je Quartal erforderlich: `FFO`, `FFO_PER_SHARE` und `FFOA_PER_SHARE`. Ein AFFO-Wert wird ausdrücklich nicht erfunden.
+
+### Offene Inhaltsprüfung des bestehenden Bestands
+
+Die 149 Zeilen bestehen die Strukturprüfung; eine vollständige manuelle Primärquellenprüfung sämtlicher 149 Zahlen bleibt ein eigener Arbeitsschritt. Auffällig für den nächsten Abgleich sind insbesondere:
+- GLPI und FRT: gespeicherte Gesamtwerte sind auf volle bzw. Zehntel Millionen gerundet; der Zahlenwert muss zur Genauigkeit der konkreten Quelle passen.
+- CCI: der gespeicherte AFFO-Gesamtwert ist eine gerundete Veröffentlichungsangabe und darf nicht als präziser Betrag interpretiert werden, solange die Detailquelle keine höhere Genauigkeit bestätigt.
+- PSA, ESS, SPG und UDR: es werden unternehmensspezifische FFO-Varianten verwendet. Core FFO, Real Estate FFO und FFO as adjusted sind in der Anzeige getrennt zu halten und dürfen nicht als Nareit FFO oder AFFO umetikettiert werden.
+- REG: AFFO je Aktie wurde aus dem berichteten Gesamt-AFFO und gewichteten verwässerten Aktien abgeleitet. Die Anzeige muss Berechnungsmethode und gerundete Genauigkeit kenntlich machen.
+
+
 ## Ziel und Grenzen
 
-Die Live-Prüfung hat 14 aktive, verifizierte REIT-MVP-Wertpapiere ergeben. Derzeit besitzt `reit_metrics` nur für Realty Income (O) und VICI Properties (VICI) Quartalsdaten. Für die folgenden zwölf zusätzlichen Titel bestätigen zwei read-only-Abfragen jeweils genau ein aktives Listing, genau ein aktives verifiziertes `sparcero_iex`-Mapping und null vorhandene `reit_metrics`-Datensätze:
+Historischer Ausgangs-Preflight vor den anschließenden Backfills: Damals besaßen nur Realty Income (O) und VICI Properties (VICI) REIT-Metriken. Für die folgenden zwölf zusätzlichen Titel waren zu diesem Zeitpunkt jeweils ein aktives Listing, ein aktives verifiziertes `sparcero_iex`-Mapping und 0/12 bestehende Metrikdatensätze bestätigt. Der aktuelle Stand steht im vorangestellten Live-Abgleich:
 
 `AMT`, `BXP`, `CCI`, `ESS`, `FRT`, `GLPI`, `IRM`, `PSA`, `REG`, `SPG`, `UDR`, `VNO`.
 
@@ -59,7 +119,7 @@ Die folgenden Werte stammen aus offiziellen Q3-2026-Unternehmensveröffentlichun
 
 ## Technische Einordnung
 
-Das Live-Schema erlaubt genau die Kennzahltypen `FFO`, `AFFO`, `FFO_PER_SHARE` und `AFFO_PER_SHARE`. Die Unique-Constraint lautet:
+Das Live-Schema erlaubt acht Kennzahltypen: `FFO`, `AFFO`, `FFO_PER_SHARE`, `AFFO_PER_SHARE`, `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE`, `FFOA_PER_SHARE` und `NORMALIZED_FFO_PER_SHARE`. Die Unique-Constraint lautet:
 
 `(company_id, metric_type, period_start, period_end, source)`.
 
@@ -73,7 +133,7 @@ Die Spaltennamen und Constraints wurden direkt im Live-Katalog geprüft. Die sp�
 |---|---|---|
 | `id` | `uuid NOT NULL DEFAULT gen_random_uuid()` | Nicht angeben; Datenbank erzeugt die ID. |
 | `company_id` | `uuid NOT NULL`, FK auf `companies.id` | Aus der eindeutigen aktiven Unternehmens-/Wertpapierzuordnung auflösen; keine UUIDs fest eincodieren. |
-| `metric_type` | `text NOT NULL`, Check auf `FFO`, `AFFO`, `FFO_PER_SHARE`, `AFFO_PER_SHARE` | Einen der vier freigegebenen Typen setzen. |
+| `metric_type` | `text NOT NULL`, Check auf acht Typen einschließlich `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE`, `FFOA_PER_SHARE` und `NORMALIZED_FFO_PER_SHARE` | Nur die im jeweiligen Originalbericht tatsächlich verwendete Kennzahl speichern. |
 | `period_start` | `date NULL` | Für alle Seeds ausdrücklich `2026-07-01`. |
 | `period_end` | `date NOT NULL` | Für alle Seeds ausdrücklich `2026-09-30`. |
 | `metric_value` | `numeric NOT NULL` | Den exakt veröffentlichten Kandidatenwert setzen. Die Spalte heißt nicht `value`. |
@@ -90,12 +150,13 @@ Die zusammengesetzte Unique-Constraint ist exakt:
 
 Ein bereits vorhandener Datensatz darf bei erneutem Ausführen nicht still überschrieben werden. Für die spätere idempotente Seed-Datei ist daher `ON CONFLICT (company_id, metric_type, period_start, period_end, source) DO NOTHING` vorgesehen. Vor dem Einspielen ist erneut zu prüfen, dass alle zwölf Zuordnungen aktiv/verifiziert sind, der Kandidaten-CTE genau 23 eindeutige Schlüssel erzeugt und noch keine Zielkonflikte existieren. Nach einer separat freigegebenen Anwendung muss die Kontrollabfrage genau 23 neue Zeilen für zwölf Unternehmen und ausschließlich die 23 dokumentierten Werte nachweisen.
 
-**Live-Preflight:** Die zwölf Stammaktien besitzen jeweils genau ein aktives Listing und genau ein aktives, verifiziertes `sparcero_iex`-Mapping. Für alle zwölf Unternehmen gibt es derzeit null `reit_metrics`-Zeilen. Realty Income und VICI liefern mit je 20 vorhandenen Zeilen das Format-Referenzmuster.
+**Historischer Live-Preflight vor dem Backfill:** Die zwölf damaligen Kandidaten hatten 0 Metrikzeilen. Dieser Ausgangszustand wurde inzwischen durch die oben dokumentierten Live-Zeilen abgelöst; aktuell ist nur VNO noch ohne Metrikzeilen.
 
-**Nächster technischer Schritt:** Eine Seed-Migration darf erst nach Erzeugung über `supabase migration new` angelegt werden. Das Supabase-CLI ist in der aktuellen Arbeitsumgebung nicht verfügbar; deshalb wurde hier bewusst keine Migrationsdatei von Hand erzeugt. Die Recherche ist dokumentiert, aber weder eine Migration noch ein Backfill wurde erstellt oder angewendet.
+**Nächster technischer Schritt:** VNOs 15 bestätigte Werte (5 Perioden × 3 Kennzahltypen) als Kandidaten im Branch und gegen die Quellen prüfen; anschließend erst nach Verfügbarkeit des Supabase-CLI mit `supabase migration new` eine idempotente Seed-Migration erzeugen. Das Supabase-CLI war in der bisherigen Arbeitsumgebung nicht verfügbar; deshalb wurde bewusst keine Migrationsdatei von Hand erzeugt. Es wurde in diesem Arbeitsschritt keine Live-Supabase-Schreiboperation ausgeführt.
 
 ## Freigabestatus
 
-- Read-only Live-Preflight: 12/12 aktive Listings, 12/12 aktive verifizierte Mappings, 0/12 bestehende Metrikdatensätze.
-- Keine Live-Supabase-Schreiboperationen.
+- Aktueller read-only Live-Preflight: 13/14 REITs mit fünf Quartalen und insgesamt 149 Metrikzeilen; VNO 0 Zeilen, aber aktives verifiziertes Mapping.
+- Strukturelle Prüfung: 0 fehlende HTTPS-Quellen, 0 fehlende Periodenstarts, 0 doppelte Seed-Schlüssel.
+- Keine Live-Supabase-Schreiboperation in diesem Arbeitsschritt.
 - Keine Änderung an `main`, keine Production-Veröffentlichung und kein kostenpflichtiges Upgrade.

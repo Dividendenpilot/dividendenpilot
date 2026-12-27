@@ -4222,9 +4222,15 @@ async function resolvePortfolioSecurities(transactions, manualMappings, security
   let cache = normalizePortfolioSecurityCache(securityCache);
   portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, cache);
   const unique = new Map();
+  let reusedCount = 0;
   (Array.isArray(transactions) ? transactions : []).forEach(trade => {
     const key = makePortfolioMappingKey(trade);
     if (!key || key === "name:") return;
+    const mappedSecurityId = mappings[key];
+    if (mappedSecurityId && cache.some(item => String(item.security_id) === String(mappedSecurityId))) {
+      reusedCount++;
+      return;
+    }
     if (!unique.has(key)) unique.set(key, trade);
   });
   const entries = [...unique.entries()].slice(0, 250);
@@ -4257,7 +4263,7 @@ async function resolvePortfolioSecurities(transactions, manualMappings, security
       matchedCount++;
     });
   }
-  return { manualMappings: mappings, securityCache: cache, matchedCount, candidateCount: entries.length, omittedCount };
+  return { manualMappings: mappings, securityCache: cache, matchedCount, reusedCount, candidateCount: entries.length, omittedCount };
 }
 
 async function searchPortfolioSecurities(query, limit = 8) {
@@ -4525,8 +4531,8 @@ async function analyzePortfolioCsv() {
       if (requestId !== portfolioImportRequestId) return;
       Object.assign(manualMappings, resolution.manualMappings);
       securityCache = resolution.securityCache;
-      resolutionInfo = resolution.matchedCount + " von " + resolution.candidateCount +
-        " unterschiedlichen Wertpapierkennungen automatisch zugeordnet." +
+      resolutionInfo = resolution.matchedCount + " neue Wertpapierzuordnungen erstellt; " +
+        resolution.reusedCount + " bereits lokal zugeordnete Wertpapierkennungen wiederverwendet." +
         (resolution.omittedCount ? " " + resolution.omittedCount + " weitere Kennungen wurden wegen des Sicherheitslimits nicht automatisch abgefragt." : "");
     } catch (resolutionError) {
       resolutionInfo = "Der automatische Abgleich ist momentan nicht verfügbar. Die CSV bleibt trotzdem lokal und kann mit der Wertpapiersuche manuell zugeordnet werden.";
@@ -5049,6 +5055,10 @@ async function initializePortfolio() {
   portfolioDirectory = normalizePortfolioSecurityCache(portfolioData.securityCache);
   const status = $("portfolioImportStatus");
   try {
+    const beforeResolutionState = JSON.stringify({
+      manualMappings: portfolioData.manualMappings,
+      securityCache: portfolioData.securityCache
+    });
     const resolution = await resolvePortfolioSecurities(
       portfolioData.transactions,
       portfolioData.manualMappings,
@@ -5056,14 +5066,27 @@ async function initializePortfolio() {
     );
     portfolioData.manualMappings = resolution.manualMappings;
     portfolioData.securityCache = resolution.securityCache;
+    const afterResolutionState = JSON.stringify({
+      manualMappings: portfolioData.manualMappings,
+      securityCache: portfolioData.securityCache
+    });
+    if (afterResolutionState !== beforeResolutionState) {
+      const updatedPortfolio = { ...portfolioData, updatedAt: new Date().toISOString() };
+      try {
+        persistLocalPortfolio(updatedPortfolio);
+        portfolioData = updatedPortfolio;
+      } catch (storageError) {
+        console.warn("Portfolio-Zuordnungen konnten nicht lokal vorgemerkt werden:", storageError);
+      }
+    }
     const legacyManualOnly = Object.keys(portfolioData.manualOverrides || {}).filter(id =>
       !portfolioDirectory.some(security => String(security.security_id) === String(id))
     ).length;
     status.classList.remove("error");
-    status.textContent = "Bereit. " + resolution.matchedCount +
-      " Wertpapierkennungen aus deinem lokal gespeicherten Depot wurden abgeglichen. " +
+    status.textContent = "Bereit. " + resolution.matchedCount + " neue Zuordnungen abgeglichen; " +
+      resolution.reusedCount + " aus dem lokalen Stammdatencache wiederverwendet. " +
       (legacyManualOnly ? legacyManualOnly + " frühere manuelle Position(en) besitzen noch keine lokal gespeicherten Stammdaten; wähle sie bei Bedarf erneut über die Suche aus. " : "") +
-      "CSV-Datei und Buchungen bleiben lokal; nur einzelne ISIN-/Namensangaben werden für den Abgleich übermittelt. Scalable stellt den CSV-Export laut Anbieter derzeit für PRIME+ bereit.";
+      "CSV-Datei und Buchungen bleiben lokal; nur fehlende ISIN-/Namensangaben werden für den Abgleich übermittelt. Scalable stellt den CSV-Export laut Anbieter derzeit für PRIME+ bereit.";
   } catch (error) {
     status.classList.add("error");
     status.textContent = "Der automatische Wertpapierabgleich ist gerade nicht verfügbar. CSV-Dateien können trotzdem lokal analysiert und nicht erkannte Positionen anschließend über die Suche zugeordnet werden.";

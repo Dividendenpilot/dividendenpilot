@@ -71,3 +71,13 @@ test("SEC-Jahres-EPS hat ein eigenes Zeitfenster und wird nicht vom allgemeinen 
   assert.match(epsQuery, /const combinedValuationFacts = \[/);
   assert.match(source.slice(responseStart, responseStart + 80), /valuation_facts: combinedValuationFacts/);
 });
+
+
+test("Company analysis suppresses TTM and annualized recurring dividend rates above the share price",()=>{
+ assert.match(source,/const currentSharePrice = marketQuote[\s\S]*Number\(marketQuote\.price\) > 0/);
+ assert.match(source,/Number\(reportedTtmCandidate\.amount\) <= currentSharePrice/);
+ assert.match(source,/Number\(annualizedCandidate\.amount\) <= currentSharePrice/);
+ assert.match(source,/const hasImplausibleDividendRate/);
+ assert.match(source,/more than 100 percent|mehr als 100 % des aktuellen Aktienkurses/);
+ assert.match(source,/SEC-Rohdaten bleiben unverändert/);
+});

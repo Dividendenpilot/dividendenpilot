@@ -258,3 +258,13 @@ test("Pfizer's official dividend history supplies the confirmed January 2027 ex-
  assert.ok(runbook.includes("Ex- und Record Date 22.01.2027"));
  assert.ok(runbook.includes("Bei PSA veröffentlichen die geprüften Quellen keinen Ex-Tag"));
 });
+
+
+test("Release-Runbook unterscheidet den letzten READY-Preview vom aktuellen Frontend-Head nach Vercel-Tageslimit", () => {
+  assert.ok(runbook.includes("dpl_3j8wVbzD6wAJsPHhU7ZaemHX8kqU"));
+  assert.ok(runbook.includes("73760f237bf68ee079f627744a500f05739e0ca2"));
+  assert.ok(runbook.includes("api-deployments-free-per-day"));
+  assert.ok(runbook.includes("retryAfter=86400"));
+  assert.ok(runbook.includes("wird ohne ausdrückliche Kostenfreigabe nicht angelegt"));
+  assert.ok(runbook.includes("Production bleibt unverändert"));
+});

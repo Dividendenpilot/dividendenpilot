@@ -136,8 +136,8 @@ test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent",
 
 test("REITs, SEC-Banken, separat analysierte Finanzunternehmen und negative EPS werden ausgeschlossen", () => {
   assert.match(html, /if \(isReit\)/);
-  assert.match(html, /function isReitCompany\\(company\\)/);
-  assert.match(html, /const isReit = .*isReitCompany\\(company\\)/);
+  assert.ok(html.includes("function isReitCompany(company)"));
+  assert.ok(html.includes("const isReit = (Array.isArray(reitMetrics) && reitMetrics.length > 0) || isReitCompany(company);"));
   assert.match(html, /const isBankingBusiness = \/bank\/i\.test\(industryText\)/);
   assert.match(html, /if \(hasBankMetrics \|\| isBankingBusiness\)/);
   assert.match(html, /keine pauschale EPS-Bewertung angezeigt/);

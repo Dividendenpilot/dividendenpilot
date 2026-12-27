@@ -771,10 +771,42 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   // Andernfalls werden erklärte Quartalsdividenden mit demselben Vorjahresquartal verglichen.
   const monthlyRows = Array.isArray(monthlyDividendPayments)
     ? monthlyDividendPayments
-        .filter(row => row && row.payment_month && Number.isFinite(Number(row.dividend_per_share)))
+        .filter(row => row && row.payment_month && Number.isFinite(Number(row.dividend_per_share)) && Number(row.dividend_per_share) > 0)
         .slice()
         .sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)))
     : [];
+  const paymentMonthOrdinal = value => {
+    const month = String(value || "").slice(0, 7);
+    if (!/^\\d{4}-\\d{2}$/.test(month)) return null;
+    const year = Number(month.slice(0, 4));
+    const monthNumber = Number(month.slice(5, 7));
+    return monthNumber >= 1 && monthNumber <= 12 ? year * 12 + monthNumber : null;
+  };
+  const sumConsecutiveMonthlyPayments = (anchorQuarterEnd, monthsToInclude) => {
+    const endOrdinal = paymentMonthOrdinal(anchorQuarterEnd);
+    if (endOrdinal === null) return null;
+    const startOrdinal = endOrdinal - monthsToInclude + 1;
+    const windowRows = monthlyRows.filter(row => {
+      const ordinal = paymentMonthOrdinal(row.payment_month);
+      return ordinal !== null && ordinal >= startOrdinal && ordinal <= endOrdinal;
+    });
+    const byMonth = new Map();
+    for (const row of windowRows) {
+      const ordinal = paymentMonthOrdinal(row.payment_month);
+      if (byMonth.has(ordinal)) return null;
+      byMonth.set(ordinal, row);
+    }
+    if (byMonth.size !== monthsToInclude) return null;
+    const currencies = new Set([...byMonth.values()].map(row => String(row.currency || "").toUpperCase()));
+    if (currencies.size !== 1 || currencies.has("") || (latestAffoPerShare?.currency && !currencies.has(String(latestAffoPerShare.currency).toUpperCase()))) return null;
+    let total = 0;
+    for (let ordinal = startOrdinal; ordinal <= endOrdinal; ordinal++) {
+      const row = byMonth.get(ordinal);
+      if (!row || !Number.isFinite(Number(row.dividend_per_share)) || Number(row.dividend_per_share) <= 0) return null;
+      total += Number(row.dividend_per_share);
+    }
+    return total;
+  };
   if (monthlyRows.length) {
     const latestMonthly = monthlyRows[0];
     const latestMonth = String(latestMonthly.payment_month).slice(0, 7);
@@ -806,13 +838,28 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   if (latestAffoPerShare && Array.isArray(dividends)) {
     matchingDividend = dividends.find(row => String(row.quarter_end) === String(latestAffoPerShare.period_end));
     const affoValue = Number(latestAffoPerShare.metric_value);
-    const dividendValue = matchingDividend ? Number(matchingDividend.declared_dividend_per_share) : NaN;
+    const quarterStartMonth = String(latestAffoPerShare.period_start || "").slice(0, 7);
+    const quarterEndMonth = String(latestAffoPerShare.period_end || "").slice(0, 7);
+    const quarterStartOrdinal = paymentMonthOrdinal(quarterStartMonth);
+    const quarterEndOrdinal = paymentMonthOrdinal(quarterEndMonth);
+    let monthlyQuarterDividend = null;
+    if (quarterStartOrdinal !== null && quarterEndOrdinal !== null && quarterEndOrdinal - quarterStartOrdinal === 2) {
+      monthlyQuarterDividend = sumConsecutiveMonthlyPayments(latestAffoPerShare.period_end, 3);
+    }
+    const declaredQuarterDividend = matchingDividend ? Number(matchingDividend.declared_dividend_per_share) : NaN;
+    const dividendValue = Number.isFinite(declaredQuarterDividend) && declaredQuarterDividend > 0
+      ? declaredQuarterDividend
+      : monthlyQuarterDividend;
     if (Number.isFinite(affoValue) && affoValue > 0 && Number.isFinite(dividendValue)) {
       payoutRatio = dividendValue / affoValue * 100;
-      addMetric(cards, "AFFO-Ausschüttungsquote (Quartal)", formatNumber(payoutRatio, 1) + " %", formatNumber(dividendValue, 4) + " USD Dividende / " + formatNumber(affoValue, 4) + " USD AFFO je Aktie");
+      const dividendSourceLabel = Number.isFinite(declaredQuarterDividend) && declaredQuarterDividend > 0
+        ? "berichtete Quartalsdividende"
+        : "Summe der drei Monatszahlungen";
+      addMetric(cards, "AFFO-Ausschüttungsquote (Quartal)", formatNumber(payoutRatio, 1) + " %", formatNumber(dividendValue, 4) + " USD Dividende (" + dividendSourceLabel + ") / " + formatNumber(affoValue, 4) + " USD AFFO je Aktie");
     }
 
-    // TTM-Quote nur berechnen, wenn vier aufeinanderfolgende AFFO-je-Aktie-Quartale vorliegen.
+    // TTM-Quote nur berechnen, wenn vier aufeinanderfolgende AFFO-Quartale
+    // und zwölf lückenlose Monatszahlungen bzw. ein passender SEC-TTM-Wert vorliegen.
     const affoPerShareRows = validMetrics
       .filter(row => row.metric_type === "AFFO_PER_SHARE")
       .sort((a,b) => String(b.period_end).localeCompare(String(a.period_end)));
@@ -823,11 +870,16 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       return Math.abs((new Date(String(older) + "T00:00:00Z") - d) / 86400000) <= 8;
     };
     const fourValid = latestFour.length === 4 && latestFour[0].period_end === latestAffoPerShare.period_end && latestFour.every((row, i) => Number(row.metric_value) > 0 && (!i || isConsecutiveQuarter(latestFour[i-1].period_end, row.period_end)));
-    const ttmDividend = matchingDividend ? Number(matchingDividend.dividend_ttm) : NaN;
+    const secTtmDividend = matchingDividend ? Number(matchingDividend.dividend_ttm) : NaN;
+    const monthlyTtmDividend = sumConsecutiveMonthlyPayments(latestAffoPerShare.period_end, 12);
+    const ttmDividend = Number.isFinite(secTtmDividend) && secTtmDividend > 0 ? secTtmDividend : monthlyTtmDividend;
     const ttmAffoPerShare = fourValid ? latestFour.reduce((sum,row) => sum + Number(row.metric_value), 0) : NaN;
     if (fourValid && Number.isFinite(ttmDividend) && ttmDividend > 0 && ttmAffoPerShare > 0) {
       ttmPayoutRatio = ttmDividend / ttmAffoPerShare * 100;
-      addMetric(cards, "AFFO-Ausschüttungsquote (TTM)", formatNumber(ttmPayoutRatio, 1) + " %", formatNumber(ttmDividend, 4) + " USD Dividende / " + formatNumber(ttmAffoPerShare, 4) + " USD AFFO je Aktie (4 Quartale)");
+      const ttmDividendSource = Number.isFinite(secTtmDividend) && secTtmDividend > 0
+        ? "passender SEC-TTM-Wert"
+        : "Summe von zwölf Monatszahlungen bis zum AFFO-Quartalsende";
+      addMetric(cards, "AFFO-Ausschüttungsquote (TTM)", formatNumber(ttmPayoutRatio, 1) + " %", formatNumber(ttmDividend, 4) + " USD Dividende (" + ttmDividendSource + ") / " + formatNumber(ttmAffoPerShare, 4) + " USD AFFO je Aktie (4 Quartale)");
     }
   }
   if (cards.childElementCount) panel.appendChild(cards);

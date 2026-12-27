@@ -173,6 +173,7 @@ test("Release-Runbook führt alle zweiundzwanzig ausstehenden Migrationen und di
     "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
     "20261227210000_add_confirmed_january_february_2027_comcast_campbells_dividends.sql",
     "20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql",
+    "20261227230000_add_confirmed_february_2027_american_tower_dividend.sql",
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }

@@ -23,7 +23,7 @@ test("Q3 2026 REIT backfill candidates contain only documented metric types and 
   }
   assert.match(research, /period_start = 2026-07-01/);
   assert.match(research, /period_end = 2026-09-30/);
-  assert.match(research, /0\/7 bestehende Metrikdatensätze/);
+  assert.match(research, /0\/12 bestehende Metrikdatensätze/);
 });
 
 test("The REIT research does not mislabel Core FFO or FAD as AFFO or ordinary FFO", () => {

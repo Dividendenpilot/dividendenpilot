@@ -52,7 +52,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 
 | Zahlungstag 2026 | Ticker | Dividende je Aktie | Record Date | Ex-Tag |
 |---|---:|---:|---|---|
-| 03.12. | IR | 0,02 USD | 12.11.2026 | – |\n| 18.12. | MOS | 0,22 USD | 04.12.2026 | – |
+| 03.12. | IR | 0,02 USD | 12.11.2026 | – |
 | 31.12. | AVGO | 0,72 USD | 21.12.2026 | – |
 
 ## Primärquellen
@@ -99,7 +99,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Pfizer – Q1-2027-Dividende, angekündigt am 10.12.2026](https://www.pfizer.com/print/pdf/node/563840)
 - [Pfizer – offizielle Dividend History mit Ex-/Record Date](https://investors.pfizer.com/Investors/stock-dividend/dividend-split-history/default.aspx)
 - [Nucor – Dividendenerhöhung, angekündigt am 15.12.2026](https://investors.nucor.com/news/news-details/2026/Nucor-Announces-Increase-in-Cash-Dividend/default.aspx)
-- [Mosaic – Quartalsdividende von 0,22 USD, angekündigt am 22.10.2026](https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-9f05536a0/default.aspx)\n- [Amphenol – Dividendenerhöhung, veröffentlicht am 28.10.2026](https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx)
+- [Amphenol – Dividendenerhöhung, veröffentlicht am 28.10.2026](https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx)
 - [Mosaic – Quartalsdividende, angekündigt am 18.12.2026](https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-d5a51834b/default.aspx)
 - [Air Products – Quartalsdividende 1,81 USD, deklariert am 22.10.2026](https://investors.airproducts.com/stock-information)
 - [Franklin Templeton – Quartalsdividende 0,34 USD, angekündigt am 18.12.2026](https://investors.franklintempleton.com/news-center/press-releases/press-release-details/2026/Franklin-Templeton-Inc--Announces-Quarterly-Dividend-7441857ed/default.aspx)

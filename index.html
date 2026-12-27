@@ -1004,6 +1004,15 @@ function calculateEpsFairValue(input) {
   };
 }
 
+function getFairValueBasisNote(matchedEpsFact) {
+  const calculation = "Rechenweg: EPS₅ = EPS₀ × (1 + Wachstum)⁵; Endwert = EPS₅ × Ziel-KGV; heutiger Fair Value = Endwert / (1 + Renditeforderung)⁵.";
+  const basis = matchedEpsFact
+    ? "EPS-Datenbasis: Es wird der exakt passende SEC-Jahres-EPS-Rohwert verwendet. Das angezeigte KGV dient hier nur als Aktualitäts- und Datenqualitätsfilter."
+    : "EPS-Datenbasis: Es liegt kein exakt passender SEC-Rohwert vor. Das EPS wird aus Kurs / auf zwei Dezimalstellen gerundetem KGV zurückgerechnet und ist deshalb nur eine Näherung.";
+  const limits = "Dividenden, Rückkäufe, Verwässerung und Änderungen der Kapitalstruktur werden nicht separat modelliert.";
+  return calculation + " " + basis + " " + limits;
+}
+
 function renderFairValueModule(panel, valuation, security, company, reitMetrics, bankMetrics, valuationFacts = []) {
   const section = document.createElement("section");
   section.className = "fair-value-section";
@@ -1106,8 +1115,7 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
   const upsideOutput = addResult("Abstand zum aktuellen Kurs");
   const terminalOutput = addResult("Modellwert in 5 Jahren");
   section.appendChild(results);
-  addTextElement(section, "p", "fair-value-note",
-    "Rechenweg: EPS₅ = EPS₀ × (1 + Wachstum)⁵; Endwert = EPS₅ × Ziel-KGV; heutiger Fair Value = Endwert / (1 + Renditeforderung)⁵. Die EPS-Basis ist wegen des auf zwei Dezimalstellen gerundeten KGV eine Näherung. Dividenden, Rückkäufe, Verwässerung und Änderungen der Kapitalstruktur werden nicht separat modelliert.");
+  addTextElement(section, "p", "fair-value-note", getFairValueBasisNote(matchedEpsFact));
   const status = addTextElement(section, "p", "fair-value-status", "");
 
   function updateFairValue() {

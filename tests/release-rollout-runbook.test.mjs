@@ -99,6 +99,26 @@ test("Release-Runbook warnt vor doppelten main-Migrationsversionen", () => {
 });
 
 
+test("Release-Runbook explains why main-only duplicate SQL files need an isolated sync before merge", () => {
+  for (const duplicate of [
+    "20261224103000_add_verified_revenue_tag_approvals.sql",
+    "20261224110000_add_bank_metric_history.sql",
+    "20261224111500_bank_metric_history_quarter_only.sql",
+    "20261224100446_add_verified_revenue_tag_approvals.sql",
+    "20261224101951_add_bank_metric_history.sql",
+    "20261224102325_bank_metric_history_quarter_only.sql"
+  ]) {
+    assert.ok(runbook.includes(duplicate), "Missing duplicate migration mapping: " + duplicate);
+  }
+  assert.ok(runbook.includes("gemeinsamen Git-Ausgangspunkt"));
+  assert.ok(runbook.includes("84 SQL-Dateien statt der hier geprüften 81"));
+  assert.ok(runbook.includes("Einen separaten Integrationszweig"));
+  assert.ok(runbook.includes("63 bereits remote angewendete Versionen plus 18 neue Release-Migrationen"));
+  assert.ok(runbook.includes("Diese Bereinigung wurde noch nicht ausgeführt"));
+});
+
+
+
 test("Release-Runbook dokumentiert den separaten SEC-EPS-Abruf und konkrete Fair-Value-Postchecks", () => {
   assert.match(runbook, /Allgemeine Bewertungsrohwerte bleiben auf höchstens 200 Zeilen begrenzt/);
   assert.match(runbook, /Eine zweite Abfrage lädt nur/);

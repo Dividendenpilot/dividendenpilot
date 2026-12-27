@@ -211,3 +211,18 @@ test("REITs are marked not applicable for EPS-based KGV and stay visible without
  assert.ok(html.includes("KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger."));
  assert.ok(html.includes("Nicht anwendbar (REIT; FFO/AFFO)"));
 });
+
+
+test("Unternehmensanalyse unterscheidet nicht anwendbares REIT-KGV von fehlenden oder nicht positiven EPS-Daten", () => {
+  const blockStart = html.indexOf('const peUnavailableStatus = searchValuation.pe_data_status;');
+  const blockEnd = html.indexOf('addMetric(marketGrid, "KGV", peUnavailableLabel, peUnavailableReason);', blockStart);
+  assert.ok(blockStart >= 0 && blockEnd > blockStart);
+  const source = html.slice(blockStart, blockEnd + 'addMetric(marketGrid, "KGV", peUnavailableLabel, peUnavailableReason);'.length);
+  assert.match(source, /peUnavailableStatus === "not_applicable_reit"/);
+  assert.match(source, /"Nicht anwendbar \(REIT\)"/);
+  assert.match(source, /reitMetrics\.length/);
+  assert.match(source, /im separaten REIT-Abschnitt geprüft/);
+  assert.match(source, /in Dividendenpilot derzeit jedoch noch nicht hinterlegt/);
+  assert.match(source, /peUnavailableStatus === "non_positive_eps"/);
+  assert.match(source, /"Nicht verfügbar"/);
+});

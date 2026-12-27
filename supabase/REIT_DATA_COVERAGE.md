@@ -28,9 +28,7 @@ Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält de
 
 Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE` und `FFOA_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert und wurde im Entwicklungsprojekt angewendet. Dadurch bleiben Core FFO und Real Estate FFO technisch getrennt von AFFO.
 
-Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE` und `FFOA_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert. Sie hält Core FFO und Real Estate FFO ausdrücklich getrennt von AFFO.
-
-Die 29 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O, ADC und UDR) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.
+Die 29 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen sind getrennt gespeichert: O und ADC in `supabase/reit_dividends_monthly_seed.sql`, UDR in `supabase/reit_dividends_udr_monthly_seed.sql`. Beide Importarten sind idempotent.
 
 ## Neu ergänzter REIT: Regency Centers (REG)
 
@@ -50,7 +48,7 @@ Die Monats-/Quartalsdividende wird anhand der von Regency veröffentlichten Quar
 
 ## Originalberichte
 
-Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen zwölf Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
+Alle Links führen zu Unternehmensveröffentlichungen, SEC-Einreichungen oder offiziellen Investor-Relations-Unterlagen. Der Frontend-Abgleich bestätigt nur die konkret hinterlegten Kennzahltypen und Perioden. Bei allen vierzehn Unternehmen sind fünf Quartale als explizite Sollwerte hinterlegt und im aktuellen Testlauf bestätigt.
 
 ### Realty Income (O)
 - [Q3 2026 – Finanz-Supplement](https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf)
@@ -123,7 +121,7 @@ Der Frontend-Quellencheck bestätigt alle fünf Quartale. FRT zeigt die FFO-Kenn
 
 ## Ergänzte FFO-Varianten: Federal Realty, Essex, Public Storage und Simon
 
-Für diese vier Unternehmen werden die veröffentlichten FFO-Varianten separat gespeichert. Sie werden ausdrücklich **nicht** als AFFO behandelt und fließen daher nicht in die AFFO-basierte Ausschüttungsquote oder die grün/gelb/rote AFFO-Ampel ein. Die Kennzahlen und Berichtsperioden sind im Frontend jeweils fünf Quartale lang mit Originalbericht-Sollwerten hinterlegt.
+Für diese sechs Unternehmen werden die veröffentlichten FFO-Varianten separat gespeichert. Sie werden ausdrücklich **nicht** als AFFO behandelt und fließen daher nicht in die AFFO-basierte Ausschüttungsquote oder die grün/gelb/rote AFFO-Ampel ein. Die Kennzahlen und Berichtsperioden sind im Frontend jeweils fünf Quartale lang mit Originalbericht-Sollwerten hinterlegt.
 
 | Unternehmen | Kürzel | Q3 2026 – ausgewiesene Kennzahl(en) je Aktie | Gegenüber Q3 2025 |
 |---|---:|---|---:|
@@ -132,7 +130,7 @@ Für diese vier Unternehmen werden die veröffentlichten FFO-Varianten separat g
 | Public Storage | PSA | Core FFO 4,34 USD | +0,70 % |
 | Simon Property Group | SPG | Nareit FFO 3,09 USD; Real Estate FFO 3,37 USD | Nareit -4,92 %; Real Estate +4,66 % |
 
-**Methodik:** Bei ESS, PSA und SPG veröffentlichen die Quartalsberichte die jeweiligen Kennzahlen je verwässerter Aktie direkt; sie werden daher als Per-Share-Werte gespeichert, ohne einen Gesamtbetrag zu erfinden. FRT weist Nareit FFO sowohl als Gesamtbetrag als auch je Aktie aus. Die vier Unternehmen erhalten bei der AFFO-Ampel bewusst den Status „Noch keine ausreichenden Daten“, solange keine passende AFFO-Reihe vorliegt. Das ist keine negative Bewertung des Unternehmens, sondern eine Abgrenzung der Datenbasis.
+**Methodik:** Bei ESS, PSA und SPG veröffentlichen die Quartalsberichte die jeweiligen Kennzahlen je verwässerter Aktie direkt; sie werden daher als Per-Share-Werte gespeichert, ohne einen Gesamtbetrag zu erfinden. FRT weist Nareit FFO sowohl als Gesamtbetrag als auch je Aktie aus. Alle sechs Unternehmen erhalten bei der AFFO-Ampel bewusst den Status „Noch keine ausreichenden Daten“, solange keine passende AFFO-Reihe vorliegt. Das ist keine negative Bewertung des Unternehmens, sondern eine Abgrenzung der Datenbasis.
 
 ### Federal Realty (FRT) – Originalberichte
 - [Q3 2025 Vergleich und Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter)

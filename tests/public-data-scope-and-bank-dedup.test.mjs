@@ -24,6 +24,8 @@ test("Public general security search requires an active verified MVP provider ma
   assert.match(scopedSearch, /ps\.mapping_status = 'verified'/i);
   assert.match(scopedSearch, /length\(trim\(search_text\)\) <= 80/i);
   assert.match(scopedSearch, /limit least\(greatest\(coalesce\(result_limit, 20\), 1\), 50\)/i);
+  assert.match(scopedSearch, /revoke all on function public\.search_securities\(text, integer\) from public/i);
+  assert.match(scopedSearch, /grant execute on function public\.search_securities\(text, integer\) to anon, authenticated/i);
 });
 
 

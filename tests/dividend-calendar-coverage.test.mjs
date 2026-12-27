@@ -15,8 +15,8 @@ const calendarRows = calendarYear2027.split("\n").filter(line =>
 );
 
 test("Dividend calendar count matches the published 2027 payment rows", () => {
-  assert.match(coverage, /47 Zahlungstermine für 2027 aus 47 Unternehmen/);
-  assert.equal(calendarRows.length, 47);
+  assert.match(coverage, /48 Zahlungstermine für 2027 aus 48 Unternehmen/);
+  assert.equal(calendarRows.length, 48);
 });
 
 test("2027 calendar tickers are unique and payment dates are chronological", () => {
@@ -29,6 +29,11 @@ test("2027 calendar tickers are unique and payment dates are chronological", () 
     return Number(match[2]) * 100 + Number(match[1]);
   });
   assert.ok(dateKeys.every((value, index) => index === 0 || value >= dateKeys[index - 1]));
+});
+
+test("American Tower's confirmed February payment and primary source are documented", () => {
+  assert.ok(calendarRows.includes("| 01.02. | AMT | 1,79 USD | 29.12.2026 | – |"));
+  assert.ok(coverage.includes("https://www.sec.gov/Archives/edgar/data/1053507/000105350726000175/exhibit9912026q4dividend.htm"));
 });
 
 test("Amphenol's confirmed January payment and primary source are documented", () => {

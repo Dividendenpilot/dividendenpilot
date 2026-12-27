@@ -24,6 +24,8 @@ AMT, CCI, GLPI, IRM, ADC und REG verfügen über vier aufeinanderfolgende AFFO-Q
 
 Das idempotente Datenskript `supabase/reit_metrics_q3_2026_seed.sql` enthält den vollständigen 139-Zeilen-Datenbestand. Es fügt nur Zeilen ein, für die die Kombination aus Unternehmen, Kennzahltyp und Quartalsende noch nicht existiert.
 
+Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE` und `REAL_ESTATE_FFO_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert und wurde im Entwicklungsprojekt angewendet. Dadurch bleiben Core FFO und Real Estate FFO technisch getrennt von AFFO.
+
 Die Datenbank-Constraint-Erweiterung für `CORE_FFO_PER_SHARE` und `REAL_ESTATE_FFO_PER_SHARE` ist in `supabase/REIT_METRIC_TYPE_EXTENSIONS.sql` dokumentiert. Sie hält Core FFO und Real Estate FFO ausdrücklich getrennt von AFFO.
 
 Die 19 Quartalsdividenden sind mit `supabase/reit_dividends_quarterly_seed.sql` separat dokumentiert. Monatliche Zahlungen (insbesondere für O und ADC) bleiben im `supabase/reit_dividends_monthly_seed.sql`. Beide Importarten sind idempotent.

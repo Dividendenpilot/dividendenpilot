@@ -15,7 +15,7 @@ assert.ok(start >= 0 && end > start, "Das reine EPS-Fair-Value-Modell muss vor d
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
-  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue };",
+  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue, getFairValueBasisNote };",
   sandbox,
   { filename: "index.html:fair-value-model" }
 );
@@ -146,4 +146,22 @@ test("Bewertungspreis und KGV stammen aus demselben Suchdatensatz", () => {
   assert.match(html, /const currentPrice = Number\(valuation\?\.market_price\)/);
   assert.match(html, /const peRatio = Number\(valuation\?\.pe_ratio\)/);
   assert.match(html, /const eps = matchedEpsFact \? Number\(matchedEpsFact\.fact_value\) : currentPrice \/ peRatio/);
+});
+
+
+test("Fair-Value-Erklärung unterscheidet den exakten SEC-EPS-Rohwert von der KGV-Näherung", () => {
+  const exact = sandbox.fairValueTestApi.getFairValueBasisNote({
+    fact_tag: "EarningsPerShareDiluted",
+    fact_value: 8.98,
+    period_end: "2026-09-26",
+    filed: "2026-11-03"
+  });
+  assert.match(exact, /exakt passende SEC-Jahres-EPS-Rohwert verwendet/);
+  assert.match(exact, /Aktualitäts- und Datenqualitätsfilter/);
+  assert.doesNotMatch(exact, /zurückgerechnet und ist deshalb nur eine Näherung/);
+
+  const fallback = sandbox.fairValueTestApi.getFairValueBasisNote(null);
+  assert.match(fallback, /kein exakt passender SEC-Rohwert/);
+  assert.match(fallback, /auf zwei Dezimalstellen gerundetem KGV zurückgerechnet/);
+  assert.match(fallback, /ist deshalb nur eine Näherung/);
 });

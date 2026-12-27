@@ -11,7 +11,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
 - Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
-- Vierzehn noch nicht angewendete SQL-Dateien:
+- Fünfzehn noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
   3. `20261226094500_add_nike_january_2027_dividend_announcement.sql`
@@ -26,7 +26,9 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   12. `20261227120000_add_confirmed_february_2027_nucor_dividend.sql`
   13. `20261227130000_add_confirmed_january_2027_amphenol_dividend.sql`
   14. `20261227140000_add_confirmed_march_2027_mosaic_dividend.sql`
+  15. `20261227150000_guard_implausible_recurring_dividend_yields.sql`
 - Die elf Seed-Migrationen ergänzen insgesamt 24 Unternehmen mit 24 bestätigten Zahlungsterminen; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
+- Die fünfzehnte Migration ergänzt einen Plausibilitätsguard für die annualisierte laufende Dividendenrendite: frische, reguläre Unternehmensankündigungen werden bevorzugt; ein SEC-basierter wiederkehrender Jahresbetrag über dem aktuellen Aktienkurs wird als `outlier` markiert und weder angezeigt noch als Mindest-Renditefilter akzeptiert. Rohdaten in `company_facts` und `company_dividend_analysis` bleiben unverändert.
 - Die sechste Seed-Datei ergänzt GIS, CLX, HRL, EIX, CAG, KMB und CCI. Alle sieben besitzen aktive, verifizierte `sparcero_iex`-Zuordnungen; KMB ist korrekt an der Nasdaq gelistet. Nur bei CCI wird der offiziell ausdrücklich bestätigte Ex-Tag 15.12.2026 eingetragen; die übrigen sechs Ex-Tage bleiben NULL.
 - Die siebte Seed-Datei ergänzt PSA (3,00 USD am 08.01.2027; angekündigt 03.11.2026, Record Date 15.12.2026) und PFE (0,43 USD am 05.03.2027; angekündigt 10.12.2026, Record Date 22.01.2027). Beide besitzen ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; beide Datensätze fehlen live. Keine der geprüften Quellen nennt einen Ex-Tag, daher bleibt er bei beiden NULL.
 - Die achte Seed-Datei ergänzt Chubb (CB: 1,02 USD am 05.01.2027; angekündigt 19.11.2026, Record Date 11.12.2026). Das Wertpapier besitzt ein aktives, verifiziertes NYSE-Mapping mit Konfidenz 0,99; der passende Datensatz fehlt live. Die geprüfte Unternehmensmitteilung und die Dividendenhistorie nennen keinen Ex-Tag; dieser bleibt NULL.
@@ -76,7 +78,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 
 **Synchronisierungs-/Release-Blocker:** Nach einer zukünftigen PR-Zusammenführung dürfen die drei späteren Dateien nicht zusätzlich als drei neue Live-Migrationen ausgeführt werden. Vor jedem Hosted-Dry-Run bzw. Push muss der ausführbare Migrationsordner mit der Remote-Historie erneut abgeglichen werden. Die spätere PR-Synchronisierung muss die drei Versionsduplikate ausdrücklich auflösen, sodass die bereits angewendeten älteren Versionen die kanonischen Einträge bleiben. Keine `migration repair`, keine manuelle Ledger-Änderung und kein ungezieltes `db push`.
 
-Aktueller Stand im noch nicht synchronisierten Feature-Branch: 63 Remote-Versionen plus die vierzehn in Abschnitt 1 aufgeführten Release-Dateien. Der hier beschriebene Konflikt betrifft den zukünftigen Merge mit dem neueren `main`, nicht die aktuelle vierzehn-teilige Preview-/Release-Vorprüfung.
+Aktueller Stand im noch nicht synchronisierten Feature-Branch: 63 Remote-Versionen plus die fünfzehn in Abschnitt 1 aufgeführten Release-Dateien. Der hier beschriebene Konflikt betrifft den zukünftigen Merge mit dem neueren `main`, nicht die aktuelle fünfzehn-teilige Preview-/Release-Vorprüfung.
 
 ## 2. Vorprüfung – ausschließlich lesend
 
@@ -94,7 +96,7 @@ supabase db push --dry-run --remote
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
 - Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die vierzehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der Dry Run listet exakt die fünfzehn oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
@@ -124,7 +126,7 @@ Erst nach erfolgreicher Vorprüfung und ausdrücklicher Freigabe:
 supabase db push --yes --remote
 ```
 
-Der Push muss genau die vierzehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
+Der Push muss genau die fünfzehn vorgeprüften Migrationen ausführen. Bei einem Fehler sofort stoppen; keine nachfolgenden Deployments ausführen und keine Migrationshistorie manuell reparieren.
 
 Nach Erfolg:
 
@@ -132,7 +134,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung: 77 Einträge insgesamt – 63 bisherige Versionen plus vierzehn neue.
+Erwartung: 78 Einträge insgesamt – 63 bisherige Versionen plus fünfzehn neue.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 
@@ -146,7 +148,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 6. Postchecks
 
-1. **Migrationen:** 77/77 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+1. **Migrationen:** 78/78 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.
@@ -155,7 +157,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 7. Rückfall- und Stoppregeln
 
-- Für diese vierzehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
+- Für diese fünfzehn SQL-Dateien gibt es derzeit keinen getesteten automatischen Gesamt-Rollback. Bei Abweichungen sofort stoppen; keine Zeilen eigenständig löschen und keine Migration-Historie reparieren.
 - Die Seeds verwenden `ON CONFLICT DO NOTHING`; das verhindert Duplikate, macht die Migration aber nicht automatisch reversibel.
 - Die Caterpillar-Korrektur ist auf genau den bestehenden Datensatz begrenzt. Eine Rücksetzung müsste Ex-Tag und Quellenfelder nach separater Prüfung wiederherstellen.
 - Bei Problemen mit der Bank-View muss gezielt die vorherige View-Definition restauriert werden; keine improvisierten Tabellen- oder Rechteänderungen.
@@ -164,7 +166,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 8. Aktueller Freigabestatus
 
-**Nicht ausgeführt.** Alle vierzehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
+**Nicht ausgeführt.** Alle fünfzehn Migrationen sind vorbereitet; Live-Supabase ist unverändert. `get-company-analysis` bleibt live auf Version 28. Merge nach `main`, Live-Deployment und kostenpflichtige Änderungen bleiben gesondert freigabepflichtig.
 
 ## Offizielle Supabase-CLI-Referenzen
 

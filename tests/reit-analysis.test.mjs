@@ -16,7 +16,7 @@ const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
   html.slice(start, end) +
-    "\nglobalThis.reitTestApi = { getReitRowCurrency, matchReitDividendForAffo, calculateReitDividendGrowthForPeriod, calculateReitTtmAffoPerShare, getAnalysisDividendRows };",
+    "\nglobalThis.reitTestApi = { getReitRowCurrency, getUniqueReitMetricForPeriod, getLatestUniqueReitMetric, calculateReitMetricGrowth, calculateReitShareCountDifference, formatReitMetricValue, matchReitDividendForAffo, calculateReitDividendGrowthForPeriod, calculateReitTtmAffoPerShare, getAnalysisDividendRows };",
   sandbox,
   { filename: "index.html:reit-analysis-helpers" }
 );
@@ -186,4 +186,80 @@ test("REIT-Ausschüttungsquoten zeigen die tatsächlich abgeglichene Währung st
   assert.match(renderer, /formatNumber\(ttmDividend, 4\) \+ " " \+ ttmPayoutCurrency/);
   assert.doesNotMatch(renderer, /formatNumber\(dividendValue, 4\) \+ " USD Dividende/);
   assert.doesNotMatch(renderer, /formatNumber\(ttmDividend, 4\) \+ " USD Dividende/);
+});
+
+
+test("REIT-Kennzahlen zeigen bei fehlender Währung keinen USD-Fallback", () => {
+  const unknownTotal = api.formatReitMetricValue({
+    metric_type: "AFFO",
+    metric_value: 1000000,
+    currency: "",
+    unit: ""
+  });
+  const unknownPerShare = api.formatReitMetricValue({
+    metric_type: "AFFO_PER_SHARE",
+    metric_value: 0.62,
+    currency: null,
+    unit: ""
+  });
+  assert.match(unknownTotal, /Währung unbekannt/);
+  assert.match(unknownPerShare, /Währung unbekannt/);
+  assert.doesNotMatch(unknownTotal, /USD/);
+  assert.doesNotMatch(unknownPerShare, /USD/);
+});
+
+test("REIT-Wachstum wird nur bei eindeutigen Vorjahreswerten derselben Währung berechnet", () => {
+  const rows = [
+    { metric_type: "AFFO", period_end: "2026-09-30", metric_value: 100, currency: "USD" },
+    { metric_type: "AFFO", period_end: "2025-09-30", metric_value: 90, currency: "USD" }
+  ];
+  assert.ok(Math.abs(api.calculateReitMetricGrowth(rows, "AFFO", rows[0]) - (100 / 90 - 1) * 100) < 1e-10);
+
+  const mixed = rows.map((row, index) => index === 1 ? { ...row, currency: "EUR" } : row);
+  assert.equal(api.calculateReitMetricGrowth(mixed, "AFFO", mixed[0]), null);
+
+  const duplicate = [...rows, { ...rows[1], metric_value: 95 }];
+  assert.equal(api.calculateReitMetricGrowth(duplicate, "AFFO", duplicate[0]), null);
+});
+
+test("REIT-Aktienzahl-Quervergleich setzt eine einheitliche Währung und eindeutige Paare voraus", () => {
+  const rows = [
+    { metric_type: "FFO", metric_value: 100000000, currency: "USD" },
+    { metric_type: "FFO_PER_SHARE", metric_value: 1.0, currency: "USD" },
+    { metric_type: "AFFO", metric_value: 120000000, currency: "USD" },
+    { metric_type: "AFFO_PER_SHARE", metric_value: 1.2, currency: "USD" }
+  ];
+  assert.equal(api.calculateReitShareCountDifference(rows), 0);
+
+  const mixed = rows.map((row, index) => index === 3 ? { ...row, currency: "EUR" } : row);
+  assert.equal(api.calculateReitShareCountDifference(mixed), null);
+
+  const missing = rows.map((row, index) => index === 0 ? { ...row, currency: "" } : row);
+  assert.equal(api.calculateReitShareCountDifference(missing), null);
+
+  assert.equal(api.calculateReitShareCountDifference([...rows, { ...rows[0] }]), null);
+});
+
+test("REIT-Anzeige wählt keine mehrdeutige neueste Kennzahl willkürlich aus", () => {
+  const rows = [
+    { metric_type: "AFFO", period_end: "2026-09-30", metric_value: 100, currency: "USD" },
+    { metric_type: "AFFO", period_end: "2026-09-30", metric_value: 101, currency: "USD" },
+    { metric_type: "AFFO", period_end: "2026-06-30", metric_value: 95, currency: "USD" }
+  ];
+  assert.equal(api.getLatestUniqueReitMetric(rows, "AFFO"), null);
+  assert.equal(api.getUniqueReitMetricForPeriod(rows, "AFFO", "2026-09-30"), null);
+  assert.equal(api.getUniqueReitMetricForPeriod(rows, "AFFO", "2026-06-30").metric_value, 95);
+});
+
+test("REIT-Renderer nutzt keine pauschalen USD-Defaults mehr für gespeicherte Kennzahlen", () => {
+  const start = html.indexOf("function renderReitAnalysis(");
+  const end = html.indexOf("\nfunction ", start + 10);
+  assert.ok(start >= 0 && end > start);
+  const renderer = html.slice(start, end);
+  assert.match(renderer, /getLatestUniqueReitMetric\(validMetrics, "AFFO"\)/);
+  assert.match(renderer, /formatReitMetricValue\(latestAffo\)/);
+  assert.match(renderer, /calculateReitMetricGrowth\(validMetrics/);
+  assert.match(renderer, /calculateReitShareCountDifference\(rows\)/);
+  assert.doesNotMatch(renderer, /row\.currency\s*\|\|\s*"USD"/);
+  assert.doesNotMatch(renderer, /latestAffo\.currency\s*\|\|\s*"USD"/);
 });

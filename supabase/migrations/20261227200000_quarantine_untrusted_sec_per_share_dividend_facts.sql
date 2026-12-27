@@ -1,7 +1,6 @@
 -- Quarantine implausible SEC dividends-per-share values from derived reporting views.
 -- Values above 100 currency units per share are not treated as recurring per-share
--- dividends without manual source verification. The original SEC facts are retained
--- unchanged in public.company_facts for auditability and later review.
+-- dividends without manual source verification. The original SEC facts are retained unchanged in public.company_facts for auditability and later review.
 --
 -- This is a presentation-layer guard only. It does not update or delete any imported
 -- SEC raw fact. The current stock-finder rate guard remains in

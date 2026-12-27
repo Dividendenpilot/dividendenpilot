@@ -48,3 +48,10 @@ test("Unpublished ex-dates are not inferred from record dates", () => {
   assert.match(coverage, /Ein Ex-Tag wird nur gespeichert, wenn er in der überprüften Unternehmens- oder SEC-Quelle ausdrücklich genannt wird/);
   assert.match(coverage, /Ein fehlender Ex-Tag bleibt `NULL`/);
 });
+
+
+test("Caterpillar's official dividend history confirms the February ex-date",()=>{
+ assert.ok(calendarRows.includes("| 19.02. | CAT | 1,63 USD | 22.01.2027 | 22.01.2027 |"));
+ assert.ok(coverage.includes("https://investors.caterpillar.com/news/news-details/2026/Caterpillar-Inc--Maintains-Dividend/default.aspx"));
+ assert.ok(coverage.includes("https://investors.caterpillar.com/stock-info/dividend-history/default.aspx"));
+});

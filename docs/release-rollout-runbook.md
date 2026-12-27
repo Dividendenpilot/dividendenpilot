@@ -96,7 +96,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 
 - Separater Zweig: `integration/reconcile-migration-duplicates`.
 - **Historischer Integrations-Snapshot (27.12.2026, vor den späteren Seed-Erweiterungen):** Der folgende separate Merge-Commit `a12f29b79adafdae3ec1f4f8f05290047de0a1a9` wurde mit dem damaligen Feature-Head `fcb1e5ce2d71935b61ade4546b8d177342d0a2fe` und `main` geprüft. Er ist nicht der aktuelle PR-Head.
-- Der historische Merge-Commit verwendete bewusst den damals getesteten Feature-Tree
+- Der historische Merge-Commit verwendete den damaligen geprüften Feature-Tree `5bd768c19bab1002a1db03abc77c5cb9522e1921`; er war exakt identisch mit dem damaligen getesteten Feature-Commit. Dieser Tree-SHA beschreibt ausdrücklich nicht den heutigen 22-Migrations-Branch.
 - Der damalige Integrations-Snapshot enthielt 82 SQL-Dateien; diese Zahl gehört ausschließlich zu diesem historischen Test-Tree und ist nicht der aktuelle Feature-Branch-Stand.
 - Die drei neueren `main`-Dateivarianten sind im Integrationsergebnis nicht vorhanden: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446`, `20261224101951` und `20261224102325` bleiben erhalten. Vorherige SHA-Prüfung bestätigte jeweils byteidentischen Inhalt.
 - GitHub vergleicht den Integrationszweig mit `main` als ahead, behind 0; die drei Migrationsdateien werden als Umbenennungen auf die älteren kanonischen Versionen erkannt. Keine doppelte ausführbare SQL-Version bleibt im Integrationsergebnis.

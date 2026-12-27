@@ -1,0 +1,76 @@
+# Dividendenpilot – MVP-Fahrplan Januar 2027
+
+Stand: 27. Dezember 2026  
+Ziel: Veröffentlichung einer stabilen ersten öffentlichen Version im Januar 2027, nach ausdrücklicher Freigabe.
+
+## MVP-Umfang
+
+Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbindung. Sie soll mit möglichst wenig laufenden Kosten zuverlässig nutzbar sein.
+
+| Baustein | Stand | Abnahmekriterium |
+|---|---|---|
+| Dividendenrechner | Vorhanden | Eingaben, Zielkapital, Zeitachse und Szenarien auf Desktop und Mobilgeräten korrekt |
+| Aktienfinder | Vorhanden, Ausbau offen | Suche, verständliche Unternehmensanalyse und nachvollziehbare Kennzahlen |
+| Unternehmensanalyse | Backend vorhanden | Quellen, Datenalter, Währungen und fehlende Werte eindeutig anzeigen |
+| Dividendenkalender | Frontend integriert | Monatsraster, bestätigte Zahlungstermine, Quellenlink und Depotfilter |
+| CSV-Depotimport | Frontend integriert | Trade Republic und Scalable Capital; ISIN-Zuordnung; Stückbestand lokal speichern |
+| Eigener Dividendenkalender | Erste Version integriert | Nur bestätigte Termine für zugeordnete Depotpositionen und rechnerischer Bruttobetrag je Zahlung |
+| REIT-Analyse | Datenbasis ausgebaut | AFFO-Ampel nur mit vollständigen und vergleichbaren AFFO-Daten; FFO-Varianten separat |
+
+## Bereits erledigt
+
+- Der Aktienfinder greift auf die Wertpapier-Suche in Supabase zu.
+- Die Unternehmensanalyse wird über eine öffentliche, nur lesende Edge Function bereitgestellt.
+- Für den Kalender sind 200 Wertpapierzuordnungen mit Status „verified“ vorhanden.
+- Zum Stand dieses Dokuments sind 32 offiziell hinterlegte Zahlungstermine für 2027 aus 32 Unternehmen gespeichert.
+- Der Kalender fragt ausschließlich offiziell hinterlegte Zahlungstermine ab; er leitet keine Zahlungstage aus Rendite oder historischen Quartalswerten ab.
+- Die CSV-Datei wird im Browser verarbeitet. Nur ISINs werden an Supabase übermittelt, damit das Wertpapier zugeordnet werden kann. Stückzahlen und CSV-Inhalte werden nicht hochgeladen.
+- Das lokale Depot bleibt auf dem verwendeten Browser gespeichert. Eine Anmeldung oder Cloud-Synchronisierung gehört nicht zum MVP.
+- Die REIT-Datenbasis umfasst 23 Unternehmen und 244 Kennzahlzeilen; 14 Unternehmen haben AFFO-Reihen.
+
+## Noch vor Veröffentlichung erforderlich
+
+### 1. CSV-Import mit echten Exportdateien abnehmen
+- Je eine unveränderte Beispiel-CSV von Trade Republic und Scalable Capital testen.
+- Käufe, Verkäufe, Sparpläne, Bruchstücke, Teilverkäufe, mehrere ISINs und Fremdwährungen prüfen.
+- Kapitalmaßnahmen, Depotüberträge und Stornos müssen entweder korrekt verarbeitet oder sichtbar als manuell zu prüfende Fälle ausgewiesen werden.
+- Ein Import darf keine bestehenden Bestände unbemerkt verdoppeln.
+
+### 2. Aktienfinder vervollständigen
+- Filter für Dividendenrendite und Ausschüttungsqualität.
+- KGV und Fair Value nur dann ausgeben, wenn eine belastbare Datenquelle und ein nachvollziehbarer Berechnungsweg vorhanden sind.
+- Fehlende oder veraltete Kennzahlen nicht als Nullwert oder als gute Bewertung darstellen.
+- Für Einsteiger die Bedeutung von Rendite, KGV, Ausschüttungsquote und Fair Value kurz erklären.
+
+### 3. Kalender und Depot testen
+- Zahlungstag, Ex-Tag, Währung und Ausschüttung pro Aktie sauber unterscheiden.
+- Depotfilter gegen echte ISIN-Zuordnungen testen.
+- Bei nicht zugeordneten Wertpapieren deutlich sagen, dass keine persönliche Zahlungsschätzung möglich ist.
+- Bei mehreren Wertpapierlinien desselben Unternehmens keine Stückzahl ungeprüft zusammenfassen.
+
+### 4. Qualität und Rechtliches
+- Desktop-, Tablet- und Mobilansicht prüfen.
+- Lade-, Fehler- und Leerdatenzustände testen.
+- Impressum, Datenschutz, Risikohinweise, Quellenhinweise und Datenanbieter-Bedingungen vor dem Livegang prüfen.
+- Keine automatische Anlageempfehlung aus Ampeln oder Fair-Value-Werten ableiten.
+
+## Januar-Zielplan
+
+| Zeitraum | Schwerpunkt | Ergebnis |
+|---|---|---|
+| 1.–7. Januar | CSV-Echtdaten, Kalender und Suchfluss | Kernfunktionen belastbar abgenommen |
+| 8.–14. Januar | Aktienfinder-Filter und Kennzahlen | MVP-Such- und Analyseumfang abgeschlossen |
+| 15.–21. Januar | Mobilansicht, Fehlerbehandlung, Rechtliches | Release-Kandidat |
+| 22.–28. Januar | Gesamttests und Korrekturen | Freigabefähiger Stand |
+| 29.–31. Januar | Letzte Abnahme und Veröffentlichung | Veröffentlichung nur nach Freigabe |
+
+## Bewusst nicht Teil des ersten MVP
+
+- Benutzerkonten und geräteübergreifende Cloud-Synchronisierung.
+- Direkte Broker-APIs oder automatische Zugangsdatenverbindungen.
+- Unbegrenzte Aktienabdeckung ohne verifizierte Kennzahlen.
+- Kostenpflichtige Datenanbieter oder neue laufende Dienste ohne vorherige Zustimmung.
+
+## Release-Regel
+
+Ein Januar-Launch ist das Ziel, kein Grund, unsichere Finanzdaten oder ungeprüfte Importe freizugeben. Wenn ein Baustein nicht korrekt genug ist, wird er im MVP klar als eingeschränkt gekennzeichnet oder vorübergehend deaktiviert. Merge nach `main`, Produktionsveröffentlichung und kostenpflichtige Dienste benötigen weiterhin die ausdrückliche Freigabe.

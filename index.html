@@ -135,7 +135,7 @@ Gib einen Namen oder ein Börsenkürzel ein.
         <div class="import-drop">
           <div>
             <strong>Broker-Datei auswählen</strong>
-            <div class="file-help">CSV-Datei · max. 5 MB · TR: Transaktionsexport · Scalable: PRIME/PRIME+ Transaktionen</div>
+            <div class="file-help">CSV-Datei · max. 5 MB · TR: vollständiger Transaktionsexport · Scalable: PRIME/PRIME+ (wenn im Tarif verfügbar)</div>
           </div>
           <input id="portfolioCsvFile" type="file" accept=".csv,text/csv">
         </div>
@@ -2182,8 +2182,21 @@ function dpRenderCalendar() {
   const month = Number($("calendarMonth").value);
   const allEvents = dpCalendarCache[year] || [];
   const ownOnly = $("onlyPortfolioCalendar").checked;
-  const ownByCompany = new Map(dpPortfolio.filter(row => row.company_id && Number(row.quantity) > 0).map(row => [row.company_id,row]));
-  const events = allEvents.filter(event => !ownOnly || ownByCompany.has(event.company_id));
+  const ownByTicker = new Map(dpPortfolio.filter(row => row.ticker && Number(row.quantity) > 0).map(row => [String(row.ticker).toUpperCase(),row]));
+  const ownByCompany = new Map();
+  dpPortfolio.filter(row => row.company_id && Number(row.quantity) > 0).forEach(row => {
+    if (!ownByCompany.has(row.company_id)) ownByCompany.set(row.company_id,[]);
+    ownByCompany.get(row.company_id).push(row);
+  });
+  const findEventHolding = event => {
+    const aliases = [event.ticker,...(Array.isArray(event.additional_tickers) ? event.additional_tickers : [])].filter(Boolean).map(value => String(value).toUpperCase());
+    for (const ticker of aliases) {
+      if (ownByTicker.has(ticker)) return ownByTicker.get(ticker);
+    }
+    const companyRows = ownByCompany.get(event.company_id) || [];
+    return companyRows.length === 1 ? companyRows[0] : null;
+  };
+  const events = allEvents.filter(event => !ownOnly || Boolean(findEventHolding(event)));
   const monthEvents = events.filter(event => Number(event.payment_date.slice(5,7)) === month);
   const firstDay = new Date(Date.UTC(year,month-1,1));
   const dayOffset = (firstDay.getUTCDay() + 6) % 7;
@@ -2212,7 +2225,7 @@ function dpRenderCalendar() {
     dayEvents.forEach(event => {
       const link = document.createElement("a");
       link.className = "calendar-event";
-      const holding = ownByCompany.get(event.company_id);
+      const holding = findEventHolding(event);
       const ticker = event.ticker || event.company_name || "Dividende";
       const perShare = formatNumber(event.dividend_per_share,4) + " " + event.currency;
       link.textContent = ticker + " · " + perShare;
@@ -2220,6 +2233,10 @@ function dpRenderCalendar() {
         const amount = Number(holding.quantity) * Number(event.dividend_per_share);
         const estimate = document.createElement("small");
         estimate.textContent = "Dein Anteil: " + formatNumber(amount,2) + " " + event.currency;
+        link.appendChild(estimate);
+      } else if (ownOnly && (ownByCompany.get(event.company_id) || []).length > 1) {
+        const estimate = document.createElement("small");
+        estimate.textContent = "Mehrere Wertpapierlinien – Zuordnung prüfen";
         link.appendChild(estimate);
       }
       link.href = event.source_document_url || "#";

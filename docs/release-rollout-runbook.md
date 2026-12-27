@@ -221,7 +221,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 6. Postchecks
 
-1. **Migrationen:** 86/86 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+1. **Migrationen:** 87/87 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.

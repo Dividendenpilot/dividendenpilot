@@ -3409,6 +3409,9 @@ function parseCsvRecords(rawText) {
     throw new Error("Die CSV-Datei enthält doppelte Spaltenüberschriften. Bitte exportiere die Datei erneut.");
   }
   const records = rows.slice(1).map(cells => {
+    if (cells.length > headers.length) {
+      throw new Error("Eine CSV-Datenzeile enthält mehr Felder als die Spaltenüberschrift. Bitte prüfe Trennzeichen und Anführungszeichen.");
+    }
     const record = {};
     headers.forEach((header, index) => {
       record[header] = String(cells[index] == null ? "" : cells[index]).trim();

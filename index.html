@@ -361,12 +361,48 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     });
   });
   const newestMetricPeriod = [...metricGroups.keys()].sort().reverse()[0];
+  const latestPeriodIssues = [];
   if (newestMetricPeriod) {
     const newestRows = metricGroups.get(newestMetricPeriod) || [];
-    if (!newestRows.some(row => row.metric_type === "AFFO") || !newestRows.some(row => row.metric_type === "AFFO_PER_SHARE")) {
-      qualityIssues.push("Für das jüngste Quartal fehlen AFFO oder AFFO je Aktie.");
+    const latestCounts = {};
+    newestRows.forEach(row => { latestCounts[row.metric_type] = (latestCounts[row.metric_type] || 0) + 1; });
+    Object.entries(latestCounts).forEach(([type, count]) => {
+      if (count > 1) latestPeriodIssues.push("Mehrere " + type + "-Werte für das jüngste Quartal.");
+    });
+
+    const latestAffo = newestRows.find(row => row.metric_type === "AFFO");
+    const latestAffoPerShare = newestRows.find(row => row.metric_type === "AFFO_PER_SHARE");
+    if (!latestAffo || !latestAffoPerShare) {
+      latestPeriodIssues.push("Für das jüngste Quartal fehlt AFFO oder AFFO je Aktie.");
+    }
+
+    const periodStarts = [...new Set(newestRows.map(row => String(row.period_start || "")).filter(Boolean))];
+    if (newestRows.some(row => !row.period_start) || periodStarts.length !== 1) {
+      latestPeriodIssues.push("Die Kennzahlen des jüngsten Quartals haben keinen einheitlichen Berichtszeitraum.");
+    } else {
+      const startTime = Date.parse(periodStarts[0] + "T00:00:00Z");
+      const endTime = Date.parse(newestMetricPeriod + "T00:00:00Z");
+      const periodDays = Math.round((endTime - startTime) / 86400000) + 1;
+      if (!Number.isFinite(periodDays) || periodDays < 70 || periodDays > 105) {
+        latestPeriodIssues.push("Der jüngste Berichtszeitraum sieht nicht wie ein einzelnes Quartal aus (" + (Number.isFinite(periodDays) ? periodDays + " Tage" : "ungültige Datumsangabe") + ").");
+      }
+    }
+
+    if (latestAffo && latestAffoPerShare) {
+      if (Number(latestAffo.metric_value) <= 0 || Number(latestAffoPerShare.metric_value) <= 0) {
+        latestPeriodIssues.push("AFFO oder AFFO je Aktie ist im jüngsten Quartal nicht positiv.");
+      }
+      if (!latestAffo.currency || !latestAffoPerShare.currency || String(latestAffo.currency).toUpperCase() !== String(latestAffoPerShare.currency).toUpperCase()) {
+        latestPeriodIssues.push("Währung von AFFO und AFFO je Aktie stimmt im jüngsten Quartal nicht überein.");
+      }
+      [latestAffo, latestAffoPerShare].forEach(row => {
+        if (!row.source || !row.source_document_url || !/^https:\/\//i.test(String(row.source_document_url))) {
+          latestPeriodIssues.push("Für AFFO oder AFFO je Aktie fehlt im jüngsten Quartal eine überprüfbare Quellenangabe.");
+        }
+      });
     }
   }
+  qualityIssues.push(...latestPeriodIssues);
   const qualityBox = document.createElement("div");
   qualityBox.className = "reit-rating";
   const qualityTitle = document.createElement("strong");
@@ -403,6 +439,42 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         "2026-03-31": { FFO: 872390000, FFO_PER_SHARE: 0.82, AFFO: 650907000, AFFO_PER_SHARE: 0.61 },
         "2025-12-31": { FFO: 604767000, FFO_PER_SHARE: 0.57, AFFO: 642527000, AFFO_PER_SHARE: 0.60 },
         "2025-09-30": { FFO: 762040000, FFO_PER_SHARE: 0.71, AFFO: 637569000, AFFO_PER_SHARE: 0.60 }
+      }
+    },
+    {
+      name: "GLPI Q3 2026 Earnings Release",
+      sourceUrlPart: "glpi-2026930ex991final.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm",
+      periods: {
+        "2026-09-30": { FFO: 275900000, FFO_PER_SHARE: 0.92, AFFO: 311700000, AFFO_PER_SHARE: 1.04 },
+        "2025-09-30": { FFO: 315500000, FFO_PER_SHARE: 1.08, AFFO: 282000000, AFFO_PER_SHARE: 0.97 }
+      }
+    },
+    {
+      name: "Iron Mountain Q3 2026 Earnings Release",
+      sourceUrlPart: "Iron-Mountain-Reports-Third-Quarter-2026-Results",
+      reportUrl: "https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx",
+      periods: {
+        "2026-09-30": { AFFO: 458420000, AFFO_PER_SHARE: 1.53 },
+        "2025-09-30": { AFFO: 393316000, AFFO_PER_SHARE: 1.32 }
+      }
+    },
+    {
+      name: "Crown Castle Q3 2026 Earnings Release",
+      sourceUrlPart: "crown-castle-reports-third-quarter-2026-results-and-updates",
+      reportUrl: "https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates",
+      periods: {
+        "2026-09-30": { AFFO: 530000000, AFFO_PER_SHARE: 1.24 },
+        "2025-09-30": { AFFO: 490000000, AFFO_PER_SHARE: 1.12 }
+      }
+    },
+    {
+      name: "American Tower Q3 2026 Earnings Release",
+      sourceUrlPart: "american-tower-corporation-reports-third-quarter-2026-financial",
+      reportUrl: "https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial",
+      periods: {
+        "2026-09-30": { AFFO: 1335000000, AFFO_PER_SHARE: 2.87 },
+        "2025-09-30": { AFFO: 1303100000, AFFO_PER_SHARE: 2.78 }
       }
     },
     {
@@ -487,7 +559,11 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     officialCheckTitle.textContent = confirmedSourcePeriods.size === totalPeriods
       ? "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " Quartale bestätigt"
       : "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " von " + totalPeriods + " Quartalen bestätigt";
-    officialCheckDescription.textContent = "FFO, FFO je Aktie, AFFO und AFFO je Aktie wurden für die hinterlegten Quartale mit den hinterlegten offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur vollständige Wertepaare innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die konkret aufgeführten Perioden.";
+    const officialMetricLabels = { FFO: "FFO", FFO_PER_SHARE: "FFO je Aktie", AFFO: "AFFO", AFFO_PER_SHARE: "AFFO je Aktie" };
+    const checkedMetricLabels = [...new Set(Object.values(matchedOfficialProfile.periods).flatMap(values => Object.keys(values)))]
+      .map(type => officialMetricLabels[type] || type)
+      .join(", ");
+    officialCheckDescription.textContent = checkedMetricLabels + " wurden für die hinterlegten Quartale mit dem offiziellen Unternehmensbericht verglichen. Als bestätigt gelten nur die konkret hinterlegten Kennzahlen innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die aufgeführten Perioden.";
     if (officialVerificationIssues.length) {
       const issueList = document.createElement("ul");
       officialVerificationIssues.forEach(note => {
@@ -693,6 +769,8 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const latestPeriod = latestAffoPerShare ? new Date(String(latestAffoPerShare.period_end) + "T00:00:00Z") : null;
   const daysSinceReport = latestPeriod && Number.isFinite(latestPeriod.getTime()) ? Math.floor((Date.now() - latestPeriod.getTime()) / 86400000) : null;
   const dataIsStale = daysSinceReport === null || daysSinceReport > 180;
+  const latestOfficialMismatch = Boolean(matchedOfficialProfile && newestMetricPeriod && officialVerificationIssues.some(note => note.startsWith(newestMetricPeriod + ":")));
+  const latestPeriodIsReliable = Boolean(newestMetricPeriod) && latestPeriodIssues.length === 0 && !latestOfficialMismatch;
 
   const rating = document.createElement("div");
   rating.className = "reit-rating";
@@ -701,9 +779,11 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const dot = document.createElement("span");
   dot.className = "reit-dot";
   const title = document.createElement("strong");
-  if (checks.length < 2 || dataIsStale) {
+  if (checks.length < 2 || dataIsStale || !latestPeriodIsReliable) {
     dot.classList.add("reit-grey");
-    title.textContent = dataIsStale ? "REIT-Ampel: Datenbestand veraltet" : "REIT-Ampel: Noch keine ausreichenden Daten";
+    title.textContent = !latestPeriodIsReliable
+      ? "REIT-Ampel: Datenprüfung erforderlich"
+      : dataIsStale ? "REIT-Ampel: Datenbestand veraltet" : "REIT-Ampel: Noch keine ausreichenden Daten";
   } else {
     const level = Math.max(...checks.map(item => item.level));
     const provisional = checks.length < 3;
@@ -713,7 +793,9 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   heading.append(dot, title);
   rating.appendChild(heading);
   const description = document.createElement("p");
-  description.textContent = dataIsStale ? "Die jüngsten AFFO-Daten sind älter als 180 Tage oder ihr Datum fehlt. Deshalb wird keine Ampelfarbe vergeben. Bitte aktuelle Unternehmensberichte abwarten bzw. Daten ergänzen." : checks.length < 2 ? "Für eine vorläufige Ampel müssen mindestens zwei der drei Kriterien berechenbar sein. Fehlende Daten werden separat ausgewiesen und nicht als positiv gewertet." : checks.length < 3 ? "Vorläufige Ampel auf Basis von " + checks.length + " von 3 Kriterien. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Fehlende Daten werden nicht als positiv gewertet." : "Die Gesamtampel übernimmt jeweils die schwächste der drei Einzelbewertungen. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Schwellenwerte sind vereinfachte Orientierungswerte, keine allgemeingültigen REIT-Regeln und keine Kauf- oder Verkaufsempfehlung.";
+  description.textContent = !latestPeriodIsReliable
+    ? "Die Kennzahlen des jüngsten Quartals sind strukturell nicht vollständig oder stimmen nicht mit dem hinterlegten Originalbericht überein. Bis zur Klärung wird bewusst keine Ampelfarbe vergeben."
+    : dataIsStale ? "Die jüngsten AFFO-Daten sind älter als 180 Tage oder ihr Datum fehlt. Deshalb wird keine Ampelfarbe vergeben. Bitte aktuelle Unternehmensberichte abwarten bzw. Daten ergänzen." : checks.length < 2 ? "Für eine vorläufige Ampel müssen mindestens zwei der drei Kriterien berechenbar sein. Fehlende Daten werden separat ausgewiesen und nicht als positiv gewertet." : checks.length < 3 ? "Vorläufige Ampel auf Basis von " + checks.length + " von 3 Kriterien. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Fehlende Daten werden nicht als positiv gewertet." : "Die Gesamtampel übernimmt jeweils die schwächste der drei Einzelbewertungen. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Schwellenwerte sind vereinfachte Orientierungswerte, keine allgemeingültigen REIT-Regeln und keine Kauf- oder Verkaufsempfehlung.";
   rating.appendChild(description);
   if (checks.length) {
     const list = document.createElement("ul");

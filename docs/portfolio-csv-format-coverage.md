@@ -18,7 +18,9 @@ Der Importer:
 - leitet Kauf/Verkauf aus `category` und `type` ab;
 - verwendet die ISIN in `symbol` für die Wertpapierzuordnung;
 - setzt das Vorzeichen anhand des Buchungstyps, sodass ein negativer Verkaufswert nicht doppelt negiert wird;
-- ignoriert Cash-Dividenden und zählt Kapitalmaßnahmen separat, statt diese fälschlich als gewöhnliche Trades zu verbuchen.
+- ignoriert Cash-Dividenden für die Stückzahlberechnung; sie sind keine Kauf-/Verkaufsbuchungen.
+- importiert `DELIVERY/FREE_RECEIPT` als positiven Bestandszugang. Das ursprüngliche Kaufdatum und der Anschaffungswert des übertragenen Bestands sind in dieser Buchung nicht enthalten; der Import weist deshalb ausdrücklich auf diese fehlenden historischen Angaben hin.
+- lässt andere Kapitalmaßnahmen wie `CORPORATE_ACTION/SPLIT`, `SPIN_OFF` oder Umtausch unverrechnet und zeigt eine Bestandswarnung. Die Stückzahl kann deshalb ohne manuelle Korrektur abweichen.
 
 Quellenhinweis: Trade Republic beschreibt den CSV-Spaltenaufbau nicht öffentlich als technisches Schema. Die getestete 23-Spalten-Struktur basiert daher auf jüngeren unabhängigen Dokumentationen und dort wiedergegebenen Exportbeispielen; die Importfunktion sollte mit einem echten, anonymisierten Nutzerexport gegengeprüft werden:
 - [SmartKontoauszug: Trade-Republic-CSV-Export, 6. Dezember 2026](https://smartkontoauszug.de/blog/trade-republic-csv-export)
@@ -31,7 +33,7 @@ Der derzeit dokumentierte manuelle CSV-Export für Broker-Transaktionen ist im o
 
 Ein verbreitetes Exportformat verwendet die Spalten `date`, `time`, `status`, `reference`, `description`, `assetType`, `type`, `isin`, `shares`, `price`, `amount`, `fee`, `tax`, `currency`. Das aktuelle Parser-Design erkennt die case-insensitive Header, Semikolon-Trennung, deutsche Dezimalkommas, die Statuswerte `Executed` / `Ausgeführt`, den Asset-Typ `Security` / `Wertpapier` und die Buchungstypen Buy / Sell.
 
-Der Test nutzt ein repräsentatives Beispiel aus dem [Portfolio-Performance-Forum, 24. Oktober 2024](https://forum.portfolio-performance.info/t/csv-import-von-scalable-capital/30113). Wegen des älteren Datums ist der tatsächliche aktuelle Scalable-Export noch mit einer anonymisierten Originaldatei zu bestätigen.
+Der Test nutzt ein repräsentatives Beispiel aus dem [Portfolio-Performance-Forum, 24. Oktober 2024](https://forum.portfolio-performance.info/t/csv-import-von-scalable-capital/30113) und prüft zusätzlich die dort bekannte Buchungsart `Savings plan`. Der Parser behandelt Sparplanausführungen wie Käufe. Wegen des älteren Datums ist der tatsächliche aktuelle Scalable-Export noch mit einer anonymisierten Originaldatei zu bestätigen.
 
 ## Noch offener Realdatei-Test
 

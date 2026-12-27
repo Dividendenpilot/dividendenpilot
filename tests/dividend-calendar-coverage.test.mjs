@@ -60,3 +60,10 @@ test("Caterpillar's official dividend history confirms the February ex-date",()=
  assert.ok(coverage.includes("https://investors.caterpillar.com/news/news-details/2026/Caterpillar-Inc--Maintains-Dividend/default.aspx"));
  assert.ok(coverage.includes("https://investors.caterpillar.com/stock-info/dividend-history/default.aspx"));
 });
+
+
+test("Pfizer's official dividend history confirms the March 2027 payment ex-date", () => {
+  assert.ok(calendarRows.includes("| 05.03. | PFE | 0,43 USD | 22.01.2027 | 22.01.2027 |"));
+  assert.ok(coverage.includes("https://investors.pfizer.com/Investors/stock-dividend/dividend-split-history/default.aspx"));
+  assert.ok(coverage.includes("https://www.pfizer.com/print/pdf/node/563840"));
+});

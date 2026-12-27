@@ -15,7 +15,7 @@ assert.ok(start >= 0 && end > start, "Das reine EPS-Fair-Value-Modell muss vor d
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
-  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue, getFairValueBasisNote };",
+  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue, getFairValueBasisNote, getFairValueCurrency };",
   sandbox,
   { filename: "index.html:fair-value-model" }
 );
@@ -167,4 +167,25 @@ test("Fair-Value-Erklärung unterscheidet den exakten SEC-EPS-Rohwert von der KG
   assert.match(fallback, /kein exakt passender SEC-Rohwert/);
   assert.match(fallback, /auf zwei Dezimalstellen gerundetem KGV zurückgerechnet/);
   assert.match(fallback, /ist deshalb nur eine Näherung/);
+});
+
+
+test("Fair Value verwendet nur eine eindeutig bekannte und übereinstimmende Kurswährung", () => {
+  const resolveCurrency = sandbox.fairValueTestApi.getFairValueCurrency;
+  assert.equal(resolveCurrency({ market_price_currency: "USD" }, { currency: "USD" }), "USD");
+  assert.equal(resolveCurrency({ market_price_currency: "usd" }, { currency: "USD" }), "USD");
+  assert.equal(resolveCurrency({ market_price_currency: "EUR" }, { currency: "EUR" }), "EUR");
+  assert.equal(resolveCurrency({ market_price_currency: "USD" }, { currency: "EUR" }), "");
+  assert.equal(resolveCurrency({ market_price_currency: "USD" }, { currency: "" }), "USD");
+  assert.equal(resolveCurrency({ market_price_currency: "" }, { currency: "USD" }), "");
+  assert.equal(resolveCurrency({}, { currency: "USD" }), "");
+  assert.equal(resolveCurrency({ market_price_currency: "US" }, { currency: "US" }), "");
+  assert.equal(resolveCurrency({ market_price_currency: "US1" }, { currency: "US1" }), "");
+  assert.equal(resolveCurrency({ market_price_currency: "USD" }, { currency: "EURO" }), "");
+});
+
+test("Fair Value zeigt einen Währungsfehler statt eine fehlende Kurswährung als USD zu behandeln", () => {
+  assert.match(html, /const currency = getFairValueCurrency\(valuation, security\)/);
+  assert.match(html, /Berichtswährung des aktuellen Kurses fehlt oder stimmt nicht mit der Wertpapierwährung überein/);
+  assert.doesNotMatch(html, /valuation\.market_price_currency \|\| security\?\.currency \|\| "USD"/);
 });

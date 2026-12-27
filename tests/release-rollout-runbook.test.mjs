@@ -23,15 +23,12 @@ const expectedMigrations = [
   "20261227120000_add_confirmed_february_2027_nucor_dividend.sql",
   "20261227130000_add_confirmed_january_2027_amphenol_dividend.sql",
   "20261227140000_add_confirmed_march_2027_mosaic_dividend.sql",
-    "20261227150000_guard_implausible_recurring_dividend_yields.sql",
-  assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
-  assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
-  assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
-    "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
-    "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
-    "20261227180000_add_dividend_status_event_guard.sql",
-    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql"
-    "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql",
+  "20261227150000_guard_implausible_recurring_dividend_yields.sql",
+  "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
+  "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
+  "20261227180000_add_dividend_status_event_guard.sql",
+  "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
+  "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"
 ];
 
 test("Release-Runbook listet alle zwanzig vorbereiteten Migrationen in Zeitstempelreihenfolge", () => {
@@ -163,7 +160,7 @@ test("Release-Runbook führt alle zwanzig ausstehenden Migrationen und die best�
     "20261227160000_add_confirmed_february_2027_air_products_dividend.sql",
     "20261227170000_add_confirmed_january_2027_franklin_templeton_dividend.sql",
     "20261227180000_add_dividend_status_event_guard.sql",
-    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql"
+    "20261227190000_add_confirmed_january_2027_regency_centers_dividend.sql",
     "20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"
   ]) {
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
@@ -195,6 +192,9 @@ test("Release-Runbook führt alle zwanzig ausstehenden Migrationen und die best�
   assert.match(runbook, /KMB ist korrekt an der Nasdaq gelistet/);
   assert.match(runbook, /61 Unternehmen \/ 60 zukünftige Zahlungszeilen/);
   assert.match(runbook, /20261227150000_guard_implausible_recurring_dividend_yields\.sql/);
+  assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
+  assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
+  assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
   assert.match(runbook, /83 Einträge insgesamt – 63 bisherige Versionen plus zwanzig neue/);
   assert.match(runbook, /83\/83 Versionen vorhanden/);
   assert.match(runbook, /Der Push muss genau die zwanzig vorgeprüften Migrationen ausführen/);

@@ -1,6 +1,6 @@
 # Dividendenkalender 2027 – bestätigte Unternehmensankündigungen
 
-**Datenstand: 27.12.2026 · 37 Zahlungstermine für 2027 aus 37 Unternehmen**
+**Datenstand: 27.12.2026 · 38 Zahlungstermine für 2027 aus 38 Unternehmen**
 
 Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen für das Kalenderjahr 2027, deren Wertpapier im aktiven, verifizierten 200er-MVP-Universum hinterlegt ist. Es werden keine Zahlungstage aus Dividendenrendite, historischen Mustern oder Quartalsintervallen abgeleitet.
 
@@ -34,6 +34,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 | 09.02. | MA | 1,00 USD | 08.01.2027 | – |
 | 10.02. | AXP | 0,95 USD | 08.01.2027 | – |
 | 11.02. | NUE | 0,58 USD | 31.12.2026 | – |
+| 18.03. | MOS | 0,22 USD | 08.03.2027 | – |
 | 12.02. | ACN | 1,71 USD | 13.01.2027 | – |
 | 16.02. | ABBV | 1,82 USD | 15.01.2027 | 15.01.2027 |
 | 19.02. | CAT | 1,63 USD | 22.01.2027 | – |
@@ -94,6 +95,7 @@ Diese Übersicht enthält ausschließlich offiziell erklärte Ausschüttungen f�
 - [Pfizer – Q1-2027-Dividende, angekündigt am 10.12.2026](https://www.pfizer.com/print/pdf/node/563840)
 - [Nucor – Dividendenerhöhung, angekündigt am 15.12.2026](https://investors.nucor.com/news/news-details/2026/Nucor-Announces-Increase-in-Cash-Dividend/default.aspx)
 - [Amphenol – Dividendenerhöhung, veröffentlicht am 28.10.2026](https://investors.amphenol.com/news-and-events/news-details/2026/Amphenol-Reports-Record-Third-Quarter-2026-Results-and-Announces-Dividend-Increase-and-New-Stock-Repurchase-Program/default.aspx)
+- [Mosaic – Quartalsdividende, angekündigt am 18.12.2026](https://investors.mosaicco.com/press-releases/news-details/2026/Mosaic-Announces-Quarterly-Dividend-of-0-22-Per-Share-d5a51834b/default.aspx)
 
 ## Datenregeln und Grenzen
 

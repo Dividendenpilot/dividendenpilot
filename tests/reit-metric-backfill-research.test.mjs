@@ -35,7 +35,7 @@ test("The REIT research does not mislabel Core FFO or FAD as AFFO or ordinary FF
 });
 
 test("A new REIT metric migration is not hand-authored without the Supabase CLI scaffold", () => {
-  assert.match(research, /erst nach Erzeugung über `supabase migration new`/);
+  assert.match(research, /erst nach Verfügbarkeit des Supabase-CLI mit `supabase migration new`/);
   assert.match(research, /bewusst keine Migrationsdatei von Hand erzeugt/);
   assert.match(research, /keine Live-Supabase-Schreiboperation ausgeführt/);
 });

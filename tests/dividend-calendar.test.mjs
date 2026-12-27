@@ -155,3 +155,10 @@ test("Kalenderjahre bleiben mit der UTC-API-Grenze synchron und respektieren das
   assert.match(initSource, /const calendarYearRange = getCalendarYearRange\(\)/);
   assert.doesNotMatch(initSource, /new Date\(\)\.getFullYear\(\)/);
 });
+
+
+test("The public calendar event counter is labeled as payments, not unique payment days", () => {
+  assert.ok(html.includes('<div><strong id="calendarCount">–</strong><span>bestätigte Zahlungen</span></div>'));
+  assert.ok(!html.includes('<div><strong id="calendarCount">–</strong><span>bestätigte Zahlungstage</span></div>'));
+  assert.ok(html.includes('$("calendarCount").textContent = String(events.length)'));
+});

@@ -355,3 +355,49 @@ test("Monatlicher REIT-Zahler Realty Income hält Quartalssummen und Monatswachs
   assert.ok(Math.abs(monthlyGrowth - (0.274 / 0.2695 - 1) * 100) < 1e-10);
   assert.ok(Math.abs(quarterlyRows[0].dividend_ttm - (quarterlyReports.reduce((sum, row) => sum + row.dividend_per_share, 0))) < 1e-10);
 });
+
+
+test("REIT-Renderer unterstützt veröffentlichte FFO-Varianten ohne sie als AFFO umzudeuten", () => {
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  const renderer = html.slice(rendererStart, rendererEnd);
+
+  for (const type of [
+    "CORE_FFO_PER_SHARE",
+    "REAL_ESTATE_FFO_PER_SHARE",
+    "FFOA_PER_SHARE",
+    "NORMALIZED_FFO_PER_SHARE"
+  ]) {
+    assert.ok(renderer.includes(type), "Fehlende Unterstützung für " + type);
+  }
+  for (const label of [
+    "Core FFO je Aktie",
+    "Real Estate FFO je Aktie",
+    "FFO (bereinigt) je Aktie",
+    "Normalisiertes FFO je Aktie"
+  ]) {
+    assert.ok(renderer.includes(label), "Fehlende deutsche Kennzahlenbezeichnung " + label);
+  }
+  assert.match(renderer, /Keine AFFO-basierte Ausschüttungsquote berechenbar/);
+  assert.doesNotMatch(renderer, /Für das jüngste Quartal fehlen AFFO oder AFFO je Aktie/);
+});
+
+test("Vornado-Originalberichtprofil sichert fünf Quartale mit FFO, FFO je Aktie und bereinigtem FFO je Aktie", () => {
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  const renderer = html.slice(rendererStart, rendererEnd);
+
+  assert.ok(renderer.includes("Vornado Realty Trust – Q3 2026 bis Q3 2025"));
+  assert.ok(renderer.includes('sourceUrlPart: "investors.vno.com"'));
+  for (const expected of [
+    '"2026-09-30": { FFO: 122646000, FFO_PER_SHARE: 0.62, FFOA_PER_SHARE: 0.65 }',
+    '"2026-06-30": { FFO: 144078000, FFO_PER_SHARE: 0.74, FFOA_PER_SHARE: 0.67 }',
+    '"2026-03-31": { FFO: 96263000, FFO_PER_SHARE: 0.49, FFOA_PER_SHARE: 0.52 }',
+    '"2025-12-31": { FFO: 112927000, FFO_PER_SHARE: 0.56, FFOA_PER_SHARE: 0.55 }',
+    '"2025-09-30": { FFO: 117372000, FFO_PER_SHARE: 0.58, FFOA_PER_SHARE: 0.57 }'
+  ]) {
+    assert.ok(renderer.includes(expected), "Vornado-Referenzwert fehlt: " + expected);
+  }
+});

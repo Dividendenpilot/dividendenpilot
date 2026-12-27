@@ -1023,6 +1023,11 @@ function getFairValueCurrency(valuation, security) {
   return marketCurrency;
 }
 
+function isReitCompany(company) {
+  const industryText = [company?.industry, company?.industry_de].filter(Boolean).join(" ");
+  return /\breits?\b|real estate investment trusts?/i.test(industryText);
+}
+
 function renderFairValueModule(panel, valuation, security, company, reitMetrics, bankMetrics, valuationFacts = []) {
   const section = document.createElement("section");
   section.className = "fair-value-section";
@@ -1031,8 +1036,7 @@ function renderFairValueModule(panel, valuation, security, company, reitMetrics,
     "Eine nachvollziehbare Orientierungsrechnung auf Basis des zuletzt gemeldeten SEC-Jahres-EPS. Du kannst alle Modellannahmen verändern; es handelt sich nicht um ein Kursziel des Datenanbieters.");
 
   const industryText = [company?.industry, company?.industry_de, company?.sector].filter(Boolean).join(" ");
-  const isReit = (Array.isArray(reitMetrics) && reitMetrics.length > 0) ||
-    /\breit\b|real estate investment trust/i.test(industryText);
+  const isReit = (Array.isArray(reitMetrics) && reitMetrics.length > 0) || isReitCompany(company);
   if (isReit) {
     addTextElement(section, "p", "fair-value-status",
       "Für REITs wird dieses EPS-Modell bewusst nicht angewendet. Bei Immobiliengesellschaften sind FFO/AFFO, Verschuldung und Immobilienbewertungen aussagekräftiger; dafür bleibt die separate REIT-Analyse maßgeblich.");
@@ -1754,11 +1758,23 @@ async function loadCompanyAnalysis(item) {
 }
 
 
-function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, fundamentals) {
-  if (!Array.isArray(metrics) || metrics.length === 0) return;
+function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, fundamentals, company = {}) {
+  const isClassifiedReit = isReitCompany(company);
+  const renderUnavailableState = message => {
+    if (!isClassifiedReit) return;
+    addTextElement(panel, "h4", "analysis-subhead", "REIT-Kennzahlen – FFO / AFFO");
+    addTextElement(panel, "p", "analysis-note", message);
+  };
+  if (!Array.isArray(metrics) || metrics.length === 0) {
+    renderUnavailableState("Das EPS-basierte KGV ist für REITs nicht anwendbar. FFO/AFFO sind für die Einordnung grundsätzlich aussagekräftiger, sind für dieses Unternehmen in Dividendenpilot derzeit jedoch noch nicht hinterlegt. Es werden keine Kennzahlen geschätzt.");
+    return;
+  }
 
   const validMetrics = metrics.filter(row => row && typeof row.metric_type === "string" && row.period_end && row.metric_value !== null && row.metric_value !== undefined && Number.isFinite(Number(row.metric_value)));
-  if (!validMetrics.length) return;
+  if (!validMetrics.length) {
+    renderUnavailableState("REIT erkannt, aber die hinterlegten FFO-/AFFO-Einträge enthalten keinen vollständig validierbaren Zeitraum und Zahlenwert. Deshalb werden sie nicht angezeigt; es werden keine Kennzahlen geschätzt.");
+    return;
+  }
 
   addTextElement(panel, "h4", "analysis-subhead", "REIT-Kennzahlen – FFO / AFFO");
 
@@ -3136,7 +3152,7 @@ function renderCompanyAnalysis(panel, data) {
     }
   }
 
-  renderReitAnalysis(panel, reitMetrics, dividends, monthlyDividendPayments, fundamentals);
+  renderReitAnalysis(panel, reitMetrics, dividends, monthlyDividendPayments, fundamentals, company);
 
   addTextElement(panel, "p", "analysis-note", "Hinweis: SEC-Fundamentaldaten stammen aus veröffentlichten Unternehmensberichten und können zeitverzögert sein. " + (marketQuote?.provider === "SPARCERO_IEX_DAILY"
       ? "Der historische Tages-Schlusskurs stammt aus dem IEX-Handelsplatzfeed über Sparcero. Er bildet nur IEX-Trades ab, nicht den konsolidierten US-Markt; historische Tagesdaten sind nicht um Splits oder Dividenden bereinigt. "

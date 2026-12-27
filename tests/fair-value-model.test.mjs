@@ -16,7 +16,7 @@ assert.ok(start >= 0 && end > start, "Das reine EPS-Fair-Value-Modell muss vor d
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
-  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue, getFairValueBasisNote, getFairValueCurrency };",
+  html.slice(start, end) + "\nglobalThis.fairValueTestApi = { getMatchedAnnualEpsFact, calculateEpsFairValue, getFairValueBasisNote, getFairValueCurrency, isReitCompany };",
   sandbox,
   { filename: "index.html:fair-value-model" }
 );
@@ -136,7 +136,8 @@ test("Die Oberfläche zeigt Modellbasis, Datenstichtag und Grenzen transparent",
 
 test("REITs, SEC-Banken, separat analysierte Finanzunternehmen und negative EPS werden ausgeschlossen", () => {
   assert.match(html, /if \(isReit\)/);
-  assert.ok(html.includes(String.fromCharCode(47, 92, 98, 114, 101, 105, 116, 92, 98) + "|real estate investment trust/i"));
+  assert.ok(html.includes("function isReitCompany(company)"));
+  assert.ok(html.includes("const isReit = (Array.isArray(reitMetrics) && reitMetrics.length > 0) || isReitCompany(company);"));
   assert.match(html, /const isBankingBusiness = \/bank\/i\.test\(industryText\)/);
   assert.match(html, /if \(hasBankMetrics \|\| isBankingBusiness\)/);
   assert.match(html, /keine pauschale EPS-Bewertung angezeigt/);
@@ -152,6 +153,13 @@ test("Bewertungspreis und KGV stammen aus demselben Suchdatensatz", () => {
   assert.match(html, /const eps = matchedEpsFact \? Number\(matchedEpsFact\.fact_value\) : currentPrice \/ peRatio/);
 });
 
+
+test("REIT-Klassifikation erkennt englische und deutsche SEC-Branchenbezeichnungen", () => {
+  const isReitCompany = sandbox.fairValueTestApi.isReitCompany;
+  assert.equal(isReitCompany({ industry: "Real Estate Investment Trusts" }), true);
+  assert.equal(isReitCompany({ industry_de: "Immobiliengesellschaften (REITs)" }), true);
+  assert.equal(isReitCompany({ industry: "Utilities", industry_de: "Versorger" }), false);
+});
 
 test("Fair-Value-Erklärung unterscheidet den exakten SEC-EPS-Rohwert von der KGV-Näherung", () => {
   const exact = sandbox.fairValueTestApi.getFairValueBasisNote({

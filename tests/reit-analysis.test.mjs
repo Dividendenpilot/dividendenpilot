@@ -259,34 +259,38 @@ test("REIT-Anzeige wählt keine mehrdeutige neueste Kennzahl willkürlich aus", 
 });
 
 test("REITs ohne hinterlegte FFO/AFFO-Daten erhalten einen klaren Hinweis statt eines leeren Bereichs", () => {
-  const rendererStart = html.indexOf("function renderReitAnalysis(");
-  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
-  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  const renderedElements = [];
   const context = {
     addTextElement(_parent, tag, className, value) {
       renderedElements.push({ tag, className, value: String(value) });
-    },
-    isReitCompany(company) {
-      const industryText = [company?.industry, company?.industry_de].filter(Boolean).join(" ");
-      return /\\breits?\\b|real estate investment trusts?/i.test(industryText);
     }
   };
   vm.createContext(context);
+  const classifierStart = html.indexOf("function isReitCompany(");
+  const classifierEnd = html.indexOf(String.fromCharCode(10) + "}", classifierStart) + 2;
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf(String.fromCharCode(10) + "function ", rendererStart + 10);
+  assert.ok(classifierStart >= 0 && classifierEnd > classifierStart);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
   vm.runInContext(
-    html.slice(rendererStart, rendererEnd) + "\\nglobalThis.renderReitAnalysis = renderReitAnalysis;",
+    html.slice(classifierStart, classifierEnd) +
+      String.fromCharCode(10) +
+      html.slice(rendererStart, rendererEnd) +
+      String.fromCharCode(10) +
+      "globalThis.renderReitAnalysis = renderReitAnalysis;",
     context
   );
 
   context.renderReitAnalysis({}, [], [], [], [], { industry: "Real Estate Investment Trusts" });
   const englishMessage = renderedElements.map(item => item.value).join(" ");
-  assert.match(englishMessage, /REIT-Kennzahlen – FFO \\/ AFFO/);
+  assert.ok(englishMessage.includes("REIT-Kennzahlen – FFO / AFFO"));
   assert.match(englishMessage, /EPS-basierte KGV ist für REITs nicht anwendbar/);
   assert.match(englishMessage, /derzeit jedoch noch nicht vor/);
   assert.match(englishMessage, /keine Kennzahlen geschätzt/);
 
   renderedElements.length = 0;
   context.renderReitAnalysis({}, [], [], [], [], { industry_de: "Immobiliengesellschaften (REITs)" });
-  assert.match(renderedElements.map(item => item.value).join(" "), /FFO \\/ AFFO/);
+  assert.ok(renderedElements.map(item => item.value).join(" ").includes("FFO / AFFO"));
 
   renderedElements.length = 0;
   context.renderReitAnalysis({}, [], [], [], [], { industry: "Utilities" });
@@ -294,19 +298,24 @@ test("REITs ohne hinterlegte FFO/AFFO-Daten erhalten einen klaren Hinweis statt 
 });
 
 test("REIT-Einträge ohne validierbaren FFO/AFFO-Wert werden nicht stillschweigend ausgeblendet", () => {
-  const rendererStart = html.indexOf("function renderReitAnalysis(");
-  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
+  const renderedElements = [];
   const context = {
-    addTextElement(_parent, tag, className, value) { renderedElements.push(String(value)); },
-    isReitCompany() { return true; }
+    addTextElement(_parent, tag, className, value) { renderedElements.push(String(value)); }
   };
   vm.createContext(context);
+  const classifierStart = html.indexOf("function isReitCompany(");
+  const classifierEnd = html.indexOf(String.fromCharCode(10) + "}", classifierStart) + 2;
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf(String.fromCharCode(10) + "function ", rendererStart + 10);
   vm.runInContext(
-    html.slice(rendererStart, rendererEnd) + "\\nglobalThis.renderReitAnalysis = renderReitAnalysis;",
+    html.slice(classifierStart, classifierEnd) +
+      String.fromCharCode(10) +
+      html.slice(rendererStart, rendererEnd) +
+      String.fromCharCode(10) +
+      "globalThis.renderReitAnalysis = renderReitAnalysis;",
     context
   );
-  renderedElements.length = 0;
-  context.renderReitAnalysis({}, [{ metric_type: "AFFO", period_end: null, metric_value: null }], [], [], [], {});
+  context.renderReitAnalysis({}, [{ metric_type: "AFFO", period_end: null, metric_value: null }], [], [], [], { industry_de: "Immobiliengesellschaften (REITs)" });
   assert.match(renderedElements.join(" "), /keinen vollständig validierbaren Zeitraum und Zahlenwert/);
 });
 

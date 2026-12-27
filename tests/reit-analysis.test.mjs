@@ -359,7 +359,7 @@ test("Monatlicher REIT-Zahler Realty Income hält Quartalssummen und Monatswachs
 
 test("REIT-Renderer unterstützt veröffentlichte FFO-Varianten ohne sie als AFFO umzudeuten", () => {
   const rendererStart = html.indexOf("function renderReitAnalysis(");
-  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
+  const rendererEnd = html.indexOf("\nfunction ", rendererStart + 10);
   assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
   const renderer = html.slice(rendererStart, rendererEnd);
 
@@ -385,7 +385,7 @@ test("REIT-Renderer unterstützt veröffentlichte FFO-Varianten ohne sie als AFF
 
 test("Vornado-Originalberichtprofil sichert fünf Quartale mit FFO, FFO je Aktie und bereinigtem FFO je Aktie", () => {
   const rendererStart = html.indexOf("function renderReitAnalysis(");
-  const rendererEnd = html.indexOf("\\nfunction ", rendererStart + 10);
+  const rendererEnd = html.indexOf("\nfunction ", rendererStart + 10);
   assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
   const renderer = html.slice(rendererStart, rendererEnd);
 

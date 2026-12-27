@@ -10,7 +10,7 @@ const peMigration=fs.readFileSync(path.join(root,"supabase/migrations/2026122413
 const sortedMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224133008_add_server_side_search_sorting.sql"),"utf8");
 const latestEpsMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261224142633_handle_non_positive_annual_eps.sql"),"utf8");
 const dividendYieldGuardMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261227150000_guard_implausible_recurring_dividend_yields.sql"),"utf8");
-const reitPeMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261227240000_make_reit_pe_not_applicable.sql"),"utf8");
+const reitPeMigration=fs.readFileSync(path.join(root,"supabase/migrations/20261228000000_make_reit_pe_not_applicable.sql"),"utf8");
 
 test("Valuation search returns annualized yield and SEC annual EPS based P/E",()=>{
  assert.match(peMigration,/search_mvp_securities_with_valuation_filters_v2/);

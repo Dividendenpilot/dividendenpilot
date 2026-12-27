@@ -334,7 +334,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   // Sie ersetzt keinen Abgleich mit dem Originalbericht und bewertet nicht die Qualität des Geschäftsmodells.
   const qualityIssues = [];
   const metricGroups = new Map();
-  const allowedMetricTypes = new Set(["FFO", "FFO_PER_SHARE", "AFFO", "AFFO_PER_SHARE"]);
+  const allowedMetricTypes = new Set(["FFO", "FFO_PER_SHARE", "AFFO", "AFFO_PER_SHARE", "CORE_FFO_PER_SHARE", "REAL_ESTATE_FFO_PER_SHARE"]);
   validMetrics.forEach(row => {
     const period = String(row.period_end);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(period) || Number.isNaN(Date.parse(period + "T00:00:00Z"))) {
@@ -374,12 +374,16 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     const latestAffoPerShare = newestRows.find(row => row.metric_type === "AFFO_PER_SHARE");
     const latestFfo = newestRows.find(row => row.metric_type === "FFO");
     const latestFfoPerShare = newestRows.find(row => row.metric_type === "FFO_PER_SHARE");
+    const latestCoreFfoPerShare = newestRows.find(row => row.metric_type === "CORE_FFO_PER_SHARE");
+    const latestRealEstateFfoPerShare = newestRows.find(row => row.metric_type === "REAL_ESTATE_FFO_PER_SHARE");
     const hasAffoData = validMetrics.some(row => row.metric_type === "AFFO" || row.metric_type === "AFFO_PER_SHARE");
+    const hasStandardFfoData = validMetrics.some(row => row.metric_type === "FFO" || row.metric_type === "FFO_PER_SHARE");
     if (hasAffoData && (!latestAffo || !latestAffoPerShare)) {
       latestPeriodIssues.push("Für das jüngste Quartal fehlt AFFO oder AFFO je Aktie.");
-    }
-    if (!hasAffoData && (!latestFfo || !latestFfoPerShare)) {
-      latestPeriodIssues.push("Für das jüngste Quartal fehlt das FFO-Wertepaar.");
+    } else if (hasStandardFfoData && (!latestFfo || !latestFfoPerShare)) {
+      latestPeriodIssues.push("Für das jüngste Quartal fehlt das Nareit-FFO-Wertepaar.");
+    } else if (!hasAffoData && !hasStandardFfoData && !latestCoreFfoPerShare && !latestRealEstateFfoPerShare) {
+      latestPeriodIssues.push("Für das jüngste Quartal fehlt ein unterstütztes FFO-Kennzahlenpaar.");
     }
 
     const periodStarts = [...new Set(newestRows.map(row => String(row.period_start || "")).filter(Boolean))];
@@ -394,18 +398,27 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       }
     }
 
-    const latestPair = hasAffoData ? [latestAffo, latestAffoPerShare] : [latestFfo, latestFfoPerShare];
-    if (latestPair.every(Boolean)) {
-      const pairLabel = hasAffoData ? "AFFO" : "FFO";
+    const latestPair = hasAffoData
+      ? [latestAffo, latestAffoPerShare].filter(Boolean)
+      : latestFfo && latestFfoPerShare
+        ? [latestFfo, latestFfoPerShare]
+        : latestCoreFfoPerShare
+          ? [latestCoreFfoPerShare]
+          : latestRealEstateFfoPerShare
+            ? [latestRealEstateFfoPerShare]
+            : [];
+    const pairLabel = hasAffoData ? "AFFO" : latestFfo ? "FFO" : latestCoreFfoPerShare ? "Core FFO" : "Real Estate FFO";
+    if (latestPair.length) {
       if (latestPair.some(row => Number(row.metric_value) <= 0)) {
-        latestPeriodIssues.push(pairLabel + " oder " + pairLabel + " je Aktie ist im jüngsten Quartal nicht positiv.");
+        latestPeriodIssues.push(pairLabel + " ist im jüngsten Quartal nicht positiv.");
       }
-      if (!latestPair[0].currency || !latestPair[1].currency || String(latestPair[0].currency).toUpperCase() !== String(latestPair[1].currency).toUpperCase()) {
-        latestPeriodIssues.push("Währung von " + pairLabel + " und " + pairLabel + " je Aktie stimmt im jüngsten Quartal nicht überein.");
+      const currencies = new Set(latestPair.map(row => String(row.currency || "").toUpperCase()));
+      if (currencies.size !== 1 || currencies.has("")) {
+        latestPeriodIssues.push("Währung der " + pairLabel + "-Kennzahl(en) stimmt im jüngsten Quartal nicht überein oder fehlt.");
       }
       latestPair.forEach(row => {
         if (!row.source || !row.source_document_url || !/^https:\/\//i.test(String(row.source_document_url))) {
-          latestPeriodIssues.push("Für " + pairLabel + " oder " + pairLabel + " je Aktie fehlt im jüngsten Quartal eine überprüfbare Quellenangabe.");
+          latestPeriodIssues.push("Für " + pairLabel + " fehlt im jüngsten Quartal eine überprüfbare Quellenangabe.");
         }
       });
     }
@@ -833,11 +846,15 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const latestAffoPerShare = latestByType.AFFO_PER_SHARE;
   const latestFfo = latestByType.FFO;
   const latestFfoPerShare = latestByType.FFO_PER_SHARE;
+  const latestCoreFfoPerShare = latestByType.CORE_FFO_PER_SHARE;
+  const latestRealEstateFfoPerShare = latestByType.REAL_ESTATE_FFO_PER_SHARE;
 
   if (latestAffo) addMetric(cards, "AFFO im letzten Quartal", formatLargeMoney(latestAffo.metric_value, latestAffo.currency || "USD"), "Quartal bis " + formatDate(latestAffo.period_end));
   if (latestAffoPerShare) addMetric(cards, "AFFO je Aktie", formatNumber(latestAffoPerShare.metric_value, 4) + " " + (latestAffoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestAffoPerShare.period_end));
-  if (latestFfo) addMetric(cards, "FFO im letzten Quartal", formatLargeMoney(latestFfo.metric_value, latestFfo.currency || "USD"), "Quartal bis " + formatDate(latestFfo.period_end));
-  if (latestFfoPerShare) addMetric(cards, "FFO je Aktie", formatNumber(latestFfoPerShare.metric_value, 4) + " " + (latestFfoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestFfoPerShare.period_end));
+  if (latestFfo) addMetric(cards, "Nareit FFO im letzten Quartal", formatLargeMoney(latestFfo.metric_value, latestFfo.currency || "USD"), "Quartal bis " + formatDate(latestFfo.period_end));
+  if (latestFfoPerShare) addMetric(cards, "Nareit FFO je Aktie", formatNumber(latestFfoPerShare.metric_value, 4) + " " + (latestFfoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestFfoPerShare.period_end));
+  if (latestCoreFfoPerShare) addMetric(cards, "Core FFO je Aktie", formatNumber(latestCoreFfoPerShare.metric_value, 4) + " " + (latestCoreFfoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestCoreFfoPerShare.period_end));
+  if (latestRealEstateFfoPerShare) addMetric(cards, "Real Estate FFO je Aktie", formatNumber(latestRealEstateFfoPerShare.metric_value, 4) + " " + (latestRealEstateFfoPerShare.currency || "USD") + "/Aktie", "Quartal bis " + formatDate(latestRealEstateFfoPerShare.period_end));
 
   const priorYearEnd = value => String(value).replace(/^(\d{4})/, year => String(Number(year) - 1));
   const findPrior = (type, period) => validMetrics.find(row => row.metric_type === type && String(row.period_end) === priorYearEnd(period));
@@ -857,6 +874,18 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       addMetric(cards, "AFFO je Aktie – Wachstum", formatPercent(affoPerShareGrowth), "Gegenüber Vorjahresquartal; auf Basis gespeicherter Werte");
     }
   }
+  [
+    ["CORE_FFO_PER_SHARE", latestCoreFfoPerShare, "Core FFO je Aktie – Wachstum"],
+    ["REAL_ESTATE_FFO_PER_SHARE", latestRealEstateFfoPerShare, "Real Estate FFO je Aktie – Wachstum"],
+    ["FFO_PER_SHARE", latestFfoPerShare, "Nareit FFO je Aktie – Wachstum"]
+  ].forEach(([type, latestRow, label]) => {
+    if (!latestRow) return;
+    const prior = findPrior(type, latestRow.period_end);
+    if (prior && Number(prior.metric_value) !== 0) {
+      const growth = (Number(latestRow.metric_value) / Number(prior.metric_value) - 1) * 100;
+      addMetric(cards, label, formatPercent(growth), "Gegenüber Vorjahresquartal; Kennzahltyp bleibt getrennt von AFFO");
+    }
+  });
 
   let payoutRatio = null;
   let ttmPayoutRatio = null;
@@ -994,7 +1023,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   }
 
   // Datenalter prüfen: Quartalskennzahlen älter als 180 Tage erhalten keine Ampelfarbe.
-  const latestComparablePerShare = latestAffoPerShare || latestFfoPerShare || null;
+  const latestComparablePerShare = latestAffoPerShare || latestFfoPerShare || latestCoreFfoPerShare || latestRealEstateFfoPerShare || null;
   const latestPeriod = latestComparablePerShare ? new Date(String(latestComparablePerShare.period_end) + "T00:00:00Z") : null;
   const daysSinceReport = latestPeriod && Number.isFinite(latestPeriod.getTime()) ? Math.floor((Date.now() - latestPeriod.getTime()) / 86400000) : null;
   const dataIsStale = daysSinceReport === null || daysSinceReport > 180;
@@ -1057,9 +1086,14 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       if (!row) return "–";
       return type.endsWith("_PER_SHARE") ? formatNumber(row.metric_value,4)+" "+(row.currency||"USD") : formatLargeMoney(row.metric_value,row.currency||"USD");
     };
-    return [formatDate(period),getValue("FFO"),getValue("FFO_PER_SHARE"),getValue("AFFO"),getValue("AFFO_PER_SHARE")];
+    return [
+      formatDate(period),
+      getValue("FFO"), getValue("FFO_PER_SHARE"),
+      getValue("CORE_FFO_PER_SHARE"), getValue("REAL_ESTATE_FFO_PER_SHARE"),
+      getValue("AFFO"), getValue("AFFO_PER_SHARE")
+    ];
   });
-  if (rows.length) buildTable(panel,["Quartalsende","FFO","FFO je Aktie","AFFO","AFFO je Aktie"],rows);
+  if (rows.length) buildTable(panel,["Quartalsende","Nareit FFO","Nareit FFO je Aktie","Core FFO je Aktie","Real Estate FFO je Aktie","AFFO","AFFO je Aktie"],rows);
 
   const sources = [...new Set(validMetrics.map(row => row.source).filter(Boolean))];
   const sourceLine = addTextElement(panel,"p","analysis-note","Quelle: "+(sources.length?sources.join("; "):"Unternehmensberichte")+". Kennzahlen werden nur angezeigt, wenn entsprechende Unternehmensangaben in der Datenbank vorliegen.");

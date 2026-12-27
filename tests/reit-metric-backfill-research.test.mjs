@@ -73,6 +73,16 @@ test("Vornado uses official FFO and FFO-as-adjusted data, never an invented AFFO
   assert.match(research, /FFOA_PER_SHARE/);
   assert.match(research, /keine AFFO-Kennzahl/);
   assert.match(research, /AFFO-Wert wird ausdrücklich nicht erfunden/);
+  const pendingRows = research.split("\\n").filter(line =>
+    /^\\| 20\\d{2}-\\d{2}-\\d{2} \\| 20\\d{2}-\\d{2}-\\d{2} \\|/.test(line) &&
+    line.includes("Vornado Q")
+  );
+  assert.equal(pendingRows.length, 15, "VNO pending backfill must contain three metrics for each of five quarters.");
+  assert.equal(pendingRows.filter(line => line.includes("| FFO |")).length, 5);
+  assert.equal(pendingRows.filter(line => line.includes("| FFO_PER_SHARE |")).length, 5);
+  assert.equal(pendingRows.filter(line => line.includes("| FFOA_PER_SHARE |")).length, 5);
+  assert.ok(pendingRows.every(line => !line.includes("AFFO_PER_SHARE")));
+  assert.match(research, /company_id: 59b55d79-e592-4e3f-a2aa-b6a02783fa57/);
 });
 
 

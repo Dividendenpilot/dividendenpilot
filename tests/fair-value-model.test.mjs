@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const methodology = fs.readFileSync(path.join(root, "docs/fair-value-methodology.md"), "utf8");
 
 const start = html.indexOf("function getMatchedAnnualEpsFact(");
 const end = html.indexOf("function renderFairValueModule(", start);
@@ -188,4 +189,11 @@ test("Fair Value zeigt einen Währungsfehler statt eine fehlende Kurswährung al
   assert.match(html, /const currency = getFairValueCurrency\(valuation, security\)/);
   assert.match(html, /Berichtswährung des aktuellen Kurses fehlt oder stimmt nicht mit der Wertpapierwährung überein/);
   assert.doesNotMatch(html, /valuation\.market_price_currency \|\| security\?\.currency \|\| "USD"/);
+});
+
+
+test("Fair-Value-Methodik dokumentiert die Fail-Closed-Währungsregel ohne USD-Annahme", () => {
+  assert.match(methodology, /Bewertungswährung stammt aus dem tatsächlich verwendeten Kursdatensatz/);
+  assert.match(methodology, /Wenn sie fehlt oder von der hinterlegten Wertpapierwährung abweicht, wird kein Fair Value berechnet/);
+  assert.match(methodology, /keine USD-Standardwährung unterstellt/);
 });

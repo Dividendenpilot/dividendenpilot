@@ -4222,17 +4222,18 @@ async function resolvePortfolioSecurities(transactions, manualMappings, security
   let cache = normalizePortfolioSecurityCache(securityCache);
   portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, cache);
   const unique = new Map();
-  let reusedCount = 0;
+  const reusedKeys = new Set();
   (Array.isArray(transactions) ? transactions : []).forEach(trade => {
     const key = makePortfolioMappingKey(trade);
     if (!key || key === "name:") return;
     const mappedSecurityId = mappings[key];
     if (mappedSecurityId && cache.some(item => String(item.security_id) === String(mappedSecurityId))) {
-      reusedCount++;
+      reusedKeys.add(key);
       return;
     }
     if (!unique.has(key)) unique.set(key, trade);
   });
+  const reusedCount = reusedKeys.size;
   const entries = [...unique.entries()].slice(0, 250);
   const omittedCount = Math.max(0, unique.size - entries.length);
   let matchedCount = 0;

@@ -167,4 +167,6 @@ test("Caterpillar ex-date correction is scoped to the confirmed February 2027 pa
  assert.match(migration,/a\.dividend_per_share = 1\.63/);
  assert.match(migration,/a\.ex_date IS DISTINCT FROM DATE '2027-01-22'/);
  assert.match(migration,/https:\/\/investors\.caterpillar\.com\/stock-info\/dividend-history\/default\.aspx/);
+ assert.ok(runbook.includes("derselbe Datensatz (1,63 USD; Zahlung 19.02.2027) bleibt genau eine Zeile"));
+ assert.ok(runbook.includes("ex_date = DATE `2027-01-22`"));
 });

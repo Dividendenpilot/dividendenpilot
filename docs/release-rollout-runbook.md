@@ -86,7 +86,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 
 **Wichtig für den PR-Merge:** Die drei späteren Dateien liegen derzeit ausschließlich auf `main`; sie wurden nach dem gemeinsamen Git-Ausgangspunkt erstellt und erscheinen deshalb im aktuellen Drei-Punkt-PR-Diff nicht als Löschungen. Ein normaler Merge würde die drei `main`-Dateien zusätzlich zu den drei bereits im Feature-Branch enthaltenen und live angewendeten älteren Versionen übernehmen. Der zusammengeführte Ordner hätte dann 85 SQL-Dateien statt der hier geprüften 82; Supabase würde die drei späteren Versionen als neue, noch nicht angewendete Migrationen erkennen.
 
-**Ausgeführte Reconciliation auf separatem Integrationszweig · 27.12.2026**
+**Synchronisierungs-/Release-Blocker – Reconciliation auf separatem Integrationszweig · 27.12.2026**
 
 - Separater Zweig: `integration/reconcile-migration-duplicates`.
 - Merge-Commit: `a12f29b79adafdae3ec1f4f8f05290047de0a1a9`; erster Parent ist der geprüfte Feature-Head `fcb1e5ce2d71935b61ade4546b8d177342d0a2fe`, zweiter Parent ist `main` `c3e20cdcbeed27b08014fcdfe00d5857d031ddde`.

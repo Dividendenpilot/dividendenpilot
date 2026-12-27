@@ -10,16 +10,14 @@ const workflow = fs.readFileSync(
   "utf8"
 );
 
-test("CI verwendet eine gepinnte Deno-Version für den Supabase-Edge-Function-Typecheck", () => {
+test("CI typprüft beide produktrelevanten Supabase-Edge-Functions mit gepinnter Deno-Version", () => {
   assert.match(
     workflow,
     /uses: denoland\/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2\.0\.5/
   );
   assert.match(workflow, /deno-version: 2\.9\.9/);
-  assert.match(
-    workflow,
-    /deno check supabase\/functions\/get-company-analysis\/index\.ts/
-  );
+  assert.match(workflow, /deno check supabase\/functions\/get-company-analysis\/index\.ts/);
+  assert.match(workflow, /deno check supabase\/functions\/get-dividend-calendar\/index\.ts/);
 });
 
 test("CI behält die vollständige Node-Frontend-Regressionstestsuite bei", () => {

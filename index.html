@@ -80,6 +80,30 @@
  .calendar-controls select{padding:8px;font-size:12px}
 }
 
+
+.finder-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.finder-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:#c5d8cc;font-size:12px}
+.finder-field input,.finder-field select{width:100%;min-width:0;padding:12px;background:#071b14;border:1px solid #365745;border-radius:10px;color:#fff;font-size:14px}
+.finder-search-field{grid-column:span 2}
+.finder-submit{display:flex;align-items:end}
+.finder-submit .btn{width:100%;min-height:43px}
+.finder-explainer{margin:12px 0;color:#91ac9c;font-size:12px;line-height:1.55}
+.finder-result{padding:16px 2px;border-bottom:1px solid #294b39}
+.finder-result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.finder-result-title{min-width:220px;flex:1}
+.finder-result-title strong{display:block;color:#f0f8f2;font-size:15px}
+.finder-result-meta{margin-top:5px;color:#9eb9a8;font-size:12px}
+.finder-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 8px}
+.finder-stat{padding:10px;background:#081d15;border:1px solid #294b39;border-radius:10px;min-width:0}
+.finder-stat span{display:block;color:#92ad9d;font-size:11px;margin-bottom:5px}
+.finder-stat strong{font-size:14px;color:#e5f4e9;overflow-wrap:anywhere}
+.finder-stat small{display:block;font-size:10px;color:#8da798;margin-top:3px}
+.finder-warning{font-size:12px;color:#f0d79a;line-height:1.5;margin:6px 0}
+.finder-result-actions{display:flex;justify-content:flex-end;margin-top:9px}
+.finder-empty{padding:20px;text-align:center;border:1px dashed #365745;border-radius:12px;color:#a9c1b2}
+@media(max-width:850px){.finder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.finder-grid{grid-template-columns:1fr 1fr}.finder-search-field,.finder-submit{grid-column:span 2}.finder-stats{grid-template-columns:1fr 1fr}.finder-result-head{display:block}}
+
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#">↗ Dividenden<b>pilot</b></a><nav><a href="#start">Startseite</a><a href="#rechner">Rechner</a><a href="#aktienfinder">Aktienfinder</a><a href="#portfolio">Mein Depot</a><a href="#dividendenkalender">Kalender</a><a href="#wissen">Wissen</a></nav><a class="btn" href="#rechner">Rechner nutzen →</a></div></header>
 <main><section class="wrap hero" id="start"><div><span class="tag">✦ Dein Partner für finanzielle Freiheit</span><h1>Dein Weg zur<br>finanziellen <span>Freiheit.</span></h1><p class="lead">Plane deine Dividenden, berechne deine Ziele und lass dein Geld langfristig für dich arbeiten.</p><div class="checks">✓ Smarter Dividendenrechner<br>✓ Verständliche Planung statt komplizierter Tabellen<br>✓ Für langfristigen Vermögensaufbau</div><a class="btn" href="#rechner">Jetzt Dividendenrechner starten →</a></div><div class="visual"><div class="plant">🌱　↗</div><div class="coins"><div class="coin"></div><div class="coin"></div><div class="coin"></div><div class="coin"></div></div><b>Kleine Schritte. Große Ziele.</b></div></section>
@@ -102,20 +126,19 @@
 <h3>Aktien und Unternehmen suchen</h3>
 <p class="sub">Suche nach Unternehmensnamen oder Börsenkürzeln.</p>
 
-<div style="display:flex;gap:10px;flex-wrap:wrap">
-<input id="securitySearch" type="text"
-placeholder="z.B. Microsoft, VICI, Coca-Cola"
-style="flex:1;min-width:220px;padding:14px;background:#071b14;border:1px solid #365745;border-radius:10px;color:white;font-size:16px">
-
-<button class="btn" id="searchButton" type="button">
-Suchen
-</button>
+<div class="finder-grid">
+  <label class="finder-field finder-search-field"><span>Unternehmen oder Börsenkürzel</span><input id="securitySearch" type="text" placeholder="z. B. Microsoft, VICI, Coca-Cola"></label>
+  <label class="finder-field"><span>Sektor</span><select id="finderSector"><option value="">Alle Sektoren</option></select></label>
+  <label class="finder-field"><span>Branche</span><select id="finderIndustry"><option value="">Alle Branchen</option></select></label>
+  <label class="finder-field"><span>Mind. Dividendenrendite</span><select id="finderMinYield"><option value="">Keine Mindestgrenze</option><option value="3">Ab 3 %</option><option value="4">Ab 4 %</option><option value="5">Ab 5 %</option><option value="6">Ab 6 %</option></select></label>
+  <label class="finder-field"><span>KGV mindestens</span><input id="finderMinPe" type="number" min="0" max="200" step="0.5" placeholder="z. B. 8"></label>
+  <label class="finder-field"><span>KGV höchstens</span><input id="finderMaxPe" type="number" min="0" max="200" step="0.5" placeholder="z. B. 12"></label>
+  <label class="finder-field"><span>Sortierung</span><select id="finderSort"><option value="relevance">Relevanz</option><option value="yield">Höchste Rendite</option><option value="pe">Niedrigstes KGV</option><option value="name">Unternehmensname</option><option value="ticker">Börsenkürzel</option></select></label>
+  <label class="finder-field"><span>Ergebnisse</span><select id="finderLimit"><option value="20">20 Treffer</option><option value="50">50 Treffer</option></select></label>
+  <div class="finder-submit"><button class="btn" id="searchButton" type="button">Aktien finden</button></div>
 </div>
-
-<p id="searchStatus" class="sub" style="margin-top:18px">
-Gib einen Namen oder ein Börsenkürzel ein.
-</p>
-
+<p class="finder-explainer">Die Dividendenrendite wird nur angezeigt, wenn Kurs- und Dividendenangaben aktuell und plausibel sind. Ungewöhnliche SEC-Werte werden als prüfbedürftig markiert. Das KGV basiert auf dem letzten verfügbaren Jahres-EPS und ist kein garantierter Zukunftswert.</p>
+<p id="searchStatus" class="sub" style="margin-top:18px" role="status" aria-live="polite">Suche nach einem Namen oder Börsenkürzel – oder kombiniere die Filter.</p>
 <div id="searchResults"></div>
 <div id="analysisPanel" class="card analysis-panel" hidden aria-live="polite"></div>
 </div>
@@ -339,63 +362,173 @@ function buildTable(parent, headers, rows) {
 }
 
 // Aktien- und Unternehmenssuche
+
+let mvpSearchFilterOptions = [];
+
+function populateFinderIndustries() {
+  const industrySelect = $("finderIndustry");
+  if (!industrySelect) return;
+  const previous = industrySelect.value;
+  const sector = $("finderSector").value;
+  const choices = [...new Set(mvpSearchFilterOptions.filter(row => !sector || row.sector === sector).map(row => row.industry_de).filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b,"de"));
+  industrySelect.replaceChildren(new Option("Alle Branchen",""));
+  choices.forEach(industry => industrySelect.add(new Option(industry,industry)));
+  if (choices.includes(previous)) industrySelect.value = previous;
+}
+
+function populateFinderOptions() {
+  const sectorSelect = $("finderSector");
+  if (!sectorSelect) return;
+  const previous = sectorSelect.value;
+  const sectors = [...new Set(mvpSearchFilterOptions.map(row => row.sector).filter(Boolean))].sort((a,b) => a.localeCompare(b,"de"));
+  sectorSelect.replaceChildren(new Option("Alle Sektoren",""));
+  sectors.forEach(sector => sectorSelect.add(new Option(sector,sector)));
+  if (sectors.includes(previous)) sectorSelect.value = previous;
+  populateFinderIndustries();
+}
+
+async function loadFinderFilterOptions() {
+  const {data,error} = await supabaseClient.rpc("get_mvp_search_filter_options");
+  if (error) {
+    console.warn("Aktienfinder-Filteroptionen konnten nicht geladen werden:",error);
+    return;
+  }
+  mvpSearchFilterOptions = Array.isArray(data) ? data : [];
+  populateFinderOptions();
+}
+
+function finderStat(label,value,detail) {
+  const item = document.createElement("div");
+  item.className = "finder-stat";
+  addTextElement(item,"span","",label);
+  addTextElement(item,"strong","",value);
+  if (detail) addTextElement(item,"small","",detail);
+  return item;
+}
+
+function renderFinderResults(data) {
+  const results = $("searchResults");
+  results.replaceChildren();
+  data.forEach(item => {
+    const row = document.createElement("article");
+    row.className = "finder-result";
+    const head = document.createElement("div");
+    head.className = "finder-result-head";
+    const title = document.createElement("div");
+    title.className = "finder-result-title";
+    addTextElement(title,"strong","",item.company_name || item.security_name || "Unbekanntes Unternehmen");
+    const market = [item.ticker,item.exchange,item.sector,item.industry_de || item.industry].filter(Boolean).join(" · ");
+    addTextElement(title,"div","finder-result-meta",market || "Keine Börsen-/Sektorzuordnung");
+    head.appendChild(title);
+
+    const stats = document.createElement("div");
+    stats.className = "finder-stats";
+    const priceValue = item.market_price !== null && item.market_price !== undefined
+      ? formatNumber(item.market_price,2) + " " + (item.market_price_currency || item.currency || "")
+      : "Nicht verfügbar";
+    stats.appendChild(finderStat("Aktueller Kurs",priceValue,item.market_price_date ? "Kursdatum: " + formatDate(item.market_price_date) : "Kein aktueller Kurs"));
+
+    let yieldValue = "Nicht verfügbar";
+    let yieldDetail = "Keine verlässliche aktuelle Rendite";
+    if (item.dividend_data_status === "current" && item.dividend_yield_annualized_pct !== null && item.dividend_yield_annualized_pct !== undefined) {
+      yieldValue = formatNumber(item.dividend_yield_annualized_pct,2) + " %";
+      yieldDetail = item.annualized_dividend_per_share !== null
+        ? "Annualisiert: " + formatNumber(item.annualized_dividend_per_share,2) + " " + (item.currency || "")
+        : "Auf Basis letzter Dividendenangabe";
+    } else if (item.dividend_data_status === "review_scale") {
+      yieldDetail = "Unplausible Größenordnung – Prüfung nötig";
+    } else if (item.dividend_data_status === "review_change") {
+      yieldDetail = "Ungewöhnlich starke Änderung – Prüfung nötig";
+    } else if (item.dividend_data_status === "current") {
+      yieldDetail = "Kurs oder Dividendenbasis nicht aktuell genug";
+    } else {
+      yieldDetail = "Daten fehlen oder sind veraltet";
+    }
+    stats.appendChild(finderStat("Dividendenrendite",yieldValue,yieldDetail));
+
+    let peValue = "Nicht verfügbar";
+    let peDetail = "Kein aktueller Jahres-EPS verfügbar";
+    if (item.pe_data_status === "current" && item.pe_ratio !== null && item.pe_ratio !== undefined) {
+      peValue = formatNumber(item.pe_ratio,2);
+      peDetail = "KGV auf Basis des letzten Jahres-EPS";
+    } else if (item.pe_data_status === "non_positive_eps") {
+      peDetail = "EPS null oder negativ – KGV nicht sinnvoll";
+    }
+    stats.appendChild(finderStat("KGV",peValue,peDetail));
+
+    const actions = document.createElement("div");
+    actions.className = "finder-result-actions";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "result-action";
+    button.textContent = "Unternehmen analysieren";
+    button.addEventListener("click",() => loadCompanyAnalysis(item));
+    actions.appendChild(button);
+
+    row.appendChild(head);
+    row.appendChild(stats);
+    if (item.dividend_data_status === "review_scale" || item.dividend_data_status === "review_change") {
+      const warning = document.createElement("p");
+      warning.className = "finder-warning";
+      warning.textContent = item.dividend_data_status === "review_scale"
+        ? "Dividendenwert wird wegen einer unplausiblen Größenordnung nicht zur Renditeberechnung verwendet."
+        : "Dividendenwert wird wegen einer ungewöhnlich starken Veränderung gegenüber der vorherigen Meldung nicht zur Renditeberechnung verwendet.";
+      row.appendChild(warning);
+    }
+    row.appendChild(actions);
+    results.appendChild(row);
+  });
+}
+
 async function searchSecurities() {
   const term = $("securitySearch").value.trim();
   const status = $("searchStatus");
   const results = $("searchResults");
   const panel = $("analysisPanel");
+  const minYield = $("finderMinYield").value;
+  const minPe = $("finderMinPe").value.trim();
+  const maxPe = $("finderMaxPe").value.trim();
 
-  if (!term) {
-    status.textContent = "Bitte einen Suchbegriff eingeben.";
-    results.replaceChildren();
-    panel.hidden = true;
+  if (minPe && maxPe && Number(minPe) > Number(maxPe)) {
+    status.textContent = "Das minimale KGV darf nicht größer als das maximale KGV sein.";
+    return;
+  }
+  if ([minPe,maxPe].some(value => value && (!Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 200))) {
+    status.textContent = "Bitte einen gültigen KGV-Bereich zwischen 0 und 200 eingeben.";
     return;
   }
 
-  status.textContent = "Suche läuft ...";
+  status.textContent = "Suche läuft …";
   results.replaceChildren();
   panel.hidden = true;
-
-  const { data, error } = await supabaseClient.rpc("search_securities", {
-    search_text: term,
-    result_limit: 20
+  const {data,error} = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v5", {
+    search_text: term || null,
+    sector_filter: $("finderSector").value || null,
+    industry_filter: $("finderIndustry").value || null,
+    min_dividend_yield: minYield ? Number(minYield) : null,
+    min_pe_ratio: minPe ? Number(minPe) : null,
+    max_pe_ratio: maxPe ? Number(maxPe) : null,
+    result_limit: Number($("finderLimit").value) || 20,
+    sort_by: $("finderSort").value || "relevance"
   });
 
   if (error) {
     status.textContent = "Fehler bei der Suche. Bitte später erneut versuchen.";
-    console.error("search_securities:", error);
+    console.error("search_mvp_securities_with_valuation_filters_v5:",error);
     return;
   }
-
-  if (!data || data.length === 0) {
-    status.textContent = "Keine passenden Wertpapiere gefunden.";
+  if (!Array.isArray(data) || data.length === 0) {
+    status.textContent = "Keine passenden Wertpapiere gefunden. Ändere einen Filter oder den Suchbegriff.";
+    const empty = document.createElement("div");
+    empty.className = "finder-empty";
+    empty.textContent = "Für diese Kombination liegen keine passenden, ausreichend aktuellen Daten vor.";
+    results.appendChild(empty);
     return;
   }
-
-  status.textContent = data.length + " Ergebnisse gefunden. Wähle „Analyse anzeigen“, um die SEC-Daten abzurufen.";
-
-  data.forEach(item => {
-    const row = document.createElement("div");
-    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 5px;border-bottom:1px solid #294b39;flex-wrap:wrap";
-
-    const nameWrap = document.createElement("div");
-    nameWrap.className = "result-name";
-    addTextElement(nameWrap, "strong", "", item.company_name || item.security_name || "Unbekannt");
-    addTextElement(nameWrap, "div", "analysis-meta", (item.ticker || "") + " · " + (item.exchange || "Börsenplatz unbekannt"));
-
-    const actions = document.createElement("div");
-    actions.className = "result-actions";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "result-action";
-    button.textContent = "Analyse anzeigen";
-    button.addEventListener("click", () => loadCompanyAnalysis(item));
-    actions.appendChild(button);
-
-    row.appendChild(nameWrap);
-    row.appendChild(actions);
-    results.appendChild(row);
-  });
+  const flagged = data.filter(row => row.dividend_data_status === "review_scale" || row.dividend_data_status === "review_change").length;
+  status.textContent = data.length + " Wertpapiere gefunden." + (flagged ? " Bei " + flagged + " Einträgen wird die Dividendenrendite vorsorglich nicht berechnet." : "");
+  renderFinderResults(data);
 }
 
 async function loadCompanyAnalysis(item) {
@@ -416,7 +549,7 @@ async function loadCompanyAnalysis(item) {
         "apikey": SUPABASE_KEY,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ ticker, exchange })
+      body: JSON.stringify({ ticker, exchange, mvp_only: true })
     });
 
     let data;
@@ -1841,6 +1974,8 @@ $("searchButton").addEventListener("click", searchSecurities);
 $("securitySearch").addEventListener("keydown", event => {
   if (event.key === "Enter") searchSecurities();
 });
+$("finderSector").addEventListener("change", populateFinderIndustries);
+loadFinderFilterOptions();
 
 
 // -----------------------------------------------------------------------------

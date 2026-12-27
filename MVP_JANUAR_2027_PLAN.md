@@ -10,7 +10,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 | Baustein | Stand | Abnahmekriterium |
 |---|---|---|
 | Dividendenrechner | Vorhanden | Eingaben, Zielkapital, Zeitachse und Szenarien auf Desktop und Mobilgeräten korrekt |
-| Aktienfinder | Vorhanden, Ausbau offen | Suche, verständliche Unternehmensanalyse und nachvollziehbare Kennzahlen |
+| Aktienfinder | Filteroberfläche integriert | Name/Ticker, Sektor, Branche, Mindestdividendenrendite, KGV-Spanne, Sortierung und Datenwarnungen |
 | Unternehmensanalyse | Backend vorhanden | Quellen, Datenalter, Währungen und fehlende Werte eindeutig anzeigen |
 | Dividendenkalender | Frontend integriert | Monatsraster, bestätigte Zahlungstermine, Quellenlink und Depotfilter |
 | CSV-Depotimport | Frontend integriert | Trade Republic und Scalable Capital; ISIN-Zuordnung; Stückbestand lokal speichern |
@@ -19,8 +19,8 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 
 ## Bereits erledigt
 
-- Der Aktienfinder greift auf die Wertpapier-Suche in Supabase zu.
-- Die Unternehmensanalyse wird über eine öffentliche, nur lesende Edge Function bereitgestellt.
+- Der Aktienfinder greift auf die verifizierte Wertpapier-Suche in Supabase zu; Sektor-, Branchen-, Rendite- und KGV-Filter sind integriert.
+- Die Unternehmensanalyse wird über eine öffentliche, nur lesende Edge Function bereitgestellt und bei der Suche auf bestätigte MVP-Wertpapierzuordnungen begrenzt.
 - Für den Kalender sind 200 Wertpapierzuordnungen mit Status „verified“ vorhanden.
 - Zum Stand dieses Dokuments sind 32 offiziell hinterlegte Zahlungstermine für 2027 aus 32 Unternehmen gespeichert.
 - Der Kalender fragt ausschließlich offiziell hinterlegte Zahlungstermine ab; er leitet keine Zahlungstage aus Rendite oder historischen Quartalswerten ab.
@@ -74,3 +74,7 @@ Die erste Version bleibt bewusst ohne Benutzerkonto und ohne direkte Brokerverbi
 ## Release-Regel
 
 Ein Januar-Launch ist das Ziel, kein Grund, unsichere Finanzdaten oder ungeprüfte Importe freizugeben. Wenn ein Baustein nicht korrekt genug ist, wird er im MVP klar als eingeschränkt gekennzeichnet oder vorübergehend deaktiviert. Merge nach `main`, Produktionsveröffentlichung und kostenpflichtige Dienste benötigen weiterhin die ausdrückliche Freigabe.
+
+ 
+## Aktienfinder-Datenprüfung
+Ungewöhnliche SEC-Dividendenwerte werden im Aktienfinder mit `review_scale` oder `review_change` gekennzeichnet und nicht für die Renditeberechnung verwendet. Diese konservative Sperre verhindert falsche Extremwerte; sie ersetzt keine Prüfung des Originalberichts. Vor Veröffentlichung sind weitere bekannte Dividenden-Ausreißer stichprobenartig zu prüfen.

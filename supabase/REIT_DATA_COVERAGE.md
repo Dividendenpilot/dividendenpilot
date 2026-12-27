@@ -483,3 +483,12 @@ Die TTM-Ausschüttungsquote auf AFFO-Basis beträgt **64,2 %** (0,88 USD Dividen
 - [Q2 2026 – SEC-Ergebnisbericht](https://www.sec.gov/Archives/edgar/data/1798100/000162828026049210/netstreitearningsrelease.htm)
 
 **Datenabgrenzung:** Für alle drei Unternehmen werden ausschließlich die veröffentlichten AFFO-Zahlen verwendet. FCPTs Umstellung auf monatliche Dividenden wird durch Quartalsaggregation und separate Monatszahlungen abgebildet; derselbe Betrag wird nicht doppelt als zwei unterschiedliche Ausschüttungen gezählt.
+
+ 
+## Aktienfinder: Filter und Dividendendaten-Qualität
+
+Der MVP-Aktienfinder nutzt die verifizierte Datenbasis der 200 Wertpapierzuordnungen und `search_mvp_securities_with_valuation_filters_v5`. Unterstützte Suchkriterien sind Name/Ticker, Sektor, Branche, Mindest-Dividendenrendite, KGV-Unter- und Obergrenze sowie Sortierung nach Rendite, KGV, Name oder Ticker.
+
+Die Rendite wird nur angezeigt, wenn Kurswährung, Dividendenwährung und Aktualität zusammenpassen. Zusätzlich prüft v5 auffällige Werte aus SEC CompanyFacts: Per-Share-Angaben über 25 USD oder annualisierte Raten über 100 USD werden als `review_scale` verborgen. Ein Anstieg des letzten erklärten Dividendenbetrags um mehr als 50 % gegenüber der vorherigen Meldung wird als `review_change` gekennzeichnet und ebenfalls nicht in eine Renditeberechnung aufgenommen. Rohdaten werden dadurch nicht gelöscht oder umgeschrieben.
+
+Diese konservative Regel reduziert falsch-positive Renditen. Sie kann echte, ungewöhnlich hohe Ausschüttungssteigerungen vorübergehend ebenfalls zurückhalten; solche Fälle benötigen eine Prüfung anhand der Originalmeldung. KGV basiert auf dem letzten verfügbaren Jahres-EPS und wird nur bei positiver EPS-Basis angezeigt.

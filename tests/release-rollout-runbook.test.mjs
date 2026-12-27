@@ -121,7 +121,7 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("276/276 Tests"));
   assert.ok(runbook.includes("52110225768"));
   assert.ok(runbook.includes("behind 0"));
-  assert.ok(runbook.includes("denselben Datei-Tree wie der aktuelle Feature-Branch"));
+  assert.ok(runbook.includes("Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert"));
   assert.ok(runbook.includes("Keine `migration repair`-Aktion"));
   assert.ok(runbook.includes("PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch"));
   assert.ok(runbook.includes("VICI Properties (VICI: 0,46 USD am 07.01.2027"));

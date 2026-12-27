@@ -64,3 +64,14 @@ test("Supabase and market-data secrets remain server-side", () => {
   assert.match(analysisFunction, /Deno\.env\.get\("SUPABASE_SERVICE_ROLE_KEY"\)/);
   assert.match(calendarFunction, /Deno\.env\.get\("SUPABASE_SERVICE_ROLE_KEY"\)/);
 });
+
+test("Frontend exposes only the three intentionally public MVP RPCs", () => {
+  const rpcNames = [...new Set(
+    [...html.matchAll(/\\.rpc\\(\\s*["']([^"']+)["']/g)].map(match => match[1])
+  )].sort();
+  assert.deepEqual(rpcNames, [
+    "get_mvp_search_filter_options",
+    "list_mvp_securities",
+    "search_mvp_securities_with_valuation_filters_v4"
+  ]);
+});

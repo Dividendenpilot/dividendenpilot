@@ -186,3 +186,10 @@ test("Dividend-yield outlier guard preserves the v4 RPC signature and public rea
  assert.match(dividendYieldGuardMigration,/grant execute on function public\.search_mvp_securities_with_valuation_filters_v4\(text,text,text,numeric,numeric,numeric,integer,text\) to anon,authenticated,service_role/);
  assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
 });
+
+
+test("Stock-finder cards explain why implausible dividend yields are hidden",()=>{
+ assert.match(html,/item\.dividend_data_status === "outlier"/);
+ assert.match(html,/Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs/);
+ assert.match(html,/Wir blenden die Rendite vorsichtshalber aus/);
+});

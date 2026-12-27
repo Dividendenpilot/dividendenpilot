@@ -1932,6 +1932,61 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         "2025-09-30": { FFO: 117372000, FFO_PER_SHARE: 0.58, FFOA_PER_SHARE: 0.57 }
       }
     },
+    {
+      name: "Federal Realty Q3 2026 Form/Results",
+      sourceUrlPart: "federal-realty-investment-trust-reports-strong-third-quarter",
+      reportUrl: "https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter",
+      notes: [
+        "Der Detailbericht weist Nareit FFO mit 162,995 Mio. USD aus. In der Live-Datenbank stehen 163,000 Mio. USD; die Differenz von 5.000 USD entspricht der gerundeten Schlagzeilenangabe. FFO je Aktie von 1,87 USD stimmt mit dem Bericht überein.",
+        "Core FFO beträgt im Q3 2026 ebenfalls 1,87 USD je Aktie und ist hier identisch mit Nareit FFO; es wird nicht als AFFO interpretiert."
+      ],
+      periods: {
+        "2026-09-30": { FFO: 162995000, FFO_PER_SHARE: 1.87 }
+      }
+    },
+    {
+      name: "Crown Castle Q3 2026 Results",
+      sourceUrlPart: "crown-castle-reports-third-quarter-2026-results-and-updates",
+      reportUrl: "https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates",
+      notes: [
+        "Crown Castle veröffentlicht AFFO von 530 Mio. USD und AFFO je Aktie von 1,24 USD. Der Gesamtbetrag ist auf volle Millionen gerundet; für die Ausschüttungsquote wird der direkt berichtete Wert je Aktie verwendet."
+      ],
+      periods: {
+        "2026-09-30": { AFFO_PER_SHARE: 1.24 }
+      }
+    },
+    {
+      name: "Gaming and Leisure Properties Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "glpi-2026930ex991final.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm",
+      notes: [
+        "Die detaillierte SEC-Tabelle weist FFO von 275,890 Mio. USD und AFFO von 311,670 Mio. USD aus. In der Live-Datenbank stehen gerundete Werte von 275,900 Mio. USD bzw. 311,700 Mio. USD. FFO je Aktie (0,92 USD) und AFFO je Aktie (1,04 USD) stimmen mit dem Bericht überein; die Gesamtwerte sind vorerst als gerundet zu kennzeichnen."
+      ],
+      periods: {
+        "2026-09-30": {
+          FFO: 275890000,
+          FFO_PER_SHARE: 0.92,
+          AFFO: 311670000,
+          AFFO_PER_SHARE: 1.04
+        }
+      }
+    },
+    {
+      name: "Regency Centers Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "regency-centers-reports-third-quarter-2026-results-and-increases",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/910606/000119312526450159/reg-ex99_1.htm",
+      notes: [
+        "AFFO je Aktie ist nicht direkt im Bericht ausgewiesen. Der Wert wird aus AFFO von 193,605 Mio. USD geteilt durch 187,305 Mio. verwässerte gewichtete Aktien berechnet (1,03363498 USD, gespeichert mit sechs Nachkommastellen). Core Operating Earnings von 1,18 USD je Aktie ist eine separate Kennzahl und kein AFFO."
+      ],
+      periods: {
+        "2026-09-30": {
+          FFO: 230798000,
+          FFO_PER_SHARE: 1.23,
+          AFFO: 193605000,
+          AFFO_PER_SHARE: 1.033635
+        }
+      }
+    },
   ];
   const matchedOfficialProfile = officialReportProfiles.find(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))
@@ -1985,6 +2040,9 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       ? "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " Quartale bestätigt"
       : "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " von " + totalPeriods + " Quartalen bestätigt";
     officialCheckDescription.textContent = "Die im jeweiligen Unternehmensprofil hinterlegten FFO-/AFFO-Kennzahlen wurden für die aufgeführten Quartale mit den offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur vollständige Referenzwerte innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die konkret aufgeführten Perioden.";
+    (Array.isArray(matchedOfficialProfile.notes) ? matchedOfficialProfile.notes : []).forEach(note => {
+      addTextElement(officialCheckBox, "p", "analysis-note", note);
+    });
     if (officialVerificationIssues.length) {
       const issueList = document.createElement("ul");
       officialVerificationIssues.forEach(note => {
@@ -2072,7 +2130,12 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   cards.className = "analysis-grid";
 
   if (latestAffo) addMetric(cards, "AFFO im letzten Quartal", formatReitMetricValue(latestAffo), "Quartal bis " + formatDate(latestAffo.period_end));
-  if (latestAffoPerShare) addMetric(cards, "AFFO je Aktie", formatReitMetricValue(latestAffoPerShare), "Quartal bis " + formatDate(latestAffoPerShare.period_end));
+  if (latestAffoPerShare) {
+    addMetric(cards, "AFFO je Aktie", formatReitMetricValue(latestAffoPerShare), "Quartal bis " + formatDate(latestAffoPerShare.period_end));
+    if (/^calculated from reported affo/i.test(String(latestAffoPerShare.source || ""))) {
+      addTextElement(panel, "p", "analysis-note", "Hinweis: AFFO je Aktie ist hier rechnerisch aus dem berichteten Gesamt-AFFO und den gewichteten verwässerten Aktien abgeleitet. Der Wert wurde nicht direkt als AFFO je Aktie vom Unternehmen veröffentlicht.");
+    }
+  }
   if (latestFfo) addMetric(cards, "FFO im letzten Quartal", formatReitMetricValue(latestFfo), "Quartal bis " + formatDate(latestFfo.period_end));
   if (latestFfoPerShare) addMetric(cards, "FFO je Aktie", formatReitMetricValue(latestFfoPerShare), "Quartal bis " + formatDate(latestFfoPerShare.period_end));
 

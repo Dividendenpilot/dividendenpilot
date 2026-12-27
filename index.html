@@ -478,6 +478,78 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       }
     },
     {
+      name: "American Tower Q4 2025 Earnings Release",
+      sourceUrlPart: "american-tower-corporation-reports-fourth-quarter-and-full-21",
+      reportUrl: "https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-fourth-quarter-and-full-21",
+      periods: { "2025-12-31": { AFFO: 1230000000, AFFO_PER_SHARE: 2.63 } }
+    },
+    {
+      name: "American Tower Q1 2026 Earnings Release",
+      sourceUrlPart: "american-tower-corporation-reports-first-quarter-2026-financial",
+      reportUrl: "https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-first-quarter-2026-financial",
+      periods: { "2026-03-31": { AFFO: 1324000000, AFFO_PER_SHARE: 2.84 } }
+    },
+    {
+      name: "American Tower Q2 2026 Earnings Release",
+      sourceUrlPart: "node/29136",
+      reportUrl: "https://americantower.gcs-web.com/node/29136",
+      periods: { "2026-06-30": { AFFO: 1264000000, AFFO_PER_SHARE: 2.71 } }
+    },
+    {
+      name: "Crown Castle Q4 2025 Financial Supplement",
+      sourceUrlPart: "bea23792-6649-4b95-9395-aa837e68396c",
+      reportUrl: "https://investor.crowncastle.com/static-files/bea23792-6649-4b95-9395-aa837e68396c",
+      periods: { "2025-12-31": { AFFO: 489000000, AFFO_PER_SHARE: 1.12 } }
+    },
+    {
+      name: "Crown Castle Q1 2026 Earnings Release",
+      sourceUrlPart: "node/29061",
+      reportUrl: "https://investor.crowncastle.com/node/29061",
+      periods: { "2026-03-31": { AFFO: 446000000, AFFO_PER_SHARE: 1.02 } }
+    },
+    {
+      name: "Crown Castle Q2 2026 Earnings Release",
+      sourceUrlPart: "crown-castle-reports-second-quarter-2026-results-and-updates",
+      reportUrl: "https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-second-quarter-2026-results-and-updates",
+      periods: { "2026-06-30": { AFFO: 488000000, AFFO_PER_SHARE: 1.13 } }
+    },
+    {
+      name: "GLPI Q4 2025 Earnings Release",
+      sourceUrlPart: "glpi-20251231ex991.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1575965/000157596526000035/glpi-20251231ex991.htm",
+      periods: { "2025-12-31": { AFFO: 290000000, AFFO_PER_SHARE: 0.99 } }
+    },
+    {
+      name: "GLPI Q1 2026 Earnings Release",
+      sourceUrlPart: "gaming-and-leisure-properties-reports-record-first-quarter-2026",
+      reportUrl: "https://investors.glpropinc.com/news-releases/news-release-details/gaming-and-leisure-properties-reports-record-first-quarter-2026",
+      periods: { "2026-03-31": { AFFO: 297100000, AFFO_PER_SHARE: 1.02 } }
+    },
+    {
+      name: "GLPI Q2 2026 Earnings Release",
+      sourceUrlPart: "gaming-and-leisure-properties-reports-record-second-quarter",
+      reportUrl: "https://investors.glpropinc.com/news-releases/news-release-details/gaming-and-leisure-properties-reports-record-second-quarter/",
+      periods: { "2026-06-30": { AFFO: 304000000, AFFO_PER_SHARE: 1.03 } }
+    },
+    {
+      name: "Iron Mountain Q4 2025 Earnings Release",
+      sourceUrlPart: "Iron-Mountain-Reports-Fourth-Quarter-and-Full-Year-2025-Results",
+      reportUrl: "https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx",
+      periods: { "2025-12-31": { AFFO: 429700000, AFFO_PER_SHARE: 1.44 } }
+    },
+    {
+      name: "Iron Mountain Q1 2026 Earnings Release",
+      sourceUrlPart: "Iron-Mountain-Reports-First-Quarter-2026-Results",
+      reportUrl: "https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-First-Quarter-2026-Results/default.aspx",
+      periods: { "2026-03-31": { AFFO: 426100000, AFFO_PER_SHARE: 1.43 } }
+    },
+    {
+      name: "Iron Mountain Q2 2026 Earnings Release",
+      sourceUrlPart: "Iron-Mountain-Reports-Second-Quarter-2026-Results",
+      reportUrl: "https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Second-Quarter-2026-Results/default.aspx",
+      periods: { "2026-06-30": { AFFO: 432700000, AFFO_PER_SHARE: 1.44 } }
+    },
+    {
       name: "Realty Income Q3 2026 Supplement sowie Quartalsberichte Q2/Q1 2026 und Q4 2025",
       sourceUrlPart: "realtyincomeq32026supple.htm",
       reportUrl: "https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf",
@@ -508,13 +580,15 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       }
     }
   ];
-  const matchedOfficialProfile = officialReportProfiles.find(profile =>
+  const matchedOfficialProfiles = officialReportProfiles.filter(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))
   );
   const confirmedSourcePeriods = new Set();
+  const expectedOfficialPeriods = new Set();
   const officialVerificationIssues = [];
-  if (matchedOfficialProfile) {
-    Object.entries(matchedOfficialProfile.periods).forEach(([period, expected]) => {
+  matchedOfficialProfiles.forEach(profile => {
+    Object.entries(profile.periods).forEach(([period, expected]) => {
+      expectedOfficialPeriods.add(period);
       const periodRows = validMetrics.filter(row => String(row.period_end) === period);
       const missing = [];
       const mismatches = [];
@@ -529,7 +603,7 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
           return;
         }
         const actualRow = matchingRows[0];
-        if (!String(actualRow.source_document_url || "").includes(matchedOfficialProfile.sourceUrlPart)) {
+        if (!String(actualRow.source_document_url || "").includes(profile.sourceUrlPart)) {
           mismatches.push(type + " (andere Quellenangabe)");
           return;
         }
@@ -548,22 +622,22 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         officialVerificationIssues.push(note.trim());
       }
     });
-  }
+  });
   const officialCheckBox = document.createElement("div");
   officialCheckBox.className = "reit-rating";
   const officialCheckTitle = document.createElement("strong");
   const officialCheckDescription = document.createElement("p");
   officialCheckBox.append(officialCheckTitle, officialCheckDescription);
-  if (matchedOfficialProfile) {
-    const totalPeriods = Object.keys(matchedOfficialProfile.periods).length;
+  if (matchedOfficialProfiles.length) {
+    const totalPeriods = expectedOfficialPeriods.size;
     officialCheckTitle.textContent = confirmedSourcePeriods.size === totalPeriods
       ? "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " Quartale bestätigt"
       : "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " von " + totalPeriods + " Quartalen bestätigt";
     const officialMetricLabels = { FFO: "FFO", FFO_PER_SHARE: "FFO je Aktie", AFFO: "AFFO", AFFO_PER_SHARE: "AFFO je Aktie" };
-    const checkedMetricLabels = [...new Set(Object.values(matchedOfficialProfile.periods).flatMap(values => Object.keys(values)))]
-      .map(type => officialMetricLabels[type] || type)
-      .join(", ");
-    officialCheckDescription.textContent = checkedMetricLabels + " wurden für die hinterlegten Quartale mit dem offiziellen Unternehmensbericht verglichen. Als bestätigt gelten nur die konkret hinterlegten Kennzahlen innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die aufgeführten Perioden.";
+    const checkedMetricLabels = [...new Set(matchedOfficialProfiles.flatMap(profile =>
+      Object.values(profile.periods).flatMap(values => Object.keys(values))
+    ))].map(type => officialMetricLabels[type] || type).join(", ");
+    officialCheckDescription.textContent = checkedMetricLabels + " wurden für die hinterlegten Quartale mit den jeweiligen offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur die konkret hinterlegten Kennzahlen innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die aufgeführten Perioden.";
     if (officialVerificationIssues.length) {
       const issueList = document.createElement("ul");
       officialVerificationIssues.forEach(note => {
@@ -573,9 +647,11 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       });
       officialCheckBox.appendChild(issueList);
     }
-    const reportLinks = Array.isArray(matchedOfficialProfile.reportLinks) && matchedOfficialProfile.reportLinks.length
-      ? matchedOfficialProfile.reportLinks
-      : [{ label: "Originalbericht öffnen", url: matchedOfficialProfile.reportUrl }];
+    const reportLinks = [...new Map(matchedOfficialProfiles.flatMap(profile =>
+      (Array.isArray(profile.reportLinks) && profile.reportLinks.length)
+        ? profile.reportLinks
+        : [{ label: profile.name + " – Originalbericht öffnen", url: profile.reportUrl }]
+    ).map(report => [report.url, report])).values()];
     reportLinks.forEach(report => {
       const reportLink = document.createElement("a");
       reportLink.href = report.url;

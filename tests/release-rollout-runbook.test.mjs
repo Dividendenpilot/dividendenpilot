@@ -119,8 +119,8 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
   assert.ok(runbook.includes("86 SQL-Dateien mit 86 eindeutigen Versionsnummern"));
   assert.ok(runbook.includes("23 vorbereitete Release-Migrationen"));
-  assert.ok(runbook.includes("281/281 Tests"));
-  assert.ok(runbook.includes("52111968396"));
+  assert.ok(runbook.includes("282/282 Tests"));
+  assert.ok(runbook.includes("52112305204"));
   assert.ok(runbook.includes("behind 0"));
   assert.ok(runbook.includes("Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert"));
   assert.ok(runbook.includes("Keine `migration repair`-Aktion"));

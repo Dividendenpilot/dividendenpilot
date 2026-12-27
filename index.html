@@ -4343,7 +4343,14 @@ function renderPortfolioPositionsTable(parent, positions) {
       searchButton.style.cssText = "padding:8px 10px;font-size:12px";
       const choices = document.createElement("div");
       choices.style.cssText = "display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px";
+      choices.setAttribute("aria-live", "polite");
       let requestId = 0;
+      searchInput.addEventListener("input", () => {
+        requestId++;
+        choices.replaceChildren();
+        searchButton.disabled = false;
+        searchButton.textContent = "Suchen";
+      });
       searchButton.addEventListener("click", async () => {
         const currentRequestId = ++requestId;
         const query = searchInput.value.trim();

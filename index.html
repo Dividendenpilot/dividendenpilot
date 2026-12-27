@@ -372,8 +372,14 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
 
     const latestAffo = newestRows.find(row => row.metric_type === "AFFO");
     const latestAffoPerShare = newestRows.find(row => row.metric_type === "AFFO_PER_SHARE");
-    if (!latestAffo || !latestAffoPerShare) {
+    const latestFfo = newestRows.find(row => row.metric_type === "FFO");
+    const latestFfoPerShare = newestRows.find(row => row.metric_type === "FFO_PER_SHARE");
+    const hasAffoData = validMetrics.some(row => row.metric_type === "AFFO" || row.metric_type === "AFFO_PER_SHARE");
+    if (hasAffoData && (!latestAffo || !latestAffoPerShare)) {
       latestPeriodIssues.push("Für das jüngste Quartal fehlt AFFO oder AFFO je Aktie.");
+    }
+    if (!hasAffoData && (!latestFfo || !latestFfoPerShare)) {
+      latestPeriodIssues.push("Für das jüngste Quartal fehlt das FFO-Wertepaar.");
     }
 
     const periodStarts = [...new Set(newestRows.map(row => String(row.period_start || "")).filter(Boolean))];
@@ -388,16 +394,18 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       }
     }
 
-    if (latestAffo && latestAffoPerShare) {
-      if (Number(latestAffo.metric_value) <= 0 || Number(latestAffoPerShare.metric_value) <= 0) {
-        latestPeriodIssues.push("AFFO oder AFFO je Aktie ist im jüngsten Quartal nicht positiv.");
+    const latestPair = hasAffoData ? [latestAffo, latestAffoPerShare] : [latestFfo, latestFfoPerShare];
+    if (latestPair.every(Boolean)) {
+      const pairLabel = hasAffoData ? "AFFO" : "FFO";
+      if (latestPair.some(row => Number(row.metric_value) <= 0)) {
+        latestPeriodIssues.push(pairLabel + " oder " + pairLabel + " je Aktie ist im jüngsten Quartal nicht positiv.");
       }
-      if (!latestAffo.currency || !latestAffoPerShare.currency || String(latestAffo.currency).toUpperCase() !== String(latestAffoPerShare.currency).toUpperCase()) {
-        latestPeriodIssues.push("Währung von AFFO und AFFO je Aktie stimmt im jüngsten Quartal nicht überein.");
+      if (!latestPair[0].currency || !latestPair[1].currency || String(latestPair[0].currency).toUpperCase() !== String(latestPair[1].currency).toUpperCase()) {
+        latestPeriodIssues.push("Währung von " + pairLabel + " und " + pairLabel + " je Aktie stimmt im jüngsten Quartal nicht überein.");
       }
-      [latestAffo, latestAffoPerShare].forEach(row => {
+      latestPair.forEach(row => {
         if (!row.source || !row.source_document_url || !/^https:\/\//i.test(String(row.source_document_url))) {
-          latestPeriodIssues.push("Für AFFO oder AFFO je Aktie fehlt im jüngsten Quartal eine überprüfbare Quellenangabe.");
+          latestPeriodIssues.push("Für " + pairLabel + " oder " + pairLabel + " je Aktie fehlt im jüngsten Quartal eine überprüfbare Quellenangabe.");
         }
       });
     }
@@ -470,8 +478,8 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     },
     {
       name: "Federal Realty Q3 2025 Nareit FFO",
-      sourceUrlPart: "federal-realty-investment-trust-reports-third-quarter-2025",
-      reportUrl: "https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-third-quarter-2025",
+      sourceUrlPart: "federal-realty-investment-trust-reports-strong-third-quarter",
+      reportUrl: "https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter",
       periods: { "2025-09-30": { FFO: 153000000, FFO_PER_SHARE: 1.77 } }
     },
     {

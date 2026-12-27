@@ -1,0 +1,37 @@
+-- Dividendenpilot quarterly REIT dividend seed (2026-12-27 snapshot)
+-- Contains 14 quarterly dividend aggregates currently used by the REIT analysis,
+-- including the verified quarterly dividend history for Agree Realty (ADC)
+-- and Regency Centers (REG).
+-- Idempotent: existing company_id + period_end rows are skipped.
+-- Monthly payment rows are maintained separately in reit_dividends_monthly_seed.sql.
+
+insert into public.reit_dividends
+  (company_id, period_start, period_end, dividend_per_share, currency,
+   payment_frequency, source, source_document_url, reported_at)
+select
+  v.company_id, v.period_start, v.period_end, v.dividend_per_share, v.currency,
+  v.payment_frequency, v.source, v.source_document_url, v.reported_at
+from (values
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.768000'::numeric, 'USD', 'monthly', 'Agree Realty Q3 2025 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2025/Agree-Realty-Corporation-Reports-Third-Quarter-2025-Results/', '2025-10-21'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.786000'::numeric, 'USD', 'monthly', 'Agree Realty Q4 2025 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx', '2026-02-10'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.786000'::numeric, 'USD', 'monthly', 'Agree Realty Q1 2026 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-First-Quarter-2026-Results/default.aspx', '2026-04-21'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.801000'::numeric, 'USD', 'monthly', 'Agree Realty Q2 2026 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Second-Quarter-2026-Results/default.aspx', '2026-07-30'::date),
+  ('8201d8ee-2eed-4816-a695-18877426a85d'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.801000'::numeric, 'USD', 'monthly', 'Agree Realty Q3 2026 declared dividends', 'https://investors.agreerealty.com/press-releases/press-releases-details/2026/Agree-Realty-Corporation-Reports-Third-Quarter-2026-Results/default.aspx', '2026-10-20'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, '2025-07-01'::date, '2025-09-30'::date, '0.705000'::numeric, 'USD', 'quarterly', 'Regency Centers declared common dividend Aug 5 2025', 'https://www.sec.gov/Archives/edgar/data/910606/000095017025103559/reg-ex99_1.htm', '2025-08-06'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.755000'::numeric, 'USD', 'quarterly', 'Regency Centers declared common dividend Oct 28 2025', 'https://investors.regencycenters.com/stock-information/dividends-splits', '2025-10-28'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.755000'::numeric, 'USD', 'quarterly', 'Regency Centers declared common dividend Feb 4 2026', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-reports-fourth-quarter-and-full-year-2025?rp=1782275079', '2026-02-04'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.755000'::numeric, 'USD', 'quarterly', 'Regency Centers declared common dividend May 6 2026', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-declares-quarterly-dividends-1', '2026-05-07'::date),
+  ('dcce7b31-d533-459a-864b-e44b8d818fc6'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.755000'::numeric, 'USD', 'quarterly', 'Regency Centers declared common dividend Aug 5 2026', 'https://investors.regencycenters.com/news-releases/news-release-details/regency-centers-declares-quarterly-dividends-2', '2026-08-06'::date),
+  ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2025-10-01'::date, '2025-12-31'::date, '0.808500'::numeric, 'USD', 'monthly', 'Realty Income 2025 Annual Report', 'https://www.realtyincome.com/sites/realty-income/files/realty-income/investors/quartely-and-annual-result/2025-annual-report.pdf', '2026-02-25'::date),
+  ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2026-01-01'::date, '2026-03-31'::date, '0.810000'::numeric, 'USD', 'monthly', 'Realty Income Q3 2026 10-Q', 'https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf', '2026-11-02'::date),
+  ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2026-04-01'::date, '2026-06-30'::date, '0.811500'::numeric, 'USD', 'monthly', 'Realty Income Q3 2026 10-Q', 'https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf', '2026-11-02'::date),
+  ('f7fd145c-95f1-49ab-a57e-dbc49839acc2'::uuid, '2026-07-01'::date, '2026-09-30'::date, '0.813000'::numeric, 'USD', 'monthly', 'Realty Income Q3 2026 10-Q', 'https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf', '2026-11-02'::date)
+) as v(company_id, period_start, period_end, dividend_per_share, currency,
+       payment_frequency, source, source_document_url, reported_at)
+where not exists (
+  select 1 from public.reit_dividends existing
+  where existing.company_id = v.company_id
+    and existing.period_end = v.period_end
+);
+
+-- Expected result on the current database: zero inserted rows, 14 total rows.

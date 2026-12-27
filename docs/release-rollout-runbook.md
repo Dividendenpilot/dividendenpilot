@@ -82,6 +82,17 @@ Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Die drei zusätzli
 
 Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei späteren Versionen sind dort nicht vorhanden. Auch die resultierenden Tabellen und Views existieren bereits live. Für die beiden Approval-Migrationen würde die erneute Ausführung insbesondere `approved_at = now()` setzen und damit historische Freigabezeitpunkte auffrischen; die dritte Datei ersetzt die bereits gleiche Quartals-View erneut.
 
+**Wichtig für den PR-Merge:** Die drei späteren Dateien liegen derzeit ausschließlich auf `main`; sie wurden nach dem gemeinsamen Git-Ausgangspunkt erstellt und erscheinen deshalb im aktuellen Drei-Punkt-PR-Diff nicht als Löschungen. Ein normaler Merge würde die drei `main`-Dateien zusätzlich zu den drei bereits im Feature-Branch enthaltenen und live angewendeten älteren Versionen übernehmen. Der zusammengeführte Ordner hätte dann 84 SQL-Dateien statt der hier geprüften 81; Supabase würde die drei späteren Versionen als neue, noch nicht angewendete Migrationen erkennen.
+
+**Erforderliche, noch nicht ausgeführte Bereinigung vor dem PR-Merge:**
+1. Einen separaten Integrationszweig vom aktuellen Feature-Branch erstellen und dort `main` kontrolliert integrieren. Nicht direkt auf `main` arbeiten.
+2. Erst nach dem Sync die drei ausschließlich von `main` kommenden Dateien `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql` aus diesem Integrationszweig entfernen.
+3. Die drei bereits angewendeten Versionen `20261224100446`, `20261224101951` und `20261224102325` unverändert behalten. Vor dem Löschen erneut den bytegenauen Inhalt (Blob-SHA) und die drei Versionen in der Remote-Historie abgleichen.
+4. Danach muss der Migrationsordner exakt **81 SQL-Dateien** enthalten: 63 bereits remote angewendete Versionen plus 18 neue Release-Migrationen. Keine zweite Dateiversion mit identischem Inhalt darf übrig bleiben.
+5. Vollständige Tests, CI, Remote-Migrationslistenvergleich und Dry Run auf dem Integrationszweig erneut ausführen. Bis diese Bereinigung erfolgreich geprüft wurde, ist der aktuelle PR nicht mergebereit – selbst wenn GitHub `mergeable = true` meldet.
+
+Diese Bereinigung wurde noch nicht ausgeführt. Es gab weder einen Sync-Commit noch eine Löschung auf `main`, einen Migrations-Historieneingriff oder einen Hosted-Push.
+
 **Synchronisierungs-/Release-Blocker:** Nach einer zukünftigen PR-Zusammenführung dürfen die drei späteren Dateien nicht zusätzlich als drei neue Live-Migrationen ausgeführt werden. Vor jedem Hosted-Dry-Run bzw. Push muss der ausführbare Migrationsordner mit der Remote-Historie erneut abgeglichen werden. Die spätere PR-Synchronisierung muss die drei Versionsduplikate ausdrücklich auflösen, sodass die bereits angewendeten älteren Versionen die kanonischen Einträge bleiben. Keine `migration repair`, keine manuelle Ledger-Änderung und kein ungezieltes `db push`.
 
 Aktueller Stand im noch nicht synchronisierten Feature-Branch: 63 Remote-Versionen plus die siebzehn in Abschnitt 1 aufgeführten Release-Dateien. Der hier beschriebene Konflikt betrifft den zukünftigen Merge mit dem neueren `main`, nicht die aktuelle siebzehn-teilige Preview-/Release-Vorprüfung.

@@ -60,10 +60,10 @@ as $function$
   limit least(greatest(coalesce(result_limit, 20), 1), 50);
 $function$;
 
--- SECURITY DEFINER functions receive EXECUTE for PUBLIC by default.
--- Remove the PUBLIC default while retaining PostgREST client roles and existing privileged owner/server grants.
-revoke all on function public.search_securities(text, integer) from public;
-grant execute on function public.search_securities(text, integer) to anon, authenticated;
+-- This legacy RPC is not used by the current browser client.
+-- Keep it server-only after the out-of-order remote hardening migration; do not restore anon/authenticated access.
+revoke all on function public.search_securities(text, integer) from public, anon, authenticated;
+grant execute on function public.search_securities(text, integer) to service_role;
 
 comment on function public.search_securities(text, integer) is
-  'Legacy public security search, bounded to active securities with an active verified Sparcero IEX MVP mapping.';
+  'Legacy server-only security search, bounded to active securities with an active verified Sparcero IEX MVP mapping.';

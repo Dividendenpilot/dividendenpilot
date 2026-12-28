@@ -5,9 +5,11 @@
 
 ## Ergebnis in Kürze
 
-Die Supabase-Advisors melden Warnungen zu öffentlich ausführbaren SECURITY DEFINER-Funktionen, RLS-Tabellen ohne Policies und zwei Erweiterungen im public-Schema. Die Einzelfallprüfung zeigt: Die Basistabellen sind für anon und authenticated nicht direkt lesbar; die 11 gemeldeten Funktionen besitzen alle ein leeres search_path. Drei davon werden vom aktuellen Website-Frontend tatsächlich aufgerufen. Die übrigen sieben älteren Suchvarianten sind im Frontend ungenutzt und sollten nach Prüfung möglicher externer Abhängigkeiten aus der öffentlichen API entfernt werden.
+Die aktuelle Live-Prüfung vom 28.12.2026 bestätigt drei absichtlich öffentliche SECURITY DEFINER-RPCs, die vom registrierungsfreien Website-Frontend benötigt werden: `get_mvp_search_filter_options`, `resolve_mvp_portfolio_positions` und `search_mvp_securities_with_valuation_filters_v5`. Alle drei haben ein leeres `search_path`, explizite EXECUTE-Rechte für `anon`, `authenticated` und `service_role` sowie keinen PUBLIC-EXECUTE-Eintrag. Die Basistabellen sind für `anon` und `authenticated` weiterhin nicht direkt lesbar.
 
-Ein separater, bereits vorbereiteter Release-Blocker bleibt die alte Funktion public.search_securities(text, integer): Sie ist öffentlich ausführbar und filtert nicht auf verifizierte MVP-Provider-Zuordnungen. Die vorbereitete Migration 20261225130000_scope_public_security_search_to_verified_mvp.sql begrenzt sie; sie wurde nicht angewendet.
+Die Legacy-Funktion `public.search_securities(text, integer)` ist live nicht mehr öffentlich ausführbar: `anon` und `authenticated` besitzen kein EXECUTE-Recht; `service_role` bleibt berechtigt. Ihre gespeicherte Funktionsdefinition ist noch nicht auf den verifizierten MVP-Scope begrenzt, aber über die öffentliche Data API nicht erreichbar. Die ausstehende Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` ergänzt den aktiven/verifizierten MVP-Filter und behält die server-only-ACL bei.
+
+Die ausstehende Migration `20261228000000_make_reit_pe_not_applicable.sql` ergänzt außerdem eine Datenbank-seitige Begrenzung für den öffentlichen Portfolio-Resolver. Live verarbeitet der Resolver arrays derzeit ohne eigene 50er-Batch- oder Zeichenlängengrenze; die Browser-Oberfläche sendet höchstens 50 Paare. Nach Anwendung der ausstehenden Migration verarbeitet die Funktion höchstens 50 Array-Positionen und akzeptiert ISINs mit 1–32 sowie Firmennamen mit 1–256 Zeichen.
 
 ## Aktueller Live-Stand vom 28.12.2026 – maßgeblich gegenüber historischen Abschnitten
 
@@ -26,6 +28,10 @@ Die Legacy-Funktion `public.search_securities(text, integer)` ist inzwischen **n
 Die Security-Advisor-Warnungen zu `pg_net` und `pg_trgm` im Schema `public` bleiben bestehen. Beide Erweiterungen haben abhängige Funktionen, Jobs bzw. Suchindizes; es wurde keine Verlagerung oder Entfernung vorgenommen. Die 25 RLS-Tabellen ohne Policies haben weiterhin keine direkten `SELECT`-/`INSERT`-Rechte für `anon` oder `authenticated`.
 
 Ältere Detailabschnitte weiter unten halten teilweise den historischen Prüfstand vom 27.12.2026 fest. Für heutige ACL-Aussagen gilt ausschließlich dieser aktualisierte Abschnitt.
+
+## Historischer Prüfstand vom 27.12.2026
+
+Die folgenden Detailtabellen dokumentieren teilweise den damaligen Stand mit elf öffentlichen SECURITY DEFINER-RPCs und den früheren Legacy-ACLs. Für den maßgeblichen Live-Stand vom 28.12.2026 gelten die oben ergänzten aktuellen ACL- und RPC-Angaben.
 
 ## 1. Advisor-Ergebnis
 

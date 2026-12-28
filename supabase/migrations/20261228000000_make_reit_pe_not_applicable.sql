@@ -528,7 +528,7 @@ order by
   end,
   candidate_rows.ticker
 limit least(greatest(coalesce(result_limit, 20), 1), 50);
-$function$
+$function$;
 
 revoke all on function public.search_mvp_securities_with_valuation_filters_v5(text,text,text,numeric,numeric,numeric,integer,text) from public;
 grant execute on function public.search_mvp_securities_with_valuation_filters_v5(text,text,text,numeric,numeric,numeric,integer,text) to anon, authenticated, service_role;
@@ -664,7 +664,7 @@ from normalized_inputs i
 left join candidate_counts cc on cc.ordinal=i.ordinal
 left join ranked r on r.ordinal=i.ordinal and r.row_rank=1
 order by i.ordinal;
-$function$
+$function$;
 
 revoke all on function public.resolve_mvp_portfolio_positions(text[], text[]) from public;
 grant execute on function public.resolve_mvp_portfolio_positions(text[], text[]) to anon, authenticated, service_role;

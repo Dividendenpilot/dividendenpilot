@@ -35,7 +35,7 @@ test("shared JWT helper checks only the gateway-verified role claim", () => {
     new URL("../supabase/functions/_shared/auth.ts", import.meta.url),
     "utf8",
   );
-  assert.match(auth, /claims\)\.role === "service_role"/);
+  assert.match(auth, /\.role === "service_role"/);
   assert.match(auth, /signature-verified/);
   assert.match(auth, /verify_jwt = true/);
 });

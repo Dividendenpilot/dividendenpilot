@@ -210,7 +210,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung nach Wiederherstellung der vier fehlenden historischen SQL-Dateien und erfolgreichem Push: **91 Einträge insgesamt** – 67 bereits remote registrierte Versionen (63 bisher mit lokalen Quellen plus vier wiederhergestellte Remote-only-Versionen) und vierundzwanzig neu angewendete Migrationen.
+Erwartung nach Anwendung aller 24 ausstehenden Migrationen: **91 Einträge insgesamt** – 67 bereits remote registrierte Versionen plus vierundzwanzig neue Migrationen.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 

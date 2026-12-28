@@ -1,5 +1,6 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { hasServiceRoleJwt } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,6 +11,12 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+  if (req.method !== "POST") {
+    return Response.json({ success: false, error: "Nur POST ist erlaubt." }, { status: 405, headers: corsHeaders });
+  }
+  if (!hasServiceRoleJwt(req)) {
+    return Response.json({ success: false, error: "Nicht autorisiert." }, { status: 403, headers: corsHeaders });
   }
 
   try {

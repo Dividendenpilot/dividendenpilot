@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { hasServiceRoleJwt } from "../_shared/auth.ts";
 
 const corsHeaders = {
@@ -82,6 +82,10 @@ const MAX_BATCH_SIZE = 3;
 const INSERT_BATCH_SIZE = 250;
 const SEC_REQUEST_DELAY_MS = 150;
 
+// The project has no generated Database type yet. Keep the public schema
+// generic explicitly so the legacy importer can query and upsert dynamic rows.
+type SupabaseAdminClient = SupabaseClient<any, "public", "public", any, any>;
+
 type ImportTarget = {
   ticker: string;
   exchange?: string;
@@ -92,7 +96,7 @@ type CompanyCikMapping = {
   is_primary: boolean;
   valid_from: string | null;
   valid_to: string | null;
-  notes?: string | null;
+  notes: string | null;
 };
 
 type CikImportResult = {
@@ -202,7 +206,7 @@ function parseTargets(body: Record<string, unknown>): ImportTarget[] {
 }
 
 async function getCompanyCikMappings(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseAdminClient,
   company: { id: string; sec_cik: string | null },
 ): Promise<CompanyCikMapping[]> {
   const { data, error } = await supabase
@@ -216,19 +220,19 @@ async function getCompanyCikMappings(
     throw new Error(`SEC-Kennungen konnten nicht geladen werden: ${error.message}`);
   }
 
-  const mappings: CompanyCikMapping[] = (data ?? [])
-    .map((row: Record<string, unknown>) => {
-      const cik = normalizeCik(row.sec_cik);
-      if (!cik) return null;
-      return {
-        sec_cik: cik,
-        is_primary: row.is_primary === true,
-        valid_from: typeof row.valid_from === "string" ? row.valid_from : null,
-        valid_to: typeof row.valid_to === "string" ? row.valid_to : null,
-        notes: typeof row.notes === "string" ? row.notes : null,
-      };
-    })
-    .filter((row): row is CompanyCikMapping => row !== null);
+  const mappings: CompanyCikMapping[] = [];
+  for (const rawRow of data ?? []) {
+    const row = rawRow as Record<string, unknown>;
+    const cik = normalizeCik(row.sec_cik);
+    if (!cik) continue;
+    mappings.push({
+      sec_cik: cik,
+      is_primary: row.is_primary === true,
+      valid_from: typeof row.valid_from === "string" ? row.valid_from : null,
+      valid_to: typeof row.valid_to === "string" ? row.valid_to : null,
+      notes: typeof row.notes === "string" ? row.notes : null,
+    });
+  }
 
   // Doppelte Kennungen vermeiden.
   const unique = new Map<string, CompanyCikMapping>();
@@ -258,7 +262,7 @@ async function getCompanyCikMappings(
 }
 
 async function importOneCik(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseAdminClient,
   companyId: string,
   mapping: CompanyCikMapping,
 ): Promise<CikImportResult> {
@@ -387,7 +391,7 @@ async function importOneCik(
 }
 
 async function importOneCompany(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseAdminClient,
   target: ImportTarget,
 ): Promise<ImportResult> {
   const symbol = target.ticker;
@@ -510,7 +514,7 @@ Deno.serve(async (req) => {
       throw new Error("Supabase Umgebungsvariablen fehlen.");
     }
 
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey) as SupabaseAdminClient;
     const results: ImportResult[] = [];
 
     // Unternehmen und ihre SEC-Kennungen werden seriell verarbeitet.

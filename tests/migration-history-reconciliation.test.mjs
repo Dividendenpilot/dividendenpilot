@@ -15,9 +15,9 @@ test("migration reconciliation records all remote-only versions and the correct 
     assert.ok(reconciliation.includes(version), `Missing remote-only migration ${version}`);
   }
 
-  assert.match(reconciliation, /67 Remote-Einträge/);
-  assert.match(reconciliation, /87 lokale SQL-Dateien/);
-  assert.match(reconciliation, /24 ausstehende Migrationen/);
+  assert.match(reconciliation, /Remote registrierte Migrationen \| 67/);
+  assert.match(reconciliation, /Lokale SQL-Dateien im aktuellen Branch \| 87/);
+  assert.match(reconciliation, /Local-only \/ ausstehend \| 24/);
   assert.match(reconciliation, /91 Remote-Einträge/);
   assert.match(runbook, /91 Einträge insgesamt/);
   assert.match(runbook, /Dieser aktuelle Stand erfüllt die Freigabekriterien nicht/);

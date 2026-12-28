@@ -180,6 +180,24 @@ with candidate_rows as (
     price.currency as market_price_currency,
     price.price_date as market_price_date,
     case
+      when announced_dividend.annualized_current_rate is not null then
+        case
+          when announced_dividend.dividend_per_share > 25
+            or announced_dividend.annualized_current_rate > 100
+            or (
+              prior_announced_dividend.annualized_current_rate > 0
+              and announced_dividend.annualized_current_rate >
+                prior_announced_dividend.annualized_current_rate * 1.5
+            )
+            or (
+              price.close_price > 0
+              and announced_dividend.unit = price.currency || '/shares'
+              and price.currency = s.currency
+              and announced_dividend.annualized_current_rate > price.close_price
+            )
+          then null
+          else announced_dividend.annualized_current_rate
+        end
       when dividend.filed is not null
         and dividend.filed < current_date - 548
       then null
@@ -190,11 +208,34 @@ with candidate_rows as (
           and dividend.declared_dividend_per_share >
             prior_dividend.declared_dividend_per_share * 1.5
         )
+        or (
+          price.close_price > 0
+          and dividend.unit = price.currency || '/shares'
+          and price.currency = s.currency
+          and dividend.annualized_current_rate > price.close_price
+        )
       then null
       else dividend.annualized_current_rate
     end as annualized_dividend_per_share,
     case
+      when announced_dividend.annualized_current_rate is not null
+        and announced_dividend.dividend_per_share > 0
+        and announced_dividend.dividend_per_share <= 25
+        and announced_dividend.annualized_current_rate <= 100
+        and (
+          prior_announced_dividend.annualized_current_rate is null
+          or prior_announced_dividend.annualized_current_rate <= 0
+          or announced_dividend.annualized_current_rate <=
+             prior_announced_dividend.annualized_current_rate * 1.5
+        )
+        and price.close_price > 0
+        and announced_dividend.unit = price.currency || '/shares'
+        and announced_dividend.annualized_current_rate <= price.close_price
+        and price.price_date >= current_date - 7
+        and price.currency = s.currency
+      then round(100 * announced_dividend.annualized_current_rate / price.close_price, 2)
       when dividend.annualized_current_rate is not null
+        and announced_dividend.annualized_current_rate is null
         and dividend.annualized_current_rate > 0
         and dividend.declared_dividend_per_share <= 25
         and dividend.annualized_current_rate <= 100
@@ -207,16 +248,42 @@ with candidate_rows as (
         and price.close_price > 0
         and dividend.unit = price.currency || '/shares'
         and dividend_status.status = 'current'
-        and price.price_date >= current_date - 7
         and dividend.filed >= current_date - 548
+        and dividend.annualized_current_rate <= price.close_price
+        and price.price_date >= current_date - 7
         and price.currency = s.currency
       then round(100 * dividend.annualized_current_rate / price.close_price, 2)
       else null
     end as dividend_yield_annualized_pct,
-    dividend.filed as dividend_filed,
+    coalesce(announced_dividend.filed, dividend.filed) as dividend_filed,
     case
+      when announced_dividend.annualized_current_rate is not null
+        and (
+          announced_dividend.dividend_per_share > 25
+          or announced_dividend.annualized_current_rate > 100
+          or (
+            price.close_price > 0
+            and announced_dividend.unit = price.currency || '/shares'
+            and price.currency = s.currency
+            and announced_dividend.annualized_current_rate > price.close_price
+          )
+        )
+      then 'review_scale'
+      when announced_dividend.annualized_current_rate is not null
+        and prior_announced_dividend.annualized_current_rate > 0
+        and announced_dividend.annualized_current_rate >
+          prior_announced_dividend.annualized_current_rate * 1.5
+      then 'review_change'
+      when announced_dividend.annualized_current_rate is not null
+      then 'current'
       when dividend.declared_dividend_per_share > 25
         or dividend.annualized_current_rate > 100
+        or (
+          price.close_price > 0
+          and dividend.unit = price.currency || '/shares'
+          and price.currency = s.currency
+          and dividend.annualized_current_rate > price.close_price
+        )
       then 'review_scale'
       when prior_dividend.declared_dividend_per_share > 0
         and dividend.declared_dividend_per_share >
@@ -293,6 +360,44 @@ with candidate_rows as (
     order by p.price_date desc
     limit 1
   ) price on true
+  left join lateral (
+    select
+      a.dividend_per_share,
+      a.dividend_per_share * case lower(a.frequency)
+        when 'monthly' then 12::numeric
+        when 'quarterly' then 4::numeric
+        when 'semiannual' then 2::numeric
+        when 'annual' then 1::numeric
+      end as annualized_current_rate,
+      a.currency,
+      a.currency || '/shares' as unit,
+      a.announcement_date as filed
+    from public.company_dividend_announcements a
+    where a.company_id = s.company_id
+      and a.frequency in ('monthly','quarterly','semiannual','annual')
+      and a.announcement_date >= current_date - 548
+      and a.dividend_per_share > 0
+      and a.currency = s.currency
+    order by a.announcement_date desc, a.payment_date desc
+    limit 1
+  ) announced_dividend on true
+  left join lateral (
+    select
+      a.dividend_per_share * case lower(a.frequency)
+        when 'monthly' then 12::numeric
+        when 'quarterly' then 4::numeric
+        when 'semiannual' then 2::numeric
+        when 'annual' then 1::numeric
+      end as annualized_current_rate
+    from public.company_dividend_announcements a
+    where a.company_id = s.company_id
+      and a.announcement_date < announced_dividend.filed
+      and a.currency = announced_dividend.currency
+      and a.frequency in ('monthly','quarterly','semiannual','annual')
+      and a.dividend_per_share > 0
+    order by a.announcement_date desc, a.payment_date desc
+    limit 1
+  ) prior_announced_dividend on true
   left join lateral (
     select
       d.declared_dividend_per_share,
@@ -387,6 +492,8 @@ where (
     and candidate_rows.market_price > 0
     and candidate_rows.market_price_currency = candidate_rows.currency
     and candidate_rows.annualized_dividend_per_share > 0
+    and candidate_rows.annualized_dividend_per_share <= candidate_rows.market_price
+    and candidate_rows.dividend_yield_annualized_pct <= 100
     and candidate_rows.dividend_yield_annualized_pct >= min_dividend_yield
   )
 )

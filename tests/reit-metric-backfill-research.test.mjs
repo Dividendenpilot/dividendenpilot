@@ -153,3 +153,14 @@ test("Q3 2026 IRM, PSA, SPG and UDR keep their reported FFO definitions distinct
   assert.match(research, /UDR[\s\S]*FFO as Adjusted \(FFOA\) je Aktie 0,65 USD/);
   assert.match(research, /Dreizehn Q3-2026-Quellenprofile/);
 });
+
+
+test("The global REIT metrics inventory is distinguished from the verified 14-ticker MVP set", () => {
+  assert.match(research, /264 Zeilen für 25 REIT-Unternehmen/);
+  assert.match(research, /13 der 25 Unternehmen/);
+  assert.match(research, /12 weitere Unternehmen/);
+  assert.match(research, /13\/14 mit Kennzahlen/);
+  assert.match(research, /149 Zeilen/);
+  assert.match(research, /0 doppelte Schlüssel/);
+  assert.match(research, /0 fehlende oder unsichere HTTPS-Quellenlinks/);
+});

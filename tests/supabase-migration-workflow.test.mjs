@@ -20,7 +20,7 @@ test("Supabase migration CI uses pinned actions and a pinned stable CLI", () => 
 });
 
 test("migration CI replays all migrations only against a fresh local stack", () => {
-  assert.match(workflow, /supabase start -x studio,inbucket,logflare,vector,supavisor/);
+  assert.match(workflow, /supabase start -x studio,mailpit,logflare,vector,supavisor/);
   assert.match(workflow, /supabase db reset --no-seed/);
   assert.match(workflow, /supabase migration list/);
   assert.match(workflow, /supabase stop \|\| true/);

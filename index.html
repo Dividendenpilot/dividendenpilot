@@ -1590,11 +1590,13 @@ function renderSearchResults() {
       "search-result-yield muted",
       item.dividend_data_status === "suspended"
         ? "Das Unternehmen hat seine reguläre Dividende offiziell ausgesetzt. Wir blenden die bisherige Rendite aus."
-        : item.dividend_data_status === "outlier"
-          ? "Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs. Das kann auf einen Datenfehler oder eine ungewöhnliche Ausschüttung hinweisen. Wir blenden die Rendite vorsichtshalber aus."
-          : item.dividend_data_status === "stale"
-            ? "Die hinterlegte Dividendenrate stammt aus einer älteren Meldung. Eine aktuelle Bestätigung liegt nicht vor; wir blenden sie aus."
-            : "Dividendenrendite derzeit nicht belastbar berechenbar"
+        : item.dividend_data_status === "outlier" || item.dividend_data_status === "review_scale"
+          ? "Die zuletzt gemeldete Ausschüttung ist ungewöhnlich hoch oder weist eine unplausible Größenordnung auf. Wir blenden die Rendite vorsichtshalber aus."
+          : item.dividend_data_status === "review_change"
+            ? "Die Ausschüttung weicht stark vom vorherigen gemeldeten Wert ab. Bis zur Prüfung zeigen wir keine Rendite an."
+            : item.dividend_data_status === "stale"
+              ? "Die hinterlegte Dividendenrate stammt aus einer älteren Meldung. Eine aktuelle Bestätigung liegt nicht vor; wir blenden sie aus."
+              : "Dividendenrendite derzeit nicht belastbar berechenbar"
     );
     if (item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
     else addTextElement(card, "p", "search-result-yield muted", item.pe_data_status === "not_applicable_reit" ? "KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger." : item.pe_data_status === "non_positive_eps" ? "Kein KGV: Das letzte Geschäftsjahr weist ein nicht positives EPS aus." : "KGV derzeit nicht belastbar berechenbar");

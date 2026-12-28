@@ -82,7 +82,7 @@ test("Release-Runbook keeps legacy security search server-only after out-of-orde
   assert.match(runbook, /revoke all on function public\.search_securities\(text, integer\) from public, anon, authenticated/i);
   assert.match(runbook, /grant execute on function public\.search_securities\(text, integer\) to service_role/i);
   assert.match(runbook, /outside_mvp_count = 0/);
-  assert.match(runbook, /ps\\.active is true/);
+  assert.match(runbook, /ps\.active is true/);
   assert.match(runbook, /mapping_status = 'verified'/);
 });
 

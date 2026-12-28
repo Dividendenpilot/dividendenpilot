@@ -1,6 +1,6 @@
 # Dividendenpilot – kontrollierter Release-Rollout
 
-**Stand:** 27. Dezember 2026  
+**Stand:** 28. Dezember 2026  
 **Status:** Vorbereitung, keine Live-Freigabe.
 
 **Ausdrückliche Freigabe:** Jede mutierende Live-Aktion benötigt vor ihrer Ausführung eine separate, ausdrückliche Freigabe des Nutzers. Die Dokumentation oder ein grüner Testlauf gilt nicht als Freigabe.
@@ -10,7 +10,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 ## 1. Ausgangslage
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
-- Remote-Migrationshistorie: 63 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet.
+- Remote-Migrationshistorie: 67 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet. Vier remote angewendete Versionen besitzen keine korrespondierende SQL-Datei im Branch; sie sind separat dokumentiert.
 - Vierundzwanzig noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
@@ -36,7 +36,7 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
   22. `20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql`
   23. `20261227230000_add_confirmed_february_2027_american_tower_dividend.sql`
   24. `20261228000000_make_reit_pe_not_applicable.sql`
-- Die 24. Migration ersetzt die bestehende Bewertungs-Suchfunktion mit unveränderter RPC-Signatur und setzt das EPS-basierte KGV für eindeutig klassifizierte REITs auf `NULL`/`not_applicable_reit`. REITs bleiben ohne KGV-Filter in der Suche sichtbar; KGV-Grenzfilter schließen sie aus. Die separaten FFO-/AFFO-Kennzahlen und die bestehenden EXECUTE-Grants bleiben erhalten.
+- Die 24. Migration korrigiert sowohl die ältere v4- als auch die tatsächlich vom Aktienfinder verwendete v5-Bewertungssuche. REITs erhalten `pe_ratio = NULL` und `pe_data_status = not_applicable_reit`; ohne KGV-Filter bleiben sie sichtbar, KGV-Grenzfilter schließen sie aus. Zusätzlich unterdrückt v5 Dividendenraten, deren letztes Filing älter als 548 Tage ist, und kennzeichnet sie als `stale`. Die FFO-/AFFO-Kennzahlen bleiben separat. Die v5-RPC behält ihre vorgesehenen `anon`-/`authenticated`-EXECUTE-Rechte.
 - Die siebzehn Seed-Migrationen ergänzen insgesamt 33 Unternehmen mit 33 bestätigten Zahlungsterminen; American Tower (AMT) ist der jüngste Seed; die Caterpillar-Migration korrigiert nur den Ex-Tag eines bereits vorhandenen Datensatzes.
 - Die zwanzigste Migration begrenzt SEC-Dividenden-Rohfakten in den abgeleiteten Ansichten `company_dividend_quarters` und `company_dividend_declarations` auf plausible Werte von mehr als 0 bis maximal 100 Währungseinheiten je Aktie. Offensichtlich fehlerhafte Per-Share-Werte wie `220000 USD/shares` werden damit aus der Darstellung ausgeschlossen, bleiben aber in `company_facts` unverändert für Audit und spätere manuelle Prüfung erhalten. Die bestehende fünfzehnte Migration schützt zusätzlich den Aktienfinder vor annualisierten Renditen über 100 % bzw. über dem Aktienkurs.
 - Die fünfzehnte Migration ergänzt einen Plausibilitätsguard für die annualisierte laufende Dividendenrendite: frische, reguläre Unternehmensankündigungen werden bevorzugt; ein SEC-basierter oder aus einer Unternehmensankündigung annualisierter wiederkehrender Jahresbetrag über dem aktuellen Aktienkurs wird als `outlier` markiert und weder angezeigt noch als Mindest-Renditefilter akzeptiert. Diese Migration ändert keine SEC-Rohfakten.
@@ -69,17 +69,31 @@ Die Branch-Version trennt die EPS-Rohfakten bewusst von Cashflow-, CapEx-, Schul
 
 
 
-### Öffentlicher Such-Scope – bestätigter Live-Befund
+### Legacy-Such-RPC – bestätigter Live-ACL-Stand und Rollout-Schutz
 
-- Live enthält die Datenbank 10.333 aktive Wertpapiere und 7.938 aktive Unternehmen. Davon besitzen genau 200 Wertpapiere/Unternehmen ein aktives, verifiziertes `sparcero_iex`-Mapping.
-- Die Website verwendet bereits `search_mvp_securities_with_valuation_filters_v4` für den Aktienfinder und `list_mvp_securities` für den Portfolio-Abgleich. Diese RPCs begrenzen ihre Ergebnisse auf aktive, verifizierte MVP-Mappings.
-- Die zusätzlich weiterhin öffentlich ausführbare Legacy-RPC `public.search_securities(search_text, result_limit)` ist live noch nicht auf den MVP begrenzt. Ihre aktuelle Definition verwendet zwar einen leeren `search_path`, begrenzt den Suchtext auf 80 Zeichen und die Ausgabe auf höchstens 50 Zeilen, prüft aber noch kein Provider-Mapping.
-- Aktuelle read-only-Abfrage vom 27.12.2026: Die Legacy-RPC lieferte für `a` 50 Treffer (48 außerhalb des MVP), für `Apple` 5 Treffer (4 außerhalb) und für `bank` 50 Treffer (49 außerhalb). Die verifizierte Vergleichs-RPC lieferte 50, 1 und 1 Treffer; in allen drei Ergebnismengen lagen **0 Treffer außerhalb** des MVP.
-- Die vorbereitete Migration verwendet denselben `EXISTS`-Filter auf aktive, verifizierte `sparcero_iex`-Mappings wie die bestehende MVP-Suche. Die vorherige Query-Simulation war deckungsgleich; die neue Abfrage bestätigt die aktuellen Live-Ausgangswerte. Es wurde nichts an der Live-Datenbank verändert.
-- Direkte `SELECT`-Rechte auf die 40 Relationen des `public`-Schemas sind für `anon` und `authenticated` vollständig entzogen. Die bestätigte Lücke betrifft daher die bewusst veröffentlichte Metadaten-RPC, nicht den direkten Tabellenzugriff.
-- Die Live-RPC-Signatur wurde gegen die Migration geprüft und stimmt exakt überein: `search_text text, result_limit integer`; Rückgabe: `TABLE(security_id uuid, ticker text, exchange text, security_name text, company_name text, country text, currency text, listing_type text, data_source text)`. Live ist die Funktion `STABLE SECURITY DEFINER`, `search_path = ''`, und `anon`/`authenticated` besitzen bereits `EXECUTE`. Eine zusätzliche read-only ACL-Abfrage vom 27.12.2026 bestätigt direkte `EXECUTE`-Rechte für `anon`, `authenticated`, `service_role` und Owner `postgres`, aber keinen `PUBLIC`-Eintrag. Die vorbereitete Migration widerruft `EXECUTE` von `PUBLIC` ausdrücklich und gewährt es `anon`/`authenticated` explizit; bestehende privilegierte Server-/Owner-Rechte bleiben erhalten. Argumente, Rückgabetyp, Volatilität und vorgesehene öffentliche API-Erreichbarkeit ändern sich nicht.
+- Der aktuelle Aktienfinder verwendet `search_mvp_securities_with_valuation_filters_v5`; der Depot-Import verwendet `resolve_mvp_portfolio_positions`. Die alte RPC `public.search_securities(search_text, result_limit)` wird von der Browser-Oberfläche nicht mehr verwendet.
+- Read-only-Liveprüfung vom 28.12.2026: `anon_execute = false`, `authenticated_execute = false` und `service_role_execute = true`. Die ACL enthält keinen `PUBLIC`-EXECUTE-Eintrag. Der aktuell live gespeicherte Funktionskörper ist noch die ältere, ungescopte Variante; wegen der serverseitigen ACL ist sie jedoch nicht über die öffentliche Data API aufrufbar.
+- Die noch ausstehende Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` begrenzt den Funktionskörper auf aktive Wertpapiere mit aktivem, verifiziertem `sparcero_iex`-Mapping. Sie wurde angepasst: Sie widerruft `EXECUTE` ausdrücklich von `PUBLIC`, `anon` und `authenticated` und gewährt es ausschließlich `service_role`. Damit kann das spätere Einspielen dieser älteren Versionsnummer die bereits live umgesetzte Sperre aus `20261227200905_harden_legacy_public_mvp_search_rpcs` nicht wieder aufheben.
+- Die Migration bleibt Teil der 24 vorbereiteten Dateien, ist aber kein Grund, die alte RPC wieder öffentlich freizugeben. Die drei vom Browser benötigten RPCs bleiben separat und ausdrücklich freigegeben.
 
-**Post-Migration-Prüfung (nur nach separater Freigabe und Anwendung ausführen):** Die folgende Abfrage muss für alle drei Suchbegriffe `outside_mvp_count = 0` liefern. Das ist eine reine SELECT-Prüfung:
+**ACL-Postcheck nach einer separat freigegebenen Anwendung:** Erwartet werden `anon_execute = false`, `authenticated_execute = false`, `service_role_execute = true` und `public_execute = false`:
+
+```sql
+select
+  has_function_privilege('anon', 'public.search_securities(text, integer)', 'EXECUTE') as anon_execute,
+  has_function_privilege('authenticated', 'public.search_securities(text, integer)', 'EXECUTE') as authenticated_execute,
+  has_function_privilege('service_role', 'public.search_securities(text, integer)', 'EXECUTE') as service_role_execute,
+  exists (
+    select 1
+    from pg_proc p
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    where p.oid = 'public.search_securities(text, integer)'::regprocedure
+      and acl.grantee = 0
+      and acl.privilege_type = 'EXECUTE'
+  ) as public_execute;
+```
+
+**MVP-Scope-Postcheck (nur als Datenbank-Owner bzw. mit `service_role` ausführen):** Für die Suchbegriffe `a`, `Apple` und `bank` muss `outside_mvp_count = 0` gelten. Die Prüfung kontrolliert die Filterlogik unabhängig von der öffentlichen Aufrufbarkeit:
 
 ```sql
 with terms(term) as (values ('a'::text), ('Apple'::text), ('bank'::text)),
@@ -103,54 +117,6 @@ from results
 group by term
 order by term;
 ```
-
-**ACL-Postcheck:** Erwartet werden `anon_execute = true`, `authenticated_execute = true`, `service_role_execute = true` und `public_execute = false`:
-
-```sql
-select
-  has_function_privilege('anon', 'public.search_securities(text, integer)', 'EXECUTE') as anon_execute,
-  has_function_privilege('authenticated', 'public.search_securities(text, integer)', 'EXECUTE') as authenticated_execute,
-  has_function_privilege('service_role', 'public.search_securities(text, integer)', 'EXECUTE') as service_role_execute,
-  exists (
-    select 1
-    from pg_proc p
-    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
-    where p.oid = 'public.search_securities(text, integer)'::regprocedure
-      and acl.grantee = 0
-      and acl.privilege_type = 'EXECUTE'
-  ) as public_execute;
-```
-
-**Release-Blocker:** Die Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` muss vor einer breiten öffentlichen Freigabe angewendet und nachgeprüft werden. Bis dahin darf die Legacy-RPC nicht als MVP-begrenzt beschrieben werden. Die Website nutzt bereits die neueren MVP-RPCs, sodass der aktuelle Aktienfinder nicht auf diese Legacy-Funktion angewiesen ist.
-
-
-## 1a. Synchronisierung mit `main` – doppelte SQL-Migrationen verhindern
-
-Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Die drei zusätzlichen SQL-Dateien auf `main` sind bytegenau identisch mit älteren Migrationen, die im Feature-Branch liegen und deren Versionen bereits in der Live-Historie geführt werden:
-
-| Auf `main` | Bereits angewendete Branch-/Remote-Version | identischer Blob-SHA |
-|---|---|---|
-| `20261224103000_add_verified_revenue_tag_approvals.sql` | `20261224100446_add_verified_revenue_tag_approvals.sql` | `76dbc120a4f97d4d06a6966394b10f84609110b2` |
-| `20261224110000_add_bank_metric_history.sql` | `20261224101951_add_bank_metric_history.sql` | `a62daa4d7020fe6c5db9ab32a80f0e479a879324` |
-| `20261224111500_bank_metric_history_quarter_only.sql` | `20261224102325_bank_metric_history_quarter_only.sql` | `56ad6e6a6a182fe14f85a994f772c8988b0817e7` |
-
-Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei späteren Versionen sind dort nicht vorhanden. Auch die resultierenden Tabellen und Views existieren bereits live. Für die beiden Approval-Migrationen würde die erneute Ausführung insbesondere `approved_at = now()` setzen und damit historische Freigabezeitpunkte auffrischen; die dritte Datei ersetzt die bereits gleiche Quartals-View erneut.
-
-**Wichtig für den PR-Merge:** PR #1 zeigt weiterhin direkt auf den Feature-Branch. Dessen Drei-Punkt-Diff enthält die drei späteren, ausschließlich auf `main` liegenden Dateivarianten nicht als Löschungen. Ein Merge dieses ursprünglichen PR-Heads ohne Reconciliation würde die drei Duplikate zusätzlich zu den kanonischen älteren, bereits live angewendeten Versionen übernehmen und den Migrationsordner auf 89 SQL-Dateien erweitern. Der separate Integrationszweig `integration/reconcile-migration-duplicates` hat diese Reconciliation inzwischen durchgeführt und wurde nach der letzten Dokumentations-/Testaktualisierung erneut synchronisiert: Er enthält `main` als Parent, behält den aktuellen 162-Dateien-Tree und schließt die drei doppelten Varianten aus. Für eine spätere Zusammenführung ist ausschließlich dieser reconciliierte Integrationszweig zu verwenden, nicht der ursprüngliche PR-Head.
-
-**Synchronisierungs-/Release-Blocker – Reconciliation auf separatem Integrationszweig · 27.12.2026**
-
-- Separater Zweig: `integration/reconcile-migration-duplicates`.
-- Der Integrationszweig enthält `main` in seiner Zwei-Eltern-Parent-Historie und verwendet denselben Datei-Tree wie der aktuelle Feature-Branch. Es gibt keine zusätzlichen Dateiänderungen im Integrations-Merge-Commit.
-- Der integrierte Dateibaum enthält exakt **87 SQL-Dateien mit 87 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 24 vorbereitete Release-Migrationen.
-- Die drei neueren, ausschließlich von `main` kommenden Dateivarianten bleiben ausgeschlossen: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446_add_verified_revenue_tag_approvals.sql`, `20261224101951_add_bank_metric_history.sql` und `20261224102325_bank_metric_history_quarter_only.sql` bleiben erhalten. Die drei Paare wurden zuvor über identische Blob-SHAs als bytegleich geprüft.
-- Der GitHub-Vergleich erkennt die drei Paare als Umbenennungen auf die kanonischen älteren Versionen. Der Integrationszweig enthält `main` in seiner Parent-Historie (behind 0); es verbleibt keine doppelte ausführbare SQL-Version im resultierenden Dateibaum.
-- **Aktueller CI-Nachweis:** GitHub Actions Run [52141082350](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52141082350) prüfte den Feature-Head `c7b11157a837e9971e9ea5580e1fdf45ffcaf5df`: **335/335 Tests bestanden, 0 Fehler**. Die Deno-2.9.9-Typechecks für `get-company-analysis` und `get-dividend-calendar` waren erfolgreich. Die Prüfung umfasst aktuelle repräsentative CSV-Formate für Trade Republic und Scalable Capital einschließlich positiver Depotüberträge (`FREE_RECEIPT`), deren Erhalt in Position und Backup-Wiederherstellung, unknown DELIVERY-Typen mit separater Warnung und Scalable-Sparpläne. Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert.
-- PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch `improve/analysis-performance-and-ux`, nicht auf den separaten Integrationszweig. Für eine spätere Zusammenführung ist ausschließlich der reconciliierte Integrationszweig zu verwenden oder ein separater PR aus diesem Zweig zu erstellen.
-
-Keine `migration repair`-Aktion, keine manuelle Änderung der Remote-Migrationshistorie und kein Hosted-Push wurden ausgeführt.
-
-**Verbleibende Freigabegrenze:** Es wurde weder ein Merge nach `main` noch eine Live-Migration, eine Migrations-Historien-Reparatur oder ein Hosted-Push ausgeführt. Die Freigabe für eine spätere PR-Zusammenführung und für jegliche Hosted-Aktion bleibt separat erforderlich.
 
 ## 2. Vorprüfung – ausschließlich lesend
 

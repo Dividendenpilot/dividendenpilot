@@ -76,6 +76,13 @@ Die Branch-Version trennt die EPS-Rohfakten bewusst von Cashflow-, CapEx-, Schul
 - Die noch ausstehende Migration `20261225130000_scope_public_security_search_to_verified_mvp.sql` begrenzt den Funktionskörper auf aktive Wertpapiere mit aktivem, verifiziertem `sparcero_iex`-Mapping. Sie wurde angepasst: Sie widerruft `EXECUTE` ausdrücklich von `PUBLIC`, `anon` und `authenticated` und gewährt es ausschließlich `service_role`. Damit kann das spätere Einspielen dieser älteren Versionsnummer die bereits live umgesetzte Sperre aus `20261227200905_harden_legacy_public_mvp_search_rpcs` nicht wieder aufheben.
 - Die Migration bleibt Teil der 24 vorbereiteten Dateien, ist aber kein Grund, die alte RPC wieder öffentlich freizugeben. Die drei vom Browser benötigten RPCs bleiben separat und ausdrücklich freigegeben.
 
+Der maßgebliche Grants-Block der vorbereiteten Migration lautet:
+
+```sql
+revoke all on function public.search_securities(text, integer) from public, anon, authenticated;
+grant execute on function public.search_securities(text, integer) to service_role;
+```
+
 **ACL-Postcheck nach einer separat freigegebenen Anwendung:** Erwartet werden `anon_execute = false`, `authenticated_execute = false`, `service_role_execute = true` und `public_execute = false`:
 
 ```sql

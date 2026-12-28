@@ -39,3 +39,15 @@ test("shared JWT helper checks only the gateway-verified role claim", () => {
   assert.match(auth, /signature-verified/);
   assert.match(auth, /verify_jwt = true/);
 });
+
+
+test("the current website does not call the legacy service-role endpoints", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const name of protectedFunctions) {
+    assert.equal(
+      html.includes(name),
+      false,
+      `Current frontend must not call legacy endpoint ${name}`,
+    );
+  }
+});

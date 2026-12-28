@@ -7,7 +7,7 @@ const baseline = readFileSync(new URL("../docs/database-migration-baseline.md", 
 
 test("migration validator checks unique 14-digit timestamps and PostgreSQL syntax", () => {
   assert.match(validator, /FILENAME_PATTERN = re\.compile/);
-  assert.match(validator, /\d\{14\}/);
+  assert.match(validator, /\\d\{14\}/);
   assert.match(validator, /seen_versions/);
   assert.match(validator, /Duplicate migration version/);
   assert.match(validator, /parse_sql\(sql\)/);

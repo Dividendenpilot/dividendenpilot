@@ -266,6 +266,7 @@ with candidate_rows as (
             and price.currency = s.currency
             and announced_dividend.annualized_current_rate > price.close_price
           )
+        )
       then 'review_scale'
       when announced_dividend.annualized_current_rate is not null
         and prior_announced_dividend.annualized_current_rate > 0

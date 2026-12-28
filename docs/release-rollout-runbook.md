@@ -10,13 +10,9 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 ## 1. Ausgangslage
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
-- Remote-Migrationshistorie: 67 Einträge. Für 63 Versionsnummern gibt es eine passende SQL-Datei im Branch; vier bereits remote angewendete Versionen besitzen derzeit keine lokale SQL-Datei. Lokal liegen 87 SQL-Dateien, davon 24 noch nicht angewendet. Der Abgleich ist daher nicht synchron.
-- **Vier remote-only Versionen ohne lokale SQL-Quelle:**
-  - `20261227192244_create_verified_mvp_search_index`
-  - `20261227193602_safe_mvp_stock_finder_search_v5`
-  - `20261227200203_resolve_mvp_portfolio_isin_or_exact_name`
-  - `20261227200905_harden_legacy_public_mvp_search_rpcs`
-- **Aktueller Migrations-Blocker:** Kein `supabase db push`, kein `--include-all` und keine `migration repair`, solange diese vier Quellen nicht mit ihren ursprünglichen Versionsnummern wiederhergestellt oder fachlich nachvollziehbar rekonstruiert und geprüft sind. Die CLI-Migrationsliste vergleicht nur Zeitstempel; siehe [Supabase CLI migration list](https://supabase.com/docs/reference/cli/supabase-migration-list).
+- Remote-Migrationshistorie: 67 Einträge; alle 67 Remote-Versionen besitzen wieder eine passende lokale SQL-Quelldatei. Insgesamt liegen 91 SQL-Dateien im Branch: 67 bereits angewendet und 24 noch ausstehend.
+- **Wiederhergestellte Remote-Migrationen:** Die vier zuvor fehlenden Dateien (20261227192244, 20261227193602, 20261227200203 und 20261227200905) wurden aus dem gespeicherten SQL-Statement-Array der Supabase-Tabelle supabase_migrations.schema_migrations wiederhergestellt. Der vollständige Dateitext jeder Datei stimmt zeichengetreu mit dem gespeicherten SQL-Statement überein.
+- **Verbleibender Migrations-Preflight:** Der Remote-Ledger und lokale Quelldateien sind anhand der Versionsnummern jetzt vollständig abgeglichen (67/67); 24 lokale Migrationen bleiben ausstehend. Vor einem späteren Hosted-Push müssen supabase migration list --remote und supabase db push --dry-run --remote mit genau diesen 24 Dateien geprüft werden. Keine migration repair und kein --include-all.
 - Vierundzwanzig noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
@@ -149,7 +145,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 
 - Separater Zweig: `integration/reconcile-migration-duplicates`.
 - Der Integrationszweig enthält `main` in seiner Zwei-Eltern-Parent-Historie und verwendet denselben Datei-Tree wie der aktuelle Feature-Branch. Es gibt keine zusätzlichen Dateiänderungen im Integrations-Merge-Commit.
-- Der integrierte Dateibaum enthält aktuell **87 SQL-Dateien mit eindeutigen Versionsnummern**: 63 stimmen mit der Remote-Historie überein, 24 sind vorbereitet und noch nicht angewendet. Die Remote-Historie enthält zusätzlich vier angewendete Versionen ohne lokale SQL-Datei. Vor einem Rollout müssen diese vier Quellen ergänzt werden; danach umfasst der lokale Migrationsbestand 91 Dateien. Bis dahin ist die Historie nicht pushbereit.
+- Der integrierte Dateibaum enthält aktuell **91 SQL-Dateien mit 91 eindeutigen Versionsnummern**: 67 stimmen mit der Remote-Historie überein, 24 sind vorbereitet und noch nicht angewendet. Die vier zunächst fehlenden Remote-Migrationen wurden unverändert aus dem Remote-Ledger wiederhergestellt. Der lokale und remote registrierte Versionsbestand ist damit vollständig abgebildet.
 - Die drei neueren, ausschließlich von `main` kommenden Dateivarianten bleiben ausgeschlossen: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446_add_verified_revenue_tag_approvals.sql`, `20261224101951_add_bank_metric_history.sql` und `20261224102325_bank_metric_history_quarter_only.sql` bleiben erhalten. Die drei Paare wurden zuvor über identische Blob-SHAs als bytegleich geprüft.
 - Der GitHub-Vergleich erkennt die drei Paare als Umbenennungen auf die kanonischen älteren Versionen. Der Integrationszweig enthält `main` in seiner Parent-Historie (behind 0); es verbleibt keine doppelte ausführbare SQL-Version im resultierenden Dateibaum.
 - **Aktueller CI-Nachweis:** GitHub Actions Run [52141082350](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52141082350) prüfte den Feature-Head `c7b11157a837e9971e9ea5580e1fdf45ffcaf5df`: **335/335 Tests bestanden, 0 Fehler**. Die Deno-2.9.9-Typechecks für `get-company-analysis` und `get-dividend-calendar` waren erfolgreich. Die Prüfung umfasst aktuelle repräsentative CSV-Formate für Trade Republic und Scalable Capital einschließlich positiver Depotüberträge (`FREE_RECEIPT`), deren Erhalt in Position und Backup-Wiederherstellung, unknown DELIVERY-Typen mit separater Warnung und Scalable-Sparpläne. Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert.
@@ -174,8 +170,8 @@ supabase db push --dry-run --remote
 
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
-- Der aktuelle Remote-Stand enthält 67 Einträge, aber nur 63 davon besitzen eine passende lokale SQL-Datei. Die vier remote-only Versionen sind oben genannt. Lokal liegen 87 Dateien, darunter 24 noch nicht angewendete Migrationen. **Dieser aktuelle Stand erfüllt die Freigabekriterien nicht.**
-- Erst nach Wiederherstellung bzw. dokumentierter Rekonstruktion der vier fehlenden SQL-Dateien muss die Remote-Historie vollständig im lokalen Verzeichnis abgebildet sein. Danach darf der Dry Run exakt die vierundzwanzig oben genannten Dateien in Zeitstempelreihenfolge aufführen – keine weiteren.
+- Der aktuelle Remote-Stand enthält 67 Einträge; alle 67 Versionsnummern haben jetzt eine lokale SQL-Datei. Der lokale Bestand umfasst 91 Dateien, darunter exakt 24 noch nicht angewendete Migrationen. Dieser Versionsabgleich wurde zusätzlich gegen die vollständige Remote-Liste und den Repository-Dateibaum geprüft.
+- Der Dry Run muss exakt die vierundzwanzig oben genannten, noch nicht angewendeten Dateien in Zeitstempelreihenfolge aufführen – keine weiteren. Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:

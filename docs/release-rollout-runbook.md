@@ -10,7 +10,13 @@ Dieses Runbook dokumentiert die spätere kontrollierte Veröffentlichung der Dat
 ## 1. Ausgangslage
 
 - Supabase-Projekt: `wohbjgxoxxgwxffnjraa`, Region `eu-west-1`.
-- Remote-Migrationshistorie: 67 Einträge; 63/63 historische Versionsdateien sind im Branch zugeordnet. Vier remote angewendete Versionen besitzen keine korrespondierende SQL-Datei im Branch; sie sind separat dokumentiert.
+- Remote-Migrationshistorie: 67 Einträge. Für 63 Versionsnummern gibt es eine passende SQL-Datei im Branch; vier bereits remote angewendete Versionen besitzen derzeit keine lokale SQL-Datei. Lokal liegen 87 SQL-Dateien, davon 24 noch nicht angewendet. Der Abgleich ist daher nicht synchron.
+- **Vier remote-only Versionen ohne lokale SQL-Quelle:**
+  - `20261227192244_create_verified_mvp_search_index`
+  - `20261227193602_safe_mvp_stock_finder_search_v5`
+  - `20261227200203_resolve_mvp_portfolio_isin_or_exact_name`
+  - `20261227200905_harden_legacy_public_mvp_search_rpcs`
+- **Aktueller Migrations-Blocker:** Kein `supabase db push`, kein `--include-all` und keine `migration repair`, solange diese vier Quellen nicht mit ihren ursprünglichen Versionsnummern wiederhergestellt oder fachlich nachvollziehbar rekonstruiert und geprüft sind. Die CLI-Migrationsliste vergleicht nur Zeitstempel; siehe [Supabase CLI migration list](https://supabase.com/docs/reference/cli/supabase-migration-list).
 - Vierundzwanzig noch nicht angewendete SQL-Dateien:
   1. `20261225120000_bank_metric_quarter_dedup.sql`
   2. `20261225130000_scope_public_security_search_to_verified_mvp.sql`
@@ -143,7 +149,7 @@ Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei
 
 - Separater Zweig: `integration/reconcile-migration-duplicates`.
 - Der Integrationszweig enthält `main` in seiner Zwei-Eltern-Parent-Historie und verwendet denselben Datei-Tree wie der aktuelle Feature-Branch. Es gibt keine zusätzlichen Dateiänderungen im Integrations-Merge-Commit.
-- Der integrierte Dateibaum enthält exakt **87 SQL-Dateien mit 87 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 24 vorbereitete Release-Migrationen.
+- Der integrierte Dateibaum enthält aktuell **87 SQL-Dateien mit eindeutigen Versionsnummern**: 63 stimmen mit der Remote-Historie überein, 24 sind vorbereitet und noch nicht angewendet. Die Remote-Historie enthält zusätzlich vier angewendete Versionen ohne lokale SQL-Datei. Vor einem Rollout müssen diese vier Quellen ergänzt werden; danach umfasst der lokale Migrationsbestand 91 Dateien. Bis dahin ist die Historie nicht pushbereit.
 - Die drei neueren, ausschließlich von `main` kommenden Dateivarianten bleiben ausgeschlossen: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446_add_verified_revenue_tag_approvals.sql`, `20261224101951_add_bank_metric_history.sql` und `20261224102325_bank_metric_history_quarter_only.sql` bleiben erhalten. Die drei Paare wurden zuvor über identische Blob-SHAs als bytegleich geprüft.
 - Der GitHub-Vergleich erkennt die drei Paare als Umbenennungen auf die kanonischen älteren Versionen. Der Integrationszweig enthält `main` in seiner Parent-Historie (behind 0); es verbleibt keine doppelte ausführbare SQL-Version im resultierenden Dateibaum.
 - **Aktueller CI-Nachweis:** GitHub Actions Run [52141082350](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52141082350) prüfte den Feature-Head `c7b11157a837e9971e9ea5580e1fdf45ffcaf5df`: **335/335 Tests bestanden, 0 Fehler**. Die Deno-2.9.9-Typechecks für `get-company-analysis` und `get-dividend-calendar` waren erfolgreich. Die Prüfung umfasst aktuelle repräsentative CSV-Formate für Trade Republic und Scalable Capital einschließlich positiver Depotüberträge (`FREE_RECEIPT`), deren Erhalt in Position und Backup-Wiederherstellung, unknown DELIVERY-Typen mit separater Warnung und Scalable-Sparpläne. Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert.
@@ -168,8 +174,8 @@ supabase db push --dry-run --remote
 
 Freigabekriterien:
 - Das Zielprojekt muss exakt `wohbjgxoxxgwxffnjraa` sein.
-- Die Remote-Spalte enthält die 63 erwarteten bestehenden Versionen.
-- Der Dry Run listet exakt die vierundzwanzig oben genannten Dateien in Zeitstempelreihenfolge – keine weiteren.
+- Der aktuelle Remote-Stand enthält 67 Einträge, aber nur 63 davon besitzen eine passende lokale SQL-Datei. Die vier remote-only Versionen sind oben genannt. Lokal liegen 87 Dateien, darunter 24 noch nicht angewendete Migrationen. **Dieser aktuelle Stand erfüllt die Freigabekriterien nicht.**
+- Erst nach Wiederherstellung bzw. dokumentierter Rekonstruktion der vier fehlenden SQL-Dateien muss die Remote-Historie vollständig im lokalen Verzeichnis abgebildet sein. Danach darf der Dry Run exakt die vierundzwanzig oben genannten Dateien in Zeitstempelreihenfolge aufführen – keine weiteren.
 - Bei abweichenden Versionen, zusätzlichem SQL oder fehlenden Migrationen: **abbrechen**. Keine Migration-Historie reparieren.
 
 Vor jeder mutierenden Aktion einen aktuellen Datenbank-Snapshot/Backup und den bisherigen Quellstand der Edge Function sichern. Die bereits ausgeführten read-only Prüfungen erneut durchführen:
@@ -208,7 +214,7 @@ Nach Erfolg:
 supabase migration list --remote
 ```
 
-Erwartung: 87 Einträge insgesamt – 63 bisherige Versionen plus vierundzwanzig neue.
+Erwartung nach Wiederherstellung der vier fehlenden historischen SQL-Dateien und erfolgreichem Push: **91 Einträge insgesamt** – 67 bereits remote registrierte Versionen (63 bisher mit lokalen Quellen plus vier wiederhergestellte Remote-only-Versionen) und vierundzwanzig neu angewendete Migrationen.
 
 ## 5. Gezielt die Analyse-Edge-Function deployen
 
@@ -222,7 +228,7 @@ Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration i
 
 ## 6. Postchecks
 
-1. **Migrationen:** 87/87 Versionen vorhanden; keine unbekannten oder doppelten Einträge.
+1. **Migrationen:** 91/91 lokale SQL-Dateien und Remote-Einträge vorhanden; keine Remote-only-/Local-only-Versionen, unbekannten oder doppelten Einträge.
 2. **Bankkennzahlen:** `company_bank_metric_quarters` liefert 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Direkte Leseversuche mit `anon` und `authenticated` werden verweigert; Zugriff für `service_role` bleibt möglich.
 3. **Öffentliche Suche:** `search_securities('a', 50)` liefert nur aktive, verifizierte MVP-Zuordnungen; ein SQL-Prüflauf muss 0 von 50 Ergebnissen außerhalb des MVP nachweisen. Zusätzlich liefert `search_securities('Apple', 20)` nur `AAPL`.
 4. **Analysefunktion:** Ein verifiziertes MVP-Wertpapier (z. B. AAPL) liefert HTTP 200 und `valuation_facts`. Das EPS-Array enthält für AAPL `EarningsPerShareDiluted`, `USD/shares`, Zeitraum `2025-09-28` bis `2026-09-26`, Wert 8,98 und Filing 03.11.2026; für MSFT den verwässerten Jahreswert 17,95 USD bis 30.06.2026, Filing 29.07.2026. `valuation_facts` muss diese passenden Jahresfakten unabhängig von der allgemeinen 200-Zeilen-Abfrage enthalten. Das Fair-Value-Modul zeigt den SEC-Rohwert mit Filing-Datum und verwendet nur bei fehlendem Match ausdrücklich den gerundeten Kurs/KGV-Fallback. Ein vorhandenes, aktives, aber nicht verifiziertes Wertpapier muss auch mit `mvp_only: false` im Request-Body mit 404 abgewiesen werden.

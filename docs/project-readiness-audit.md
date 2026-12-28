@@ -228,11 +228,11 @@ Das sind Planungsbereiche, keine Zusage eines bestimmten Veröffentlichungstags.
 - **Freigabesperren bleiben bestehen:** Keine Migration auf Produktion, kein Edge-Function-Deployment, kein Merge nach `main`, keine Production-Promotion und kein kostenpflichtiges Upgrade ohne gesonderte Freigabe.
 
 
-### Lizenzstatus der US-Kursdaten · aktualisiert am 25.12.2026
+### Lizenzstatus der US-Kursdaten · aktualisiert am 28.12.2026
 
-Der kostenlose Sparcero-Personal-Tarif erlaubt US-IEX-Daten nur für ein kleines Projekt, das von einer einzelnen Person und nicht von einer Firma betrieben wird und unter 500 USD Monatsumsatz bleibt. Personal-Starter/Growth heben diese Grenze nicht auf. Bei einer Gesellschaftsbetreibung oder Erreichen der Umsatzgrenze ist ein Business-/Enterprise-Tarif nötig; die veröffentlichte Preisseite nennt Commercial Starter ab 49 USD/Monat, Commercial Growth ab 99 USD/Monat und Enterprise ab 199 USD/Monat. Für den aktuellen MVP wurde kein Upgrade gebucht. Die separate EU-/UK-MiFID-II-Ausnahme gilt nicht automatisch für den hier verwendeten US-IEX-Feed.
+Die aktuellen offiziellen Sparcero-Bedingungen definieren ein „small project“ als Projekt einer einzelnen Person (nicht einer Firma) mit weniger als 500 USD Monatsumsatz. Diese Bedingungen sind kumulativ; ein kostenpflichtiger Personal-Tarif hebt die Grenze nicht auf. Für kommerzielle Client-Anzeige nennt die Preisseite Commercial Starter ab 49 USD/Monat, Growth ab 99 USD/Monat und Enterprise ab 199 USD/Monat. Die konkrete deutsche Betreiber-/Rechtsform wurde noch nicht schriftlich durch Sparcero bestätigt und bleibt deshalb ein Release-Gate. Kein Tarifupgrade wurde gebucht. Die EU-/UK-MiFID-II-Lizenz ist separat und ändert die US-IEX-Bedingungen nicht.
 
-Die Website enthält bereits die sichtbare Sparcero-/IEX-Attribution samt Terms-Link und kennzeichnet IEX als einzelnen Handelsplatzfeed ohne Split-/Dividendenbereinigung. Ein Regressionstest schützt diese Pflichttexte. Vor kommerzieller Vermarktung muss die konkrete deutsche Betreiberform mit Sparcero geklärt werden; eine Attribution allein ersetzt keine Lizenz. Details: docs/market-data-provider-selection.md.
+Die Website enthält bereits die sichtbare Sparcero-Attribution sowie den IEX-Hinweis mit Link auf die Historical Data Terms; beide Hinweise sind durch `tests/market-data-attribution.test.mjs` geschützt. IEX bleibt ein einzelner Handelsplatzfeed, kein konsolidierter US-Marktfeed; historische Tageskurse sind unadjustiert. Read-only geprüft: 200/200 verifizierte MVP-Wertpapiere haben einen Kurs innerhalb der letzten sieben Tage; jüngster gespeicherter Kursstand 24.12.2026. Die technische Einstellung `external_display_authorized` ersetzt keine vertragliche Berechtigungsprüfung. Details und offizielle Links: `docs/market-data-provider-selection.md`.
 
 
 ## 6. Aktueller Live-Betriebscheck der Kursdaten · 25.12.2026

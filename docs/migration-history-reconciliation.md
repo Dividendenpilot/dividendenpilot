@@ -51,3 +51,8 @@ Die offizielle Supabase-CLI-Referenz für migration list erklärt, dass die CLI 
 **Nicht ausgeführt:** supabase db push, supabase migration repair, supabase functions deploy, Live-Schemaänderungen, Edge-Function-Deployment oder Production-Promotion. Die Supabase CLI und Deno sind in dieser Arbeitsumgebung nicht installiert; deshalb konnte hier kein lokaler Datenbank-Reset oder CLI-Dry-Run ausgeführt werden.
 
 Quelle: https://supabase.com/docs/reference/cli/supabase-migration-list
+
+
+## Ergänzender Baseline-Befund
+
+Die vier wiederhergestellten historischen Quellen lösen den Remote-only-Abgleich, aber nicht die fehlende ursprüngliche Schema-Baseline. Die erste Migration (20261222141955) setzt `public.data_import_jobs` voraus. Bei einem leeren lokalen Supabase-Stack bricht `supabase db reset --no-seed` deshalb bereits bei dieser Migration mit `42P01` ab. Der CI-Workflow wurde auf einen statischen PostgreSQL-17-Syntaxcheck umgestellt und beansprucht keinen vollständigen Replay. Details: [database-migration-baseline.md](database-migration-baseline.md).

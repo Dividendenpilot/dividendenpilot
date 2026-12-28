@@ -265,3 +265,7 @@ test("Stock-finder cards explain scale and sudden-change dividend review statuse
  assert.match(html,/ungewöhnlich hoch oder weist eine unplausible Größenordnung auf/);
  assert.match(html,/weicht stark vom vorherigen gemeldeten Wert ab/);
 });
+test("REIT v5 and portfolio resolver function statements terminate before their ACL grants", () => {
+ assert.match(reitPeMigration, /\$function\$;\s*revoke all on function public\.search_mvp_securities_with_valuation_filters_v5/);
+ assert.match(reitPeMigration, /\$function\$;\s*revoke all on function public\.resolve_mvp_portfolio_positions/);
+});

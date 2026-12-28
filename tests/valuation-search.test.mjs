@@ -196,18 +196,21 @@ test("Stock-finder cards explain why implausible dividend yields are hidden",()=
 });
 
 
-test("REITs are marked not applicable for EPS-based KGV and stay visible without a KGV filter",()=>{
- assert.ok(reitPeMigration.includes("create or replace function public.search_mvp_securities_with_valuation_filters_v4"));
+test("REITs are marked not applicable for EPS-based KGV in both valuation RPC versions",()=>{
+ for (const version of ["v4", "v5"]) {
+   assert.ok(reitPeMigration.includes("create or replace function public.search_mvp_securities_with_valuation_filters_" + version));
+   assert.ok(reitPeMigration.includes("revoke all on function public.search_mvp_securities_with_valuation_filters_" + version));
+   assert.ok(reitPeMigration.includes("grant execute on function public.search_mvp_securities_with_valuation_filters_" + version));
+ }
  assert.ok(reitPeMigration.includes("real estate investment trusts"));
  assert.ok(reitPeMigration.includes("immobiliengesellschaften (reits)"));
  assert.ok(reitPeMigration.includes("from public.reit_metrics rm"));
  assert.ok(reitPeMigration.includes("then null"));
- assert.ok(reitPeMigration.includes("end pe_ratio"));
+ assert.ok(reitPeMigration.includes("end as pe_ratio"));
  assert.ok(reitPeMigration.includes("then 'not_applicable_reit'"));
  assert.ok(reitPeMigration.includes("min_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
  assert.ok(reitPeMigration.includes("max_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
- assert.ok(reitPeMigration.includes("revoke all on function public.search_mvp_securities_with_valuation_filters_v4"));
- assert.ok(reitPeMigration.includes("to anon,authenticated,service_role"));
+ assert.ok(reitPeMigration.includes("to anon, authenticated, service_role"));
  assert.ok(html.includes("KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger."));
  assert.ok(html.includes("Nicht anwendbar (REIT; FFO/AFFO)"));
 });

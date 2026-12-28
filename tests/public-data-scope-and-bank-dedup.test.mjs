@@ -16,7 +16,7 @@ test("Bank quarter view deduplicates by company, metric and quarter end before d
   assert.match(dedup, /nii\.metric_code = 'net_interest_income'/i);
 });
 
-test("Public general security search requires an active verified MVP provider mapping", () => {
+test("Legacy general security search remains server-only and requires an active verified MVP provider mapping", () => {
   assert.match(scopedSearch, /language sql\s+stable\s+security definer\s+set search_path = ''/i);
   assert.match(scopedSearch, /and exists \(\s*select 1\s*from public\.provider_symbols as ps/i);
   assert.match(scopedSearch, /ps\.provider = 'sparcero_iex'/i);
@@ -24,8 +24,9 @@ test("Public general security search requires an active verified MVP provider ma
   assert.match(scopedSearch, /ps\.mapping_status = 'verified'/i);
   assert.match(scopedSearch, /length\(trim\(search_text\)\) <= 80/i);
   assert.match(scopedSearch, /limit least\(greatest\(coalesce\(result_limit, 20\), 1\), 50\)/i);
-  assert.match(scopedSearch, /revoke all on function public\.search_securities\(text, integer\) from public/i);
-  assert.match(scopedSearch, /grant execute on function public\.search_securities\(text, integer\) to anon, authenticated/i);
+  assert.match(scopedSearch, /revoke all on function public\.search_securities\(text, integer\) from public, anon, authenticated/i);
+  assert.match(scopedSearch, /grant execute on function public\.search_securities\(text, integer\) to service_role/i);
+  assert.doesNotMatch(scopedSearch, /grant execute on function public\.search_securities\(text, integer\) to (?:anon|authenticated)/i);
 });
 
 

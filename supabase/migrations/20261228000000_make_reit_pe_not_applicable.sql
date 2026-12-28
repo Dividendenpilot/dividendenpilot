@@ -155,7 +155,7 @@ grant execute on function public.search_mvp_securities_with_valuation_filters_v4
 
 
 -- Apply the same EPS-based KGV exception to the live v5 RPC used by the website.
--- REITs have no meaningful EPS-based P/E; their FFO/AFFO panel remains the dedicated valuation view.
+-- REITs use FFO/AFFO instead of EPS-based P/E. Old dividend rates are not current data.
 CREATE OR REPLACE FUNCTION public.search_mvp_securities_with_valuation_filters_v5(search_text text DEFAULT NULL::text, sector_filter text DEFAULT NULL::text, industry_filter text DEFAULT NULL::text, min_dividend_yield numeric DEFAULT NULL::numeric, min_pe_ratio numeric DEFAULT NULL::numeric, max_pe_ratio numeric DEFAULT NULL::numeric, result_limit integer DEFAULT 20, sort_by text DEFAULT 'relevance'::text)
  RETURNS TABLE(security_id uuid, ticker text, exchange text, security_name text, company_name text, country text, currency text, listing_type text, data_source text, sector text, industry text, industry_de text, market_price numeric, market_price_currency text, market_price_date date, annualized_dividend_per_share numeric, dividend_yield_annualized_pct numeric, dividend_filed date, dividend_data_status text, pe_ratio numeric, pe_data_status text, pe_eps_period_end date, pe_eps_filed date, pe_eps_fact_tag text)
  LANGUAGE sql
@@ -180,6 +180,9 @@ with candidate_rows as (
     price.currency as market_price_currency,
     price.price_date as market_price_date,
     case
+      when dividend.filed is not null
+        and dividend.filed < current_date - 548
+      then null
       when dividend.declared_dividend_per_share > 25
         or dividend.annualized_current_rate > 100
         or (
@@ -219,6 +222,9 @@ with candidate_rows as (
         and dividend.declared_dividend_per_share >
           prior_dividend.declared_dividend_per_share * 1.5
       then 'review_change'
+      when dividend.filed is not null
+        and dividend.filed < current_date - 548
+      then 'stale'
       else coalesce(dividend_status.status, 'unknown')
     end::text as dividend_data_status,
     case

@@ -35,3 +35,7 @@ verify_jwt = true
 
 [functions.dp-fmp-probe]
 verify_jwt = true
+
+# Active legacy SEC company-list importer; retain its deployed JWT requirement.
+[functions.import-sec-companies]
+verify_jwt = true

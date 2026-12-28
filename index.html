@@ -615,8 +615,8 @@ footer{margin-top:20px}
         <button type="button" class="portfolio-button" id="portfolioAnalyzeButton" disabled>CSV analysieren</button>
       </div>
       <p class="portfolio-note">Export-Hinweis: Trade Republic: in der App Profil → „Kontoauszüge“ → „Transaktionsexport“ wählen, den Zeitraum möglichst auf „Seit Kontoeröffnung“ setzen und die CSV erstellen bzw. teilen. Der normale Kontoauszug als PDF ist nicht die Importdatei. Scalable Capital: manueller CSV-Export ist laut Anbieter für PRIME+ verfügbar. Öffne dazu den Bereich „Transaktionen“ in App oder Web und nutze dort den CSV-Export; die Menüführung kann sich je nach Version ändern. Bitte möglichst den vollständigen Zeitraum exportieren und die Datei nicht vorher in Excel neu speichern.</p><p class="portfolio-note broker-help-links">Offizielle Anleitungen: <a href="https://www.youtube.com/watch?v=JYUAaoFqKUQ" target="_blank" rel="noopener noreferrer">Trade Republic: Transaktionsexport (Video)</a> · <a href="https://help.scalable.capital/kontoverwaltung-f3197dc7/kann-ich-informationen-zu-meinen-transaktionen-exportier-4c3e0a38?DTStep=01J1W68WPNKWRMPKX9GCD4R40E&currentGemId=4c3e0a38-475c-4d6f-a36c-e2f7172d3d27&searchEngine=true&slug=kann-ich-informationen-zu-meinen-transaktionen-exportier-4c3e0a38&slug=kontoverwaltung-f3197dc7" target="_blank" rel="noopener noreferrer">Scalable Capital: CSV-Export (Hilfe)</a>.</p><details class="beginner-details portfolio-beginner-details"><summary>So funktioniert der CSV-Import in drei Schritten</summary><div class="beginner-details-content"><ol class="beginner-steps-list"><li>Wähle den Broker aus und exportiere dort deine Transaktionen als CSV. Die vollständige Historie seit Kontoeröffnung ist am zuverlässigsten.</li><li>Wähle die Datei aus und klicke auf „CSV analysieren“. Du siehst zuerst eine Vorschau mit erkannten Buchungen, Positionen und möglichen Unklarheiten.</li><li>Prüfe die Vorschau und ordne nicht erkannte Wertpapiere bei Bedarf zu. Erst mit „Portfolio übernehmen“ werden die Buchungen lokal gespeichert.</li></ol><p>Du kannst den Import vor der Übernahme abbrechen. Die Datei selbst wird nicht an unseren Server gesendet.</p></div></details>
-      <p class="portfolio-privacy-note">Datenschutz: Die CSV-Datei wird direkt in deinem Browser verarbeitet. Wir übertragen weder die Datei noch einzelne Transaktionen oder deine Depotpositionen an unseren Server. Nur das öffentliche Verzeichnis unserer 200 MVP-Wertpapiere wird zum lokalen Abgleich geladen. Dein Portfolio wird auf diesem Gerät in diesem Browser gespeichert; es gibt keine automatische Synchronisierung. Der lokale Browser-Speicher ist nicht zusätzlich verschlüsselt. Wenn du Browserdaten oder den Website-Speicher löschst, kann das Portfolio verloren gehen. Erstelle deshalb regelmäßig ein Backup und bewahre es sicher auf.</p>
-      <p class="portfolio-status" id="portfolioImportStatus" role="status" aria-live="polite">Lade Wertpapierverzeichnis …</p>
+      <p class="portfolio-privacy-note">Datenschutz: Die CSV-Datei sowie einzelne Buchungen (Datum, Stückzahl, Kurs, Gebühren und Broker-Referenzen) werden nicht hochgeladen. Für die automatische Wertpapierzuordnung übermitteln wir höchstens 250 unterschiedliche ISIN-/Wertpapiernamensangaben an unser Supabase-Projekt; bei manueller Suche wird dein eingegebener Suchbegriff wie bei der normalen Aktien-Suche übertragen. Diese Angaben enthalten keine Stückzahlen oder Transaktionshistorie. Dein Portfolio wird auf diesem Gerät in diesem Browser gespeichert; es gibt keine automatische Synchronisierung in die Cloud. Die zugehörigen öffentlichen Wertpapier-Stammdaten bleiben ebenfalls lokal gespeichert. Der lokale Browser-Speicher ist nicht zusätzlich verschlüsselt. Wenn du Browserdaten oder den Website-Speicher löschst, kann das Portfolio verloren gehen. Erstelle deshalb regelmäßig ein Backup und bewahre es sicher auf.</p>
+      <p class="portfolio-status" id="portfolioImportStatus" role="status" aria-live="polite">Lade lokale Depotdaten …</p>
       <div class="portfolio-preview" id="portfolioPreview" hidden>
         <h4>Erkannte Transaktionen und Depotpositionen</h4>
         <div class="portfolio-preview-stats">
@@ -1592,7 +1592,9 @@ function renderSearchResults() {
         ? "Das Unternehmen hat seine reguläre Dividende offiziell ausgesetzt. Wir blenden die bisherige Rendite aus."
         : item.dividend_data_status === "outlier"
           ? "Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs. Das kann auf einen Datenfehler oder eine ungewöhnliche Ausschüttung hinweisen. Wir blenden die Rendite vorsichtshalber aus."
-          : "Dividendenrendite derzeit nicht belastbar berechenbar"
+          : item.dividend_data_status === "stale"
+            ? "Die hinterlegte Dividendenrate stammt aus einer älteren Meldung. Eine aktuelle Bestätigung liegt nicht vor; wir blenden sie aus."
+            : "Dividendenrendite derzeit nicht belastbar berechenbar"
     );
     if (item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
     else addTextElement(card, "p", "search-result-yield muted", item.pe_data_status === "not_applicable_reit" ? "KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger." : item.pe_data_status === "non_positive_eps" ? "Kein KGV: Das letzte Geschäftsjahr weist ein nicht positives EPS aus." : "KGV derzeit nicht belastbar berechenbar");
@@ -1677,7 +1679,7 @@ async function searchSecurities() {
   panel.hidden = true;
 
   try {
-    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v4", {
+    const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v5", {
       search_text: term || null,
       sector_filter: sector || null,
       industry_filter: industry || null,
@@ -1782,7 +1784,16 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   // Sie ersetzt keinen Abgleich mit dem Originalbericht und bewertet nicht die Qualität des Geschäftsmodells.
   const qualityIssues = [];
   const metricGroups = new Map();
-  const allowedMetricTypes = new Set(["FFO", "FFO_PER_SHARE", "AFFO", "AFFO_PER_SHARE"]);
+  const allowedMetricTypes = new Set([
+    "FFO",
+    "FFO_PER_SHARE",
+    "AFFO",
+    "AFFO_PER_SHARE",
+    "CORE_FFO_PER_SHARE",
+    "REAL_ESTATE_FFO_PER_SHARE",
+    "FFOA_PER_SHARE",
+    "NORMALIZED_FFO_PER_SHARE"
+  ]);
   validMetrics.forEach(row => {
     const period = String(row.period_end);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(period) || Number.isNaN(Date.parse(period + "T00:00:00Z"))) {
@@ -1821,13 +1832,6 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       }
     });
   });
-  const newestMetricPeriod = [...metricGroups.keys()].sort().reverse()[0];
-  if (newestMetricPeriod) {
-    const newestRows = metricGroups.get(newestMetricPeriod) || [];
-    if (!newestRows.some(row => row.metric_type === "AFFO") || !newestRows.some(row => row.metric_type === "AFFO_PER_SHARE")) {
-      qualityIssues.push("Für das jüngste Quartal fehlen AFFO oder AFFO je Aktie.");
-    }
-  }
   const qualityBox = document.createElement("div");
   qualityBox.className = "reit-rating";
   const qualityTitle = document.createElement("strong");
@@ -1895,7 +1899,173 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
         "2025-12-31": { FFO: 985870000, FFO_PER_SHARE: 1.07, AFFO: 996703000, AFFO_PER_SHARE: 1.08 },
         "2025-09-30": { FFO: 981050000, FFO_PER_SHARE: 1.07, AFFO: 991988000, AFFO_PER_SHARE: 1.08 }
       }
-    }
+    },
+    {
+      name: "Vornado Realty Trust – Q3 2026 bis Q3 2025",
+      sourceUrlPart: "investors.vno.com",
+      reportUrl: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results",
+      reportLinks: [
+        {
+          label: "Q3 2026 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results"
+        },
+        {
+          label: "Q2 2026 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-second-quarter-2026-financial-results"
+        },
+        {
+          label: "Q1 2026 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-first-quarter-2026-financial-results"
+        },
+        {
+          label: "Q4 2025 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-fourth-quarter-2025-financial-results"
+        },
+        {
+          label: "Q3 2025 – Ergebnisbericht",
+          url: "https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2025-financial-results"
+        }
+      ],
+      periods: {
+        "2026-09-30": { FFO: 122646000, FFO_PER_SHARE: 0.62, FFOA_PER_SHARE: 0.65 },
+        "2026-06-30": { FFO: 144078000, FFO_PER_SHARE: 0.74, FFOA_PER_SHARE: 0.67 },
+        "2026-03-31": { FFO: 96263000, FFO_PER_SHARE: 0.49, FFOA_PER_SHARE: 0.52 },
+        "2025-12-31": { FFO: 112927000, FFO_PER_SHARE: 0.56, FFOA_PER_SHARE: 0.55 },
+        "2025-09-30": { FFO: 117372000, FFO_PER_SHARE: 0.58, FFOA_PER_SHARE: 0.57 }
+      }
+    },
+    {
+      name: "Federal Realty Q3 2026 Form/Results",
+      sourceUrlPart: "federal-realty-investment-trust-reports-strong-third-quarter",
+      reportUrl: "https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter",
+      notes: [
+        "Der Detailbericht weist Nareit FFO mit 162,995 Mio. USD aus. In der Live-Datenbank stehen 163,000 Mio. USD; die Differenz von 5.000 USD entspricht der gerundeten Schlagzeilenangabe. FFO je Aktie von 1,87 USD stimmt mit dem Bericht überein.",
+        "Core FFO beträgt im Q3 2026 ebenfalls 1,87 USD je Aktie und ist hier identisch mit Nareit FFO; es wird nicht als AFFO interpretiert."
+      ],
+      periods: {
+        "2026-09-30": { FFO: 162995000, FFO_PER_SHARE: 1.87 }
+      }
+    },
+    {
+      name: "Crown Castle Q3 2026 Results",
+      sourceUrlPart: "crown-castle-reports-third-quarter-2026-results-and-updates",
+      reportUrl: "https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates",
+      notes: [
+        "Crown Castle veröffentlicht AFFO von 530 Mio. USD und AFFO je Aktie von 1,24 USD. Der Gesamtbetrag ist auf volle Millionen gerundet; für die Ausschüttungsquote wird der direkt berichtete Wert je Aktie verwendet."
+      ],
+      periods: {
+        "2026-09-30": { AFFO_PER_SHARE: 1.24 }
+      }
+    },
+    {
+      name: "Gaming and Leisure Properties Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "glpi-2026930ex991final.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm",
+      notes: [
+        "Die detaillierte SEC-Tabelle weist FFO von 275,890 Mio. USD und AFFO von 311,670 Mio. USD aus. In der Live-Datenbank stehen gerundete Werte von 275,900 Mio. USD bzw. 311,700 Mio. USD. FFO je Aktie (0,92 USD) und AFFO je Aktie (1,04 USD) stimmen mit dem Bericht überein; die Gesamtwerte sind vorerst als gerundet zu kennzeichnen."
+      ],
+      periods: {
+        "2026-09-30": {
+          FFO: 275890000,
+          FFO_PER_SHARE: 0.92,
+          AFFO: 311670000,
+          AFFO_PER_SHARE: 1.04
+        }
+      }
+    },
+    {
+      name: "Regency Centers Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "regency-centers-reports-third-quarter-2026-results-and-increases",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/910606/000119312526450159/reg-ex99_1.htm",
+      notes: [
+        "AFFO je Aktie ist nicht direkt im Bericht ausgewiesen. Der Wert wird aus AFFO von 193,605 Mio. USD geteilt durch 187,305 Mio. verwässerte gewichtete Aktien berechnet (1,03363498 USD, gespeichert mit sechs Nachkommastellen). Core Operating Earnings von 1,18 USD je Aktie ist eine separate Kennzahl und kein AFFO."
+      ],
+      periods: {
+        "2026-09-30": {
+          FFO: 230798000,
+          FFO_PER_SHARE: 1.23,
+          AFFO: 193605000,
+          AFFO_PER_SHARE: 1.033635
+        }
+      }
+    },
+    {
+      name: "American Tower Q3 2026 Results",
+      sourceUrlPart: "american-tower-corporation-reports-third-quarter-2026-financial",
+      reportUrl: "https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial",
+      notes: [
+        "American Tower weist AFFO von 1.335 Mio. USD und AFFO je Aktie von 2,87 USD aus. Beide Q3-2026-Werte stimmen mit den Live-Daten überein."
+      ],
+      periods: {
+        "2026-09-30": { AFFO: 1335000000, AFFO_PER_SHARE: 2.87 }
+      }
+    },
+    {
+      name: "BXP Q3 2026 SEC Exhibit 99.2",
+      sourceUrlPart: "q32026pressrelease.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm",
+      notes: [
+        "Die detaillierte SEC-Tabelle weist FFO von 302,240 Mio. USD und FFO je verwässerte Aktie von 1,89 USD aus. Beide Werte stimmen exakt mit den Live-Daten überein."
+      ],
+      periods: {
+        "2026-09-30": { FFO: 302240000, FFO_PER_SHARE: 1.89 }
+      }
+    },
+    {
+      name: "Essex Property Trust Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "ef20084268_ex99-1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm",
+      notes: [
+        "Essex weist Total FFO von 3,98 USD und Core FFO von 4,00 USD je verwässerte Aktie aus. Beide unterschiedlichen Kennzahlen stimmen mit den Live-Daten überein; Core FFO wird nicht als AFFO interpretiert."
+      ],
+      periods: {
+        "2026-09-30": { FFO_PER_SHARE: 3.98, CORE_FFO_PER_SHARE: 4.00 }
+      }
+    },
+    {
+      name: "Iron Mountain Q3 2026 Results",
+      sourceUrlPart: "Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx",
+      reportUrl: "https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx",
+      notes: [
+        "Iron Mountain weist AFFO von 458,420 Mio. USD und AFFO je Aktie von 1,53 USD aus. Beide Live-Werte stimmen mit der detaillierten Ergebnistabelle überein; die Pressemitteilung rundet die Schlagzeile auf 458 Mio. USD."
+      ],
+      periods: {
+        "2026-09-30": { AFFO: 458420000, AFFO_PER_SHARE: 1.53 }
+      }
+    },
+    {
+      name: "Public Storage Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "psa-102626xex99_1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1393311/000162828026067283/psa-102626xex99_1.htm",
+      notes: [
+        "Public Storage weist Core FFO je Aktie von 4,34 USD aus; der Live-Wert stimmt überein. Core FFO ist eine eigene Kennzahl und wird nicht als AFFO interpretiert."
+      ],
+      periods: {
+        "2026-09-30": { CORE_FFO_PER_SHARE: 4.34 }
+      }
+    },
+    {
+      name: "Simon Property Group Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "tm2627777d2_ex99-1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm",
+      notes: [
+        "Der Bericht weist FFO je Aktie von 3,09 USD sowie Real Estate FFO je Aktie von 3,37 USD aus. Beide getrennten Kennzahltypen stimmen mit dem Live-Bestand überein und bleiben unabhängig voneinander."
+      ],
+      periods: {
+        "2026-09-30": { FFO_PER_SHARE: 3.09, REAL_ESTATE_FFO_PER_SHARE: 3.37 }
+      }
+    },
+    {
+      name: "UDR Q3 2026 SEC Exhibit 99.1",
+      sourceUrlPart: "udr-ex99d1.htm",
+      reportUrl: "https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm",
+      notes: [
+        "UDR weist FFO je verwässerte Aktie von 0,62 USD und FFO as Adjusted (FFOA) je Aktie von 0,65 USD aus. Beide Werte stimmen mit der Live-Datenbank überein; FFOA wird nicht in AFFO umbenannt."
+      ],
+      periods: {
+        "2026-09-30": { FFO_PER_SHARE: 0.62, FFOA_PER_SHARE: 0.65 }
+      }
+    },
   ];
   const matchedOfficialProfile = officialReportProfiles.find(profile =>
     validMetrics.some(row => String(row.source_document_url || "").includes(profile.sourceUrlPart))
@@ -1948,7 +2118,10 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     officialCheckTitle.textContent = confirmedSourcePeriods.size === totalPeriods
       ? "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " Quartale bestätigt"
       : "Originalbericht-Abgleich: " + confirmedSourcePeriods.size + " von " + totalPeriods + " Quartalen bestätigt";
-    officialCheckDescription.textContent = "FFO, FFO je Aktie, AFFO und AFFO je Aktie wurden für die hinterlegten Quartale mit den hinterlegten offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur vollständige Wertepaare innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die konkret aufgeführten Perioden.";
+    officialCheckDescription.textContent = "Die im jeweiligen Unternehmensprofil hinterlegten FFO-/AFFO-Kennzahlen wurden für die aufgeführten Quartale mit den offiziellen Unternehmensberichten verglichen. Als bestätigt gelten nur vollständige Referenzwerte innerhalb der dokumentierten Rundungstoleranz. Der Abgleich gilt ausschließlich für die konkret aufgeführten Perioden.";
+    (Array.isArray(matchedOfficialProfile.notes) ? matchedOfficialProfile.notes : []).forEach(note => {
+      addTextElement(officialCheckBox, "p", "analysis-note", note);
+    });
     if (officialVerificationIssues.length) {
       const issueList = document.createElement("ul");
       officialVerificationIssues.forEach(note => {
@@ -2028,11 +2201,20 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const latestFfo = getLatestUniqueReitMetric(validMetrics, "FFO");
   const latestFfoPerShare = getLatestUniqueReitMetric(validMetrics, "FFO_PER_SHARE");
 
+  if (!latestAffoPerShare) {
+    addTextElement(panel, "p", "analysis-note", "Keine AFFO-basierte Ausschüttungsquote berechenbar: Für dieses Unternehmen ist derzeit kein AFFO je Aktie hinterlegt. Ein gemeldetes FFO wird nicht ersatzweise als AFFO behandelt.");
+  }
+
   const cards = document.createElement("div");
   cards.className = "analysis-grid";
 
   if (latestAffo) addMetric(cards, "AFFO im letzten Quartal", formatReitMetricValue(latestAffo), "Quartal bis " + formatDate(latestAffo.period_end));
-  if (latestAffoPerShare) addMetric(cards, "AFFO je Aktie", formatReitMetricValue(latestAffoPerShare), "Quartal bis " + formatDate(latestAffoPerShare.period_end));
+  if (latestAffoPerShare) {
+    addMetric(cards, "AFFO je Aktie", formatReitMetricValue(latestAffoPerShare), "Quartal bis " + formatDate(latestAffoPerShare.period_end));
+    if (/^calculated from reported affo/i.test(String(latestAffoPerShare.source || ""))) {
+      addTextElement(panel, "p", "analysis-note", "Hinweis: AFFO je Aktie ist hier rechnerisch aus dem berichteten Gesamt-AFFO und den gewichteten verwässerten Aktien abgeleitet. Der Wert wurde nicht direkt als AFFO je Aktie vom Unternehmen veröffentlicht.");
+    }
+  }
   if (latestFfo) addMetric(cards, "FFO im letzten Quartal", formatReitMetricValue(latestFfo), "Quartal bis " + formatDate(latestFfo.period_end));
   if (latestFfoPerShare) addMetric(cards, "FFO je Aktie", formatReitMetricValue(latestFfoPerShare), "Quartal bis " + formatDate(latestFfoPerShare.period_end));
 
@@ -2185,6 +2367,35 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     return [formatDate(period),getValue("FFO"),getValue("FFO_PER_SHARE"),getValue("AFFO"),getValue("AFFO_PER_SHARE")];
   });
   if (rows.length) buildTable(panel,["Quartalsende","FFO","FFO je Aktie","AFFO","AFFO je Aktie"],rows);
+
+  // Zusätzliche, vom Unternehmen ausdrücklich verwendete FFO-Varianten getrennt anzeigen.
+  // Core FFO, Real Estate FFO, FFO as Adjusted und Normalized FFO werden nicht zu AFFO umbenannt.
+  const additionalMetricDefinitions = [
+    ["CORE_FFO_PER_SHARE", "Core FFO je Aktie"],
+    ["REAL_ESTATE_FFO_PER_SHARE", "Real Estate FFO je Aktie"],
+    ["FFOA_PER_SHARE", "FFO (bereinigt) je Aktie"],
+    ["NORMALIZED_FFO_PER_SHARE", "Normalisiertes FFO je Aktie"]
+  ];
+  const reportedAdditionalMetrics = additionalMetricDefinitions.filter(([type]) =>
+    validMetrics.some(row => row.metric_type === type)
+  );
+  if (reportedAdditionalMetrics.length) {
+    const additionalRows = periods.map(period => {
+      const periodRows = validMetrics.filter(row => row.period_end === period);
+      const values = reportedAdditionalMetrics.map(([type]) => {
+        const matching = periodRows.filter(row => row.metric_type === type);
+        if (!matching.length) return "–";
+        if (matching.length !== 1) return "Mehrere Einträge – prüfen";
+        return formatReitMetricValue(matching[0]);
+      });
+      return [formatDate(period), ...values];
+    });
+    buildTable(
+      panel,
+      ["Quartalsende", ...reportedAdditionalMetrics.map(([, label]) => label)],
+      additionalRows
+    );
+  }
 
   const sources = [...new Set(validMetrics.map(row => row.source).filter(Boolean))];
   const sourceLine = addTextElement(panel,"p","analysis-note","Quelle: "+(sources.length?sources.join("; "):"Unternehmensberichte")+". Kennzahlen werden nur angezeigt, wenn entsprechende Unternehmensangaben in der Datenbank vorliegen.");
@@ -3431,8 +3642,10 @@ async function loadDividendCalendar() {
 const PORTFOLIO_STORAGE_KEY = "dividendenpilot.portfolio.v1";
 const MAX_PORTFOLIO_SHARES = 1000000000000;
 let portfolioDirectory = [];
-let portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
+let portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {}, securityCache: [] };
 let portfolioManualSelectedSecurityId = null;
+let portfolioManualSearchRequestId = 0;
+let portfolioManualSearchTimer = 0;
 let portfolioPreviewState = null;
 let portfolioImportRequestId = 0;
 let portfolioImportInProgress = false;
@@ -3444,17 +3657,18 @@ let currentDividendCalendarPayload = null;
 function readLocalPortfolio() {
   try {
     const raw = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
-    if (!raw) return { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
+    if (!raw) return { version: 1, transactions: [], manualMappings: {}, manualOverrides: {}, securityCache: [] };
     const parsed = JSON.parse(raw);
     return {
       version: 1,
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       manualMappings: parsed.manualMappings && typeof parsed.manualMappings === "object" && !Array.isArray(parsed.manualMappings) ? parsed.manualMappings : {},
       manualOverrides: parsed.manualOverrides && typeof parsed.manualOverrides === "object" && !Array.isArray(parsed.manualOverrides) ? parsed.manualOverrides : {},
+      securityCache: normalizePortfolioSecurityCache(parsed.securityCache),
       updatedAt: parsed.updatedAt || null
     };
   } catch (_) {
-    return { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
+    return { version: 1, transactions: [], manualMappings: {}, manualOverrides: {}, securityCache: [] };
   }
 }
 
@@ -3489,6 +3703,63 @@ function normalizeSecurityName(value) {
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .replace(/\s+/g, " ");
+}
+
+function normalizePortfolioSecurityCache(items) {
+  if (!Array.isArray(items)) return [];
+  const byId = new Map();
+  items.slice(0, 500).forEach(item => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return;
+    const securityId = String(item.security_id || "").trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(securityId)) return;
+    const securityName = String(item.security_name || item.company_name || "").trim().slice(0, 200);
+    const ticker = normalizeTicker(item.ticker);
+    if (!securityName || !ticker) return;
+    const currency = String(item.currency || "").trim().toUpperCase();
+    byId.set(securityId, {
+      security_id: securityId,
+      company_id: String(item.company_id || "").trim(),
+      isin: normalizeIsin(item.isin || item.verified_isin),
+      ticker,
+      exchange: String(item.exchange || "").trim().slice(0, 40),
+      security_name: securityName,
+      company_name: String(item.company_name || securityName).trim().slice(0, 200),
+      currency: /^[A-Z]{3}$/.test(currency) ? currency : "",
+      asset_type: String(item.asset_type || "").trim().slice(0, 40)
+    });
+  });
+  return [...byId.values()];
+}
+
+function mergePortfolioSecurityCache(existing, additions) {
+  const merged = new Map(normalizePortfolioSecurityCache(existing).map(item => [item.security_id, item]));
+  const incoming = Array.isArray(additions) ? additions : (additions ? [additions] : []);
+  normalizePortfolioSecurityCache(incoming).forEach(item => {
+    merged.set(item.security_id, { ...(merged.get(item.security_id) || {}), ...item });
+  });
+  return [...merged.values()].slice(-500);
+}
+
+function portfolioSecurityFromSearchResult(item) {
+  return normalizePortfolioSecurityCache([{
+    ...item,
+    security_name: item && (item.security_name || item.company_name),
+    company_name: item && (item.company_name || item.security_name)
+  }])[0] || null;
+}
+
+function isSafePortfolioResolverMatch(trade, row) {
+  if (!trade || !row || !row.security_id || Number(row.match_count) !== 1) return false;
+  const inputIsin = normalizeIsin(trade.isin);
+  const verifiedIsin = normalizeIsin(row.verified_isin);
+  if (row.match_status === "matched_isin") {
+    return Boolean(inputIsin && verifiedIsin && inputIsin === verifiedIsin);
+  }
+  if (row.match_status !== "matched_name") return false;
+  if (inputIsin && verifiedIsin && inputIsin !== verifiedIsin) return false;
+  const inputTicker = normalizeTicker(trade.ticker);
+  if (inputTicker && normalizeTicker(row.ticker) !== inputTicker) return false;
+  return true;
 }
 
 function makePortfolioMappingKey(trade) {
@@ -3761,10 +4032,18 @@ function validatePortfolioSnapshot(candidate) {
     }
     manualOverrides[securityId] = Math.round(quantity * 100000000) / 100000000;
   });
+  const rawSecurityCache = candidate.securityCache == null ? [] : candidate.securityCache;
+  if (!Array.isArray(rawSecurityCache) || rawSecurityCache.length > 500) {
+    throw new Error("Der Wertpapier-Stammdatencache im Backup ist ungültig.");
+  }
+  const securityCache = normalizePortfolioSecurityCache(rawSecurityCache);
+  if (securityCache.length !== rawSecurityCache.length) {
+    throw new Error("Der Wertpapier-Stammdatencache im Backup enthält ungültige Einträge.");
+  }
   const updatedAt = candidate.updatedAt && !Number.isNaN(Date.parse(candidate.updatedAt))
     ? new Date(candidate.updatedAt).toISOString()
     : null;
-  return { version: 1, transactions, manualMappings, manualOverrides, updatedAt };
+  return { version: 1, transactions, manualMappings, manualOverrides, securityCache, updatedAt };
 }
 
 function createPortfolioBackup(snapshot) {
@@ -4080,6 +4359,73 @@ function formatPortfolioQuantity(value) {
   return Number(value).toLocaleString("de-DE", { maximumFractionDigits: 8 });
 }
 
+async function resolvePortfolioSecurities(transactions, manualMappings, securityCache) {
+  const mappings = { ...(manualMappings && typeof manualMappings === "object" ? manualMappings : {}) };
+  let cache = normalizePortfolioSecurityCache(securityCache);
+  portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, cache);
+  const unique = new Map();
+  const reusedKeys = new Set();
+  (Array.isArray(transactions) ? transactions : []).forEach(trade => {
+    const key = makePortfolioMappingKey(trade);
+    if (!key || key === "name:") return;
+    const mappedSecurityId = mappings[key];
+    if (mappedSecurityId && cache.some(item => String(item.security_id) === String(mappedSecurityId))) {
+      reusedKeys.add(key);
+      return;
+    }
+    if (!unique.has(key)) unique.set(key, trade);
+  });
+  const reusedCount = reusedKeys.size;
+  const entries = [...unique.entries()].slice(0, 250);
+  const omittedCount = Math.max(0, unique.size - entries.length);
+  let matchedCount = 0;
+  for (let offset = 0; offset < entries.length; offset += 50) {
+    const batch = entries.slice(offset, offset + 50);
+    const { data, error } = await supabaseClient.rpc("resolve_mvp_portfolio_positions", {
+      isin_values: batch.map(([, trade]) => normalizeIsin(trade.isin) || ""),
+      name_values: batch.map(([, trade]) => String(trade.securityName || "").trim())
+    });
+    if (error) throw error;
+    if (!Array.isArray(data)) continue;
+    batch.forEach(([mappingKey, trade], index) => {
+      const row = data[index];
+      const expectedIsin = normalizeIsin(trade.isin);
+      const returnedIsin = normalizeIsin(row && row.input_isin);
+      const expectedName = String(trade.securityName || "").trim();
+      const returnedName = String(row && row.input_name || "").trim();
+      if (returnedIsin !== expectedIsin || returnedName !== expectedName) return;
+      if (!row || !isSafePortfolioResolverMatch(trade, row)) return;
+      const security = portfolioSecurityFromSearchResult({
+        ...row,
+        company_name: row.security_name || row.input_name
+      });
+      if (!security) return;
+      cache = mergePortfolioSecurityCache(cache, [security]);
+      portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, [security]);
+      if (!mappings[mappingKey]) mappings[mappingKey] = String(security.security_id);
+      matchedCount++;
+    });
+  }
+  return { manualMappings: mappings, securityCache: cache, matchedCount, reusedCount, candidateCount: entries.length, omittedCount };
+}
+
+async function searchPortfolioSecurities(query, limit = 8) {
+  const searchText = String(query || "").trim();
+  if (searchText.length < 2) return [];
+  const { data, error } = await supabaseClient.rpc("search_mvp_securities_with_valuation_filters_v5", {
+    search_text: searchText,
+    sector_filter: null,
+    industry_filter: null,
+    min_dividend_yield: null,
+    min_pe_ratio: null,
+    max_pe_ratio: null,
+    result_limit: Math.max(1, Math.min(Number(limit) || 8, 50)),
+    sort_by: "relevance"
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
 function formatPortfolioCurrency(value, currency) {
   const code = normalizeDividendCurrency(currency);
   if (!code) return formatNumber(value, 2) + " (Währung unbekannt)";
@@ -4114,12 +4460,102 @@ function renderPortfolioPositionsTable(parent, positions) {
     addTextElement(tr, "td", "", name);
     addTextElement(tr, "td", "", position.isin || "–");
     addTextElement(tr, "td", "num", formatPortfolioQuantity(position.quantity));
+    const statusCell = document.createElement("td");
     const status = position.quantity < 0
       ? "Historie prüfen · " + position.providers.join(", ")
       : position.security
         ? (position.security.exchange || "MVP-Wertpapier") + " · " + position.providers.join(", ")
         : "Nicht im MVP zugeordnet · " + position.providers.join(", ");
-    addTextElement(tr, "td", "", status);
+    addTextElement(statusCell, "div", "", status);
+
+    if (!position.security) {
+      const searchBox = document.createElement("div");
+      searchBox.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:8px;min-width:230px";
+      const searchInput = document.createElement("input");
+      searchInput.type = "search";
+      searchInput.autocomplete = "off";
+      searchInput.value = String(position.name || "").slice(0, 100);
+      searchInput.placeholder = "Name oder Ticker suchen";
+      searchInput.setAttribute("aria-label", "Wertpapier suchen, um " + String(position.name || position.isin || "diese Position") + " zuzuordnen");
+      searchInput.style.cssText = "width:100%;min-width:0;padding:8px;background:#071b14;border:1px solid #456b55;border-radius:8px;color:#f4fbf6;font:12px system-ui";
+      const searchButton = document.createElement("button");
+      searchButton.type = "button";
+      searchButton.className = "portfolio-button secondary";
+      searchButton.textContent = "Suchen";
+      searchButton.style.cssText = "padding:8px 10px;font-size:12px";
+      const choices = document.createElement("div");
+      choices.style.cssText = "display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px";
+      choices.setAttribute("aria-live", "polite");
+      let requestId = 0;
+      searchInput.addEventListener("input", () => {
+        requestId++;
+        choices.replaceChildren();
+        searchButton.disabled = false;
+        searchButton.textContent = "Suchen";
+      });
+      searchButton.addEventListener("click", async () => {
+        const currentRequestId = ++requestId;
+        const query = searchInput.value.trim();
+        choices.replaceChildren();
+        if (query.length < 2) {
+          addTextElement(choices, "p", "portfolio-note", "Bitte gib mindestens zwei Zeichen ein.");
+          return;
+        }
+        searchButton.disabled = true;
+        searchButton.textContent = "Suche …";
+        try {
+          const matches = await searchPortfolioSecurities(query, 8);
+          if (currentRequestId !== requestId) return;
+          const securities = matches.map(portfolioSecurityFromSearchResult).filter(Boolean);
+          if (!securities.length) {
+            addTextElement(choices, "p", "portfolio-note", "Kein passendes Wertpapier im aktuellen MVP-Verzeichnis gefunden.");
+            return;
+          }
+          securities.forEach(security => {
+            portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, [security]);
+            const option = document.createElement("button");
+            option.type = "button";
+            option.className = "portfolio-manual-option";
+            option.textContent = (security.ticker || "–") + " · " +
+              (security.company_name || security.security_name || "") + " · " + (security.exchange || "MVP");
+            option.addEventListener("click", () => {
+              const next = {
+                ...portfolioData,
+                manualMappings: {
+                  ...(portfolioData.manualMappings || {}),
+                  [position.mappingKey]: String(security.security_id)
+                },
+                securityCache: mergePortfolioSecurityCache(portfolioData.securityCache, [security]),
+                updatedAt: new Date().toISOString()
+              };
+              try {
+                persistLocalPortfolio(next);
+                portfolioData = next;
+                renderPortfolioCurrent();
+              } catch (error) {
+                addTextElement(choices, "p", "portfolio-note", error instanceof Error ? error.message : String(error));
+              }
+            });
+            choices.appendChild(option);
+          });
+        } catch (error) {
+          if (currentRequestId === requestId) {
+            addTextElement(choices, "p", "portfolio-note", "Die Wertpapiersuche ist gerade nicht verfügbar. Bitte versuche es erneut.");
+          }
+          console.error("portfolio current-position mapping:", error);
+        } finally {
+          if (currentRequestId === requestId) {
+            searchButton.disabled = false;
+            searchButton.textContent = "Suchen";
+          }
+        }
+      });
+      searchBox.appendChild(searchInput);
+      searchBox.appendChild(searchButton);
+      statusCell.appendChild(searchBox);
+      statusCell.appendChild(choices);
+    }
+    tr.appendChild(statusCell);
     tbody.appendChild(tr);
   });
   table.appendChild(tbody);
@@ -4172,26 +4608,70 @@ function renderPortfolioImportPreview() {
     if (position.isin) addTextElement(label, "div", "portfolio-note", position.isin);
     row.appendChild(label);
 
-    const select = document.createElement("select");
-    select.className = "portfolio-match-select";
-    select.setAttribute("aria-label", "Wertpapier zuordnen für " + (position.name || position.isin));
-    const empty = document.createElement("option");
-    empty.value = "";
-    empty.textContent = "Nicht zuordnen";
-    select.appendChild(empty);
-    portfolioDirectory.slice().sort((a, b) => String(a.ticker).localeCompare(String(b.ticker))).forEach(security => {
-      const option = document.createElement("option");
-      option.value = String(security.security_id);
-      option.textContent = (security.ticker || "–") + " · " + (security.company_name || security.security_name || "");
-      select.appendChild(option);
+    const searchShell = document.createElement("div");
+    searchShell.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:start";
+    const searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.autocomplete = "off";
+    searchInput.placeholder = "Name oder Ticker suchen";
+    searchInput.setAttribute("aria-label", "Wertpapier suchen für " + (position.name || position.isin));
+    searchInput.style.cssText = "width:100%;min-width:0;padding:10px;background:#071b14;border:1px solid #365745;border-radius:9px;color:white";
+    const findButton = document.createElement("button");
+    findButton.type = "button";
+    findButton.className = "portfolio-button secondary";
+    findButton.textContent = "Suchen";
+    const choices = document.createElement("div");
+    choices.className = "portfolio-manual-results";
+    choices.style.marginTop = "7px";
+    findButton.addEventListener("click", async () => {
+      const query = searchInput.value.trim();
+      choices.replaceChildren();
+      if (query.length < 2) {
+        addTextElement(choices, "p", "portfolio-note", "Bitte gib mindestens zwei Zeichen ein.");
+        return;
+      }
+      findButton.disabled = true;
+      findButton.textContent = "Suche …";
+      try {
+        const matches = await searchPortfolioSecurities(query, 8);
+        if (state !== portfolioPreviewState) return;
+        choices.replaceChildren();
+        const securities = matches.map(portfolioSecurityFromSearchResult).filter(Boolean);
+        if (!securities.length) {
+          addTextElement(choices, "p", "portfolio-note", "Kein passendes Wertpapier im aktuellen MVP-Verzeichnis gefunden.");
+          return;
+        }
+        securities.forEach(security => {
+          portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, [security]);
+          const option = document.createElement("button");
+          option.type = "button";
+          option.className = "portfolio-manual-option";
+          option.textContent = (security.ticker || "–") + " · " +
+            (security.company_name || security.security_name || "") + " · " + (security.exchange || "MVP");
+          option.addEventListener("click", () => {
+            if (state !== portfolioPreviewState) return;
+            state.manualMappings[position.mappingKey] = String(security.security_id);
+            state.securityCache = mergePortfolioSecurityCache(state.securityCache, [security]);
+            renderPortfolioImportPreview();
+          });
+          choices.appendChild(option);
+        });
+      } catch (searchError) {
+        if (state === portfolioPreviewState) {
+          addTextElement(choices, "p", "portfolio-note", "Die Wertpapiersuche ist gerade nicht verfügbar. Bitte versuche es erneut.");
+        }
+        console.error("portfolio manual mapping search:", searchError);
+      } finally {
+        findButton.disabled = false;
+        findButton.textContent = "Suchen";
+      }
     });
-    select.value = state.manualMappings[position.mappingKey] || "";
-    select.addEventListener("change", () => {
-      if (select.value) state.manualMappings[position.mappingKey] = select.value;
-      else delete state.manualMappings[position.mappingKey];
-      renderPortfolioImportPreview();
-    });
-    row.appendChild(select);
+    searchShell.appendChild(searchInput);
+    searchShell.appendChild(findButton);
+    const searchColumn = document.createElement("div");
+    searchColumn.appendChild(searchShell);
+    searchColumn.appendChild(choices);
+    row.appendChild(searchColumn);
     rows.appendChild(row);
   });
 
@@ -4202,6 +4682,7 @@ function renderPortfolioImportPreview() {
   if (state.parsed.transferReceipts) notes.push(state.parsed.transferReceipts + " Depotüberträge (FREE_RECEIPT) wurden als Zugang zur Stückzahl erfasst. Ursprüngliches Kaufdatum und Anschaffungswert können daraus nicht rekonstruiert werden; prüfe diese Position bei Bedarf separat.");
   if (state.parsed.otherDeliveryEntries) notes.push(state.parsed.otherDeliveryEntries + " weitere Depotbewegungen (DELIVERY/...) wurden nicht übernommen, weil ihr Buchungstyp nicht eindeutig unterstützt wird. Bitte diese Bewegungen und den resultierenden Bestand manuell prüfen.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
+  if (state.resolutionInfo) notes.push(state.resolutionInfo);
   if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen. Eine vorhandene ISIN muss eindeutig passen; nur ohne ISIN wird ein eindeutiger Ticker genutzt, und nur ohne beides der eindeutige Firmenname. Widersprüchliche oder mehrdeutige Angaben werden nicht erraten und können manuell zugeordnet werden.");
   if (negativePositions.length) notes.push(negativePositions.length + " Bestände haben eine negative Stückzahl. Das deutet häufig auf fehlende frühere Käufe, Überträge oder nicht unterstützte Kapitalmaßnahmen hin. Bitte den vollständigen Export und die Historie prüfen.");
   const importedDates = state.parsed.trades.map(trade => trade.date).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))).sort();
@@ -4246,18 +4727,10 @@ async function analyzePortfolioCsv() {
   const file = fileInput.files && fileInput.files[0];
   const status = $("portfolioImportStatus");
   status.classList.remove("error");
-  if (!file) {
-    status.textContent = "Bitte wähle zuerst eine CSV-Datei aus.";
-    return;
-  }
+  if (!file) { status.textContent = "Bitte wähle zuerst eine CSV-Datei aus."; return; }
   if (file.size > 5 * 1024 * 1024) {
     status.classList.add("error");
     status.textContent = "Die CSV-Datei ist größer als 5 MB. Bitte exportiere einen kleineren Zeitraum.";
-    return;
-  }
-  if (!portfolioDirectory.length) {
-    status.classList.add("error");
-    status.textContent = "Das Wertpapierverzeichnis ist nicht verfügbar. Bitte lade die Seite neu und versuche es erneut.";
     return;
   }
   discardPortfolioImportPreview("CSV wird neu geprüft. Bestätige erst die neue Vorschau.");
@@ -4265,26 +4738,17 @@ async function analyzePortfolioCsv() {
   const requestId = ++portfolioImportRequestId;
   portfolioImportInProgress = true;
   $("portfolioAnalyzeButton").disabled = true;
-  status.textContent = "CSV-Datei wird ausschließlich lokal im Browser analysiert …";
+  status.textContent = "CSV wird lokal ausgewertet. Für den Wertpapierabgleich werden nur einzelne ISIN-/Namensangaben übermittelt …";
   try {
     const rawText = await file.text();
-    if (
-      requestId !== portfolioImportRequestId ||
-      fileInput.files?.[0] !== file ||
-      $("portfolioBroker").value !== provider
-    ) {
-      return;
-    }
+    if (requestId !== portfolioImportRequestId || fileInput.files?.[0] !== file || $("portfolioBroker").value !== provider) return;
     const parsed = parseBrokerCsv(rawText, provider);
     const existing = new Set(portfolioData.transactions.map(item => item.id));
     const seenInFile = new Set();
     const newTrades = [];
     let duplicates = 0;
     parsed.trades.forEach(trade => {
-      if (existing.has(trade.id) || seenInFile.has(trade.id)) {
-        duplicates++;
-        return;
-      }
+      if (existing.has(trade.id) || seenInFile.has(trade.id)) { duplicates++; return; }
       seenInFile.add(trade.id);
       newTrades.push(trade);
     });
@@ -4292,19 +4756,31 @@ async function analyzePortfolioCsv() {
       throw new Error("Das Portfolio würde mehr als 20.000 Transaktionen enthalten. Bitte importiere einen kürzeren Zeitraum.");
     }
     const combinedTransactions = portfolioData.transactions.concat(newTrades);
+    const manualMappings = { ...portfolioData.manualMappings };
+    let securityCache = normalizePortfolioSecurityCache(portfolioData.securityCache);
+    let resolutionInfo = "";
+    try {
+      const resolution = await resolvePortfolioSecurities(combinedTransactions, manualMappings, securityCache);
+      if (requestId !== portfolioImportRequestId) return;
+      Object.assign(manualMappings, resolution.manualMappings);
+      securityCache = resolution.securityCache;
+      resolutionInfo = resolution.matchedCount + " neue Wertpapierzuordnungen erstellt; " +
+        resolution.reusedCount + " bereits lokal zugeordnete Wertpapierkennungen wiederverwendet." +
+        (resolution.omittedCount ? " " + resolution.omittedCount + " weitere Kennungen wurden wegen des Sicherheitslimits nicht automatisch abgefragt." : "");
+    } catch (resolutionError) {
+      resolutionInfo = "Der automatische Abgleich ist momentan nicht verfügbar. Die CSV bleibt trotzdem lokal und kann mit der Wertpapiersuche manuell zugeordnet werden.";
+      console.error("resolve_mvp_portfolio_positions:", resolutionError);
+    }
+    if (requestId !== portfolioImportRequestId || fileInput.files?.[0] !== file || $("portfolioBroker").value !== provider) return;
     portfolioPreviewState = {
-      provider,
-      fileName: file.name,
-      parsed,
-      newTrades,
-      duplicates,
-      combinedTransactions,
-      manualMappings: { ...portfolioData.manualMappings },
-      manualOverrides: { ...portfolioData.manualOverrides }
+      provider, fileName: file.name, parsed, newTrades, duplicates, combinedTransactions,
+      manualMappings, manualOverrides: { ...portfolioData.manualOverrides }, securityCache, resolutionInfo
     };
     $("portfolioPreview").hidden = false;
     renderPortfolioImportPreview();
-    status.textContent = "Datei analysiert: " + parsed.trades.length + " Käufe/Verkäufe erkannt. Die Datei wurde nicht hochgeladen.";
+    status.textContent = "Datei analysiert: " + parsed.trades.length +
+      " Käufe/Verkäufe erkannt. Die CSV-Datei und ihre Buchungsdaten wurden nicht hochgeladen. " +
+      (resolutionInfo || "Für die Zuordnung wurden nur einzelne Wertpapierkennungen geprüft.");
   } catch (error) {
     if (requestId !== portfolioImportRequestId) return;
     status.classList.add("error");
@@ -4330,6 +4806,7 @@ function confirmPortfolioImport() {
     transactions: state.combinedTransactions,
     manualMappings: state.manualMappings,
     manualOverrides: state.manualOverrides,
+    securityCache: state.securityCache,
     updatedAt: new Date().toISOString()
   };
   try {
@@ -4496,58 +4973,50 @@ function renderPersonalDividendCalendar(payload) {
   }
 }
 
-function renderPortfolioManualMatches() {
+async function renderPortfolioManualMatches() {
   const results = $("portfolioManualResults");
   const query = String($("portfolioManualSearch").value || "").trim();
+  const requestId = ++portfolioManualSearchRequestId;
   results.replaceChildren();
   portfolioManualSelectedSecurityId = null;
   $("portfolioManualSaveButton").disabled = true;
   $("portfolioManualResetButton").disabled = true;
   $("portfolioManualSelection").textContent = "Wähle zuerst ein Wertpapier aus dem Suchergebnis.";
   $("portfolioManualStatus").textContent = "";
-  if (!query) {
-    results.hidden = true;
-    return;
-  }
-  if (!portfolioDirectory.length) {
-    results.hidden = false;
-    addTextElement(results, "p", "portfolio-note", "Das Wertpapierverzeichnis wird noch geladen.");
-    return;
-  }
-
-  const tickerNeedle = normalizeTicker(query);
-  const nameNeedle = normalizeSecurityName(query);
-  const matches = portfolioDirectory
-    .filter(security => {
-      const ticker = normalizeTicker(security.ticker);
-      const names = [security.company_name, security.security_name]
-        .map(normalizeSecurityName)
-        .filter(Boolean);
-      return (tickerNeedle && ticker.includes(tickerNeedle)) ||
-        (nameNeedle && names.some(name => name.includes(nameNeedle)));
-    })
-    .sort((a, b) => {
-      const aExact = normalizeTicker(a.ticker) === tickerNeedle ? 0 : 1;
-      const bExact = normalizeTicker(b.ticker) === tickerNeedle ? 0 : 1;
-      return aExact - bExact || String(a.ticker).localeCompare(String(b.ticker));
-    })
-    .slice(0, 8);
-
+  if (!query) { results.hidden = true; return; }
   results.hidden = false;
-  if (!matches.length) {
-    addTextElement(results, "p", "portfolio-note", "Kein Treffer im aktuellen 200-Aktien-Verzeichnis. Wertpapiere außerhalb des MVP können derzeit nicht in den persönlichen Kalender aufgenommen werden.");
+  if (query.length < 2) {
+    addTextElement(results, "p", "portfolio-note", "Bitte gib mindestens zwei Zeichen ein.");
     return;
   }
-  matches.forEach(security => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "portfolio-manual-option";
-    button.textContent = (security.ticker || "–") + " · " +
-      (security.company_name || security.security_name || "Unternehmen") +
-      " · " + (security.exchange || "MVP");
-    button.addEventListener("click", () => selectPortfolioManualSecurity(security.security_id));
-    results.appendChild(button);
-  });
+  addTextElement(results, "p", "portfolio-note", "Suche im aktuellen MVP-Wertpapieruniversum …");
+  try {
+    const matches = await searchPortfolioSecurities(query, 8);
+    if (requestId !== portfolioManualSearchRequestId) return;
+    results.replaceChildren();
+    const securities = matches.map(portfolioSecurityFromSearchResult).filter(Boolean);
+    if (!securities.length) {
+      addTextElement(results, "p", "portfolio-note", "Kein Treffer im aktuellen 200-Aktien-Verzeichnis. Wertpapiere außerhalb des MVP können derzeit nicht in den persönlichen Kalender aufgenommen werden.");
+      return;
+    }
+    securities.forEach(security => {
+      portfolioDirectory = mergePortfolioSecurityCache(portfolioDirectory, [security]);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "portfolio-manual-option";
+      button.textContent = (security.ticker || "–") + " · " +
+        (security.company_name || security.security_name || "Unternehmen") +
+        " · " + (security.exchange || "MVP");
+      button.addEventListener("click", () => selectPortfolioManualSecurity(security.security_id));
+      results.appendChild(button);
+    });
+  } catch (error) {
+    if (requestId === portfolioManualSearchRequestId) {
+      results.replaceChildren();
+      addTextElement(results, "p", "portfolio-note", "Die Wertpapiersuche ist gerade nicht verfügbar. Bitte versuche es erneut.");
+    }
+    console.error("portfolio manual search:", error);
+  }
 }
 
 function selectPortfolioManualSecurity(securityId) {
@@ -4606,6 +5075,7 @@ function saveManualPortfolioPosition() {
     transactions: portfolioData.transactions,
     manualMappings: portfolioData.manualMappings,
     manualOverrides,
+    securityCache: mergePortfolioSecurityCache(portfolioData.securityCache, [security]),
     updatedAt: new Date().toISOString()
   };
   try {
@@ -4650,6 +5120,7 @@ function resetManualPortfolioPosition() {
     transactions: portfolioData.transactions,
     manualMappings: portfolioData.manualMappings,
     manualOverrides,
+    securityCache: mergePortfolioSecurityCache(portfolioData.securityCache, [security]),
     updatedAt: new Date().toISOString()
   };
   try {
@@ -4814,23 +5285,58 @@ function cancelPortfolioBackupRestore() {
 
 async function initializePortfolio() {
   portfolioData = readLocalPortfolio();
+  portfolioDirectory = normalizePortfolioSecurityCache(portfolioData.securityCache);
   const status = $("portfolioImportStatus");
   try {
-    const { data, error } = await supabaseClient.rpc("list_mvp_securities");
-    if (error) throw error;
-    if (!Array.isArray(data) || !data.length) throw new Error("Das Wertpapierverzeichnis ist leer.");
-    portfolioDirectory = data;
-    $("portfolioAnalyzeButton").disabled = false;
-    status.textContent = "Bereit. CSV-Dateien von Trade Republic und Scalable Capital werden lokal im Browser verarbeitet. Scalable stellt den CSV-Export laut Anbieter derzeit für PRIME+ bereit.";
+    const beforeResolutionState = JSON.stringify({
+      manualMappings: portfolioData.manualMappings,
+      securityCache: portfolioData.securityCache
+    });
+    const resolution = await resolvePortfolioSecurities(
+      portfolioData.transactions,
+      portfolioData.manualMappings,
+      portfolioData.securityCache
+    );
+    portfolioData.manualMappings = resolution.manualMappings;
+    portfolioData.securityCache = resolution.securityCache;
+    const afterResolutionState = JSON.stringify({
+      manualMappings: portfolioData.manualMappings,
+      securityCache: portfolioData.securityCache
+    });
+    if (afterResolutionState !== beforeResolutionState) {
+      const updatedPortfolio = { ...portfolioData, updatedAt: new Date().toISOString() };
+      try {
+        persistLocalPortfolio(updatedPortfolio);
+        portfolioData = updatedPortfolio;
+      } catch (storageError) {
+        console.warn("Portfolio-Zuordnungen konnten nicht lokal vorgemerkt werden:", storageError);
+      }
+    }
+    const legacyManualOnly = Object.keys(portfolioData.manualOverrides || {}).filter(id =>
+      !portfolioDirectory.some(security => String(security.security_id) === String(id))
+    ).length;
+    const legacyManualMappings = Object.values(portfolioData.manualMappings || {}).filter(id =>
+      !portfolioDirectory.some(security => String(security.security_id) === String(id))
+    ).length;
+    status.classList.remove("error");
+    status.textContent = "Bereit. " + resolution.matchedCount + " neue Zuordnungen abgeglichen; " +
+      resolution.reusedCount + " aus dem lokalen Stammdatencache wiederverwendet. " +
+      (legacyManualMappings ? legacyManualMappings + " frühere manuelle Zuordnung(en) haben noch keine Stammdaten im Browsercache; nicht erkannte Positionen kannst du direkt in der Bestandstabelle über „Suchen“ zuordnen. " : "") +
+      (legacyManualOnly ? legacyManualOnly + " frühere manuelle Bestandskorrektur(en) besitzen noch keine lokalen Stammdaten; wähle sie bei Bedarf erneut über die Suche aus. " : "") +
+      "CSV-Datei und Buchungen bleiben lokal; nur fehlende ISIN-/Namensangaben werden für den Abgleich übermittelt. Scalable stellt den CSV-Export laut Anbieter derzeit für PRIME+ bereit.";
   } catch (error) {
     status.classList.add("error");
-    status.textContent = "Das Wertpapierverzeichnis konnte nicht geladen werden: " +
-      (error instanceof Error ? error.message : String(error));
+    status.textContent = "Der automatische Wertpapierabgleich ist gerade nicht verfügbar. CSV-Dateien können trotzdem lokal analysiert und nicht erkannte Positionen anschließend über die Suche zugeordnet werden.";
+    console.error("initialize portfolio resolution:", error);
   }
+  $("portfolioAnalyzeButton").disabled = false;
   renderPortfolioCurrent();
 }
 
-$("portfolioManualSearch").addEventListener("input", renderPortfolioManualMatches);
+$("portfolioManualSearch").addEventListener("input", () => {
+  if (portfolioManualSearchTimer) window.clearTimeout(portfolioManualSearchTimer);
+  portfolioManualSearchTimer = window.setTimeout(renderPortfolioManualMatches, 250);
+});
 $("portfolioManualSaveButton").addEventListener("click", saveManualPortfolioPosition);
 $("portfolioManualResetButton").addEventListener("click", resetManualPortfolioPosition);
 $("portfolioAnalyzeButton").addEventListener("click", analyzePortfolioCsv);
@@ -4852,7 +5358,7 @@ $("portfolioClearButton").addEventListener("click", () => {
   $("portfolioBackupAnalyzeButton").disabled = true;
   try {
     localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
-    portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {} };
+    portfolioData = { version: 1, transactions: [], manualMappings: {}, manualOverrides: {}, securityCache: [] };
     portfolioPreviewState = null;
     $("portfolioPreview").hidden = true;
     $("portfolioImportStatus").textContent = "Das lokale Portfolio wurde gelöscht.";

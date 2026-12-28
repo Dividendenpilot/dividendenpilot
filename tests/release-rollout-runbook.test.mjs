@@ -72,27 +72,18 @@ test("Release-Runbook hält fest, dass keine Live-Änderung ausgeführt wurde", 
 });
 
 
-test("Release-Runbook macht den ungescopten Legacy-Such-RPC als Release-Blocker sichtbar", () => {
-  assert.match(runbook, /10\.333 aktive Wertpapiere/);
-  assert.match(runbook, /genau 200 Wertpapiere\/Unternehmen/);
-  assert.match(runbook, /search_securities\('a', 50\)/);
-  assert.match(runbook, /48 außerhalb/);
-  assert.match(runbook, /0 außerhalb/);
-  assert.match(runbook, /Release-Blocker/);
+test("Release-Runbook keeps legacy security search server-only after out-of-order migrations", () => {
+  assert.match(runbook, /anon_execute = false/);
+  assert.match(runbook, /authenticated_execute = false/);
+  assert.match(runbook, /service_role_execute = true/);
+  assert.match(runbook, /public_execute = false/);
   assert.match(runbook, /20261225130000_scope_public_security_search_to_verified_mvp\.sql/);
-  assert.match(runbook, /Direkte `SELECT`-Rechte[\s\S]*vollständig entzogen/);
-  assert.match(runbook, /Aktuelle read-only-Abfrage vom 27\.12\.2026/);
-  assert.match(runbook, /`Apple` 5 Treffer \(4 außerhalb\)/);
-  assert.match(runbook, /`bank` 50 Treffer \(49 außerhalb\)/);
-  assert.match(runbook, /verifizierte Vergleichs-RPC lieferte 50, 1 und 1 Treffer/);
+  assert.match(runbook, /20261227200905_harden_legacy_public_mvp_search_rpcs/);
+  assert.match(runbook, /revoke all on function public\.search_securities\(text, integer\) from public, anon, authenticated/i);
+  assert.match(runbook, /grant execute on function public\.search_securities\(text, integer\) to service_role/i);
   assert.match(runbook, /outside_mvp_count = 0/);
-  assert.match(runbook, /acl\.grantee = 0/);
-  assert.ok(runbook.includes("search_text text, result_limit integer"));
-  assert.ok(runbook.includes("security_id uuid, ticker text, exchange text, security_name text, company_name text, country text, currency text, listing_type text, data_source text"));
-  assert.ok(runbook.includes("STABLE SECURITY DEFINER"));
-  assert.ok(runbook.includes("widerruft `EXECUTE` von `PUBLIC` ausdrücklich"));
-  assert.ok(runbook.includes("bestehende privilegierte Server-/Owner-Rechte bleiben erhalten"));
-  assert.ok(runbook.includes("vorgesehene öffentliche API-Erreichbarkeit ändern sich nicht"));
+  assert.match(runbook, /ps\.active is true/);
+  assert.match(runbook, /mapping_status = 'verified'/);
 });
 
 

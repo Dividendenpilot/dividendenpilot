@@ -38,6 +38,9 @@ test("Portfolio and watchlist data use separate local storage keys", () => {
   assert.match(html, /function readWatchlist\(\)/);
   assert.match(html, /function persistWatchlist\(items\)/);
   assert.match(html, /Die Datei selbst wird nicht an unseren Server gesendet/);
+  assert.match(html, /höchstens 250 unterschiedliche ISIN-/);
+  assert.match(html, /search_mvp_securities_with_valuation_filters_v5/);
+  assert.doesNotMatch(html, /list_mvp_securities|search_mvp_securities_with_valuation_filters_v4/);
 });
 
 test("Frontend API payloads never include local portfolio transactions or CSV data", () => {
@@ -71,7 +74,7 @@ test("Frontend exposes only the three intentionally public MVP RPCs", () => {
   )].sort();
   assert.deepEqual(rpcNames, [
     "get_mvp_search_filter_options",
-    "list_mvp_securities",
-    "search_mvp_securities_with_valuation_filters_v4"
+    "resolve_mvp_portfolio_positions",
+    "search_mvp_securities_with_valuation_filters_v5"
   ]);
 });

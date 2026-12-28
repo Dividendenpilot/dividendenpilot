@@ -4,9 +4,140 @@
 **Periode:** 01.07.2026 bis 30.09.2026  
 **Status:** Quellen und Kandidaten geprüft; noch keine Migration erstellt oder ausgeführt.
 
+**Aktueller Live-Abgleich:** 27.12.2026, 21:35 Uhr MEZ. Seit dem ursprünglichen Preflight wurden die historischen Backfills tatsächlich in der Live-Datenbank ergänzt. Die ältere Aussage „0/12 bestehende Metrikdatensätze“ beschreibt ausschließlich den damaligen Ausgangsstand und ist kein aktueller Status.
+
+## Aktueller Live-Abgleich – REIT-Abdeckung
+
+Die read-only Prüfung der 14 aktiven MVP-REIT-Stammaktien ergibt:
+
+| Ticker | Live-Zeilen | Berichtsperioden | Letzte Periode |
+|---|---:|---:|---|
+| O | 20 | 5 | 30.09.2026 |
+| VICI | 20 | 5 | 30.09.2026 |
+| AMT | 10 | 5 | 30.09.2026 |
+| BXP | 10 | 5 | 30.09.2026 |
+| CCI | 10 | 5 | 30.09.2026 |
+| ESS | 10 | 5 | 30.09.2026 |
+| FRT | 10 | 5 | 30.09.2026 |
+| GLPI | 14 | 5 | 30.09.2026 |
+| IRM | 10 | 5 | 30.09.2026 |
+| PSA | 5 | 5 | 30.09.2026 |
+| REG | 10 | 5 | 30.09.2026 |
+| SPG | 10 | 5 | 30.09.2026 |
+| UDR | 10 | 5 | 30.09.2026 |
+| VNO | 0 | 0 | – |
+
+**Ergebnis:** 13 von 14 REITs sind mit jeweils fünf Berichtsperioden bis Q3 2026 abgedeckt. In `reit_metrics` befinden sich für diese 14 Unternehmen insgesamt 149 Zeilen. Die Berichtsperioden sind Q3 2025, Q4 2025, Q1 2026, Q2 2026 und Q3 2026. Nur Vornado (VNO) besitzt noch keine REIT-Metriken. Sein aktives NYSE-Listing und genau ein aktives, verifiziertes `sparcero_iex`-Mapping (Ticker VNO, Konfidenz 0,99) wurden read-only bestätigt.
+
+### Technische Strukturprüfung der 149 Live-Zeilen
+
+- 0 fehlende bzw. nicht sichere HTTPS-Quellenlinks.
+- 0 fehlende `period_start`-Werte.
+- 0 Perioden außerhalb der fünf dokumentierten Quartalsenden.
+- 0 Einheitenkonflikte zwischen Gesamtwerten und Werten je Aktie.
+- 0 doppelte Schlüssel nach der Live-Unique-Regel `(company_id, metric_type, period_start, period_end, source)`.
+
+Diese Prüfung bestätigt die strukturelle Konsistenz, **nicht** automatisch die inhaltliche Richtigkeit jedes einzelnen Zahlenwerts. Die Werte müssen weiterhin gegen die jeweilige Originalveröffentlichung abgeglichen werden. Besonders bei veröffentlichten, gerundeten Gesamtbeträgen darf eine gerundete Mio.-Angabe nicht ohne Beleg als exakter Wert ausgegeben werden.
+
+### Letzter fehlender Titel: Vornado (VNO)
+
+Die offiziellen Vornado-Ergebnisberichte enthalten FFO und FFO je Aktie sowie eine separate Kennzahl „FFO as adjusted“. VNO veröffentlicht in diesen Unterlagen keine AFFO-Kennzahl. Die Daten dürfen deshalb nicht als AFFO gespeichert oder für eine AFFO-Ausschüttungsquote verwendet werden.
+
+| Bericht | FFO | FFO je Aktie | FFO as adjusted je Aktie | Veröffentlichungsdatum |
+|---|---:|---:|---:|---|
+| Q3 2026 | 122.646.000 USD | 0,62 USD | 0,65 USD | 02.11.2026 |
+| Q2 2026 | 144.078.000 USD | 0,74 USD | 0,67 USD | 03.08.2026 |
+| Q1 2026 | 96.263.000 USD | 0,49 USD | 0,52 USD | 04.05.2026 |
+| Q4 2025 | 112.927.000 USD | 0,56 USD | 0,55 USD | 09.02.2026 |
+| Q3 2025 | 117.372.000 USD | 0,58 USD | 0,57 USD | 03.11.2025 |
+
+Primärquellen: [VNO Q3 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results), [VNO Q2 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-second-quarter-2026-financial-results), [VNO Q1 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-first-quarter-2026-financial-results), [VNO Q4 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-fourth-quarter-2025-financial-results), [VNO Q3 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2025-financial-results).
+
+Die Quellenprofile und die Darstellung der separaten FFO-Varianten wurden im Feature-Branch ergänzt. Die fünf VNO-Quartale sind **noch nicht** in `reit_metrics` eingetragen. Dafür ist eine separat vorbereitete, idempotente Migration mit drei Kennzahltypen je Quartal erforderlich: `FFO`, `FFO_PER_SHARE` und `FFOA_PER_SHARE`. Ein AFFO-Wert wird ausdrücklich nicht erfunden.
+
+
+#### VNO – vorbereitete, nicht ausgeführte Backfill-Vorlage
+
+Read-only-Schemaabgleich am 27.12.2026:
+- company_id: 59b55d79-e592-4e3f-a2aa-b6a02783fa57 (VORNADO REALTY TRUST).
+- Aktives Wertpapier: f60df563-d648-4a90-8b67-0ed169c09ba8, NYSE:VNO.
+- Aktives Provider-Mapping: sparcero_iex, mapping_status=verified, mapping_method=ticker_exchange, mapping_confidence=0.99.
+- reit_metrics akzeptiert laut Live-CHECK FFO, FFO_PER_SHARE und FFOA_PER_SHARE. FFOA_PER_SHARE ist ausdrücklich vorhanden; es gibt keinen freigegebenen Typ für FFOA als Gesamtbetrag. AFFO und AFFO_PER_SHARE werden für VNO nicht verwendet.
+- Live-Unique-Key: (company_id, metric_type, period_start, period_end, source). id wird generiert; currency und created_at haben Defaults. Die Vorlage setzt period_start dennoch explizit.
+
+Die folgende Tabelle beschreibt **15 Seed-Kandidaten**, drei Kennzahlen je Quartal. Sie ist Dokumentation und keine ausgeführte SQL-Migration.
+
+| period_start | period_end | reported_at | metric_type | metric_value | unit | source |
+|---|---|---|---|---:|---|---|
+| 2026-07-01 | 2026-09-30 | 2026-11-02 | FFO | 122646000 | USD | Vornado Q3 2026 earnings release – FFO |
+| 2026-07-01 | 2026-09-30 | 2026-11-02 | FFO_PER_SHARE | 0.62 | USD/share | Vornado Q3 2026 earnings release – diluted FFO/share |
+| 2026-07-01 | 2026-09-30 | 2026-11-02 | FFOA_PER_SHARE | 0.65 | USD/share | Vornado Q3 2026 earnings release – diluted FFO as adjusted/share |
+| 2026-04-01 | 2026-06-30 | 2026-08-03 | FFO | 144078000 | USD | Vornado Q2 2026 earnings release – FFO |
+| 2026-04-01 | 2026-06-30 | 2026-08-03 | FFO_PER_SHARE | 0.74 | USD/share | Vornado Q2 2026 earnings release – diluted FFO/share |
+| 2026-04-01 | 2026-06-30 | 2026-08-03 | FFOA_PER_SHARE | 0.67 | USD/share | Vornado Q2 2026 earnings release – diluted FFO as adjusted/share |
+| 2026-01-01 | 2026-03-31 | 2026-05-04 | FFO | 96263000 | USD | Vornado Q1 2026 earnings release – FFO |
+| 2026-01-01 | 2026-03-31 | 2026-05-04 | FFO_PER_SHARE | 0.49 | USD/share | Vornado Q1 2026 earnings release – diluted FFO/share |
+| 2026-01-01 | 2026-03-31 | 2026-05-04 | FFOA_PER_SHARE | 0.52 | USD/share | Vornado Q1 2026 earnings release – diluted FFO as adjusted/share |
+| 2025-10-01 | 2025-12-31 | 2026-02-09 | FFO | 112927000 | USD | Vornado Q4 2025 earnings release – FFO |
+| 2025-10-01 | 2025-12-31 | 2026-02-09 | FFO_PER_SHARE | 0.56 | USD/share | Vornado Q4 2025 earnings release – diluted FFO/share |
+| 2025-10-01 | 2025-12-31 | 2026-02-09 | FFOA_PER_SHARE | 0.55 | USD/share | Vornado Q4 2025 earnings release – diluted FFO as adjusted/share |
+| 2025-07-01 | 2025-09-30 | 2025-11-03 | FFO | 117372000 | USD | Vornado Q3 2025 earnings release – FFO |
+| 2025-07-01 | 2025-09-30 | 2025-11-03 | FFO_PER_SHARE | 0.58 | USD/share | Vornado Q3 2025 earnings release – diluted FFO/share |
+| 2025-07-01 | 2025-09-30 | 2025-11-03 | FFOA_PER_SHARE | 0.57 | USD/share | Vornado Q3 2025 earnings release – diluted FFO as adjusted/share |
+
+**Primärquellen je Quartal:** [VNO Q3 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2026-financial-results), [VNO Q2 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-second-quarter-2026-financial-results), [VNO Q1 2026](https://investors.vno.com/news-releases/news-release-details/vornado-announces-first-quarter-2026-financial-results), [VNO Q4 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-fourth-quarter-2025-financial-results), [VNO Q3 2025](https://investors.vno.com/news-releases/news-release-details/vornado-announces-third-quarter-2025-financial-results).
+
+**Vor Anwendung noch erforderlich:** offizielle Supabase-CLI-/Migrationsumgebung verfügbar machen, die Seed-Vorlage als Migration mit dem Projekt-Workflow scaffolden, danach ON CONFLICT gegen den tatsächlichen Unique-Key vorsehen und die Migration erst nach ausdrücklicher Freigabe auf das Live-Projekt anwenden. Bis dahin bleibt die Live-Abdeckung bei 13/14 REITs.
+
+### Offene Inhaltsprüfung des bestehenden Bestands
+
+Die 149 Zeilen bestehen die Strukturprüfung; eine vollständige manuelle Primärquellenprüfung sämtlicher 149 Zahlen bleibt ein eigener Arbeitsschritt. Auffällig für den nächsten Abgleich sind insbesondere:
+- GLPI und FRT: gespeicherte Gesamtwerte sind auf volle bzw. Zehntel Millionen gerundet; der Zahlenwert muss zur Genauigkeit der konkreten Quelle passen.
+- CCI: der gespeicherte AFFO-Gesamtwert ist eine gerundete Veröffentlichungsangabe und darf nicht als präziser Betrag interpretiert werden, solange die Detailquelle keine höhere Genauigkeit bestätigt.
+- PSA, ESS, SPG und UDR: es werden unternehmensspezifische FFO-Varianten verwendet. Core FFO, Real Estate FFO und FFO as adjusted sind in der Anzeige getrennt zu halten und dürfen nicht als Nareit FFO oder AFFO umetikettiert werden.
+- REG: AFFO je Aktie wurde aus dem berichteten Gesamt-AFFO und gewichteten verwässerten Aktien abgeleitet. Die Anzeige muss Berechnungsmethode und gerundete Genauigkeit kenntlich machen.
+
+### Primärquellen-Stichprobe Q3 2026 – Abgleich mit den Live-Zeilen
+
+Am 27.12.2026 wurden dreizehn Originalberichte bzw. Quartals-Supplements direkt gegen die aktuellen Live-Werte verglichen. Die Stichprobe ergänzt die Strukturprüfung; sie ist noch kein Voll-Audit aller 149 Zeilen.
+
+| Ticker | Im Originalbericht ausgewiesen | Live-Wert | Prüfung / Konsequenz |
+|---|---|---|---|
+| FRT | Nareit FFO 162,995 Mio. USD; FFO je Aktie 1,87 USD. Core FFO ist in diesem Quartal identisch. | FFO 163,000 Mio. USD; FFO je Aktie 1,87 USD. | Die FFO-Gesamtsumme liegt 5.000 USD über der detaillierten Tabelle und entspricht der gerundeten Schlagzeilenangabe 163,0 Mio. USD. Der Per-Share-Wert stimmt. Nicht als exakte FFO-Gesamtsumme behandeln. |
+| CCI | AFFO 530 Mio. USD; AFFO je Aktie 1,24 USD. | AFFO 530,000 Mio. USD; AFFO je Aktie 1,24 USD. | Der Bericht gibt den Gesamtbetrag auf volle Millionen gerundet an. Der Per-Share-Wert ist direkt gemeldet und der für die AFFO-Ausschüttungsquote maßgebliche Wert. |
+| GLPI | Detaillierte SEC-Tabelle: FFO 275,890 Mio. USD / 0,92 USD je Aktie; AFFO 311,670 Mio. USD / 1,04 USD je Aktie. | FFO 275,900 Mio. USD / 0,92 USD; AFFO 311,700 Mio. USD / 1,04 USD. | Die Gesamtbeträge liegen um 10.000 bzw. 30.000 USD über den detaillierten SEC-Tabellenwerten und entsprechen gerundeten Headlines. Beide Per-Share-Werte stimmen exakt mit dem Bericht. Die gespeicherten Gesamtsummen bleiben als gerundete Werte zu kennzeichnen. |
+| REG | Nareit FFO 230,798 Mio. USD / 1,23 USD je Aktie; Core Operating Earnings 220,619 Mio. USD / 1,18 USD je Aktie; AFFO 193,605 Mio. USD. Verwässerte gewichtete Aktien: 187,305 Mio. | FFO und AFFO stimmen mit den Gesamtbeträgen überein; FFO/Aktie 1,23 USD; AFFO/Aktie 1,033635 USD. | AFFO/Aktie wird aus 193,605 Mio. / 187,305 Mio. Aktien = 1,03363498 USD berechnet und auf sechs Nachkommastellen gespeichert. Es ist kein direkt gemeldeter Per-Share-Wert. Core Operating Earnings (1,18 USD) ist nicht AFFO. |
+| IRM | AFFO 458,420 Mio. USD; AFFO je Aktie 1,53 USD. | Dieselben Werte in der Live-Datenbank. | Detailtabelle und Live-Werte stimmen überein; die Pressemitteilung rundet die Headline auf 458 Mio. USD. |
+| PSA | Core FFO je Aktie 4,34 USD. | Core FFO je Aktie 4,34 USD. | Der direkt veröffentlichte Core-FFO-Wert stimmt überein. Er bleibt getrennt und wird nicht als AFFO bezeichnet. |
+| SPG | FFO je Aktie 3,09 USD; Real Estate FFO je Aktie 3,37 USD. | Dieselben beiden Kennzahltypen und Werte in der Live-Datenbank. | Beide Werte stimmen überein; Real Estate FFO bleibt ein eigener Kennzahltyp und wird nicht mit Nareit FFO vermischt. |
+| UDR | FFO je verwässerte Aktie 0,62 USD; FFO as Adjusted (FFOA) je Aktie 0,65 USD. | Dieselben beiden Kennzahltypen und Werte in der Live-Datenbank. | Beide Werte stimmen überein; FFOA wird ausdrücklich nicht in AFFO umbenannt. |
+| AMT | AFFO 1.335 Mio. USD; AFFO je Aktie 2,87 USD. | AFFO 1.335 Mio. USD; AFFO je Aktie 2,87 USD. | Gesamt-AFFO und Per-Share-Wert stimmen mit dem offiziellen Quartalsbericht überein. |
+| BXP | FFO 302,240 Mio. USD; FFO je verwässerte Aktie 1,89 USD. | FFO 302,240 Mio. USD; FFO je Aktie 1,89 USD. | Detaillierte SEC-Tabelle und Live-Zeilen stimmen exakt überein. |
+| ESS | Total FFO 3,98 USD und Core FFO 4,00 USD je verwässerte Aktie. | FFO je Aktie 3,98 USD; Core FFO je Aktie 4,00 USD. | Beide verschiedenen Per-Share-Kennzahlen stimmen überein. Core FFO wird nicht als AFFO interpretiert. |
+| O | FFO 1.041,026 Mio. USD / 1,10 USD je Aktie; AFFO 1.061,097 Mio. USD / 1,12 USD je Aktie. | Dieselben vier Werte in den Live-Daten. | Die Werte stimmen mit der SEC-Ergebnistabelle und dem Quartals-Supplement überein; der bestehende Fünf-Quartals-Quellencheck bleibt aktiv. |
+| VICI | FFO 342,534 Mio. USD / 0,31 USD je Aktie; AFFO 685,205 Mio. USD / 0,62 USD je Aktie. | Dieselben vier Werte in den Live-Daten. | Die detaillierte Ergebnistabelle weist alle Werte exakt aus; der bestehende Fünf-Quartals-Quellencheck bleibt aktiv. |
+
+**Primärquellen:**
+- [Federal Realty – Q3 2026](https://ir.federalrealty.com/news-releases/news-release-details/federal-realty-investment-trust-reports-strong-third-quarter): Detailtabelle weist Nareit FFO 162,995 Mio. USD und Core FFO 162,995 Mio. USD aus; beide je Aktie 1,87 USD.
+- [Crown Castle – Q3 2026](https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-reports-third-quarter-2026-results-and-updates): AFFO 530 Mio. USD und AFFO je Aktie 1,24 USD; Gesamtbetrag auf volle Millionen gerundet.
+- [GLPI – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/1575965/000157596526000075/glpi-2026930ex991final.htm): Detailtabelle führt FFO 275,890 Tsd. USD und AFFO 311,670 Tsd. USD, dazu direkt berichtete Werte von 0,92 bzw. 1,04 USD je Aktie.
+- [Regency Centers – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/910606/000119312526450159/reg-ex99_1.htm): AFFO-Überleitung mit 193,605 Tsd. USD und verwässerten gewichteten Aktien von 187,305 Tsd.; separate Core Operating Earnings von 1,18 USD je Aktie.
+- [Iron Mountain – Q3 2026](https://investors.ironmountain.com/news/news-details/2026/Iron-Mountain-Reports-Third-Quarter-2026-Results/default.aspx): AFFO 458,420 Mio. USD und 1,53 USD je Aktie in der Detailtabelle; die Überschrift rundet den Gesamtbetrag auf 458 Mio. USD.
+- [Public Storage – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/1393311/000162828026067283/psa-102626xex99_1.htm): Core FFO je Aktie 4,34 USD.
+- [Simon Property Group – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d2_ex99-1.htm): FFO je Aktie 3,09 USD und Real Estate FFO je Aktie 3,37 USD.
+- [UDR – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/74208/000007420826000084/udr-ex99d1.htm): FFO je verwässerte Aktie 0,62 USD und FFO as Adjusted (FFOA) je Aktie 0,65 USD.
+- [American Tower – Q3 2026](https://americantower.gcs-web.com/news-releases/news-release-details/american-tower-corporation-reports-third-quarter-2026-financial): AFFO von 1.335 Mio. USD und 2,87 USD je Aktie.
+- [BXP – SEC Exhibit 99.2, Q3 2026](https://www.sec.gov/Archives/edgar/data/1037540/000103754026000041/q32026pressrelease.htm): detaillierte FFO-Tabelle mit 302,240 Mio. USD und 1,89 USD je verwässerte Aktie.
+- [Essex Property Trust – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/1053059/000114036126040903/ef20084268_ex99-1.htm): Total FFO 3,98 USD und Core FFO 4,00 USD je verwässerte Aktie.
+- [Realty Income – SEC Exhibit 99.1, Q3 2026](https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/o-991q32026.htm) sowie [Finanz-Supplement](https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/realtyincomeq32026supple.htm): FFO und AFFO inklusive Per-Share-Werte.
+- [VICI Properties – Q3 2026](https://investors.viciproperties.com/news-releases/news-release-details/vici-properties-inc-announces-third-quarter-2026-results): detaillierte Überleitung mit FFO 342,534 Mio. USD / 0,31 USD je Aktie und AFFO 685,205 Mio. USD / 0,62 USD je Aktie.
+
+**UI-/Datenregel:** Dreizehn Q3-2026-Quellenprofile (O, VICI, AMT, BXP, ESS, IRM, PSA, SPG, UDR, FRT, CCI, GLPI und REG) gleichen die im Live-Bestand vorhandenen Werte im REIT-Analysebereich ab; VNO besitzt zusätzlich ein fünf Quartale umfassendes separates FFO-/FFOA-Profil. FRT und GLPI zeigen eine Quellenabweichung bei gerundeten Gesamtbeträgen; die Per-Share-Werte bleiben bestätigt. CCI ist beim Gesamt-AFFO gerundet. AMT, BXP, ESS, IRM, PSA, SPG, UDR, O und VICI stimmen mit den in den Berichten ausgewiesenen Werten überein. REG kennzeichnet den berechneten AFFO-je-Aktie-Wert ausdrücklich als mathematisch abgeleitet. Es wurde keine Korrektur an den Live-Zeilen vorgenommen; eine spätere Änderung wäre ein separater, freizugebender Datenbankschritt.
+
+
 ## Ziel und Grenzen
 
-Die Live-Prüfung hat 14 aktive, verifizierte REIT-MVP-Wertpapiere ergeben. Derzeit besitzt `reit_metrics` nur für Realty Income (O) und VICI Properties (VICI) Quartalsdaten. Für die folgenden zwölf zusätzlichen Titel bestätigen zwei read-only-Abfragen jeweils genau ein aktives Listing, genau ein aktives verifiziertes `sparcero_iex`-Mapping und null vorhandene `reit_metrics`-Datensätze:
+Historischer Ausgangs-Preflight vor den anschließenden Backfills: Damals besaßen nur Realty Income (O) und VICI Properties (VICI) REIT-Metriken. Für die folgenden zwölf zusätzlichen Titel waren zu diesem Zeitpunkt jeweils ein aktives Listing, ein aktives verifiziertes `sparcero_iex`-Mapping und 0/12 bestehende Metrikdatensätze bestätigt. Der aktuelle Stand steht im vorangestellten Live-Abgleich:
 
 `AMT`, `BXP`, `CCI`, `ESS`, `FRT`, `GLPI`, `IRM`, `PSA`, `REG`, `SPG`, `UDR`, `VNO`.
 
@@ -59,7 +190,7 @@ Die folgenden Werte stammen aus offiziellen Q3-2026-Unternehmensveröffentlichun
 
 ## Technische Einordnung
 
-Das Live-Schema erlaubt genau die Kennzahltypen `FFO`, `AFFO`, `FFO_PER_SHARE` und `AFFO_PER_SHARE`. Die Unique-Constraint lautet:
+Das Live-Schema erlaubt acht Kennzahltypen: `FFO`, `AFFO`, `FFO_PER_SHARE`, `AFFO_PER_SHARE`, `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE`, `FFOA_PER_SHARE` und `NORMALIZED_FFO_PER_SHARE`. Die Unique-Constraint lautet:
 
 `(company_id, metric_type, period_start, period_end, source)`.
 
@@ -73,7 +204,7 @@ Die Spaltennamen und Constraints wurden direkt im Live-Katalog geprüft. Die sp�
 |---|---|---|
 | `id` | `uuid NOT NULL DEFAULT gen_random_uuid()` | Nicht angeben; Datenbank erzeugt die ID. |
 | `company_id` | `uuid NOT NULL`, FK auf `companies.id` | Aus der eindeutigen aktiven Unternehmens-/Wertpapierzuordnung auflösen; keine UUIDs fest eincodieren. |
-| `metric_type` | `text NOT NULL`, Check auf `FFO`, `AFFO`, `FFO_PER_SHARE`, `AFFO_PER_SHARE` | Einen der vier freigegebenen Typen setzen. |
+| `metric_type` | `text NOT NULL`, Check auf acht Typen einschließlich `CORE_FFO_PER_SHARE`, `REAL_ESTATE_FFO_PER_SHARE`, `FFOA_PER_SHARE` und `NORMALIZED_FFO_PER_SHARE` | Nur die im jeweiligen Originalbericht tatsächlich verwendete Kennzahl speichern. |
 | `period_start` | `date NULL` | Für alle Seeds ausdrücklich `2026-07-01`. |
 | `period_end` | `date NOT NULL` | Für alle Seeds ausdrücklich `2026-09-30`. |
 | `metric_value` | `numeric NOT NULL` | Den exakt veröffentlichten Kandidatenwert setzen. Die Spalte heißt nicht `value`. |
@@ -90,12 +221,13 @@ Die zusammengesetzte Unique-Constraint ist exakt:
 
 Ein bereits vorhandener Datensatz darf bei erneutem Ausführen nicht still überschrieben werden. Für die spätere idempotente Seed-Datei ist daher `ON CONFLICT (company_id, metric_type, period_start, period_end, source) DO NOTHING` vorgesehen. Vor dem Einspielen ist erneut zu prüfen, dass alle zwölf Zuordnungen aktiv/verifiziert sind, der Kandidaten-CTE genau 23 eindeutige Schlüssel erzeugt und noch keine Zielkonflikte existieren. Nach einer separat freigegebenen Anwendung muss die Kontrollabfrage genau 23 neue Zeilen für zwölf Unternehmen und ausschließlich die 23 dokumentierten Werte nachweisen.
 
-**Live-Preflight:** Die zwölf Stammaktien besitzen jeweils genau ein aktives Listing und genau ein aktives, verifiziertes `sparcero_iex`-Mapping. Für alle zwölf Unternehmen gibt es derzeit null `reit_metrics`-Zeilen. Realty Income und VICI liefern mit je 20 vorhandenen Zeilen das Format-Referenzmuster.
+**Historischer Live-Preflight vor dem Backfill:** Die zwölf damaligen Kandidaten hatten 0 Metrikzeilen. Dieser Ausgangszustand wurde inzwischen durch die oben dokumentierten Live-Zeilen abgelöst; aktuell ist nur VNO noch ohne Metrikzeilen.
 
-**Nächster technischer Schritt:** Eine Seed-Migration darf erst nach Erzeugung über `supabase migration new` angelegt werden. Das Supabase-CLI ist in der aktuellen Arbeitsumgebung nicht verfügbar; deshalb wurde hier bewusst keine Migrationsdatei von Hand erzeugt. Die Recherche ist dokumentiert, aber weder eine Migration noch ein Backfill wurde erstellt oder angewendet.
+**Nächster technischer Schritt:** VNOs 15 bestätigte Werte (5 Perioden × 3 Kennzahltypen) als Kandidaten im Branch und gegen die Quellen prüfen; anschließend erst nach Verfügbarkeit des Supabase-CLI mit `supabase migration new` eine idempotente Seed-Migration erzeugen. Das Supabase-CLI war in der bisherigen Arbeitsumgebung nicht verfügbar; deshalb wurde bewusst keine Migrationsdatei von Hand erzeugt. Es wurde in diesem Arbeitsschritt keine Live-Supabase-Schreiboperation ausgeführt.
 
 ## Freigabestatus
 
-- Read-only Live-Preflight: 12/12 aktive Listings, 12/12 aktive verifizierte Mappings, 0/12 bestehende Metrikdatensätze.
-- Keine Live-Supabase-Schreiboperationen.
+- Aktueller read-only Live-Preflight: 13/14 REITs mit fünf Quartalen und insgesamt 149 Metrikzeilen; VNO 0 Zeilen, aber aktives verifiziertes Mapping.
+- Strukturelle Prüfung: 0 fehlende HTTPS-Quellen, 0 fehlende Periodenstarts, 0 doppelte Seed-Schlüssel.
+- Keine Live-Supabase-Schreiboperation in diesem Arbeitsschritt.
 - Keine Änderung an `main`, keine Production-Veröffentlichung und kein kostenpflichtiges Upgrade.

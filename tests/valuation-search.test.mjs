@@ -45,7 +45,7 @@ test("UI offers dividend yield and KGV range filters",()=>{
  assert.match(html,/option value="5">Ab 5 %/);
  assert.match(html,/id="minPeRatio"/);
  assert.match(html,/id="maxPeRatio"/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
  assert.match(html,/min_pe_ratio: minPeRatio \? Number\(minPeRatio\) : null/);
  assert.match(html,/max_pe_ratio: maxPeRatio \? Number\(maxPeRatio\) : null/);
 });
@@ -56,7 +56,7 @@ test("Comparison limits selections to three and handles 2-3 separate currency an
  assert.match(html,/Vergleichswerte bleiben in der jeweiligen Berichtswährung/);
 });
 test("Search clears and applies the yield filter through the valuation RPC",()=>{
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
  assert.match(html,/min_dividend_yield: minDividendYield \? Number\(minDividendYield\) : null/);
  assert.match(html,/\$\("minDividendYield"\)\.value = ""/);
  assert.match(html,/\$\("minPeRatio"\)\.value = ""/);
@@ -106,7 +106,7 @@ test("Search sorting is applied server-side before the 50-result limit",()=>{
  assert.match(latestEpsMigration,/then candidate_rows\.dividend_yield_annualized_pct end desc nulls last/);
  assert.match(latestEpsMigration,/then candidate_rows\.pe_ratio end asc nulls last/);
  assert.match(latestEpsMigration,/limit least\(greatest\(coalesce\(result_limit,20\),1\),50\)/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
  assert.match(html,/sort_by: currentSearchSort \|\| "relevance"/);
  assert.match(html,/currentSearchSort = \$\("searchSort"\)\.value \|\| "relevance";\s*searchSecurities\(\);/);
 });
@@ -135,7 +135,7 @@ test("Non-positive EPS is explained in the result card, detail analysis, and com
  assert.match(html,/item\.pe_data_status === "non_positive_eps"/);
  assert.match(html,/Das letzte Geschäftsjahr weist ein nicht positives EPS aus/);
  assert.match(html,/Nicht aussagekräftig \(EPS ≤ 0\)/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
 });
 
 
@@ -185,7 +185,7 @@ test("Dividend-yield outlier guard preserves the v4 RPC signature and public rea
  assert.match(dividendYieldGuardMigration,/create or replace function public\.search_mvp_securities_with_valuation_filters_v4/);
  assert.match(dividendYieldGuardMigration,/revoke all on function public\.search_mvp_securities_with_valuation_filters_v4\(text,text,text,numeric,numeric,numeric,integer,text\) from public/);
  assert.match(dividendYieldGuardMigration,/grant execute on function public\.search_mvp_securities_with_valuation_filters_v4\(text,text,text,numeric,numeric,numeric,integer,text\) to anon,authenticated,service_role/);
- assert.match(html,/search_mvp_securities_with_valuation_filters_v4/);
+ assert.match(html,/search_mvp_securities_with_valuation_filters_v5/);
 });
 
 
@@ -196,18 +196,28 @@ test("Stock-finder cards explain why implausible dividend yields are hidden",()=
 });
 
 
-test("REITs are marked not applicable for EPS-based KGV and stay visible without a KGV filter",()=>{
- assert.ok(reitPeMigration.includes("create or replace function public.search_mvp_securities_with_valuation_filters_v4"));
- assert.ok(reitPeMigration.includes("real estate investment trusts"));
- assert.ok(reitPeMigration.includes("immobiliengesellschaften (reits)"));
- assert.ok(reitPeMigration.includes("from public.reit_metrics rm"));
- assert.ok(reitPeMigration.includes("then null"));
- assert.ok(reitPeMigration.includes("end pe_ratio"));
- assert.ok(reitPeMigration.includes("then 'not_applicable_reit'"));
- assert.ok(reitPeMigration.includes("min_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
- assert.ok(reitPeMigration.includes("max_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
- assert.ok(reitPeMigration.includes("revoke all on function public.search_mvp_securities_with_valuation_filters_v4"));
- assert.ok(reitPeMigration.includes("to anon,authenticated,service_role"));
+test("REITs are marked not applicable for EPS-based KGV in both valuation RPC versions",()=>{
+ const migrationSql = reitPeMigration.toLowerCase();
+ for (const version of ["v4", "v5"]) {
+   assert.ok(migrationSql.includes("create or replace function public.search_mvp_securities_with_valuation_filters_" + version));
+   assert.ok(migrationSql.includes("revoke all on function public.search_mvp_securities_with_valuation_filters_" + version));
+   assert.ok(migrationSql.includes("grant execute on function public.search_mvp_securities_with_valuation_filters_" + version));
+ }
+ assert.ok(migrationSql.includes("real estate investment trusts"));
+ assert.ok(migrationSql.includes("immobiliengesellschaften (reits)"));
+ assert.ok(migrationSql.includes("from public.reit_metrics rm"));
+ assert.ok(migrationSql.includes("then null"));
+ assert.ok(migrationSql.includes("end as pe_ratio"));
+ assert.ok(migrationSql.includes("then 'not_applicable_reit'"));
+ assert.ok(migrationSql.includes("min_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
+ assert.ok(migrationSql.includes("max_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
+ assert.ok(migrationSql.includes("to anon,authenticated,service_role"));
+ assert.ok(migrationSql.includes("to anon, authenticated, service_role"));
+ assert.ok(migrationSql.includes("dividend.filed is not null"));
+ assert.ok(migrationSql.includes("dividend.filed < current_date - 548"));
+ assert.ok(migrationSql.includes("then 'stale'"));
+ assert.ok(html.includes('item.dividend_data_status === "stale"'));
+ assert.ok(html.includes("Eine aktuelle Bestätigung liegt nicht vor; wir blenden sie aus."));
  assert.ok(html.includes("KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger."));
  assert.ok(html.includes("Nicht anwendbar (REIT; FFO/AFFO)"));
 });

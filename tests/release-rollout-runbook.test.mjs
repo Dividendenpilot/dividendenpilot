@@ -114,7 +114,9 @@ test("Release-Runbook records the current verified main migration reconciliation
   }
   assert.ok(runbook.includes("Migrationsordner auf 89 SQL-Dateien erweitern"));
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
-  assert.ok(runbook.includes("87 SQL-Dateien mit 87 eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("87 SQL-Dateien mit eindeutigen Versionsnummern"));
+  assert.ok(runbook.includes("Remote-Migrationshistorie: 67 Einträge"));
+  assert.ok(runbook.includes("vier bereits remote angewendete Versionen"));
   assert.ok(runbook.includes("behält den aktuellen 162-Dateien-Tree"));
   assert.ok(runbook.includes("335/335 Tests"));
   assert.ok(runbook.includes("52141082350"));
@@ -222,7 +224,8 @@ test("Release-Runbook führt alle vierundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("20261227200000_quarantine_untrusted_sec_per_share_dividend_facts.sql"));
   assert.ok(runbook.includes("SEC-Dividenden-Rohfakten"));
   assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
-  assert.match(runbook, /87 Einträge insgesamt – 63 bisherige Versionen plus vierundzwanzig neue/);
+  assert.match(runbook, /91 Einträge insgesamt/);
+  assert.match(runbook, /67 bereits remote registrierte Versionen/);
   assert.match(runbook, /87\/87 Versionen vorhanden/);
   assert.match(runbook, /Der Push muss genau die vierundzwanzig vorgeprüften Migrationen ausführen/);
 });

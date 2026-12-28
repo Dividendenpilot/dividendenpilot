@@ -116,7 +116,7 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("integration/reconcile-migration-duplicates"));
   assert.ok(runbook.includes("91 SQL-Dateien mit 91 eindeutigen Versionsnummern"));
   assert.ok(runbook.includes("Remote-Migrationshistorie: 67 Einträge"));
-  assert.ok(runbook.includes("vier bereits remote angewendete Versionen"));
+  assert.ok(runbook.includes("vier zuvor fehlenden Dateien"));
   assert.ok(runbook.includes("behält den aktuellen 162-Dateien-Tree"));
   assert.ok(runbook.includes("335/335 Tests"));
   assert.ok(runbook.includes("52141082350"));

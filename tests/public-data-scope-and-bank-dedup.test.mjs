@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dedup = fs.readFileSync(path.join(root, "supabase/migrations/20261225120000_bank_metric_quarter_dedup.sql"), "utf8");
 const scopedSearch = fs.readFileSync(path.join(root, "supabase/migrations/20261225130000_scope_public_security_search_to_verified_mvp.sql"), "utf8");
+const searchHardening = fs.readFileSync(path.join(root, "supabase/migrations/20261228000000_make_reit_pe_not_applicable.sql"), "utf8");
 
 test("Bank quarter view deduplicates by company, metric and quarter end before deriving totals", () => {
   assert.match(dedup, /reported_metrics as \([\s\S]*?select distinct on \(company_id, metric_code, quarter_end\)/i);
@@ -30,6 +31,24 @@ test("Legacy general security search remains server-only and requires an active 
 });
 
 
+
+test("The pending public portfolio resolver caps database work at 50 verified MVP pairs", () => {
+  const sql = searchHardening.toLowerCase();
+  const start = sql.indexOf("create or replace function public.resolve_mvp_portfolio_positions");
+  assert.ok(start >= 0, "Missing pending portfolio resolver definition");
+  const resolver = sql.slice(start);
+  assert.match(resolver, /set search_path to ''/);
+  assert.match(resolver, /from generate_series\(\s*1,\s*least\(coalesce\(cardinality\(isin_values\),\s*0\),\s*50\)\s*\) as i\(ordinality\)/);
+  assert.match(resolver, /length\(trim\(coalesce\(isin_values\[i\.ordinality\],''\)\)\) between 1 and 32/);
+  assert.match(resolver, /length\(trim\(coalesce\(name_values\[i\.ordinality\],''\)\)\) between 1 and 256/);
+  assert.match(resolver, /p\.provider = 'sparcero_iex'/);
+  assert.match(resolver, /p\.active is true/);
+  assert.match(resolver, /p\.mapping_status = 'verified'/);
+  assert.match(resolver, /s\.active is true/);
+  assert.match(resolver, /revoke all on function public\.resolve_mvp_portfolio_positions\(text\[\], text\[\]\) from public/);
+  assert.match(resolver, /grant execute on function public\.resolve_mvp_portfolio_positions\(text\[\], text\[\]\) to anon, authenticated, service_role/);
+  assert.doesNotMatch(resolver, /from unnest\(coalesce\(isin_values/);
+});
 
 test("Bank quarter view runs as invoker and is readable only by the server role", () => {
   const sql = dedup.toLowerCase();

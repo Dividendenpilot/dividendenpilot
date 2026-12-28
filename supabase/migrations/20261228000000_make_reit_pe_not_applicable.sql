@@ -437,18 +437,20 @@ AS $function$
 with inputs as (
   select
     case
-      when length(trim(coalesce(i.value,''))) between 1 and 32
-        then upper(trim(i.value))
+      when length(trim(coalesce(isin_values[i.ordinality],''))) between 1 and 32
+        then upper(trim(isin_values[i.ordinality]))
       else null
     end as input_isin,
     case
-      when length(trim(coalesce(name_values[i.ordinality::integer],''))) between 1 and 256
-        then nullif(trim(name_values[i.ordinality::integer]),'')
+      when length(trim(coalesce(name_values[i.ordinality],''))) between 1 and 256
+        then nullif(trim(name_values[i.ordinality]),'')
       else null
     end as input_name,
-    i.ordinality::integer as ordinal
-  from unnest(coalesce(isin_values,'{}'::text[])) with ordinality as i(value,ordinality)
-  where i.ordinality <= 50
+    i.ordinality
+  from generate_series(
+    1,
+    least(coalesce(cardinality(isin_values),0),50)
+  ) as i(ordinality)
 ),
 normalized_inputs as (
   select *,
@@ -560,4 +562,4 @@ $function$
 revoke all on function public.resolve_mvp_portfolio_positions(text[], text[]) from public;
 grant execute on function public.resolve_mvp_portfolio_positions(text[], text[]) to anon, authenticated, service_role;
 comment on function public.resolve_mvp_portfolio_positions(text[], text[]) is
-  'Resolves at most 50 ordered ISIN/name pairs per request. ISIN input is limited to 32 characters and name input to 256 characters; only active, verified MVP mappings can resolve.';
+  'Resolves at most the first 50 ordered ISIN/name pairs per request at the database level. ISIN input is limited to 32 characters and name input to 256 characters; only active, verified MVP mappings can resolve.';

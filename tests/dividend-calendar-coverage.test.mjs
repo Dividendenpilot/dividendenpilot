@@ -181,5 +181,7 @@ test("The current readiness summary stays aligned with calendar coverage and pre
   assert.match(readiness, /66 bestätigte Zahlungstermine für 2027 aus 66 Unternehmen/);
   assert.match(readiness, /siebzehn Seeds ergänzen 33 Unternehmen und 33 Zahlungen/);
   assert.match(readiness, /33 Titel aus den siebzehn Seed-Migrationen[^.]+\(33\/33\)/);
-  assert.match(readiness, /87-SQL-Dateien-Bestand \(63 remote angewendete \+ 24 ausstehende Versionen\)/);
+  assert.match(readiness, /91 SQL-Dateien mit eindeutigen Versionsnummern/);
+  assert.match(readiness, /alle 67 besitzen nun eine lokale Quelldatei/);
+  assert.match(readiness, /24 vorbereitete Release-Migrationen/);
 });

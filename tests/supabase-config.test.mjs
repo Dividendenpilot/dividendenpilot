@@ -19,10 +19,11 @@ const expected = {
   "dp-dividend-newswire-monitor": false,
   "import-sec-facts": true,
   "get-stock-data": true,
-  "dp-fmp-probe": true
+  "dp-fmp-probe": true,
+  "import-sec-companies": true
 };
 
-test("Supabase CLI config explicitly declares JWT verification for all 11 currently deployed Edge Functions", () => {
+test("Supabase CLI config explicitly declares JWT verification for all 12 currently deployed Edge Functions", () => {
   const actual = {};
   const sectionPattern = /^\[functions\.([^\]]+)\]\s*\nverify_jwt\s*=\s*(true|false)\s*$/gm;
   for (const match of config.matchAll(sectionPattern)) {
@@ -49,4 +50,11 @@ test("Worker ohne Supabase-JWT verlangen weiterhin das private Worker-Secret", (
     assert.match(source, /x-worker-secret/i, name + " muss den Worker-Secret-Header unterstützen.");
     assert.match(source, /dp_get_worker_secret/, name + " muss das Worker-Secret serverseitig prüfen.");
   });
+});
+
+test("alle zwölf konfigurierten Edge Functions besitzen einen versionierten lokalen Quellcode", () => {
+  for (const name of Object.keys(expected)) {
+    const sourcePath = path.join(root, "supabase", "functions", name, "index.ts");
+    assert.ok(fs.existsSync(sourcePath), `Fehlender Edge-Function-Quellcode: ${name}`);
+  }
 });

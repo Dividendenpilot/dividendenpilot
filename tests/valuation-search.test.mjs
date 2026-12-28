@@ -251,6 +251,8 @@ test("Search v5 prefers current recurring issuer declarations and caps implausib
  assert.match(v5, /when 'semiannual' then 2::numeric/);
  assert.match(v5, /when 'annual' then 1::numeric/);
  assert.match(v5, /prior_announced_dividend\.annualized_current_rate/);
+ assert.match(v5, /order by a\.announcement_date desc, a\.payment_date desc\s+limit 1\s+\) prior_announced_dividend on true/);
+ assert.match(v5, /when dividend\.annualized_current_rate is not null\s+and announced_dividend\.annualized_current_rate is null/);
  assert.match(v5, /coalesce\(announced_dividend\.filed, dividend\.filed\)/);
  assert.ok(v5.indexOf("from public.company_dividend_announcements") < v5.indexOf("from public.company_dividend_analysis"));
  assert.match(v5, /candidate_rows\.annualized_dividend_per_share <= candidate_rows\.market_price/);

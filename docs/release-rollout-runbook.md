@@ -222,6 +222,17 @@ supabase functions deploy get-company-analysis --yes --remote=wohbjgxoxxgwxffnjr
 ```
 
 Nur diese eine Funktion deployen. Kein `--prune`. Die vorhandene Konfiguration in `supabase/config.toml` muss `verify_jwt = false` für `get-company-analysis` beibehalten; der öffentliche `apikey`-Header wird in der Funktion weiterhin gegen die erlaubten Client-Keys geprüft. Kein zusätzlicher Wechsel des JWT-Modus.
+## 5a. Separate Härtung der drei aktiven Legacy-Endpoints
+
+Live sind außerdem `get-stock-data` v3, `import-sec-companies` v5 und `import-sec-facts` v9 aktiv. Ihre bestehende Gateway-Konfiguration verlangt bereits `verify_jwt = true`; der Branch ergänzt zusätzlich eine interne Rollenprüfung auf `service_role`. `index.html` verwendet diese drei Endpoints nicht. Vor einem späteren Deployment ist dennoch nach externen oder älteren Clients zu suchen. Erst nach dieser Abhängigkeitsprüfung und einer separaten ausdrücklichen Freigabe dürfen die drei Funktionen gezielt aktualisiert werden:
+
+```bash
+supabase functions deploy get-stock-data --yes --remote=wohbjgxoxxgwxffnjraa
+supabase functions deploy import-sec-companies --yes --remote=wohbjgxoxxgwxffnjraa
+supabase functions deploy import-sec-facts --yes --remote=wohbjgxoxxgwxffnjraa
+```
+
+`verify_jwt = true` muss für diese Endpoints erhalten bleiben. Kein `--prune`, kein pauschales Deployment aller Funktionen. Die Branch-Änderung ist noch nicht live; ein Deployment dieser drei Funktionen ist nicht Teil des zuvor beschriebenen einzelnen `get-company-analysis`-Deployments.
 
 ## 6. Postchecks
 

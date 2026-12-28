@@ -1,30 +1,48 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 const runbook = readFileSync(new URL("../docs/release-rollout-runbook.md", import.meta.url), "utf8");
 const reconciliation = readFileSync(new URL("../docs/migration-history-reconciliation.md", import.meta.url), "utf8");
+const migrationDir = new URL("../supabase/migrations/", import.meta.url);
 
-test("migration reconciliation records all remote-only versions and the correct totals", () => {
-  for (const version of [
-    "20261227192244",
-    "20261227193602",
-    "20261227200203",
-    "20261227200905",
-  ]) {
-    assert.ok(reconciliation.includes(version), `Missing remote-only migration ${version}`);
+const restoredMigrations = [
+  ["20261227192244_create_verified_mvp_search_index.sql", "create table if not exists public.mvp_search_index"],
+  ["20261227193602_safe_mvp_stock_finder_search_v5.sql", "create or replace function public.search_mvp_securities_with_valuation_filters_v5"],
+  ["20261227200203_resolve_mvp_portfolio_isin_or_exact_name.sql", "create or replace function public.resolve_mvp_portfolio_positions"],
+  ["20261227200905_harden_legacy_public_mvp_search_rpcs.sql", "revoke execute on function public.list_mvp_securities() from anon, authenticated"],
+];
+
+test("all remote migration sources are restored locally and versions are unique", () => {
+  const files = readdirSync(migrationDir).filter((file) => file.endsWith(".sql"));
+  const versions = files.map((file) => file.slice(0, 14));
+
+  assert.equal(files.length, 91);
+  assert.equal(new Set(versions).size, 91);
+
+  for (const [file, expectedSql] of restoredMigrations) {
+    assert.ok(files.includes(file), `Missing restored migration file: ${file}`);
+    const sql = readFileSync(new URL(file, migrationDir), "utf8");
+    assert.ok(sql.includes(expectedSql), `Restored migration content missing expected SQL: ${file}`);
+    assert.ok(sql.length > 1000, `Restored migration appears truncated: ${file}`);
   }
-
-  assert.match(reconciliation, /Remote registrierte Migrationen \| 67/);
-  assert.match(reconciliation, /Lokale SQL-Dateien im aktuellen Branch \| 87/);
-  assert.match(reconciliation, /Local-only \/ ausstehend \| 24/);
-  assert.match(reconciliation, /91 Remote-Einträge/);
-  assert.match(runbook, /91 Einträge insgesamt/);
-  assert.match(runbook, /Dieser aktuelle Stand erfüllt die Freigabekriterien nicht/);
 });
 
-test("rollout runbook blocks hosted writes until migration sources are restored", () => {
-  assert.match(reconciliation, /Bis dahin nicht ausführen/);
-  assert.match(reconciliation, /supabase migration repair/);
-  assert.match(runbook, /Kein `supabase db push`/);
+test("reconciliation documents 67 applied remote versions and 24 pending files", () => {
+  assert.match(reconciliation, /Remote registrierte Migrationen \| 67/);
+  assert.match(reconciliation, /Lokale SQL-Dateien im aktuellen Branch \| 91/);
+  assert.match(reconciliation, /Übereinstimmende Versionen \| 67/);
+  assert.match(reconciliation, /Remote-only \| 0/);
+  assert.match(reconciliation, /Local-only \/ ausstehend \| 24/);
+  assert.match(reconciliation, /statements\[1\]/);
+  assert.match(runbook, /Insgesamt liegen 91 SQL-Dateien im Branch: 67 bereits angewendet und 24 noch ausstehend/);
+  assert.match(runbook, /91 Einträge insgesamt/);
+});
+
+test("rollout runbook keeps hosted writes behind CLI preflight and approval", () => {
+  assert.match(reconciliation, /supabase migration list --remote/);
+  assert.match(reconciliation, /supabase db push --dry-run --remote/);
+  assert.match(reconciliation, /Nicht ausgeführt/);
+  assert.match(runbook, /Keine migration repair/);
+  assert.match(runbook, /kein --include-all/);
 });

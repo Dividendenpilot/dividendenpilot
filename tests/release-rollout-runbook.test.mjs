@@ -120,7 +120,7 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("behält den aktuellen 162-Dateien-Tree"));
   assert.ok(runbook.includes("335/335 Tests"));
   assert.ok(runbook.includes("52141082350"));
-  assert.ok(runbook.includes("24 vorbereitete Release-Migrationen"));
+  assert.ok(runbook.includes("Lokal liegen 87 SQL-Dateien, davon 24 noch nicht angewendet"));
   assert.ok(runbook.includes("335/335 Tests"));
   assert.ok(runbook.includes("52141082350"));
   assert.ok(runbook.includes("behind 0"));
@@ -226,7 +226,7 @@ test("Release-Runbook führt alle vierundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("bleiben aber in `company_facts` unverändert"));
   assert.match(runbook, /91 Einträge insgesamt/);
   assert.match(runbook, /67 bereits remote registrierte Versionen/);
-  assert.match(runbook, /87\/87 Versionen vorhanden/);
+  assert.match(runbook, /91\/91 lokale SQL-Dateien und Remote-Einträge vorhanden/);
   assert.match(runbook, /Der Push muss genau die vierundzwanzig vorgeprüften Migrationen ausführen/);
 });
 

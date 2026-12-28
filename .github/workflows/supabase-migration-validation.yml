@@ -29,7 +29,7 @@ jobs:
       - name: Lokalen Supabase-Stack starten
         run: |
           supabase --version
-          supabase start -x studio,inbucket,logflare,vector,supavisor
+          supabase start -x studio,mailpit,logflare,vector,supavisor
 
       - name: Vollständige lokale Migrationen ausführen
         run: supabase db reset --no-seed

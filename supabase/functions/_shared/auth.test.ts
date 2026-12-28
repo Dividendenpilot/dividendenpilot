@@ -1,5 +1,10 @@
-import { assertEquals } from "jsr:@std/assert@1";
 import { hasServiceRoleJwt } from "./auth.ts";
+
+function assertEquals(actual: unknown, expected: unknown): void {
+  if (actual !== expected) {
+    throw new Error(`Expected ${String(expected)}, received ${String(actual)}`);
+  }
+}
 
 function base64Url(value: string): string {
   const bytes = new TextEncoder().encode(value);

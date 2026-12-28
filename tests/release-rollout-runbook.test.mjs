@@ -120,7 +120,7 @@ test("Release-Runbook records the current verified main migration reconciliation
   assert.ok(runbook.includes("behält den aktuellen 162-Dateien-Tree"));
   assert.ok(runbook.includes("335/335 Tests"));
   assert.ok(runbook.includes("52141082350"));
-  assert.ok(runbook.includes("Lokal liegen 87 SQL-Dateien, davon 24 noch nicht angewendet"));
+  assert.ok(runbook.includes("Insgesamt liegen 91 SQL-Dateien im Branch: 67 bereits angewendet und 24 noch ausstehend"));
   assert.ok(runbook.includes("335/335 Tests"));
   assert.ok(runbook.includes("52141082350"));
   assert.ok(runbook.includes("behind 0"));

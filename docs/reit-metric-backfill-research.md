@@ -1,10 +1,10 @@
 # REIT-Kennzahlen-Backfill – Q3 2026
 
-**Recherche-Stand:** 27. Dezember 2026  
+**Recherche-Stand:** 28. Dezember 2026  
 **Periode:** 01.07.2026 bis 30.09.2026  
 **Status:** Quellen und Kandidaten geprüft; noch keine Migration erstellt oder ausgeführt.
 
-**Aktueller Live-Abgleich:** 27.12.2026, 21:35 Uhr MEZ. Seit dem ursprünglichen Preflight wurden die historischen Backfills tatsächlich in der Live-Datenbank ergänzt. Die ältere Aussage „0/12 bestehende Metrikdatensätze“ beschreibt ausschließlich den damaligen Ausgangsstand und ist kein aktueller Status.
+**Aktueller Live-Abgleich:** 28.12.2026, read-only rechecked. Seit dem ursprünglichen Preflight wurden die historischen Backfills tatsächlich in der Live-Datenbank ergänzt. Die ältere Aussage „0/12 bestehende Metrikdatensätze“ beschreibt ausschließlich den damaligen Ausgangsstand und ist kein aktueller Status.
 
 ## Aktueller Live-Abgleich – REIT-Abdeckung
 
@@ -28,6 +28,17 @@ Die read-only Prüfung der 14 aktiven MVP-REIT-Stammaktien ergibt:
 | VNO | 0 | 0 | – |
 
 **Ergebnis:** 13 von 14 REITs sind mit jeweils fünf Berichtsperioden bis Q3 2026 abgedeckt. In `reit_metrics` befinden sich für diese 14 Unternehmen insgesamt 149 Zeilen. Die Berichtsperioden sind Q3 2025, Q4 2025, Q1 2026, Q2 2026 und Q3 2026. Nur Vornado (VNO) besitzt noch keine REIT-Metriken. Sein aktives NYSE-Listing und genau ein aktives, verifiziertes `sparcero_iex`-Mapping (Ticker VNO, Konfidenz 0,99) wurden read-only bestätigt.
+
+## Abgrenzung: vollständiger REIT-Metrikbestand gegenüber dem 14er-MVP-Set
+
+Eine zusätzliche read-only Abfrage vom 28.12.2026 hat den **gesamten** Tabellenbestand `reit_metrics` geprüft. Er enthält aktuell **264 Zeilen für 25 REIT-Unternehmen**, und jedes dieser Unternehmen hat Datensätze für alle fünf Quartalsenden von 30.09.2025 bis 30.09.2026.
+
+- **13 der 25 Unternehmen** besitzen ein aktives, verifiziertes `sparcero_iex`-Mapping und gehören damit zum aktuell verifizierten REIT-MVP-Suchuniversum.
+- **12 weitere Unternehmen** haben zwar gespeicherte Kennzahlen, aber derzeit kein aktives, verifiziertes Provider-Mapping. Sie sind deshalb nicht automatisch als suchbare MVP-Unternehmen zu behandeln.
+- Die 14 priorisierten REIT-Stammaktien aus der Tabelle oben bleiben unverändert bei **13/14 mit Kennzahlen** und **149 Zeilen**; VNO ist der einzige fehlende Titel.
+- Für den vollständigen Tabellenbestand ergab die Strukturprüfung **0 doppelte Schlüssel**, **0 fehlende oder unsichere HTTPS-Quellenlinks**, **0 fehlende `period_start`-Werte** und **0 fehlende Einheiten**.
+
+Die breitere Tabellenabdeckung ist kein Grund, zusätzliche Titel ungeprüft in das 200er-MVP aufzunehmen. Dafür sind zuerst Provider-Mapping, Wertpapierart, Datenquellenlizenz und die fachliche Zuordnung der gespeicherten Kennzahlentypen zu verifizieren.
 
 ### Technische Strukturprüfung der 149 Live-Zeilen
 

@@ -1,51 +1,53 @@
 # Migration-Historie: Reconciliation und Release-Gate
 
 **Prüfstand:** 28. Dezember 2026  
-**Supabase-Projekt:** `wohbjgxoxxgwxffnjraa` (eu-west-1)  
-**Status:** BLOCKIERT – nur lesend geprüft
+**Supabase-Projekt:** wohbjgxoxxgwxffnjraa (eu-west-1)  
+**Status:** Quellen wiederhergestellt; lokaler Replay-/CLI-Preflight noch offen
 
 ## Inventar
 
 | Bestand | Anzahl | Bedeutung |
 |---|---:|---|
-| Remote registrierte Migrationen | 67 | Einträge in `supabase_migrations.schema_migrations` |
-| Lokale SQL-Dateien im aktuellen Branch | 87 | 87 eindeutige Versionsnummern |
-| Übereinstimmende Versionen | 63 | Remote-Eintrag und lokale Datei vorhanden |
-| Remote-only | 4 | Bereits angewendet, aber ohne SQL-Datei im Branch |
+| Remote registrierte Migrationen | 67 | Einträge in supabase_migrations.schema_migrations |
+| Lokale SQL-Dateien im aktuellen Branch | 91 | 91 eindeutige Versionsnummern |
+| Übereinstimmende Versionen | 67 | Jede remote registrierte Version hat eine lokale SQL-Datei |
+| Remote-only | 0 | Keine remote registrierten Versionen ohne lokale Datei |
 | Local-only / ausstehend | 24 | Datei vorhanden, noch nicht remote angewendet |
 
-Die vier Remote-only-Versionen:
+## Wiederherstellung der vier Quellen
 
-| Version | Remote-Name |
-|---|---|
-| `20261227192244` | `create_verified_mvp_search_index` |
-| `20261227193602` | `safe_mvp_stock_finder_search_v5` |
-| `20261227200203` | `resolve_mvp_portfolio_isin_or_exact_name` |
-| `20261227200905` | `harden_legacy_public_mvp_search_rpcs` |
+Die ursprünglichen vier SQL-Statements waren nicht im aktuellen Branch vorhanden. Sie wurden **nicht aus dem aktuellen Schema rekonstruiert**, sondern aus dem persistenten Supabase-Migrationsledger wiederhergestellt. Die Tabelle supabase_migrations.schema_migrations enthält neben Version und Namen auch das Array statements. Für jede der vier Versionen enthielt das Array genau ein SQL-Statement und kein Rollback-Statement. Der vollständige Text wurde unter dem originalen Zeitstempel und Migrationsnamen in beiden Arbeitszweigen abgelegt.
 
-Die 24 Local-only-Dateien sind in [release-rollout-runbook.md](release-rollout-runbook.md) vollständig aufgeführt.
+| Version | Datei | Länge | Verifikation |
+|---|---|---:|---|
+| 20261227192244 | create_verified_mvp_search_index.sql | 5.493 Zeichen | Dateiinhalt stimmt vollständig mit statements[1] überein |
+| 20261227193602 | safe_mvp_stock_finder_search_v5.sql | 10.601 Zeichen | Dateiinhalt stimmt vollständig mit statements[1] überein |
+| 20261227200203 | resolve_mvp_portfolio_isin_or_exact_name.sql | 4.820 Zeichen | Dateiinhalt stimmt vollständig mit statements[1] überein |
+| 20261227200905 | harden_legacy_public_mvp_search_rpcs.sql | 1.652 Zeichen | Dateiinhalt stimmt vollständig mit statements[1] überein |
 
-## Konsequenz
+Die vier wiederhergestellten Dateien wurden in Feature- und Integrationszweig erstellt. Es wurden keine Supabase-Schemaänderungen oder Ledger-Schreibvorgänge ausgeführt.
 
-Der aktuelle Migrationsbestand ist **nicht synchron**. Laut offizieller [Supabase-CLI-Referenz für `migration list`](https://supabase.com/docs/reference/cli/supabase-migration-list) vergleicht die CLI bei der Gegenüberstellung nur die Zeitstempel. Ein Remote-Eintrag ohne entsprechende lokale Datei ist deshalb kein kosmetischer Unterschied.
+## Aktueller Abgleich
 
-**Vor einer Live-Migration müssen die vier bereits angewendeten Versionen mit ihren ursprünglichen Zeitstempeln wieder als lokale SQL-Quellen vorliegen.** Die Originaldateien sind im aktuellen Branch nicht enthalten. Eine Rekonstruktion aus dem Live-Schema muss als Rekonstruktion gekennzeichnet, idempotent aufgebaut, mit dem aktuellen Schema abgeglichen und lokal per vollständigem Migration-Reset geprüft werden. Keine Migration-Historie darf nur deshalb repariert werden, damit die Zählung passt.
+Die 91 lokalen SQL-Dateien besitzen 91 eindeutige Versionsnummern. Alle 67 remote registrierten Versionen sind in diesem Dateibaum vorhanden; 24 Dateien sind local-only und ausstehend. Damit ist das ursprüngliche Remote-only-Problem auf Dateiebene behoben.
 
-Nach Wiederherstellung der vier Dateien wären lokal 91 SQL-Dateien vorhanden: 67 bereits remote registrierte Versionen plus 24 ausstehende Migrationen. Nach erfolgreicher Anwendung genau dieser 24 Versionen wären 91 Remote-Einträge zu erwarten. Der bisherige Runbook-Wert von 87 Remote-Einträgen war falsch, weil er die vier Remote-only-Versionen ausgelassen hat.
+Die offizielle Supabase-CLI-Referenz für migration list erklärt, dass die CLI nur Zeitstempel vergleicht. Daher ist der tatsächliche CLI-Preflight weiterhin notwendig: supabase migration list --remote muss 67 angewendete und exakt 24 ausstehende lokale Versionen zeigen.
 
-## Technische Read-only-Befunde
+## Read-only Backend-Befunde
 
-- `search_mvp_securities_with_valuation_filters_v5` ist live vorhanden und öffentlich für die vorgesehenen Rollen `anon`, `authenticated` und `service_role` ausführbar. Die Live-Definition enthält bereits Stale-/Review-Status, aber noch nicht `not_applicable_reit` und noch keine Priorisierung aus `company_dividend_announcements`.
-- `resolve_mvp_portfolio_positions(text[], text[])` ist live öffentlich für `anon` und `authenticated` ausführbar, besitzt aber derzeit keine eigene 50er-Arraygrenze und keine Zeichenlängengrenzen. Die Grenze besteht aktuell nur im Browser. Die ausstehende Migration ergänzt die serverseitigen Limits.
-- `search_securities(text, integer)` ist live nicht für `anon` oder `authenticated`, sondern nur für `service_role` ausführbar.
-- Die live laufende Edge Function `get-company-analysis` ist Version 28. Sie übernimmt `mvp_only` aus dem Request-Body. Der Feature-Branch erzwingt die Begrenzung auf den verifizierten 200er-MVP serverseitig und ergänzt `valuation_facts` sowie zusätzliche Dividenden-Plausibilitätsgrenzen.
+- search_mvp_securities_with_valuation_filters_v5 ist live vorhanden und öffentlich für die vorgesehenen Rollen anon, authenticated und service_role ausführbar. Die Live-Definition enthält bereits Stale-/Review-Status, aber noch nicht not_applicable_reit und noch keine Priorisierung aus company_dividend_announcements.
+- resolve_mvp_portfolio_positions(text[], text[]) ist live für anon, authenticated und service_role ausführbar, besitzt aber derzeit keine eigene 50er-Arraygrenze und keine Zeichenlängengrenzen. Die ausstehende Migration 20261228000000_make_reit_pe_not_applicable.sql ergänzt diese Limits.
+- search_securities(text, integer) ist live nicht für anon oder authenticated, sondern nur für service_role ausführbar.
+- Die live laufende Edge Function get-company-analysis ist Version 28. Sie übernimmt mvp_only aus dem Request-Body. Der Feature-Branch erzwingt die Begrenzung auf den verifizierten 200er-MVP serverseitig und ergänzt valuation_facts sowie zusätzliche Dividenden-Plausibilitätsgrenzen.
 
 ## Sicherer nächster Ablauf
 
-1. Vier fehlende SQL-Quellen unter den ursprünglichen Versionsnummern aus dem Live-Schema rekonstruieren oder aus einer anderen vertrauenswürdigen Quelle wiederherstellen. Jede Rekonstruktion im Dateikopf und in dieser Dokumentation ausdrücklich kennzeichnen.
-2. Die rekonstruierten Quellen und die nachfolgenden Migrationen lokal von einem sauberen Datenbankstand aus in Reihenfolge ausführen. Fehler oder Schemaabweichungen bedeuten Abbruch.
-3. `supabase migration list --remote` erneut auswerten: 91 lokale Versionen, 67 remote angewendete Versionen, exakt 24 ausstehende lokale Versionen und keine Remote-only-Versionen.
-4. Erst dann `supabase db push --dry-run --remote` prüfen. Der Dry Run darf exakt die 24 vorgesehenen Migrationen aufführen.
+1. Lokalen vollständigen Migration-Replay durchführen. Das muss mit allen 91 lokalen Dateien von einem sauberen Ausgangsstand ohne Fehler durchlaufen; insbesondere müssen die vier wiederhergestellten Dateien in der Zeitstempelreihenfolge ausgeführt werden.
+2. supabase migration list --remote ausführen und prüfen: 91 lokale Versionen, 67 bereits remote angewendete Versionen, exakt 24 ausstehende lokale Versionen und keine Remote-only-Versionen.
+3. supabase db push --dry-run --remote ausführen. Der Dry Run darf exakt die 24 ausstehenden Migrationen aufführen.
+4. Bei jeder Abweichung abbrechen. Keine migration repair, kein --include-all und kein Hosted-Push als Workaround.
 5. Live-Push, Migration-Reparatur und Edge-Function-Deployment bleiben getrennte Aktionen und benötigen weiterhin ausdrückliche Nutzerfreigabe.
 
-**Bis dahin nicht ausführen:** `supabase db push`, `supabase db push --include-all`, `supabase migration repair` oder ein Edge-Function-Deployment. In dieser Prüfung wurde keine Live-Schreiboperation ausgeführt.
+**Nicht ausgeführt:** supabase db push, supabase migration repair, supabase functions deploy, Live-Schemaänderungen, Edge-Function-Deployment oder Production-Promotion. Die Supabase CLI und Deno sind in dieser Arbeitsumgebung nicht installiert; deshalb konnte hier kein lokaler Datenbank-Reset oder CLI-Dry-Run ausgeführt werden.
+
+Quelle: https://supabase.com/docs/reference/cli/supabase-migration-list

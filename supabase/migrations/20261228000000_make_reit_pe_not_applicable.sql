@@ -235,6 +235,7 @@ with candidate_rows as (
         and price.currency = s.currency
       then round(100 * announced_dividend.annualized_current_rate / price.close_price, 2)
       when dividend.annualized_current_rate is not null
+        and announced_dividend.annualized_current_rate is null
         and dividend.annualized_current_rate > 0
         and dividend.declared_dividend_per_share <= 25
         and dividend.annualized_current_rate <= 100

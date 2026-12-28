@@ -125,6 +125,34 @@ group by term
 order by term;
 ```
 
+## 1a. Synchronisierung mit `main` – doppelte SQL-Migrationen verhindern
+
+Der aktuelle Feature-Branch liegt drei Commits hinter `main`. Die drei zusätzlichen SQL-Dateien auf `main` sind bytegenau identisch mit älteren Migrationen, die im Feature-Branch liegen und deren Versionen bereits in der Live-Historie geführt werden:
+
+| Auf `main` | Bereits angewendete Branch-/Remote-Version | identischer Blob-SHA |
+|---|---|---|
+| `20261224103000_add_verified_revenue_tag_approvals.sql` | `20261224100446_add_verified_revenue_tag_approvals.sql` | `76dbc120a4f97d4d06a6966394b10f84609110b2` |
+| `20261224110000_add_bank_metric_history.sql` | `20261224101951_add_bank_metric_history.sql` | `a62daa4d7020fe6c5db9ab32a80f0e479a879324` |
+| `20261224111500_bank_metric_history_quarter_only.sql` | `20261224102325_bank_metric_history_quarter_only.sql` | `56ad6e6a6a182fe14f85a994f772c8988b0817e7` |
+
+Die drei älteren Versionen sind in der Live-Remote-Historie vorhanden; die drei späteren Versionen sind dort nicht vorhanden. Auch die resultierenden Tabellen und Views existieren bereits live. Für die beiden Approval-Migrationen würde die erneute Ausführung insbesondere `approved_at = now()` setzen und damit historische Freigabezeitpunkte auffrischen; die dritte Datei ersetzt die bereits gleiche Quartals-View erneut.
+
+**Wichtig für den PR-Merge:** PR #1 zeigt weiterhin direkt auf den Feature-Branch. Dessen Drei-Punkt-Diff enthält die drei späteren, ausschließlich auf `main` liegenden Dateivarianten nicht als Löschungen. Ein Merge dieses ursprünglichen PR-Heads ohne Reconciliation würde die drei Duplikate zusätzlich zu den kanonischen älteren, bereits live angewendeten Versionen übernehmen und den Migrationsordner auf 89 SQL-Dateien erweitern. Der separate Integrationszweig `integration/reconcile-migration-duplicates` hat diese Reconciliation inzwischen durchgeführt und wurde nach der letzten Dokumentations-/Testaktualisierung erneut synchronisiert: Er enthält `main` als Parent, behält den aktuellen 162-Dateien-Tree und schließt die drei doppelten Varianten aus. Für eine spätere Zusammenführung ist ausschließlich dieser reconciliierte Integrationszweig zu verwenden, nicht der ursprüngliche PR-Head.
+
+**Synchronisierungs-/Release-Blocker – Reconciliation auf separatem Integrationszweig · 27.12.2026**
+
+- Separater Zweig: `integration/reconcile-migration-duplicates`.
+- Der Integrationszweig enthält `main` in seiner Zwei-Eltern-Parent-Historie und verwendet denselben Datei-Tree wie der aktuelle Feature-Branch. Es gibt keine zusätzlichen Dateiänderungen im Integrations-Merge-Commit.
+- Der integrierte Dateibaum enthält exakt **87 SQL-Dateien mit 87 eindeutigen Versionsnummern**: 63 remote angewendete Versionen und 24 vorbereitete Release-Migrationen.
+- Die drei neueren, ausschließlich von `main` kommenden Dateivarianten bleiben ausgeschlossen: `20261224103000_add_verified_revenue_tag_approvals.sql`, `20261224110000_add_bank_metric_history.sql` und `20261224111500_bank_metric_history_quarter_only.sql`. Die bereits angewendeten kanonischen Dateien `20261224100446_add_verified_revenue_tag_approvals.sql`, `20261224101951_add_bank_metric_history.sql` und `20261224102325_bank_metric_history_quarter_only.sql` bleiben erhalten. Die drei Paare wurden zuvor über identische Blob-SHAs als bytegleich geprüft.
+- Der GitHub-Vergleich erkennt die drei Paare als Umbenennungen auf die kanonischen älteren Versionen. Der Integrationszweig enthält `main` in seiner Parent-Historie (behind 0); es verbleibt keine doppelte ausführbare SQL-Version im resultierenden Dateibaum.
+- **Aktueller CI-Nachweis:** GitHub Actions Run [52141082350](https://github.com/Dividendenpilot/dividendenpilot/actions/runs/52141082350) prüfte den Feature-Head `c7b11157a837e9971e9ea5580e1fdf45ffcaf5df`: **335/335 Tests bestanden, 0 Fehler**. Die Deno-2.9.9-Typechecks für `get-company-analysis` und `get-dividend-calendar` waren erfolgreich. Die Prüfung umfasst aktuelle repräsentative CSV-Formate für Trade Republic und Scalable Capital einschließlich positiver Depotüberträge (`FREE_RECEIPT`), deren Erhalt in Position und Backup-Wiederherstellung, unknown DELIVERY-Typen mit separater Warnung und Scalable-Sparpläne. Der separate Integrationszweig wurde anschließend auf exakt denselben geprüften Datei-Tree synchronisiert.
+- PR #1 zeigt weiterhin auf den ursprünglichen Feature-Branch `improve/analysis-performance-and-ux`, nicht auf den separaten Integrationszweig. Für eine spätere Zusammenführung ist ausschließlich der reconciliierte Integrationszweig zu verwenden oder ein separater PR aus diesem Zweig zu erstellen.
+
+Keine `migration repair`-Aktion, keine manuelle Änderung der Remote-Migrationshistorie und kein Hosted-Push wurden ausgeführt.
+
+**Verbleibende Freigabegrenze:** Es wurde weder ein Merge nach `main` noch eine Live-Migration, eine Migrations-Historien-Reparatur oder ein Hosted-Push ausgeführt. Die Freigabe für eine spätere PR-Zusammenführung und für jegliche Hosted-Aktion bleibt separat erforderlich.
+
 ## 2. Vorprüfung – ausschließlich lesend
 
 Vom freigegebenen Release-Commit ausführen:

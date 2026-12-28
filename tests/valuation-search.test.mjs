@@ -236,3 +236,30 @@ test("Unternehmensanalyse unterscheidet nicht anwendbares REIT-KGV von fehlenden
   assert.match(source, /peUnavailableStatus === "non_positive_eps"/);
   assert.match(source, /"Nicht verfügbar"/);
 });
+
+
+test("Search v5 prefers current recurring issuer declarations and caps implausible yields",()=>{
+ const migration = reitPeMigration.toLowerCase();
+ const start = migration.indexOf("create or replace function public.search_mvp_securities_with_valuation_filters_v5");
+ assert.ok(start >= 0);
+ const v5 = migration.slice(start);
+ assert.match(v5, /from public\.company_dividend_announcements/);
+ assert.match(v5, /a\.announcement_date >= current_date - 548/);
+ assert.match(v5, /a\.frequency in \('monthly','quarterly','semiannual','annual'\)/);
+ assert.match(v5, /when 'monthly' then 12::numeric/);
+ assert.match(v5, /when 'quarterly' then 4::numeric/);
+ assert.match(v5, /when 'semiannual' then 2::numeric/);
+ assert.match(v5, /when 'annual' then 1::numeric/);
+ assert.match(v5, /prior_announced_dividend\.annualized_current_rate/);
+ assert.match(v5, /coalesce\(announced_dividend\.filed, dividend\.filed\)/);
+ assert.ok(v5.indexOf("from public.company_dividend_announcements") < v5.indexOf("from public.company_dividend_analysis"));
+ assert.match(v5, /candidate_rows\.annualized_dividend_per_share <= candidate_rows\.market_price/);
+ assert.match(v5, /candidate_rows\.dividend_yield_annualized_pct <= 100/);
+});
+
+test("Stock-finder cards explain scale and sudden-change dividend review statuses",()=>{
+ assert.match(html,/item\.dividend_data_status === "review_scale"/);
+ assert.match(html,/item\.dividend_data_status === "review_change"/);
+ assert.match(html,/ungewöhnlich hoch oder weist eine unplausible Größenordnung auf/);
+ assert.match(html,/weicht stark vom vorherigen gemeldeten Wert ab/);
+});

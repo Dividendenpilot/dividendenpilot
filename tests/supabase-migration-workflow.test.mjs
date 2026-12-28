@@ -32,7 +32,7 @@ test("migration CI parses every local SQL migration without touching a database"
 
 test("the validator checks timestamp uniqueness and PostgreSQL syntax", () => {
   assert.match(validator, /MIGRATIONS_DIR = ROOT \/ "supabase" \/ "migrations"/);
-  assert.match(validator, /\d\{14\}/);
+  assert.match(validator, /\\d\{14\}/);
   assert.match(validator, /parse_sql\(/);
   assert.match(validator, /Duplicate migration version/);
   assert.match(validator, /No SQL migration files found/);

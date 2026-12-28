@@ -18,9 +18,9 @@ test("CI typprüft alle zusätzlich versionierten Supabase-Edge-Functions mit ge
   assert.match(workflow, /deno-version: 2\.9\.9/);
   assert.match(workflow, /deno check supabase\/functions\/get-company-analysis\/index\.ts/);
   assert.match(workflow, /deno check supabase\/functions\/get-dividend-calendar\/index\.ts/);
-  assert.match(workflow, /deno check supabase\\/functions\\/get-stock-data\\/index\\.ts/);
-  assert.match(workflow, /deno check supabase\\/functions\\/dp-fmp-probe\\/index\\.ts/);
-  assert.match(workflow, /deno check supabase\\/functions\\/import-sec-companies\\/index\\.ts/);
+  for (const name of ["get-stock-data", "dp-fmp-probe", "import-sec-companies"]) {
+    assert.ok(workflow.includes(`deno check supabase/functions/${name}/index.ts`), `Missing Deno check: ${name}`);
+  }
 });
 
 test("CI behält die vollständige Node-Frontend-Regressionstestsuite bei", () => {

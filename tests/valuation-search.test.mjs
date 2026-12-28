@@ -189,9 +189,9 @@ test("Dividend-yield outlier guard preserves the v4 RPC signature and public rea
 });
 
 
-test("Stock-finder cards explain why implausible dividend yields are hidden",()=>{
- assert.match(html,/item\.dividend_data_status === "outlier"/);
- assert.match(html,/Die auf ein Jahr hochgerechnete laufende Dividende liegt über dem aktuellen Aktienkurs/);
+test("Stock-finder cards explain outlier and reviewed dividend rates",()=>{
+ assert.match(html,/item\.dividend_data_status === "outlier" \|\| item\.dividend_data_status === "review_scale"/);
+ assert.match(html,/ungewöhnlich hoch oder weist eine unplausible Größenordnung auf/);
  assert.match(html,/Wir blenden die Rendite vorsichtshalber aus/);
 });
 

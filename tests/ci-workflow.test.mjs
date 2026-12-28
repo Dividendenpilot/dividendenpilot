@@ -18,7 +18,8 @@ test("CI typprüft alle zusätzlich versionierten Supabase-Edge-Functions mit ge
   assert.match(workflow, /deno-version: 2\.9\.9/);
   assert.match(workflow, /deno check supabase\/functions\/get-company-analysis\/index\.ts/);
   assert.match(workflow, /deno check supabase\/functions\/get-dividend-calendar\/index\.ts/);
-  for (const name of ["get-stock-data", "dp-fmp-probe", "import-sec-companies"]) {
+  assert.match(workflow, /deno test supabase\/functions\/_shared\/auth\.test\.ts/);
+  for (const name of ["get-stock-data", "dp-fmp-probe", "import-sec-companies", "import-sec-facts"]) {
     assert.ok(workflow.includes(`deno check supabase/functions/${name}/index.ts`), `Missing Deno check: ${name}`);
   }
 });

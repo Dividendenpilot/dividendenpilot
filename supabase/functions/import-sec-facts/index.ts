@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { hasServiceRoleJwt } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -488,6 +489,9 @@ Deno.serve(async (req) => {
 
   if (req.method !== "POST") {
     return jsonResponse({ error: "Nur POST ist erlaubt." }, 405);
+  }
+  if (!hasServiceRoleJwt(req)) {
+    return jsonResponse({ error: "Nicht autorisiert." }, 403);
   }
 
   try {

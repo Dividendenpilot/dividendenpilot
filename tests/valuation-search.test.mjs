@@ -216,6 +216,8 @@ test("REITs are marked not applicable for EPS-based KGV in both valuation RPC ve
  assert.ok(migrationSql.includes("dividend.filed is not null"));
  assert.ok(migrationSql.includes("dividend.filed < current_date - 548"));
  assert.ok(migrationSql.includes("then 'stale'"));
+ assert.ok(html.includes('item.dividend_data_status === "stale"'));
+ assert.ok(html.includes("Eine aktuelle Bestätigung liegt nicht vor; wir blenden sie aus."));
  assert.ok(html.includes("KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger."));
  assert.ok(html.includes("Nicht anwendbar (REIT; FFO/AFFO)"));
 });

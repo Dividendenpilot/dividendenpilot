@@ -28,6 +28,9 @@ jobs:
         run: |
           deno check supabase/functions/get-company-analysis/index.ts
           deno check supabase/functions/get-dividend-calendar/index.ts
+          deno check supabase/functions/get-stock-data/index.ts
+          deno check supabase/functions/dp-fmp-probe/index.ts
+          deno check supabase/functions/import-sec-companies/index.ts
       - name: Node.js 22 einrichten
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

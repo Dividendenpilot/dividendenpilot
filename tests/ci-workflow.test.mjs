@@ -10,7 +10,7 @@ const workflow = fs.readFileSync(
   "utf8"
 );
 
-test("CI typprüft beide produktrelevanten Supabase-Edge-Functions mit gepinnter Deno-Version", () => {
+test("CI typprüft alle zusätzlich versionierten Supabase-Edge-Functions mit gepinnter Deno-Version", () => {
   assert.match(
     workflow,
     /uses: denoland\/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2\.0\.5/
@@ -18,6 +18,9 @@ test("CI typprüft beide produktrelevanten Supabase-Edge-Functions mit gepinnter
   assert.match(workflow, /deno-version: 2\.9\.9/);
   assert.match(workflow, /deno check supabase\/functions\/get-company-analysis\/index\.ts/);
   assert.match(workflow, /deno check supabase\/functions\/get-dividend-calendar\/index\.ts/);
+  for (const name of ["get-stock-data", "dp-fmp-probe", "import-sec-companies"]) {
+    assert.ok(workflow.includes(`deno check supabase/functions/${name}/index.ts`), `Missing Deno check: ${name}`);
+  }
 });
 
 test("CI behält die vollständige Node-Frontend-Regressionstestsuite bei", () => {

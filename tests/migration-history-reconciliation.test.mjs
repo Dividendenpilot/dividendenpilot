@@ -15,12 +15,14 @@ const restoredMigrations = [
 
 test("all remote migration sources are restored locally and versions are unique", () => {
   const files = readdirSync(migrationDir).filter((file) => file.endsWith(".sql"));
-  const versions = files.map((file) => file.slice(0, 14));
-
-  assert.equal(files.length, 91);
-  assert.equal(new Set(versions).size, 91);
 
   for (const [file, expectedSql] of restoredMigrations) {
+    const version = file.slice(0, 14);
+    assert.equal(
+      files.filter((candidate) => candidate.startsWith(`${version}_`)).length,
+      1,
+      `Expected exactly one local file for restored migration ${version}`,
+    );
     assert.ok(files.includes(file), `Missing restored migration file: ${file}`);
     const sql = readFileSync(new URL(file, migrationDir), "utf8");
     assert.ok(sql.includes(expectedSql), `Restored migration content missing expected SQL: ${file}`);

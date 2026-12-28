@@ -1,0 +1,42 @@
+name: Supabase local migration replay
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migration-replay:
+    name: Apply all SQL migrations to an isolated local Supabase stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Supabase CLI 3.8.0 einrichten
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+
+      - name: Lokalen Supabase-Stack starten
+        run: |
+          supabase --version
+          supabase start -x studio,inbucket,logflare,vector,supavisor
+
+      - name: Vollständige lokale Migrationen ausführen
+        run: supabase db reset --no-seed
+
+      - name: Lokale Migrationshistorie anzeigen
+        run: supabase migration list
+
+      - name: Lokalen Supabase-Stack stoppen
+        if: always()
+        run: supabase stop || true

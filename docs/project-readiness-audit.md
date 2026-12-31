@@ -632,3 +632,66 @@ Die KGV-Datenbasis wurde erneut über alle aktiven, verifizierten `sparcero_iex`
 - Es wurde ausschließlich lesend geprüft. Keine Facts wurden importiert oder geändert; es gab keinen Backfill, keine Migration und kein Edge-Function-Deployment.
 
 Die Prüfung bestätigt damit für den aktuellen Live-Bestand die exakte Zuordnung der 183 positiven KGV-Werte zur SEC-Rohdatenbasis. Sie ist eine datierte Bestandsaufnahme und keine Garantie, dass künftige Filing-Updates ohne erneute Prüfung korrekt sind.
+
+
+---
+
+## 33. Konsolidierter Release-Checkpoint · 31.12.2026
+
+Dieser Abschnitt ersetzt für den Stand zum Jahreswechsel ältere Momentaufnahmen in diesem Audit. Er ist ein read-only Abgleich von GitHub, CI, Vercel und dem Live-Supabase-Projekt. Die folgenden Live-Daten wurden nicht verändert.
+
+### Branch, PR und Deployments
+
+- Maßgeblicher Entwicklungsstand: `improve/analysis-performance-and-ux`, Branch-Head `0c41bdedb8cf848b5976619f363d2f8fdf45e3c9`.
+- PR [#1 – Analyse beschleunigen und Dividendenpilot benutzerfreundlicher gestalten](https://github.com/Dividendenpilot/dividendenpilot/pull/1) bleibt offen und ungemergt. Die Feature-/Integrationsbäume waren beim Abgleich inhaltlich identisch (179 Dateien).
+- Der jüngste produktive Vercel-Build stammt weiterhin von `main`, Commit `c3e20cdcbeed27b08014fcdfe00d5857d031ddde`, vom 24.12.2026. Das Produktionsalias `dividendenpilot.vercel.app` zeigt somit noch nicht den Feature-Stand.
+- Der Feature-Branch hat einen READY-Preview-Build für Commit `c72354737b3b3b815652afd14357b05b94a014d3`: https://dividendenpilot-6xgze27ay-dividendenpilot1.vercel.app. Der letzte Branch-Commit `0c41bdedb8cf848b5976619f363d2f8fdf45e3c9` ergänzt ausschließlich Regressionstest-Abdeckung und ändert die ausgelieferte Oberfläche nicht.
+- GitHub Actions auf dem aktuellen Branch-Head: Frontend-Workflow erfolgreich (369/369 Node-Regressionstests; alle sechs Deno-Checks bzw. Deno-Tests erfolgreich), PostgreSQL-17-Migrationsparser erfolgreich. Der vorherige rote Lauf war auf eine bestehende Assertion zum Statusvariablennamen zurückzuführen; die Implementierung wurde angepasst, die Suite lief danach vollständig grün.
+- Es gab keinen Merge nach `main`, keine Production-Promotion und kein Vercel-Tarifupgrade.
+
+### Neu behobener Release-Fehler: REIT-KGV aus dem älteren Live-RPC
+
+Ein read-only Aufruf des Live-RPC `search_mvp_securities_with_valuation_filters_v5` zeigte VICI trotz REIT-Klassifizierung mit EPS-KGV 9,23 und Status `current`. Der Titel wurde dadurch sogar von einem KGV-Filter 8–12 zurückgegeben. Die Korrektur ist als Migration `20261228000000_make_reit_pe_not_applicable.sql` vorbereitet, aber noch nicht live.
+
+Bis diese Migration nach dem freigegebenen Migrationslauf angewendet wurde, schützt die Oberfläche den Feature-Preview zusätzlich:
+
+- REITs werden bei KGV-Sortierung als nicht anwendbar behandelt.
+- Suchkarten, Unternehmensdetail und Vergleich unterdrücken ein altes, vom RPC zurückgegebenes EPS-KGV unabhängig vom veralteten RPC-Status.
+- Bei gesetztem KGV-Mindest- oder Höchstwert werden falsch zurückgelieferte REIT-Treffer clientseitig ausgeschlossen.
+- Das EPS-Fair-Value-Modell bleibt bei REIT-Klassifizierung bereits deaktiviert; FFO/AFFO bleiben die getrennte Bewertungsbasis.
+- Drei neue Regressionstests decken Sortierung, Karten/Filter, Unternehmensdetail und Vergleich ab.
+
+### Live-Datenlage der 200 MVP-Wertpapiere
+
+| Bereich | Live-Stand am 31.12.2026 | Einordnung |
+|---|---:|---|
+| Aktive, verifizierte MVP-Aktien | 200/200 | Abgrenzung des öffentlichen MVP-Suchuniversums |
+| Gespeicherte positive Tageskurse | 200/200 | Letzter gespeicherter Handelstag 29.12.; der IEX-Tagesjob läuft werktags um 18:00 UTC und fragt bis zum Vortag ab |
+| Dividenden-Datenstatus | 192 aktuell, 8 teilweise | Keine fehlenden Werte als laufende Rendite schätzen |
+| Fundamentaldaten-Status | 197 aktuell, 3 teilweise | FITB, GS und RF besitzen separate Bankkennzahlen bis Q3 2026 |
+| REIT-Kennzahlen | 13 von 14 MVP-REITs | Letzte gespeicherte Quartalsperiode Q3 2026; VNO ohne FFO-/AFFO-Datensätze |
+| REIT-spezifische Dividendenreihen | 5 von 14 MVP-REITs | Abdeckung ungleichmäßig; nicht hochrechnen |
+| Monatliche REIT-Zahlungsreihen | 2 von 14 MVP-REITs | Monatliche Historie nur dort ausweisen, wo vorhanden |
+| Zukünftige Kalenderereignisse | 33 Zahlungszeilen / 33 Unternehmen | Erwartet 66 zukünftige Zeilen nach Ausführung der vorbereiteten Seeds |
+
+Die acht partiellen Dividendenhistorien sind AMP, BXP, DHR, HSY, INTC, IR, LEN und SLB. DHR und IR besitzen jeweils eine aktuelle Einzelankündigung in `company_dividend_announcements`; bei sechs Titeln ist die verfügbare SEC-Historie tatsächlich alt bzw. unvollständig (AMP, BXP, HSY, INTC, LEN, SLB). Die Oberfläche muss den Teilstatus sichtbar lassen und die Historie nicht als vollständig ausgeben.
+
+Die drei partiellen allgemeinen Fundamentaldatenfälle sind FITB, GS und RF: Der Standard-Umsatz-Tag fehlt, während die separate Bank-Quartalsansicht eigene Kennzahlen enthält. Die Bank-View enthält live 1.208 Zeilen, davon 1.174 eindeutige Unternehmens-/Kennzahl-/Quartalsende-Kombinationen. Alle 34 Dublettengruppen wurden geprüft: 34 enthalten identische Werte, keine Gruppe widersprüchliche Werte. Die vorbereitete Migration `20261225120000_bank_metric_quarter_dedup.sql` baut die Quartals-View mit Filing-Rangfolge neu auf; sie ist noch nicht live.
+
+### Automatisierung und Datenaktualität
+
+- Die SEC-Fakten-Automatisierung ist aktiv. Am 30.12.2026 wurden 195 MVP-Unternehmen eingeplant; alle 195 Jobs wurden erfolgreich abgeschlossen. Die täglichen Läufe am 29.12. und 31.12. ergaben jeweils 0 neue Jobs, weil keine weiteren geeigneten Datensätze anstanden. 5.166 alte Jobs sind als `skipped` markiert, weil sie außerhalb des verifizierten 200er-MVP lagen; sie sind keine 5.166 fehlgeschlagenen Datenimporte.
+- Der IEX-Kursjob ist aktiv. Seine aktuelle Cron-Zeit liegt bei 18:00 UTC an Werktagen; der Zeitraum endet auf dem Vortag. Der Datenstand bis 29.12. am 31.12. vor dem nächsten Lauf ist deshalb erklärbar, nicht automatisch ein Importfehler.
+- Supabase Security-, Performance- und Health-Advisor melden keine Critical Findings. Die wenigen öffentlichen `SECURITY DEFINER`-Funktionen sind die beabsichtigten, begrenzten MVP-Einstiegspunkte und haben eigene Regressionstests.
+
+### Noch offene Release-Gates für Januar 2027
+
+1. **Migrations-Preflight:** Live-Ledger aktuell 67 Versionen bis `20261227200905`; im Feature-Branch liegen 91 SQL-Dateien, davon 24 noch nicht live angewendet. Der vollständige lokale Clean-Replay ist weiterhin blockiert, weil die erste Migration eine bereits vorhandene Basistabelle `public.data_import_jobs` voraussetzt. Vor einem Live-Push muss die fehlende Baseline aus der tatsächlichen Projekt-Historie wiederhergestellt und ein echter CLI-Dry-Run mit genau den erwarteten Versionen durchgeführt werden. CI-Syntaxprüfung allein ist kein Ersatz.
+2. **Migrationen und Postchecks:** Die 24 vorbereiteten Migrationen umfassen unter anderem Dividendenseeds, Dividendenausreißer- und Suspended-Status-Regeln, Bank-Quartalsbereinigung sowie REIT-KGV-Korrektur und Portfolio-Resolver-Limits. Keine Migration und kein `migration repair` ohne Baseline, Dry-Run und gesonderte Freigabe ausführen.
+3. **Edge Function:** `get-company-analysis` ist live weiterhin Version 28. Die neue getrennte SEC-Jahres-EPS-Abfrage aus dem Feature-Branch ist erst nach erfolgreichem DB-Migrationslauf mit AAPL, MSFT und einem nicht verifizierten Listing zu testen und dann gezielt zu deployen.
+4. **UI-Abnahme:** Preview in Desktop- und Mobilansicht manuell testen: Suche und Filter (insbesondere VICI mit KGV 8–12), Detailanalyse, REIT-Ampel, Vergleich, Merkliste, Dividendenseite, Depot-CSV, lokaler Speicher und Fehler-/Leerezustände. Die 369 automatisierten Tests ersetzen diese Browserabnahme nicht.
+5. **Broker-Import:** Je einen aktuellen, anonymisierten Originalexport von Trade Republic und Scalable Capital testen. Bisher belegen Parser-Regressionstests die bekannten Formate, nicht die neueste reale Broker-Datei.
+6. **Rechtliches:** Im Repository existiert ein technisches Datenschutzinventar, aber noch keine fertigen öffentlichen Seiten für Impressum und Datenschutzerklärung. Betreiberangaben, tatsächliche Datenverarbeitung, Supabase/Vercel und weitere eingesetzte Dienste müssen vor Veröffentlichung vollständig und korrekt angegeben werden.
+7. **Production:** Erst nach bestandenen Postchecks, rechtlicher Vollständigkeit und expliziter Freigabe den PR integrieren und das Produktionsalias aktualisieren. Bis dahin bleibt `main`/Production unverändert.
+
+**Gesamturteil:** Der technische MVP-Umfang ist weit fortgeschritten und ein aktueller Feature-Preview ist verfügbar. Ein öffentlicher Januar-Release ist erreichbar, aber noch nicht freigabefähig. Hauptblocker sind der fehlende reproduzierbare Migrations-Baseline-/Dry-Run, die Live-Anwendung der 24 freigegebenen Migrationen, das anschließende gezielte Edge-Function-Deployment sowie Browser-, Broker-CSV- und Rechtsabnahme. Es wurde in diesem Checkpoint ausschließlich auf dem Feature-Branch gearbeitet; die Live-Datenbank und Production sind unverändert.

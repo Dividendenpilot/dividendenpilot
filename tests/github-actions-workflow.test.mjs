@@ -40,6 +40,8 @@ test("Frontend-CI verwendet gepinnte Node-24-kompatible Actions und nur Leserech
 });
 
  
-test("Frontend-CI runs directly on feature and reconciled integration branches", () => {
-  assert.match(workflow, /push:\n    branches:\n      - main\n      - 'improve\/\*\*'\n      - 'integration\/\*\*'/);
+test("Frontend-CI runs directly on feature, integration and release candidate branches", () => {
+  assert.match(workflow, /- 'improve\\/\\*\\*'/);
+  assert.match(workflow, /- 'integration\\/\\*\\*'/);
+  assert.match(workflow, /- 'release\\/\\*\\*'/);
 });

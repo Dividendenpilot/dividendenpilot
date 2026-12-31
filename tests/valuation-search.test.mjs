@@ -301,5 +301,5 @@ test("Company detail and comparisons suppress stale EPS KGV for REITs independen
  const detail=html.slice(detailStart,detailEnd);
  assert.match(detail,/const peNotApplicableReit = searchValuation\.pe_data_status === "not_applicable_reit"/);
  assert.match(detail,/isReitCompany\(company\) \|\| isReitCompany\(searchValuation\)/);
- assert.match(detail,/peNotApplicableReit \? "not_applicable_reit" : searchValuation\.pe_data_status/);
+ assert.match(detail,/peNotApplicableReit \|\| peUnavailableStatus === "not_applicable_reit"/);
 });

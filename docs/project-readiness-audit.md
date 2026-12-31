@@ -832,3 +832,20 @@ Beim erneuten Review der 24 noch offenen Migrationen wurde eine Reihenfolge-Regr
 Die Quelländerungen werden in Feature-, Integrations- und Release-Zweig synchronisiert. Die Korrektur verändert die Gesamtzahl der Migrationen nicht: weiterhin 91 lokale SQL-Dateien, 67 im Live-Ledger registriert und 24 ausstehend. Die neue RLS-Regel und die Statusfunktion wurden **nicht** live angewendet; die Live-Datenbank bleibt unverändert. Ein vollständiger Clean-Replay und der echte Supabase-CLI-Dry-Run bleiben wegen der fehlenden historischen Baseline weiterhin offen.
 
 Unabhängiger Folgepunkt: `get-company-analysis` läuft live weiterhin auf Version 28 und enthält noch nicht alle Sicherheits- und Bewertungsabfragen des aktuellen Release-Quellstands. Es wurde kein Edge-Function-Deployment durchgeführt.
+
+
+---
+
+## 40. Dividendenaussetzung auch in der Unternehmensdetailanalyse beachten · 31.12.2026
+
+Ein weiterer Abgleich hat eine zweite Ausgabestrecke identifiziert: Die Aktienfinder-RPCs unterdrücken bei einer offiziell ausgesetzten Dividende die laufende Rendite bereits korrekt. Die eigenständige Edge Function `get-company-analysis` berechnet ihre TTM- und annualisierten Kennzahlen jedoch separat. Ohne zusätzliche Prüfung könnte die Detailansicht daher trotz Aussetzungsstatus noch eine annualisierte laufende Rendite oder einen zuvor gespeicherten nächsten Zahlungstermin zeigen.
+
+Der noch nicht deployte Quellstand wurde ergänzt:
+
+- Die Edge Function liest das jüngste wirksame Ereignis aus `company_dividend_status_events` – nur mit `effective_date <= heute` und deterministischer Sortierung nach Wirksamkeits- und Ankündigungsdatum.
+- Bei `suspended` werden die annualisierte laufende Dividendenrate und der nächste Zahlungstermin ausgeblendet.
+- Die TTM-Summe bleibt als historische Rückschau erhalten; die Warnung macht ausdrücklich klar, dass sie keine laufende Ausschüttung oder Prognose darstellt.
+- Der API-Response erhält `dividend_data_status` und die ausgewählten, für die Anzeige nötigen Statusereignisfelder. Die vorhandene Detailoberfläche rendert `dividend_data_warning` bereits als sichtbaren Hinweis.
+- Ein zusätzlicher Regressionstest prüft API-Abfrage, Wirksamkeitsfilter, Ausblendung, TTM-Erhalt und die Warnungsdarstellung.
+
+**Wichtig:** Live läuft `get-company-analysis` weiterhin auf Version 28. Die neue Edge Function setzt die Tabelle aus Migration `20261227180000` voraus und darf erst nach gesicherter Datenbank-Baseline, geprüftem CLI-Dry-Run, erfolgreicher Live-Migration und gesonderter Deployment-Freigabe veröffentlicht werden. Es wurde kein Edge-Function-Deployment durchgeführt.

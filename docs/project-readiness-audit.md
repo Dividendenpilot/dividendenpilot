@@ -932,3 +932,37 @@ Die finale Migration ist korrigiert:
 - Die neue Regression prüft die ACL-Sektion der letzten Migration direkt. Der Live-Abgleich hatte bereits den korrekten aktuellen Zustand gezeigt: v4 nur `postgres/service_role`, v5 weiterhin für `anon/authenticated`.
 
 Damit stellt die letzte Migration den durch die vorangehende Härtungsmigration gewünschten Zugriffsumfang wieder her, statt ihn am Ende der Kette versehentlich aufzuweichen. Die Änderung ist nur im Migrationsquelltext; die Live-Datenbank wurde nicht geschrieben.
+
+
+---
+
+## 45. Finaler Readiness- und Remote-Status zum Jahresende · 31.12.2026
+
+Der abschließende read-only Abgleich nach den letzten Test-, Sicherheits-, Kalender- und Dokumentationskorrekturen ergibt folgenden Stand:
+
+### Quellstand und CI
+
+- Feature-, Integrations- und Release-Zweig besitzen denselben Git-Dateibaum (`b4e7a6b0b778bf8c26196908b28e186f7e825ca2`).
+- Der schlanke Release-Zweig liegt genau **1 Commit vor / 0 hinter `main`**. Sein Parent bleibt der unveränderte Main-Commit `c3e20cdcbeed27b08014fcdfe00d5857d031ddde`.
+- Frontend-CI auf dem Release-Stand: **388/388 Tests bestanden**. Darin enthalten sind unter anderem die Dividendenaussetzungs- und TTM-Anzeige, die v4/v5-RPC-ACLs, die 50er-Resolvergrenze, die GD-/ABT-Kalender-Seeds, Runbook- und Datenschutzinventar-Konsistenz.
+- Migrations-CI: **91/91 SQL-Dateien**, 91 eindeutige Versionen und **378 PostgreSQL-17-Anweisungen** geparst; Ledger-Preflight-Unit-Tests **7/7**; datierter Offline-Ledger-Abgleich erfolgreich (**67 angewendet / 91 lokal / 24 ausstehend**).
+
+### Vercel und Production
+
+- Für den aktuellen Release-Commit meldet Vercel weiterhin `build-rate-limit`. Ein neuer Preview-Build wurde daher nicht fertiggestellt. Die zuvor READY gewordenen Previews basieren auf älteren Commits und sind kein Nachweis für die allerletzte UI-/Dokumentationsänderung.
+- Es wurde kein Tarifupgrade und kein kostenpflichtiger Build-Umweg ausgelöst.
+- Production bleibt READY auf `main`, Commit `c3e20cdcbeed27b08014fcdfe00d5857d031ddde`, Deployment `dpl_HXXgHfknCodpGYeZpVtmdEj3Ema7`. Kein Merge und keine Production-Promotion.
+
+### Live-Supabase
+
+- Remote-Ledger: weiterhin 67 registrierte Migrationen bis `20261227200905`; die 24 vorbereiteten Migrationen bleiben ausstehend.
+- Die Tabelle `public.company_dividend_status_events` existiert live noch nicht. Die FMC-Aussetzung und ihre RLS-Regeln sind ausschließlich im vorbereiteten Quellstand.
+- `get-company-analysis` läuft live weiterhin auf Version 28. Die neue Aussetzungsabfrage in der Detailanalyse ist noch nicht deployed.
+- Es wurden keine Migrationen, keine ACL-Änderungen, keine Datenbank-Reparaturen und keine Edge Functions live verändert.
+- Supabase meldet keine Entwicklungszweige. Die historische Ausgangs-Baseline vor `20261222141955` bleibt weiterhin nicht wiederhergestellt.
+
+### Freigabeurteil
+
+Der aktuelle Quellstand ist auf Feature-, Integrations- und Release-Zweig vollständig CI-grün. Das ist noch keine öffentliche Produktionsfreigabe. Vor dem Januar-Release bleiben zwingend: historische Baseline wiederfinden bzw. als tatsächlich abgesicherte Wiederherstellungsgrundlage belegen, Live-CLI-Migrationsliste und Dry-Run mit genau 24 erwarteten Migrationen, explizite Live-Freigabe, Migration und gezielte Edge-Function-Postchecks, aktueller Preview-/Browserabnahmetest, reale anonymisierte Broker-CSV-Tests sowie vollständige rechtliche Seiten mit echten Betreiber- und Dienstleisterangaben.
+
+**Unverändert:** keine Live-Datenbankmutation, kein Edge-Function-Deployment, kein PR-Merge, kein Production-Deploy und keine zusätzliche Kostenfreigabe.

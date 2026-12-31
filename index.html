@@ -2329,10 +2329,12 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
     checks.push({name:isMonthlyDividend ? "Monatliches Dividendenwachstum" : "Quartalsweises Dividendenwachstum", value:formatPercent(dividendGrowth), level:dividendGrowth > 0 ? 0 : dividendGrowth >= -2 ? 1 : 2, explanation:dividendGrowth > 0 ? (isMonthlyDividend ? "monatliche Ausschüttung liegt über dem Vorjahresmonat" : "Quartalsdividende liegt über dem Vorjahresquartal") : dividendGrowth >= -2 ? "nahezu stabil oder leicht rückläufig; beobachten" : "deutlich rückläufig"});
   }
 
-  // Datenalter prüfen: Quartalskennzahlen älter als 180 Tage erhalten keine Ampelfarbe.
-  const latestPeriod = latestAffoPerShare ? new Date(String(latestAffoPerShare.period_end) + "T00:00:00Z") : null;
-  const daysSinceReport = latestPeriod && Number.isFinite(latestPeriod.getTime()) ? Math.floor((Date.now() - latestPeriod.getTime()) / 86400000) : null;
-  const dataIsStale = daysSinceReport === null || daysSinceReport > 180;
+  // Fehlende AFFO-Basis, unbekanntes Berichtsdatum und veraltete AFFO-Daten getrennt behandeln.
+  // FFO, Core FFO, Real Estate FFO und FFO as adjusted werden nicht als AFFO-Ersatz verwendet.
+  const affoFreshness = getReitAffoDataFreshness(latestAffoPerShare);
+  const hasAffoBasis = affoFreshness.status !== "missing";
+  const daysSinceReport = affoFreshness.daysSinceReport;
+  const dataIsStale = affoFreshness.status === "stale" || affoFreshness.status === "unknown";
 
   const rating = document.createElement("div");
   rating.className = "reit-rating";
@@ -2341,9 +2343,15 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   const dot = document.createElement("span");
   dot.className = "reit-dot";
   const title = document.createElement("strong");
-  if (checks.length < 2 || dataIsStale) {
+  if (!hasAffoBasis || checks.length < 2 || dataIsStale) {
     dot.classList.add("reit-grey");
-    title.textContent = dataIsStale ? "REIT-Ampel: Datenbestand veraltet" : "REIT-Ampel: Noch keine ausreichenden Daten";
+    title.textContent = !hasAffoBasis
+      ? "REIT-Ampel: Keine AFFO-Basis hinterlegt"
+      : affoFreshness.status === "stale"
+        ? "REIT-Ampel: Datenbestand veraltet"
+        : affoFreshness.status === "unknown"
+          ? "REIT-Ampel: AFFO-Berichtsdatum nicht prüfbar"
+          : "REIT-Ampel: Noch keine ausreichenden Daten";
   } else {
     const level = Math.max(...checks.map(item => item.level));
     const provisional = checks.length < 3;
@@ -2353,7 +2361,17 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
   heading.append(dot, title);
   rating.appendChild(heading);
   const description = document.createElement("p");
-  description.textContent = dataIsStale ? "Die jüngsten AFFO-Daten sind älter als 180 Tage oder ihr Datum fehlt. Deshalb wird keine Ampelfarbe vergeben. Bitte aktuelle Unternehmensberichte abwarten bzw. Daten ergänzen." : checks.length < 2 ? "Für eine vorläufige Ampel müssen mindestens zwei der drei Kriterien berechenbar sein. Fehlende Daten werden separat ausgewiesen und nicht als positiv gewertet." : checks.length < 3 ? "Vorläufige Ampel auf Basis von " + checks.length + " von 3 Kriterien. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Fehlende Daten werden nicht als positiv gewertet." : "Die Gesamtampel übernimmt jeweils die schwächste der drei Einzelbewertungen. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Schwellenwerte sind vereinfachte Orientierungswerte, keine allgemeingültigen REIT-Regeln und keine Kauf- oder Verkaufsempfehlung.";
+  description.textContent = !hasAffoBasis
+    ? "Für dieses Unternehmen ist keine AFFO-je-Aktie-Kennzahl hinterlegt. FFO, Core FFO, Real Estate FFO und FFO as adjusted werden nicht ersatzweise als AFFO interpretiert. Deshalb wird keine AFFO-Ampelfarbe vergeben."
+    : affoFreshness.status === "stale"
+      ? "Die jüngste AFFO-je-Aktie-Kennzahl ist älter als 180 Tage. Deshalb wird keine Ampelfarbe vergeben. Bitte aktuelle Unternehmensberichte abwarten bzw. Daten ergänzen."
+      : affoFreshness.status === "unknown"
+        ? "Das Berichtsdatum der AFFO-je-Aktie-Kennzahl ist ungültig oder liegt in der Zukunft. Deshalb wird keine Ampelfarbe vergeben, bis ein plausibler Berichtszeitraum vorliegt."
+        : checks.length < 2
+          ? "Für eine vorläufige Ampel müssen mindestens zwei der drei Kriterien berechenbar sein. Fehlende Daten werden separat ausgewiesen und nicht als positiv gewertet."
+          : checks.length < 3
+            ? "Vorläufige Ampel auf Basis von " + checks.length + " von 3 Kriterien. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Fehlende Daten werden nicht als positiv gewertet."
+            : "Die Gesamtampel übernimmt jeweils die schwächste der drei Einzelbewertungen. Das Dividendenwachstum wird passend zur Ausschüttungsfrequenz monatlich oder quartalsweise verglichen. Schwellenwerte sind vereinfachte Orientierungswerte, keine allgemeingültigen REIT-Regeln und keine Kauf- oder Verkaufsempfehlung.";
   rating.appendChild(description);
   if (checks.length) {
     const list = document.createElement("ul");
@@ -2362,7 +2380,11 @@ function renderReitAnalysis(panel, metrics, dividends, monthlyDividendPayments, 
       li.textContent = item.name + ": " + item.value + " – " + item.explanation;
       list.appendChild(li);
     });
-    if (checks.length < 3) {
+    if (!hasAffoBasis) {
+      const missing = document.createElement("li");
+      missing.textContent = "AFFO je Aktie / AFFO-Ausschüttungsquote: keine Daten – veröffentlichte FFO-Varianten werden nicht ersatzweise verwendet";
+      list.appendChild(missing);
+    } else if (checks.length < 3) {
       const missing = document.createElement("li");
       const hasDividendGrowth = checks.some(item => item.name.includes("Dividendenwachstum"));
       missing.textContent = !hasDividendGrowth ? "Dividendenwachstum: Daten fehlen – kein passender Vorjahresvergleich vorhanden" : "Ein weiteres REIT-Kriterium: Daten fehlen";
@@ -2637,6 +2659,28 @@ function getAnalysisDividendRows(secDividends, reitDividends) {
       payment_frequency: row.payment_frequency || null
     };
   });
+}
+
+function getReitAffoDataFreshness(latestAffoPerShare, nowMs = Date.now()) {
+  if (!latestAffoPerShare) {
+    return { status: "missing", daysSinceReport: null };
+  }
+  const period = String(latestAffoPerShare.period_end || "").trim();
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(period) || !Number.isFinite(nowMs)) {
+    return { status: "unknown", daysSinceReport: null };
+  }
+  const periodDate = new Date(period + "T00:00:00Z");
+  if (!Number.isFinite(periodDate.getTime()) || periodDate.toISOString().slice(0, 10) !== period) {
+    return { status: "unknown", daysSinceReport: null };
+  }
+  const daysSinceReport = Math.floor((nowMs - periodDate.getTime()) / 86400000);
+  if (!Number.isFinite(daysSinceReport) || daysSinceReport < 0) {
+    return { status: "unknown", daysSinceReport: Number.isFinite(daysSinceReport) ? daysSinceReport : null };
+  }
+  return {
+    status: daysSinceReport > 180 ? "stale" : "current",
+    daysSinceReport
+  };
 }
 
 function selectTrendFundamentals(rows, expectedPeriodType, expectedCurrency) {

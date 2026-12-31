@@ -48,3 +48,17 @@ test("rollout runbook keeps hosted writes behind CLI preflight and approval", ()
   assert.match(runbook, /Keine migration repair/);
   assert.match(runbook, /kein --include-all/);
 });
+
+ 
+test("dated migration ledger snapshot records the independently read-only checked 67/91/24 set", () => {
+  const snapshot = JSON.parse(readFileSync(
+    new URL("../supabase/fixtures/migration-ledger-2026-12-31.json", import.meta.url),
+    "utf8",
+  ));
+  assert.equal(snapshot.snapshot_date, "2026-12-31");
+  assert.equal(snapshot.remote_count, 67);
+  assert.equal(snapshot.local_count, 91);
+  assert.equal(snapshot.pending_count, 24);
+  assert.equal(snapshot.remote_migrations.length, 67);
+  assert.equal(snapshot.expected_pending.length, 24);
+});

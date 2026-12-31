@@ -30,5 +30,11 @@ jobs:
       - name: PostgreSQL-17-SQL-Parser installieren
         run: python -m pip install --disable-pip-version-check "pglast==7.25"
 
-      - name: SQL-Dateien, Versionsnummern und PostgreSQL-Syntax prüfen
+      - name: SQL-Dateien und PostgreSQL-17-Syntax prüfen
         run: python scripts/validate-migrations.py
+
+      - name: Unit-Tests für Migrations-Ledger-Preflight
+        run: python -m unittest discover -s scripts -p 'test_*.py'
+
+      - name: Remote-Ledger-Snapshot mit lokalem Migrationssatz abgleichen
+        run: python scripts/validate_migration_ledger.py

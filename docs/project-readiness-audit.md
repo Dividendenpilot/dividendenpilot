@@ -748,3 +748,26 @@ PR #1 auf improve/analysis-performance-and-ux bleibt offen und ungemergt. Sein G
 - Die historische Ausgangs-Baseline vor 20261222141955 fehlt weiterhin. Der vollständige Clean-Replay und ein echter CLI-Dry-Run bleiben deshalb vor jeder Live-Anwendung erforderlich.
 
 **Ergebnis:** Die bereinigte Integrationsspur ist auf Quellzweig-Ebene vollständig grün und exakt mit dem aktuellen Feature-Dateibaum synchronisiert. Die bisherige PR #1 kann unverändert nicht gemergt werden, weil ihr Merge-Tree die drei doppelt nummerierten SQL-Dateien aus main enthält. Es wurde kein neuer PR erstellt und keine Zusammenführung nach main ausgelöst.
+
+
+---
+
+## 36. REIT-Ampel: fehlende AFFO-Basis von veralteten Daten trennen · 31.12.2026
+
+Ein zusätzlicher UI-Audit des live verfügbaren REIT-MVP hat einen ungenauen Status erkannt: REITs ohne AFFO-je-Aktie-Kennzahl wurden bisher als „Datenbestand veraltet“ bezeichnet. Bei ESS, PSA, SPG und UDR liegen aktuelle unternehmensspezifische FFO-Varianten vor, aber keine AFFO-je-Aktie-Daten. Diese Varianten dürfen weiterhin nicht ersatzweise als AFFO verwendet werden.
+
+Die Feature-Oberfläche unterscheidet jetzt drei Zustände:
+
+- **Keine AFFO-Basis hinterlegt:** Für die AFFO-basierte Ausschüttungsquote und Ampel fehlt ein passender AFFO-je-Aktie-Wert. FFO, Core FFO, Real Estate FFO und FFO as adjusted werden ausdrücklich nicht umgedeutet.
+- **Datenbestand veraltet:** Ein echter AFFO-je-Aktie-Wert ist vorhanden, aber sein Quartalsende liegt mehr als 180 Tage zurück.
+- **Berichtsdatum nicht prüfbar:** Ein vorhandener AFFO-Wert besitzt ein ungültiges oder zukünftiges Berichtsdatum.
+
+Nur eine gültige AFFO-Basis innerhalb der 180-Tage-Grenze darf die AFFO-Ampel tragen. Fehlende AFFO-Kennzahlen erhalten eine graue Ampel mit klarer Begründung; sie werden nicht als positive, negative oder veraltete Geschäftskennzahl gewertet.
+
+Dazu wurden Datums-/Statusfälle als Helper-Tests aufgenommen (fehlend, aktuell, veraltet, ungültiges Format, unmögliches Kalenderdatum, zukünftiger Zeitraum bzw. ungültige Jetzt-Zeit) sowie ein Renderer-Regressionstest. CI auf dem Feature-Commit 391e9cce36a211975b66622385871862fbcc7e69:
+
+- Frontend: **376/376 Tests bestanden**, Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+- Migrations-Workflow: PostgreSQL-17-Parser erfolgreich, 7/7 Ledger-Unit-Tests und 67/91/24 Offline-Abgleich erfolgreich.
+- Die Korrektur wurde auf integration/reconcile-migration-duplicates übertragen. Sie verändert weder REIT-Rohdaten noch Live-Metriken oder die Datenbank.
+
+**Unverändert:** Keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach main und keine Production-Promotion.

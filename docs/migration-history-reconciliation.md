@@ -90,3 +90,17 @@ Im GitHub-PR-Merge-Kontext wurden folgende Ergebnisse gemessen:
 Der ursprüngliche Feature-PR #1 bleibt daher in seinem Merge-Kontext nicht freigabefähig. Der reconciliierte Integrationszweig integration/reconcile-migration-duplicates wurde mit dem Feature-Dateibaum synchronisiert: 182 Dateien, 91 Migrationen, null Tree-Differenzen. Die drei doppelten Dateien aus main bleiben entfernt; die Remote-Historie bleibt bei 67 Versionen und die Pending-Liste bei 24 Dateien.
 
 **Kein Merge, keine Migration, keine Reparatur des Remote-Ledgers und kein Edge-Function-Deployment ausgeführt.** Vor einem zukünftigen Live-Rollout bleibt die ursprüngliche Schema-Baseline erforderlich.
+
+
+---
+
+## Nachtrag · Direkte CI auf der reconciliierten Integrationsspur · 31.12.2026
+
+Die Workflows prüfen jetzt auch direkte Pushes auf Feature- und Integrationszweige. Der direkte Lauf auf integration/reconcile-migration-duplicates ist vollständig grün:
+
+- 373/373 Frontend-Tests bestanden; Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+- 91 lokale SQL-Dateien, 91 eindeutige Versionen und 377 geparste Top-Level-SQL-Anweisungen.
+- 7/7 Python-Unit-Tests für den Ledger-Preflight.
+- Offline-Ledger-Abgleich: 67 Remote-Versionen, 91 lokale Dateien, exakt 24 ausstehende Migrationen.
+
+Der Integrationszweig ist auf Dateiebene identisch mit dem Feature-Zweig (182 Dateien, null Blob-Differenzen). Der PR-Merge-Check für PR #1 bleibt davon getrennt und blockiert korrekt, weil dessen Merge-Tree drei zusätzliche byteidentische Migrationen aus main einbringt. Diese drei Dateien dürfen nicht in den ausführbaren Migrationsbestand gelangen.

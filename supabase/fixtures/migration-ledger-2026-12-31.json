@@ -1,0 +1,376 @@
+{
+  "snapshot_date": "2026-12-31",
+  "source": "Supabase read-only migration ledger via list_migrations",
+  "project_reference": "wohbjgxoxxgwxffnjraa",
+  "remote_count": 67,
+  "local_count": 91,
+  "pending_count": 24,
+  "remote_migrations": [
+    {
+      "version": "20261222141955",
+      "name": "add_sec_facts_job_orchestration"
+    },
+    {
+      "version": "20261222142034",
+      "name": "secure_import_worker_and_function_search_path"
+    },
+    {
+      "version": "20261222142118",
+      "name": "install_pg_net_and_pg_cron"
+    },
+    {
+      "version": "20261222142336",
+      "name": "support_ifrs_fundamental_analysis_views"
+    },
+    {
+      "version": "20261222142445",
+      "name": "include_annual_ifrs_periods_in_fundamentals"
+    },
+    {
+      "version": "20261222142600",
+      "name": "avoid_reimporting_recently_current_companies"
+    },
+    {
+      "version": "20261222142700",
+      "name": "increase_import_worker_http_timeout"
+    },
+    {
+      "version": "20261222142743",
+      "name": "increase_worker_batch_to_ten"
+    },
+    {
+      "version": "20261222142814",
+      "name": "restore_security_invoker_on_fundamental_views"
+    },
+    {
+      "version": "20261222142851",
+      "name": "add_weekly_sec_freshness_and_status_tracking"
+    },
+    {
+      "version": "20261222142920",
+      "name": "label_annual_vs_quarterly_fundamentals"
+    },
+    {
+      "version": "20261222143006",
+      "name": "add_period_type_to_fundamental_analysis"
+    },
+    {
+      "version": "20261222150811",
+      "name": "add_cached_security_market_quotes"
+    },
+    {
+      "version": "20261222152127",
+      "name": "index_import_status_foreign_keys"
+    },
+    {
+      "version": "20261222153440",
+      "name": "create_provider_symbol_candidate_workflow"
+    },
+    {
+      "version": "20261222153521",
+      "name": "fix_provider_symbol_mapping_record_state"
+    },
+    {
+      "version": "20261222153539",
+      "name": "fix_provider_symbol_mapping_target_assignment"
+    },
+    {
+      "version": "20261222153834",
+      "name": "index_provider_candidate_security_id"
+    },
+    {
+      "version": "20261222154010",
+      "name": "scope_provider_symbols_by_exchange"
+    },
+    {
+      "version": "20261222154114",
+      "name": "require_isin_consistency_for_symbol_fallback"
+    },
+    {
+      "version": "20261222155327",
+      "name": "add_licensed_market_data_import_pipeline"
+    },
+    {
+      "version": "20261222155451",
+      "name": "add_provider_exchange_alias_and_ticker_candidates"
+    },
+    {
+      "version": "20261222155616",
+      "name": "fix_market_data_enqueue_idempotency"
+    },
+    {
+      "version": "20261222200754",
+      "name": "scope_sec_facts_to_active_mvp_universe"
+    },
+    {
+      "version": "20261222201027",
+      "name": "support_sec_cash_paid_dividend_fallback"
+    },
+    {
+      "version": "20261222201250",
+      "name": "prefer_declared_sec_dividends_over_paid_fallback_v3"
+    },
+    {
+      "version": "20261222204028",
+      "name": "fix_sec_dividend_paid_fallback_by_period"
+    },
+    {
+      "version": "20261222204546",
+      "name": "add_realty_income_monthly_dividends_q4_2026"
+    },
+    {
+      "version": "20261222204929",
+      "name": "add_company_dividend_announcements"
+    },
+    {
+      "version": "20261223125323",
+      "name": "add_verified_mvp_security_search"
+    },
+    {
+      "version": "20261223131737",
+      "name": "fix_fundamental_yoy_fiscal_period_matching"
+    },
+    {
+      "version": "20261223141358",
+      "name": "lock_down_public_data_api_access"
+    },
+    {
+      "version": "20261224084509",
+      "name": "add_ex_date_to_company_dividend_announcements"
+    },
+    {
+      "version": "20261224084535",
+      "name": "seed_confirmed_dividend_announcements_december_2026"
+    },
+    {
+      "version": "20261224085146",
+      "name": "add_merck_first_quarter_2027_dividend"
+    },
+    {
+      "version": "20261224085624",
+      "name": "seed_four_confirmed_2027_dividend_announcements"
+    },
+    {
+      "version": "20261224085759",
+      "name": "seed_five_confirmed_2027_dividend_announcements"
+    },
+    {
+      "version": "20261224085859",
+      "name": "seed_five_more_confirmed_2027_dividend_announcements"
+    },
+    {
+      "version": "20261224090051",
+      "name": "seed_two_more_confirmed_2027_dividend_announcements"
+    },
+    {
+      "version": "20261224090222",
+      "name": "add_amgen_q1_2027_dividend_announcement"
+    },
+    {
+      "version": "20261224090748",
+      "name": "add_sec_dividend_filing_monitor"
+    },
+    {
+      "version": "20261224091306",
+      "name": "classify_dividend_filing_candidate_event_types"
+    },
+    {
+      "version": "20261224093011",
+      "name": "add_dividend_newswire_monitor"
+    },
+    {
+      "version": "20261224093337",
+      "name": "import_sec_reviewed_dividends"
+    },
+    {
+      "version": "20261224093457",
+      "name": "add_oracle_dividend_and_close_review_queue"
+    },
+    {
+      "version": "20261224094342",
+      "name": "supplement_dhr_ir_dividends_from_ir"
+    },
+    {
+      "version": "20261224095523",
+      "name": "add_verified_stock_split_adjustments"
+    },
+    {
+      "version": "20261224095635",
+      "name": "round_split_factors_and_flag_split_candidates"
+    },
+    {
+      "version": "20261224095736",
+      "name": "tighten_split_candidate_review_threshold"
+    },
+    {
+      "version": "20261224100446",
+      "name": "add_verified_revenue_tag_approvals"
+    },
+    {
+      "version": "20261224101309",
+      "name": "review_known_price_anomalies"
+    },
+    {
+      "version": "20261224101951",
+      "name": "add_bank_metric_history"
+    },
+    {
+      "version": "20261224102325",
+      "name": "bank_metric_history_quarter_only"
+    },
+    {
+      "version": "20261224110017",
+      "name": "add_sec_sic_company_classifications"
+    },
+    {
+      "version": "20261224110828",
+      "name": "map_sec_sic_to_dividendenpilot_sectors"
+    },
+    {
+      "version": "20261224111023",
+      "name": "add_mvp_search_with_sector_fields"
+    },
+    {
+      "version": "20261224113052",
+      "name": "add_german_sic_industry_labels_and_search_v2"
+    },
+    {
+      "version": "20261224113812",
+      "name": "add_sector_and_industry_search_filters"
+    },
+    {
+      "version": "20261224130258",
+      "name": "add_valuation_aware_search_filters"
+    },
+    {
+      "version": "20261224130737",
+      "name": "add_sec_eps_based_pe_filters"
+    },
+    {
+      "version": "20261224130909",
+      "name": "add_sec_eps_based_pe_filters"
+    },
+    {
+      "version": "20261224133008",
+      "name": "add_server_side_search_sorting"
+    },
+    {
+      "version": "20261224142633",
+      "name": "handle_non_positive_annual_eps"
+    },
+    {
+      "version": "20261227192244",
+      "name": "create_verified_mvp_search_index"
+    },
+    {
+      "version": "20261227193602",
+      "name": "safe_mvp_stock_finder_search_v5"
+    },
+    {
+      "version": "20261227200203",
+      "name": "resolve_mvp_portfolio_isin_or_exact_name"
+    },
+    {
+      "version": "20261227200905",
+      "name": "harden_legacy_public_mvp_search_rpcs"
+    }
+  ],
+  "expected_pending": [
+    {
+      "version": "20261225120000",
+      "name": "bank_metric_quarter_dedup"
+    },
+    {
+      "version": "20261225130000",
+      "name": "scope_public_security_search_to_verified_mvp"
+    },
+    {
+      "version": "20261226094500",
+      "name": "add_nike_january_2027_dividend_announcement"
+    },
+    {
+      "version": "20261226100000",
+      "name": "add_confirmed_january_2027_dividend_announcements"
+    },
+    {
+      "version": "20261226103000",
+      "name": "add_aflac_march_2027_dividend_announcement"
+    },
+    {
+      "version": "20261226110000",
+      "name": "add_confirmed_january_2027_mo_bxp_dividend_announcements"
+    },
+    {
+      "version": "20261226111500",
+      "name": "correct_caterpillar_february_2027_ex_date"
+    },
+    {
+      "version": "20261226120000",
+      "name": "add_confirmed_jan_feb_mar_2027_dividend_announcements"
+    },
+    {
+      "version": "20261226130000",
+      "name": "add_confirmed_jan_feb_mar_2027_dividend_announcements"
+    },
+    {
+      "version": "20261227100000",
+      "name": "add_confirmed_january_march_2027_pfe_psa_dividends"
+    },
+    {
+      "version": "20261227110000",
+      "name": "add_confirmed_january_2027_chubb_dividend"
+    },
+    {
+      "version": "20261227120000",
+      "name": "add_confirmed_february_2027_nucor_dividend"
+    },
+    {
+      "version": "20261227130000",
+      "name": "add_confirmed_january_2027_amphenol_dividend"
+    },
+    {
+      "version": "20261227140000",
+      "name": "add_confirmed_march_2027_mosaic_dividend"
+    },
+    {
+      "version": "20261227150000",
+      "name": "guard_implausible_recurring_dividend_yields"
+    },
+    {
+      "version": "20261227160000",
+      "name": "add_confirmed_february_2027_air_products_dividend"
+    },
+    {
+      "version": "20261227170000",
+      "name": "add_confirmed_january_2027_franklin_templeton_dividend"
+    },
+    {
+      "version": "20261227180000",
+      "name": "add_dividend_status_event_guard"
+    },
+    {
+      "version": "20261227190000",
+      "name": "add_confirmed_january_2027_regency_centers_dividend"
+    },
+    {
+      "version": "20261227200000",
+      "name": "quarantine_untrusted_sec_per_share_dividend_facts"
+    },
+    {
+      "version": "20261227210000",
+      "name": "add_confirmed_january_february_2027_comcast_campbells_dividends"
+    },
+    {
+      "version": "20261227220000",
+      "name": "add_confirmed_january_2027_gpc_mkc_frt_dividends"
+    },
+    {
+      "version": "20261227230000",
+      "name": "add_confirmed_february_2027_american_tower_dividend"
+    },
+    {
+      "version": "20261228000000",
+      "name": "make_reit_pe_not_applicable"
+    }
+  ]
+}

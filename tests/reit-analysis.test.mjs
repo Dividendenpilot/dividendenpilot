@@ -23,11 +23,49 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   html.slice(start, end) +
-    "\nglobalThis.reitTestApi = { getReitRowCurrency, getUniqueReitMetricForPeriod, getLatestUniqueReitMetric, calculateReitMetricGrowth, calculateReitShareCountDifference, formatReitMetricValue, matchReitDividendForAffo, calculateReitDividendGrowthForPeriod, calculateReitTtmAffoPerShare, getAnalysisDividendRows };",
+    "\nglobalThis.reitTestApi = { getReitRowCurrency, getUniqueReitMetricForPeriod, getLatestUniqueReitMetric, calculateReitMetricGrowth, calculateReitShareCountDifference, formatReitMetricValue, matchReitDividendForAffo, calculateReitDividendGrowthForPeriod, calculateReitTtmAffoPerShare, getAnalysisDividendRows, getReitAffoDataFreshness };",
   sandbox,
   { filename: "index.html:reit-analysis-helpers" }
 );
 const api = sandbox.reitTestApi;
+
+
+test("REIT-AFFO-Frische unterscheidet fehlende, aktuelle, veraltete und ungültige Daten", () => {
+  const nowMs = Date.UTC(2026, 11, 31);
+  const missing = api.getReitAffoDataFreshness(null, nowMs);
+  assert.equal(missing.status, "missing");
+  assert.equal(missing.daysSinceReport, null);
+
+  const current = api.getReitAffoDataFreshness({ period_end: "2026-09-30" }, nowMs);
+  assert.equal(current.status, "current");
+  assert.equal(current.daysSinceReport, 92);
+
+  const stale = api.getReitAffoDataFreshness({ period_end: "2026-06-30" }, nowMs);
+  assert.equal(stale.status, "stale");
+  assert.ok(stale.daysSinceReport > 180);
+
+  for (const period_end of ["not-a-date", "2026-02-31", "2027-01-01", ""]) {
+    const unknown = api.getReitAffoDataFreshness({ period_end }, nowMs);
+    assert.equal(unknown.status, "unknown", "Invalid or future period must not be classified as current: " + period_end);
+  }
+  assert.equal(api.getReitAffoDataFreshness({ period_end: "2026-09-30" }, NaN).status, "unknown");
+});
+
+test("REIT-Ampel kennzeichnet fehlende AFFO-Basis getrennt von veralteten AFFO-Daten", () => {
+  const rendererStart = html.indexOf("function renderReitAnalysis(");
+  const rendererEnd = html.indexOf("\nfunction ", rendererStart + 10);
+  assert.ok(rendererStart >= 0 && rendererEnd > rendererStart);
+  const renderer = html.slice(rendererStart, rendererEnd);
+  assert.match(renderer, /const affoFreshness = getReitAffoDataFreshness\(latestAffoPerShare\)/);
+  assert.match(renderer, /affoFreshness\.status !== "missing"/);
+  assert.match(renderer, /REIT-Ampel: Keine AFFO-Basis hinterlegt/);
+  assert.match(renderer, /REIT-Ampel: Datenbestand veraltet/);
+  assert.match(renderer, /REIT-Ampel: AFFO-Berichtsdatum nicht prüfbar/);
+  assert.match(renderer, /Für dieses Unternehmen ist keine AFFO-je-Aktie-Kennzahl hinterlegt/);
+  assert.match(renderer, /FFO, Core FFO, Real Estate FFO und FFO as adjusted werden nicht ersatzweise als AFFO interpretiert/);
+  assert.match(renderer, /AFFO je Aktie \/ AFFO-Ausschüttungsquote: keine Daten/);
+  assert.doesNotMatch(renderer, /dataIsStale = daysSinceReport === null/);
+});
 
 test("REIT-Kennzahlen erkennen Währungen aus currency oder unit, aber erfinden keine", () => {
   assert.equal(api.getReitRowCurrency({ currency: "usd" }), "USD");

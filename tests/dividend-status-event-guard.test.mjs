@@ -13,6 +13,11 @@ const reitMigration = fs.readFileSync(
   path.join(root, "supabase/migrations/20261228000000_make_reit_pe_not_applicable.sql"),
   "utf8"
 );
+const companyAnalysis = fs.readFileSync(
+  path.join(root, "supabase/functions/get-company-analysis/index.ts"),
+  "utf8"
+);
+const frontend = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
 function normalize(source) {
   return source.replace(/\s+/g, " ").toLowerCase();
@@ -60,3 +65,21 @@ for (const functionName of [
     assert.ok(body.includes("public.reit_metrics"));
   });
 }
+
+
+test("Company analysis honours suspension while retaining historical TTM data", function () {
+  const edge = normalize(companyAnalysis);
+  assert.ok(edge.includes('.from("company_dividend_status_events")'));
+  assert.ok(edge.includes('.lte("effective_date", dividendstatustoday)'));
+  assert.ok(edge.includes('.order("effective_date", { ascending: false })'));
+  assert.ok(edge.includes('.order("announcement_date", { ascending: false })'));
+  assert.ok(edge.includes('const isdividendsuspended = dividendstatusevent?.event_type === "suspended"'));
+  assert.ok(edge.includes("const validreporteddividend = reportedttmcandidate &&"));
+  assert.ok(edge.includes("const annualizedreporteddividend = !isdividendsuspended && annualizedcandidate &&"));
+  assert.ok(edge.includes('next_dividend_payment: isdividendsuspended ? null : (() => {'));
+  assert.ok(edge.includes('dividend_data_status: isdividendsuspended ? "suspended" : null'));
+  assert.ok(edge.includes("die ttm-summe bleibt nur als historische zahlungshistorie sichtbar"));
+  const renderedWarning = frontend.includes("if (data.dividend_data_warning)") &&
+    frontend.includes("addTextElement(panel, \"p\", \"analysis-note\", data.dividend_data_warning)");
+  assert.ok(renderedWarning, "The detail panel must render the explicit suspension explanation.");
+});

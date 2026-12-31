@@ -952,6 +952,26 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Offiziell angekündigte Dividendenaussetzung oder Wiederaufnahme.
+    // Das Ereignis ist backend-only und wird erst nach der zugehörigen DB-Migration abgefragt.
+    const dividendStatusToday = new Date().toISOString().slice(0, 10);
+    const {
+      data: dividendStatusEvent,
+      error: dividendStatusEventError,
+    } = await supabase
+      .from("company_dividend_status_events")
+      .select("event_type, announcement_date, effective_date, source, source_document_url")
+      .eq("company_id", security.company_id)
+      .lte("effective_date", dividendStatusToday)
+      .order("effective_date", { ascending: false })
+      .order("announcement_date", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (dividendStatusEventError) {
+      throw new Error(`Dividendenstatus: ${dividendStatusEventError.message}`);
+    }
+
     // Letzter gespeicherter Sparcero-IEX-Tageskurs als kostenloser Fallback.
     // daily_prices ist nach security_id + price_date indiziert.
     const {
@@ -1157,7 +1177,8 @@ Deno.serve(async (req) => {
     const annualizedCandidate = currentSharePrice !== null
       ? calculateAnnualizedDeclaredDividend(analysisDividends, reitDividendPayments || [], dividendAnnouncements || [], quoteCurrency)
       : null;
-    const annualizedReportedDividend = annualizedCandidate &&
+    const isDividendSuspended = dividendStatusEvent?.event_type === "suspended";
+    const annualizedReportedDividend = !isDividendSuspended && annualizedCandidate &&
       Number.isFinite(Number(annualizedCandidate.amount)) &&
       Number(annualizedCandidate.amount) > 0 &&
       currentSharePrice !== null &&
@@ -1171,6 +1192,11 @@ Deno.serve(async (req) => {
       Boolean(reportedTtmCandidate && Number(reportedTtmCandidate.amount) > (currentSharePrice ?? 0)) ||
       Boolean(annualizedCandidate && Number(annualizedCandidate.amount) > (currentSharePrice ?? 0));
     const dividendDataWarning = [
+      isDividendSuspended
+        ? "Das Unternehmen hat die reguläre Dividende offiziell ausgesetzt" +
+          (dividendStatusEvent.announcement_date ? " (Unternehmensmitteilung vom " + dividendStatusEvent.announcement_date + ")" : "") +
+          ". Eine annualisierte laufende Rendite und der nächste Zahlungstermin werden deshalb ausgeblendet. Die TTM-Summe bleibt nur als historische Zahlungshistorie sichtbar."
+        : null,
       quarterDividendWarning,
       hasImplausibleDividendRate
         ? "Eine gemeldete wiederkehrende Dividendenrate oder TTM-Summe würde mehr als 100 % des aktuellen Aktienkurses betragen. Der betroffene Dividendenbetrag und die daraus abgeleitete Rendite werden bis zur Quellenprüfung ausgeblendet; die SEC-Rohdaten bleiben unverändert."
@@ -1216,8 +1242,16 @@ Deno.serve(async (req) => {
       annualized_dividend_source: annualizedReportedDividend?.source ?? null,
       annualized_dividend_period: annualizedReportedDividend?.period ?? null,
       dividend_yield_annualized_pct: annualizedDividendYieldPct,
+      dividend_data_status: isDividendSuspended ? "suspended" : null,
+      dividend_status_event: dividendStatusEvent ? {
+        event_type: dividendStatusEvent.event_type,
+        announcement_date: dividendStatusEvent.announcement_date,
+        effective_date: dividendStatusEvent.effective_date,
+        source: dividendStatusEvent.source,
+        source_document_url: dividendStatusEvent.source_document_url,
+      } : null,
       dividend_announcements: dividendAnnouncements || [],
-      next_dividend_payment: (() => {
+      next_dividend_payment: isDividendSuspended ? null : (() => {
         const today = new Date().toISOString().slice(0, 10);
         const nextPayment = (dividendAnnouncements || [])
           .filter(row =>

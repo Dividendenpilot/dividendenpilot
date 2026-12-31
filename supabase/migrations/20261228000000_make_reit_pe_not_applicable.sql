@@ -471,6 +471,9 @@ with candidate_rows as (
     limit 1
   ) eps on true
   where s.active is true
+    and coalesce(length(trim(search_text)), 0) <= 80
+    and coalesce(length(trim(sector_filter)), 0) <= 120
+    and coalesce(length(trim(industry_filter)), 0) <= 160
     and (
       nullif(trim(search_text), '') is null
       or s.ticker ilike '%' || trim(search_text) || '%'
@@ -579,7 +582,11 @@ with inputs as (
     i.ordinality
   from generate_series(
     1,
-    least(coalesce(cardinality(isin_values),0),50)
+    case
+      when coalesce(cardinality(name_values),0) <= 50
+        then least(coalesce(cardinality(isin_values),0),50)
+      else 0
+    end
   ) as i(ordinality)
 ),
 normalized_inputs as (

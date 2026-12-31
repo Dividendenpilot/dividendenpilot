@@ -873,3 +873,24 @@ Der aktuelle Supabase-Security-Advisor meldet drei bewusst öffentlich ausführb
 - Fünf ungenutzte Indizes sind INFO-Hinweise. Keine Indexlöschung ohne workload-basierte Analyse.
 
 Die Anpassungen sind noch nicht live. Sie erfolgen innerhalb einer bereits ausstehenden Migration; Anzahl und Ledger-Zuordnung bleiben daher **91 lokale SQL-Dateien, 67 angewendet und 24 ausstehend**. Live-RPCs und Datenbank wurden nicht verändert.
+
+
+---
+
+## 42. Kalenderabdeckung: fehlende GD-/ABT-Datenbank-Seeds ergänzt · 31.12.2026
+
+Ein Abgleich der 66 dokumentierten Zahlungstermine mit dem tatsächlichen Datenbankpfad der öffentlichen Kalender-Edge-Function hat zwei Lücken offengelegt. Die Kalender-API liest ausschließlich aus `company_dividend_announcements` und beschränkt die Ausgabe auf aktive, verifizierte MVP-Zuordnungen. General Dynamics (GD) und Abbott (ABT) standen bereits in der geprüften Kalenderdokumentation, hatten aber noch keinen passenden Live-Ankündigungsdatensatz. Beide Listings selbst sind aktiv und besitzen eine aktive, verifizierte `sparcero_iex`-Zuordnung.
+
+### Gegenprobe anhand der Primärquellen
+
+- **GD:** General Dynamics veröffentlichte die Erklärung am 02.12.2026: 1,59 USD je Aktie, Record Date 15.01.2027, Zahlung 05.02.2027. Quelle: https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/
+- **ABT:** Abbott veröffentlichte die Erklärung am 11.12.2026: 0,67 USD je Aktie, Record Date 15.01.2027, Zahlung 16.02.2027. Quelle: https://abbott.mediaroom.com/2026-12-11-Abbott-increases-quarterly-dividend-for-55th-consecutive-year
+- Beide geprüften Erklärungen nennen keinen Ex-Tag. Die Seeds setzen `ex_date = NULL`; ein Ex-Tag wird nicht aus dem Record Date abgeleitet.
+
+### Änderung und Regression
+
+Die beiden Einträge wurden zur bereits ausstehenden Sammelmigration `20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql` ergänzt. Sie verwenden wie die übrigen Seeds nur aktive Wertpapiere mit aktiver, verifizierter IEX-Zuordnung und `ON CONFLICT DO NOTHING`. Dadurch steigt die Anzahl der lokalen Migrationsdateien nicht; es bleiben **91 lokal / 67 registriert / 24 ausstehend**.
+
+Die Kalender-Regressionstests prüfen jetzt zusätzlich, dass beide dokumentierten Termine auch tatsächlich in einer Datenbank-Seed-Migration enthalten sind. Die erwartete Zahl eindeutiger 2027-Seed-Ticker über die Migrationshistorie erhöht sich von 52 auf 54; die öffentliche Kalenderdokumentation bleibt bei 66 Zahlungsterminen.
+
+**Live unverändert:** Die beiden Seeds sind noch nicht angewendet. Die Datenbank-Liveabfrage hatte zuvor für GD und ABT keinen Ankündigungsdatensatz ergeben; nach einem freigegebenen Migrationslauf muss die Kalender-API beide Termine in einem Postcheck zurückgeben. Die vorhandene historische Baseline- und Dry-Run-Sperre bleibt bestehen.

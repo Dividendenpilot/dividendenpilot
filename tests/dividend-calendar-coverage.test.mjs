@@ -9,6 +9,10 @@ const coverage = fs.readFileSync(
   path.join(root, "docs/dividend-calendar-coverage.md"),
   "utf8"
 );
+const q1DividendSeeds = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261226130000_add_confirmed_jan_feb_mar_2027_dividend_announcements.sql"),
+  "utf8"
+);
 const calendarYear2027 = coverage.split("## Zusätzlich bestätigte Zahlungstermine im Kalenderjahr 2026")[0];
 const calendarRows = calendarYear2027.split("\n").filter(line =>
   /^\|\s\d{2}\.\d{2}\.\s\|\s[A-Z.]+\s\|/.test(line)
@@ -73,7 +77,7 @@ test("Every prepared 2027 dividend seed is represented in the public coverage ca
     const rows = sql.matchAll(/\(\s*'([A-Z.]{1,6})'\s*,\s*DATE\s*'[^']+'\s*,\s*(?:NULL::date|DATE\s*'[^']+')\s*,\s*DATE\s*'[^']+'\s*,\s*DATE\s*'(2027-\d{2}-\d{2})'/g);
     for (const match of rows) seededTickers.add(match[1]);
   }
-  assert.equal(seededTickers.size, 52, "Expected 52 distinct 2027 dividend seed tickers across the migration history");
+  assert.equal(seededTickers.size, 54, "Expected 54 distinct 2027 dividend seed tickers across the migration history");
   const coveredTickers = new Set(calendarRows.map(line => line.split("|")[2].trim()));
   for (const ticker of seededTickers) {
     assert.ok(coveredTickers.has(ticker), "Prepared dividend seed missing from public calendar: " + ticker);
@@ -162,9 +166,17 @@ test("Pfizer's official dividend history confirms the March 2027 payment ex-date
 });
 
 
-test("General Dynamics confirmed February payment and primary source are documented", () => {
+test("General Dynamics confirmed February payment is seeded into the database-backed calendar", () => {
   assert.ok(calendarRows.includes("| 05.02. | GD | 1,59 USD | 15.01.2027 | – |"));
-  assert.ok(coverage.includes("https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/"));
+  assert.ok(q1DividendSeeds.includes("('GD', DATE '2026-12-02', NULL::date, DATE '2027-01-15', DATE '2027-02-05'"));
+  assert.ok(q1DividendSeeds.includes("1.59::numeric, 'USD', 'quarterly'"));
+  assert.ok(q1DividendSeeds.includes("https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/"));
+});
+test("Abbott confirmed February payment is seeded into the database-backed calendar", () => {
+  assert.ok(calendarRows.includes("| 16.02. | ABT | 0,67 USD | 15.01.2027 | – |"));
+  assert.ok(q1DividendSeeds.includes("('ABT', DATE '2026-12-11', NULL::date, DATE '2027-01-15', DATE '2027-02-16'"));
+  assert.ok(q1DividendSeeds.includes("0.67::numeric, 'USD', 'quarterly'"));
+  assert.ok(q1DividendSeeds.includes("https://abbott.mediaroom.com/2026-12-11-Abbott-increases-quarterly-dividend-for-55th-consecutive-year"));
 });
 
 test("Abbott confirmed February payment and primary source are documented", () => {

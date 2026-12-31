@@ -41,7 +41,15 @@ WITH seed(ticker, announcement_date, ex_date, record_date, payment_date,
     ('CCI', DATE '2026-11-05', DATE '2026-12-15', DATE '2026-12-15', DATE '2026-12-31',
      1.0625::numeric, 'USD', 'quarterly',
      'Crown Castle official quarterly common stock dividend declaration · 05.11.2026',
-     'https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-declares-quarterly-common-stock-dividend-53')
+     'https://investor.crowncastle.com/news-releases/news-release-details/crown-castle-declares-quarterly-common-stock-dividend-53'),
+    ('GD', DATE '2026-12-02', NULL::date, DATE '2027-01-15', DATE '2027-02-05',
+     1.59::numeric, 'USD', 'quarterly',
+     'General Dynamics official dividend declaration · 02.12.2026',
+     'https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/'),
+    ('ABT', DATE '2026-12-11', NULL::date, DATE '2027-01-15', DATE '2027-02-16',
+     0.67::numeric, 'USD', 'quarterly',
+     'Abbott official dividend increase and declaration · 11.12.2026',
+     'https://abbott.mediaroom.com/2026-12-11-Abbott-increases-quarterly-dividend-for-55th-consecutive-year')
 )
 INSERT INTO public.company_dividend_announcements
   (company_id, announcement_date, ex_date, record_date, payment_date,

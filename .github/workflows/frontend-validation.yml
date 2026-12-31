@@ -8,6 +8,7 @@ on:
       - main
       - 'improve/**'
       - 'integration/**'
+      - 'release/**'
   workflow_dispatch:
 
 permissions:

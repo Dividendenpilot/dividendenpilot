@@ -20,24 +20,24 @@ function normalize(source) {
 
 function extractFunction(source, functionName) {
   const start = source.toLowerCase().indexOf(
-    \`create or replace function public.\${functionName.toLowerCase()}(\`
+    "create or replace function public." + functionName.toLowerCase() + "("
   );
-  assert.ok(start >= 0, \`Missing function public.\${functionName}\`);
+  assert.ok(start >= 0, "Missing function public." + functionName);
   const bodyStart = source.indexOf("AS $function$", start);
-  assert.ok(bodyStart > start, \`Missing SQL body for public.\${functionName}\`);
+  assert.ok(bodyStart > start, "Missing SQL body for public." + functionName);
   const bodyEnd = source.indexOf("$function$;", bodyStart);
-  assert.ok(bodyEnd > bodyStart, \`Missing SQL terminator for public.\${functionName}\`);
+  assert.ok(bodyEnd > bodyStart, "Missing SQL terminator for public." + functionName);
   return normalize(source.slice(bodyStart, bodyEnd));
 }
 
-test("Dividend status event table is backend-only and protected by RLS", () => {
+test("Dividend status event table is backend-only and protected by RLS", function () {
   const normalized = normalize(eventMigration);
   assert.ok(normalized.includes("alter table public.company_dividend_status_events enable row level security"));
   assert.ok(normalized.includes("revoke all on table public.company_dividend_status_events from public, anon, authenticated"));
   assert.ok(normalized.includes("grant select,insert,update,delete on table public.company_dividend_status_events to service_role"));
 });
 
-test("FMC suspension event is explicitly sourced and dated", () => {
+test("FMC suspension event is explicitly sourced and dated", function () {
   const normalized = normalize(eventMigration);
   assert.ok(normalized.includes("s.ticker='fmc'"));
   assert.ok(normalized.includes("'suspended',date '2026-12-21',date '2026-12-21'"));
@@ -48,7 +48,7 @@ for (const functionName of [
   "search_mvp_securities_with_valuation_filters_v4",
   "search_mvp_securities_with_valuation_filters_v5"
 ]) {
-  test(\`\${functionName} keeps the latest dividend-status event authoritative\`, () => {
+  test(functionName + " keeps the latest dividend-status event authoritative", function () {
     const body = extractFunction(reitMigration, functionName);
     assert.ok(body.includes("from public.company_dividend_status_events e"));
     assert.ok(body.includes("e.effective_date <= current_date"));

@@ -916,3 +916,19 @@ Ein read-only Vergleich von `information_schema.columns`, `pg_get_viewdef`, `pg_
 - Die drei Funktionen laufen live als `SECURITY DEFINER` unter Eigentümer `postgres` mit leerem `search_path`; die vorbereiteten Definitionen behalten diese Sicherheitskonfiguration bei.
 
 **Einordnung:** Dieser Abgleich reduziert das Risiko von Spalten- oder Rückgabetyp-Inkompatibilitäten bei den vorbereiteten Ersetzungen. Er beweist weder einen vollständigen Clean-Replay noch die Ausführbarkeit sämtlicher abhängiger SQL-/PLpgSQL-Körper. Dafür bleiben die fehlende historische Baseline, ein echter CLI-Dry-Run und die gesonderte Live-Freigabe erforderlich. Die Datenbank wurde nur gelesen.
+
+
+---
+
+## 44. Legacy-Such-RPC v4 bleibt nach der letzten Migration intern · 31.12.2026
+
+Beim Abgleich der ACLs ist eine letzte Reihenfolge-Regression aufgefallen: Die Härtungsmigration `20261227200905_harden_legacy_public_mvp_search_rpcs.sql` entzieht der älteren Suchfunktion v4 den öffentlichen Zugriff. Die spätere REIT-KGV-Migration `20261228000000_make_reit_pe_not_applicable.sql` hätte diesen Zugriff durch ein erneutes `GRANT EXECUTE` an `anon` und `authenticated` wieder aktiviert.
+
+Die finale Migration ist korrigiert:
+
+- `search_mvp_securities_with_valuation_filters_v4` widerruft nun explizit `PUBLIC`, `anon` und `authenticated`; nur `service_role` bleibt berechtigt.
+- `search_mvp_securities_with_valuation_filters_v5` bleibt die bewusst öffentliche, für den Browser verwendete MVP-Suchfunktion. Sie besitzt die zusätzlichen Eingabegrenzen und die Status-/REIT-Korrekturen.
+- Der Depot-Resolver und die Filteroptionen bleiben die zwei weiteren bewusst öffentlichen MVP-RPCs.
+- Die neue Regression prüft die ACL-Sektion der letzten Migration direkt. Der Live-Abgleich hatte bereits den korrekten aktuellen Zustand gezeigt: v4 nur `postgres/service_role`, v5 weiterhin für `anon/authenticated`.
+
+Damit stellt die letzte Migration den durch die vorangehende Härtungsmigration gewünschten Zugriffsumfang wieder her, statt ihn am Ende der Kette versehentlich aufzuweichen. Die Änderung ist nur im Migrationsquelltext; die Live-Datenbank wurde nicht geschrieben.

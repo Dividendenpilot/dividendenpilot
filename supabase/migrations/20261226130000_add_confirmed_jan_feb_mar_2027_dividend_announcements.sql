@@ -1,8 +1,11 @@
--- Seed seven issuer-confirmed Q1 2027 common-share dividend payments.
+-- Seed eight issuer-confirmed Q1 2027 common-share dividend payments plus
+-- Crown Castle's confirmed Dec. 31, 2026 payment.
 -- Use the confirmed cash amount and payment/record dates from the issuer release.
 -- Ex-dates remain NULL unless the issuer explicitly confirmed one.
 -- KMB is listed on Nasdaq; the security must still be active and exactly mapped.
 -- Sources:
+-- https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/
+-- https://abbott.mediaroom.com/2026-12-11-Abbott-increases-quarterly-dividend-for-55th-consecutive-year
 -- https://investors.generalmills.com/press-releases/press-release-details/2026/General-Mills-Quarterly-Dividend-Declared-183fb67d5/default.aspx
 -- https://investors.thecloroxcompany.com/news/news-details/2026/Clorox-Declares-Regular-Quarterly-Dividend-of-1-25-Per-Share-553801cb4/default.aspx
 -- https://investor.hormelfoods.com/news-and-events/news/news-details/2026/Hormel-Foods-Corporation-Announces-Increase-to-Quarterly-Dividend-Marking-61st-Consecutive-Year-with-a-Quarterly-Increase/default.aspx

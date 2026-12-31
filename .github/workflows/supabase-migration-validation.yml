@@ -33,8 +33,8 @@ jobs:
       - name: SQL-Dateien und PostgreSQL-17-Syntax prüfen
         run: python scripts/validate-migrations.py
 
-      - name: Remote-Ledger-Snapshot mit lokalem Migrationssatz abgleichen
-        run: python scripts/validate_migration_ledger.py
-
       - name: Unit-Tests für Migrations-Ledger-Preflight
         run: python -m unittest discover -s scripts -p 'test_*.py'
+
+      - name: Remote-Ledger-Snapshot mit lokalem Migrationssatz abgleichen
+        run: python scripts/validate_migration_ledger.py

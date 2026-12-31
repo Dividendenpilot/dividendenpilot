@@ -23,7 +23,7 @@ vm.runInContext(
     "portfolioSecurityFromSearchResult, isSafePortfolioResolverMatch, makePortfolioMappingKey, " +
     "buildDirectoryIndexes, resolvePortfolioSecurity, samePortfolioMap, hasPortfolioImportChanges, parseCsvRecords, csvNumber, csvDate, " +
     "nextFallbackTradeOccurrence, makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
-    "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup" +
+    "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup, getPortfolioImportNoticeCounts" +
   "};",
   sandbox,
   { filename: "index.html:portfolio-helpers" }
@@ -88,6 +88,39 @@ test("das vollständige Inline-JavaScript ist syntaktisch gültig", () => {
       () => new vm.Script(source, { filename: `index.html:inline-${index + 1}` })
     );
   });
+});
+
+
+test("Depot-CSV-Vorschau zählt separat erklärte Kapitalmaßnahmen und DELIVERY-Zeilen nicht doppelt", () => {
+  const tradeRepublic = api.getPortfolioImportNoticeCounts({
+    ignored: 3,
+    unsupported: 1,
+    corporateActions: 1,
+    transferReceipts: 1,
+    otherDeliveryEntries: 1
+  });
+  assert.deepEqual(plain(tradeRepublic), { ignored: 2, unsupported: 0 });
+
+  const scalable = api.getPortfolioImportNoticeCounts({
+    ignored: 0,
+    unsupported: 3,
+    corporateActions: 1,
+    transferReceipts: 0,
+    otherDeliveryEntries: 0
+  });
+  assert.deepEqual(plain(scalable), { ignored: 0, unsupported: 2 });
+
+  const ordinaryUnsupported = api.getPortfolioImportNoticeCounts({
+    ignored: 1,
+    unsupported: 2,
+    corporateActions: 0,
+    otherDeliveryEntries: 0
+  });
+  assert.deepEqual(plain(ordinaryUnsupported), { ignored: 1, unsupported: 2 });
+
+  assert.match(html, /const noticeCounts = getPortfolioImportNoticeCounts\(state\.parsed\)/);
+  assert.match(html, /if \(noticeCounts\.ignored\)/);
+  assert.match(html, /if \(noticeCounts\.unsupported\)/);
 });
 
 test("Depot-Backup-Oberfläche besitzt eindeutige IDs und alle Bedienelemente", () => {

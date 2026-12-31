@@ -1481,7 +1481,14 @@ async function runCompanyComparison() {
       ["Umsatz letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.revenue_value,f.currency)+" · "+(f.period_type==="annual"?"Geschäftsjahr":"Quartal")+" "+(f.quarter_end||""):"Nicht verfügbar";}],
       ["Nettogewinn letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.net_income_value,f.currency)+" · "+(f.quarter_end||""):"Nicht verfügbar";}],
       ["Operativer Cashflow letzter Zeitraum",e=>{const f=(e.data.fundamentals||[])[0];return f?comparisonValue(f.operating_cash_flow_value,f.currency)+" · "+(f.quarter_end||""):"Nicht verfügbar";}],
-      ["KGV (letztes Geschäftsjahr)",e=>e.item.pe_ratio==null?(e.item.pe_data_status==="not_applicable_reit"?"Nicht anwendbar (REIT; FFO/AFFO)":e.item.pe_data_status==="non_positive_eps"?"Nicht aussagekräftig (EPS ≤ 0)":"Nicht verfügbar"):comparisonValue(e.item.pe_ratio)+(e.item.pe_eps_period_end?" · EPS bis "+e.item.pe_eps_period_end:"")]
+      ["KGV (letztes Geschäftsjahr)",e=>{
+        const isReitForPe = e.item.pe_data_status === "not_applicable_reit" || isReitCompany(e.item);
+        return isReitForPe
+          ? "Nicht anwendbar (REIT; FFO/AFFO)"
+          : e.item.pe_ratio == null
+            ? (e.item.pe_data_status === "non_positive_eps" ? "Nicht aussagekräftig (EPS ≤ 0)" : "Nicht verfügbar")
+            : comparisonValue(e.item.pe_ratio) + (e.item.pe_eps_period_end ? " · EPS bis " + e.item.pe_eps_period_end : "");
+      }]
     ];
     const tbody=document.createElement("tbody");
     rows.forEach(([label,getter])=>{const tr=document.createElement("tr"),th=document.createElement("th");th.scope="row";th.textContent=label;tr.appendChild(th);analyses.forEach(entry=>{const td=document.createElement("td");td.textContent=getter(entry);tr.appendChild(td);});tbody.appendChild(tr);});
@@ -1517,8 +1524,10 @@ function getSortedSearchResults(items) {
     const key = currentSearchSort === "yield" ? "dividend_yield_annualized_pct" : "pe_ratio";
     const direction = currentSearchSort === "yield" ? -1 : 1;
     return sorted.sort((a, b) => {
-      const aValue = a[key] === null || a[key] === undefined ? NaN : Number(a[key]);
-      const bValue = b[key] === null || b[key] === undefined ? NaN : Number(b[key]);
+      const aIsReitForPe = key === "pe_ratio" && (a.pe_data_status === "not_applicable_reit" || isReitCompany(a));
+      const bIsReitForPe = key === "pe_ratio" && (b.pe_data_status === "not_applicable_reit" || isReitCompany(b));
+      const aValue = aIsReitForPe || a[key] === null || a[key] === undefined ? NaN : Number(a[key]);
+      const bValue = bIsReitForPe || b[key] === null || b[key] === undefined ? NaN : Number(b[key]);
       const aValid = Number.isFinite(aValue), bValid = Number.isFinite(bValue);
       if (!aValid && !bValid) return String(a.ticker || "").localeCompare(String(b.ticker || ""));
       if (!aValid) return 1;
@@ -1598,8 +1607,9 @@ function renderSearchResults() {
               ? "Die hinterlegte Dividendenrate stammt aus einer älteren Meldung. Eine aktuelle Bestätigung liegt nicht vor; wir blenden sie aus."
               : "Dividendenrendite derzeit nicht belastbar berechenbar"
     );
-    if (item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
-    else addTextElement(card, "p", "search-result-yield muted", item.pe_data_status === "not_applicable_reit" ? "KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger." : item.pe_data_status === "non_positive_eps" ? "Kein KGV: Das letzte Geschäftsjahr weist ein nicht positives EPS aus." : "KGV derzeit nicht belastbar berechenbar");
+    const isReitForPe = item.pe_data_status === "not_applicable_reit" || isReitCompany(item);
+    if (!isReitForPe && item.pe_ratio !== null && item.pe_ratio !== undefined && Number.isFinite(Number(item.pe_ratio))) addTextElement(card, "p", "search-result-yield", "KGV (letztes Geschäftsjahr): " + comparisonValue(item.pe_ratio) + (item.pe_eps_period_end ? " · EPS bis " + item.pe_eps_period_end : ""));
+    else addTextElement(card, "p", "search-result-yield muted", isReitForPe ? "KGV nicht anwendbar: Für REITs sind FFO/AFFO aussagekräftiger." : item.pe_data_status === "non_positive_eps" ? "Kein KGV: Das letzte Geschäftsjahr weist ein nicht positives EPS aus." : "KGV derzeit nicht belastbar berechenbar");
     const compareButton=document.createElement("button");compareButton.type="button";compareButton.className="comparison-toggle";
     const isSelected=selectedComparisonItems.some(saved=>String(saved.security_id)===String(item.security_id));
     compareButton.setAttribute("aria-pressed",isSelected?"true":"false");compareButton.textContent=isSelected?"✓ Für Vergleich ausgewählt":"Für Vergleich auswählen";
@@ -1693,17 +1703,28 @@ async function searchSecurities() {
     });
     if (requestId !== activeSearchRequest) return;
     if (error) throw error;
-    if (!data || data.length === 0) {
+    const hasPeFilter = Boolean(minPeRatio || maxPeRatio);
+    const safeData = Array.isArray(data)
+      ? (hasPeFilter
+          ? data.filter(item => item.pe_data_status !== "not_applicable_reit" && !isReitCompany(item))
+          : data)
+      : [];
+    const excludedReitCount = (Array.isArray(data) ? data.length : 0) - safeData.length;
+    if (safeData.length === 0) {
       currentSearchResults = [];
       renderSearchResults();
-      status.textContent = "Keine passenden Wertpapiere gefunden. Prüfe die Schreibweise, versuche einen kürzeren Suchbegriff oder klicke oben auf ein Beispiel, um die Filter zurückzusetzen.";
+      status.textContent = "Keine passenden Wertpapiere gefunden. Prüfe die Schreibweise, versuche einen kürzeren Suchbegriff oder klicke oben auf ein Beispiel, um die Filter zurückzusetzen." +
+        (excludedReitCount > 0 ? " " + excludedReitCount + " REIT(s) wurden ausgeschlossen, da das EPS-basierte KGV für sie nicht anwendbar ist." : "");
       return;
     }
-    status.textContent = data.length === 50
+    status.textContent = safeData.length === 50
       ? "50 Treffer angezeigt. Verfeinere die Suche oder die Filter für eine kleinere Auswahl."
-      : data.length + " Treffer gefunden. Wähle ein Unternehmen für die Detailanalyse aus.";
+      : safeData.length + " Treffer gefunden. Wähle ein Unternehmen für die Detailanalyse aus.";
+    if (excludedReitCount > 0) {
+      status.textContent += " " + excludedReitCount + " REIT(s) wurden beim KGV-Filter ausgeschlossen.";
+    }
 
-    currentSearchResults = data;
+    currentSearchResults = safeData;
     renderSearchResults();
   } catch (error) {
     if (requestId === activeSearchRequest) {
@@ -2896,10 +2917,12 @@ function renderCompanyAnalysis(panel, data) {
       ? "Nur IEX-Handelsvolumen, kein konsolidierter US-Marktpreis; nicht split- oder dividendenbereinigt."
       : quoteStatus;
     addMetric(marketGrid, isIexDailyClose ? "Letzter IEX-Tages-Schlusskurs" : "Letzter Profilkurs", formatNumber(marketQuote.price, 2) + " " + quoteCurrency, quoteSource + " · " + quoteTiming + " · " + quoteCaveat);
-    if (searchValuation.pe_ratio !== null && searchValuation.pe_ratio !== undefined && Number.isFinite(Number(searchValuation.pe_ratio))) {
+    const peNotApplicableReit = searchValuation.pe_data_status === "not_applicable_reit" ||
+      isReitCompany(company) || isReitCompany(searchValuation);
+    if (!peNotApplicableReit && searchValuation.pe_ratio !== null && searchValuation.pe_ratio !== undefined && Number.isFinite(Number(searchValuation.pe_ratio))) {
       addMetric(marketGrid, "KGV (letztes Geschäftsjahr)", formatNumber(searchValuation.pe_ratio, 2), "SEC-EPS bis " + (searchValuation.pe_eps_period_end || "unbekannt") + " · Ein Jahreswert, keine Prognose. Bei REITs sind FFO/AFFO meist aussagekräftiger.");
     } else {
-      const peUnavailableStatus = searchValuation.pe_data_status;
+      const peUnavailableStatus = peNotApplicableReit ? "not_applicable_reit" : searchValuation.pe_data_status;
       const peUnavailableLabel = peUnavailableStatus === "not_applicable_reit"
         ? "Nicht anwendbar (REIT)"
         : "Nicht verfügbar";

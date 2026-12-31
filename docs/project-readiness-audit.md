@@ -771,3 +771,26 @@ Dazu wurden Datums-/Statusfälle als Helper-Tests aufgenommen (fehlend, aktuell,
 - Die Korrektur wurde auf integration/reconcile-migration-duplicates übertragen. Sie verändert weder REIT-Rohdaten noch Live-Metriken oder die Datenbank.
 
 **Unverändert:** Keine Live-Migration, kein Edge-Function-Deployment, kein Merge nach main und keine Production-Promotion.
+
+
+---
+
+## 37. Broker-CSV: Asset-Class-Schutz und doppelte Warnzähler beseitigt · 31.12.2026
+
+Ein zusätzlicher Sicherheitscheck des Trade-Republic-Exports hat gezeigt, dass die CSV-Spalte asset_class bisher nicht zur Buchungszuordnung verwendet wurde. Im verifizierten 200er-MVP gibt es ETF-Ticker BTC und ETH sowie die Aktie LINK. Eine Krypto- oder Derivatebuchung mit einem solchen Symbol darf nicht allein aufgrund des gleichen Tickers als Aktienbestand importiert werden.
+
+Die Feature-Version prüft nun die Asset-Klasse vor jeder Zuordnung:
+- STOCK: Import über eindeutige ISIN, ersatzweise eindeutigen Ticker.
+- FUND: nur mit gültiger ISIN; eine bloße Ticker-/Namensauflösung wird nicht verwendet.
+- CRYPTO, DERIVATIVE, BOND und andere nicht unterstützte nicht leere Klassen: werden nicht als Aktienbestände importiert und erhalten einen eigenen Vorschauhinweis.
+- Bei älteren Exporten ohne asset_class bleibt die bisherige Kompatibilitätslogik bestehen.
+
+Drei neue Regressionstestfälle belegen unter anderem, dass CRYPTO/BTC nicht auf den Grayscale-Bitcoin-ETF-Ticker BTC fällt und DERIVATIVE/LINK nicht der Interlink-Aktie zugeordnet wird. Ein Fonds mit gültiger ISIN bleibt über diese eindeutige Kennung zuordenbar.
+
+Außerdem zählt die Importvorschau Kapitalmaßnahmen, unbekannte DELIVERY-Bewegungen und nicht unterstützte Asset-Klassen nicht mehr zusätzlich in den allgemeinen Warnzählern. Die spezifischen Warnungen bleiben erhalten, jede Buchung wird in der Vorschau aber nur einer passenden Warnkategorie zugerechnet.
+
+CI auf Feature-Commit 84ad2e7c539dc69184a5e77c05a4a05a26126573:
+- Frontend: **378/378 Tests bestanden**, Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+- Migrations-CI: PostgreSQL-17-Parser erfolgreich, 7/7 Ledger-Unit-Tests und Offline-Abgleich 67 angewendet / 91 lokal / 24 ausstehend erfolgreich.
+
+**Weiterhin offener Realdatei-Test:** Je ein vollständig anonymisierter Originalexport von Trade Republic und Scalable Capital fehlt. Der Test mit repräsentativen Fixtures ersetzt diesen letzten End-to-End-Abgleich nicht.

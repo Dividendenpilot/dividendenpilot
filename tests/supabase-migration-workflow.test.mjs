@@ -55,5 +55,6 @@ test("migration CI verifies the dated remote ledger snapshot offline", () => {
 
  
 test("migration CI runs on feature and reconciled integration branches", () => {
-  assert.match(workflow, /push:\n    branches:\n      - main\n      - 'improve\/\*\*'\n      - 'integration\/\*\*'/);
+  assert.match(workflow, /push:\n    branches:\n      - main\n      - 'improve\/\*\*'\n      - 'integration\/\*\*'/
+      - 'release\/\\*\\*'/);
 });

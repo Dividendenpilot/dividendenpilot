@@ -2922,15 +2922,16 @@ function renderCompanyAnalysis(panel, data) {
     if (!peNotApplicableReit && searchValuation.pe_ratio !== null && searchValuation.pe_ratio !== undefined && Number.isFinite(Number(searchValuation.pe_ratio))) {
       addMetric(marketGrid, "KGV (letztes Geschäftsjahr)", formatNumber(searchValuation.pe_ratio, 2), "SEC-EPS bis " + (searchValuation.pe_eps_period_end || "unbekannt") + " · Ein Jahreswert, keine Prognose. Bei REITs sind FFO/AFFO meist aussagekräftiger.");
     } else {
-      const peUnavailableStatus = peNotApplicableReit ? "not_applicable_reit" : searchValuation.pe_data_status;
-      const peUnavailableLabel = peUnavailableStatus === "not_applicable_reit"
+      const peUnavailableStatus = searchValuation.pe_data_status;
+      const normalizedPeUnavailableStatus = peNotApplicableReit ? "not_applicable_reit" : peUnavailableStatus;
+      const peUnavailableLabel = normalizedPeUnavailableStatus === "not_applicable_reit"
         ? "Nicht anwendbar (REIT)"
         : "Nicht verfügbar";
-      const peUnavailableReason = peUnavailableStatus === "not_applicable_reit"
+      const peUnavailableReason = normalizedPeUnavailableStatus === "not_applicable_reit"
         ? (reitMetrics.length
             ? "Das EPS-basierte KGV ist für REITs nicht anwendbar. Die hinterlegten FFO-/AFFO-Kennzahlen werden im separaten REIT-Abschnitt geprüft."
             : "Das EPS-basierte KGV ist für REITs nicht anwendbar. FFO/AFFO sind die passendere Bewertungsbasis, sind für dieses Unternehmen in Dividendenpilot derzeit jedoch noch nicht hinterlegt.")
-        : peUnavailableStatus === "non_positive_eps"
+        : normalizedPeUnavailableStatus === "non_positive_eps"
           ? "Das letzte Geschäftsjahr weist ein nicht positives EPS aus; ein KGV ist daher nicht aussagekräftig."
           : "Kein ausreichend aktueller, passender SEC-EPS-Wert in der Kurswährung.";
       addMetric(marketGrid, "KGV", peUnavailableLabel, peUnavailableReason);

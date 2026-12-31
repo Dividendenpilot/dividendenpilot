@@ -4424,6 +4424,18 @@ function buildPortfolioPositions(transactions, manualMappings, manualOverrides =
     });
 }
 
+function getPortfolioImportNoticeCounts(parsed) {
+  const count = key => {
+    const value = Number(parsed && parsed[key]);
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  };
+  const corporateActions = count("corporateActions");
+  return {
+    ignored: Math.max(0, count("ignored") - corporateActions),
+    unsupported: Math.max(0, count("unsupported") - corporateActions - count("otherDeliveryEntries"))
+  };
+}
+
 function formatPortfolioQuantity(value) {
   return Number(value).toLocaleString("de-DE", { maximumFractionDigits: 8 });
 }
@@ -4745,8 +4757,9 @@ function renderPortfolioImportPreview() {
   });
 
   const notes = [];
-  if (state.parsed.ignored) notes.push(state.parsed.ignored + " andere Buchungen (z. B. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert; sie fließen nicht in die Bestandsberechnung ein.");
-  if (state.parsed.unsupported) notes.push(state.parsed.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
+  const noticeCounts = getPortfolioImportNoticeCounts(state.parsed);
+  if (noticeCounts.ignored) notes.push(noticeCounts.ignored + " andere Buchungen (z. B. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert; sie fließen nicht in die Bestandsberechnung ein.");
+  if (noticeCounts.unsupported) notes.push(noticeCounts.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
   if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
   if (state.parsed.transferReceipts) notes.push(state.parsed.transferReceipts + " Depotüberträge (FREE_RECEIPT) wurden als Zugang zur Stückzahl erfasst. Ursprüngliches Kaufdatum und Anschaffungswert können daraus nicht rekonstruiert werden; prüfe diese Position bei Bedarf separat.");
   if (state.parsed.otherDeliveryEntries) notes.push(state.parsed.otherDeliveryEntries + " weitere Depotbewegungen (DELIVERY/...) wurden nicht übernommen, weil ihr Buchungstyp nicht eindeutig unterstützt wird. Bitte diese Bewegungen und den resultierenden Bestand manuell prüfen.");

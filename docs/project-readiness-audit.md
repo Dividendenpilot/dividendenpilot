@@ -794,3 +794,24 @@ CI auf Feature-Commit 84ad2e7c539dc69184a5e77c05a4a05a26126573:
 - Migrations-CI: PostgreSQL-17-Parser erfolgreich, 7/7 Ledger-Unit-Tests und Offline-Abgleich 67 angewendet / 91 lokal / 24 ausstehend erfolgreich.
 
 **Weiterhin offener Realdatei-Test:** Je ein vollständig anonymisierter Originalexport von Trade Republic und Scalable Capital fehlt. Der Test mit repräsentativen Fixtures ersetzt diesen letzten End-to-End-Abgleich nicht.
+
+
+---
+
+## 38. Schlanker Release-Kandidat auf main-Basis · 31.12.2026
+
+Nach der abgeschlossenen Feature-/Integrationsvalidierung wurde ein separater Release-Kandidat erstellt, um die 1.236 Commits umfassende Vorbereitungs-Historie des Integrationszweigs nicht als spätere PR-Historie nach main zu tragen.
+
+- Branch: release/january-2027-candidate
+- Commit: bced82a643f232b0d6fa09ba667b33a95fd4b1bf
+- Parent: aktueller main-Commit c3e20cdcbeed27b08014fcdfe00d5857d031ddde
+- Git-Graph: genau **1 Commit ahead, 0 behind** gegenüber main.
+- Dateibaum: **182 Dateien**, darunter **91 SQL-Migrationen**; entspricht exakt dem zuvor direkt validierten Feature-/Integrationsbaum.
+- Release-Preview: https://dividendenpilot-3fb61bht6-dividendenpilot1.vercel.app (Vercel READY).
+- Direkte CI auf dem Release-Branch:
+  - Frontend: **378/378 Tests bestanden**, Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+  - Migration: **91 Dateien / 91 eindeutige Versionen / 377 SQL-Anweisungen** erfolgreich geparst; 7/7 Ledger-Unit-Tests erfolgreich; 67 angewendet / 91 lokal / 24 ausstehend erfolgreich abgeglichen.
+
+Der Branch wurde durch einen einzigen Snapshot-Commit erstellt, dessen Parent der aktuelle main-Commit ist. Es wurde kein Pull Request eröffnet, kein Merge nach main durchgeführt und keine Production-Promotion ausgeführt. Live-Supabase ist unverändert. Der ursprüngliche PR #1 bleibt als Entwicklungs- und Review-Spur offen; wegen seiner drei zusätzlichen byteidentischen SQL-Dateien darf er nicht unverändert gemergt werden.
+
+**Offene Januar-Gates bleiben unverändert:** historische Datenbank-Ausgangs-Baseline vor 20261222141955 wiederfinden; aktuellen Live-CLI-Migrationsvergleich und Dry-Run ausführen; 24 Migrationen fachlich abnehmen; get-company-analysis gezielt nach Freigabe deployen; Browser-/Broker-CSV-Abnahme mit echten anonymisierten Exporten; Impressum und Datenschutzerklärung vervollständigen. Dieser Release-Kandidat ist eine geprüfte technische Snapshot-Basis, noch keine Produktionsfreigabe.

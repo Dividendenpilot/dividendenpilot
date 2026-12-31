@@ -719,3 +719,32 @@ Der Zweig integration/reconcile-migration-duplicates wurde anschließend mit dem
 **Merge-Entscheidung:** PR #1 zeigt weiterhin auf improve/analysis-performance-and-ux. Sein Merge-Tree enthält die drei Duplikate und bleibt deshalb blockiert. Der synchronisierte Integrationszweig ist die vorbereitete Grundlage für eine spätere separate Zusammenführung. Es wurde kein PR umgehängt, kein neuer PR erstellt, kein Merge nach main durchgeführt und keine Production-Promotion ausgelöst.
 
 Die Migrations-Baseline vor 20261222141955 bleibt unabhängig davon ungelöst. Der Offline-Ledger-Snapshot ersetzt weder diese Baseline noch den späteren Live-CLI-Dry-Run.
+
+
+---
+
+## 35. Direkte Quellzweig-CI und finale Integrationsprüfung · 31.12.2026
+
+Die beiden Validierungsworkflows wurden so erweitert, dass sie neben Pull-Request-Merge-Checks auch direkte Pushes auf improve/* und integration/* prüfen. Dadurch werden Quellzweig und GitHub-Merge-Tree getrennt bewertet.
+
+### Vollständig grüner Lauf auf dem reconcilierten Integrationszweig
+
+- Integrations-Branch-Head: fcd715381bb5499e13f7d73ea355b1cb9c8ee17a.
+- Feature-Branch-Head zum selben Abgleich: 24eeeb072acc0d98bd4d994bd1c2ebc083def5c5.
+- Beide Dateibäume: **182 Dateien, 91 SQL-Migrationen, null Blob-Unterschiede**.
+- Frontend-CI: **373/373 Node-Regressionstests bestanden**, Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+- SQL-Migrations-CI: PostgreSQL-17-Parser erfolgreich (**91 SQL-Dateien, 377 Top-Level-Anweisungen**); Python-Preflight-Unit-Tests **7/7** bestanden; Offline-Ledger-Abgleich erfolgreich (**67 angewendet, 91 lokal, 24 ausstehend**).
+- Direkte CI-Runs auf integration/reconcile-migration-duplicates: Frontend Run 52956226557 und Migration Run 52956226520.
+
+### Getrenntes PR-Ergebnis
+
+PR #1 auf improve/analysis-performance-and-ux bleibt offen und ungemergt. Sein GitHub-Merge-Tree enthält wegen der drei neueren main-Dateien 94 statt 91 SQL-Migrationen. Der Validator weist die drei byteidentischen SQL-Paare aus und blockiert die Integration. Das ist beabsichtigtes Verhalten und kein Fehler der bereinigten 91-Dateien-Quelle.
+
+### Preview und Live-Schutz
+
+- READY-Preview für den aktuellen Feature-Commit 24eeeb072acc0d98bd4d994bd1c2ebc083def5c5: https://dividendenpilot-jfctb2e5y-dividendenpilot1.vercel.app.
+- Production bleibt auf main unverändert.
+- Live-Supabase blieb unverändert: keine Migration, keine Migration-Reparatur, kein Schema-Reset, kein Edge-Function-Deployment.
+- Die historische Ausgangs-Baseline vor 20261222141955 fehlt weiterhin. Der vollständige Clean-Replay und ein echter CLI-Dry-Run bleiben deshalb vor jeder Live-Anwendung erforderlich.
+
+**Ergebnis:** Die bereinigte Integrationsspur ist auf Quellzweig-Ebene vollständig grün und exakt mit dem aktuellen Feature-Dateibaum synchronisiert. Die bisherige PR #1 kann unverändert nicht gemergt werden, weil ihr Merge-Tree die drei doppelt nummerierten SQL-Dateien aus main enthält. Es wurde kein neuer PR erstellt und keine Zusammenführung nach main ausgelöst.

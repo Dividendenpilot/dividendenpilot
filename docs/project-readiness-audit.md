@@ -695,3 +695,27 @@ Die drei partiellen allgemeinen Fundamentaldatenfälle sind FITB, GS und RF: Der
 7. **Production:** Erst nach bestandenen Postchecks, rechtlicher Vollständigkeit und expliziter Freigabe den PR integrieren und das Produktionsalias aktualisieren. Bis dahin bleibt `main`/Production unverändert.
 
 **Gesamturteil:** Der technische MVP-Umfang ist weit fortgeschritten und ein aktueller Feature-Preview ist verfügbar. Ein öffentlicher Januar-Release ist erreichbar, aber noch nicht freigabefähig. Hauptblocker sind der fehlende reproduzierbare Migrations-Baseline-/Dry-Run, die Live-Anwendung der 24 freigegebenen Migrationen, das anschließende gezielte Edge-Function-Deployment sowie Browser-, Broker-CSV- und Rechtsabnahme. Es wurde in diesem Checkpoint ausschließlich auf dem Feature-Branch gearbeitet; die Live-Datenbank und Production sind unverändert.
+
+
+---
+
+## 34. Integrations- und CI-Nachtrag · 31.12.2026
+
+Der Offline-Migrationspreflight wurde im PR-Merge-Kontext ausgeführt. Er zeigt einen echten Integrationsfehler des ursprünglichen PR-Head, den ein reiner Branch-Checkout nicht sichtbar macht:
+
+- Frontend-CI: **371/371 Tests bestanden**, Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+- Python-Preflight-Unit-Tests: **7/7 bestanden**.
+- PostgreSQL-17-Parser: erfolgreich; GitHub prüfte im PR-Merge-Tree 94 SQL-Dateien und 395 Top-Level-Anweisungen.
+- Danach blockiert der Ledger-Validator korrekt: drei zusätzliche, byteidentische Migrationen erscheinen durch die Zusammenführung von main und PR #1 als scheinbar neue Pending-Versionen:
+  - 20261224103000_add_verified_revenue_tag_approvals.sql identisch mit der kanonischen Remote-Datei 20261224100446_add_verified_revenue_tag_approvals.sql.
+  - 20261224110000_add_bank_metric_history.sql identisch mit 20261224101951_add_bank_metric_history.sql.
+  - 20261224111500_bank_metric_history_quarter_only.sql identisch mit 20261224102325_bank_metric_history_quarter_only.sql.
+- Der Validator wurde erweitert, damit er byteidentische SQL-Dateien auch bei unterschiedlichen Zeitstempel-Präfixen erkennt. Die Unit-Tests beweisen genau diesen Fall.
+
+### Reconciliierter Integrationszweig aktualisiert
+
+Der Zweig integration/reconcile-migration-duplicates wurde anschließend mit dem geprüften Feature-Tree synchronisiert: **182 Dateien, 91 SQL-Migrationen, null Blob-Unterschiede** zum Feature-Stand f1a8ac933634a92a718ef3c6c980aa8a2ec3ab7a. Die drei doppelten SQL-Dateien aus main bleiben ausgeschlossen. Die Branch-Abstammung zeigt main als Vorfahren (0 Commits behind); der Branch trägt den aktuellen Feature-Dateibaum mit bereinigter Migrationshistorie.
+
+**Merge-Entscheidung:** PR #1 zeigt weiterhin auf improve/analysis-performance-and-ux. Sein Merge-Tree enthält die drei Duplikate und bleibt deshalb blockiert. Der synchronisierte Integrationszweig ist die vorbereitete Grundlage für eine spätere separate Zusammenführung. Es wurde kein PR umgehängt, kein neuer PR erstellt, kein Merge nach main durchgeführt und keine Production-Promotion ausgelöst.
+
+Die Migrations-Baseline vor 20261222141955 bleibt unabhängig davon ungelöst. Der Offline-Ledger-Snapshot ersetzt weder diese Baseline noch den späteren Live-CLI-Dry-Run.

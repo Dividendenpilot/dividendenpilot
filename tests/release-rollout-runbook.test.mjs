@@ -181,7 +181,7 @@ test("Release-Runbook führt alle vierundzwanzig ausstehenden Migrationen und di
     assert.ok(runbook.includes(migrationName), `Fehlende Release-Migration: ${migrationName}`);
   }
   assert.match(runbook, /Vierundzwanzig noch nicht angewendete SQL-Dateien/);
-  assert.match(runbook, /Die siebzehn Seed-Migrationen ergänzen insgesamt 33 Unternehmen/);
+  assert.match(runbook, /Die siebzehn Seed-Migrationen enthalten jetzt 35 quellenbestätigte Zahlungseinträge/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
   assert.ok(runbook.includes("dreiundzwanzig jüngsten Zielankündigungen (AMT, GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT, VICI)"));
   assert.ok(runbook.includes("Amphenol (APH: 0,15 USD am 13.01.2027"));
@@ -206,6 +206,12 @@ test("Release-Runbook führt alle vierundzwanzig ausstehenden Migrationen und di
   assert.ok(runbook.includes("Ex- und Record Date 04.01.2027"));
   assert.ok(runbook.includes("20261227220000_add_confirmed_january_2027_gpc_mkc_frt_dividends.sql"));
   assert.ok(runbook.includes("20261227230000_add_confirmed_february_2027_american_tower_dividend.sql"));
+
+  assert.ok(runbook.includes("fünfundzwanzig jüngsten Zielankündigungen"));
+  assert.ok(runbook.includes("General Dynamics (GD: 1,59 USD je Aktie, Zahlung 05.02.2027"));
+  assert.ok(runbook.includes("Abbott (ABT: 0,67 USD je Aktie, Zahlung 16.02.2027"));
+  assert.ok(runbook.includes("https://www.gd.com/news/press-release/general-dynamics-board-declares-dividend/"));
+  assert.ok(runbook.includes("https://abbott.mediaroom.com/2026-12-11-Abbott-increases-quarterly-dividend-for-55th-consecutive-year"));
   assert.ok(runbook.includes("20261226100000_add_confirmed_january_2027_dividend_announcements.sql"));
   assert.ok(runbook.includes("Die zweite Seed-Datei ergänzt VICI Properties (VICI: 0,46 USD am 07.01.2027"));
   assert.ok(runbook.includes("Regions Financial (RF: 0,30 USD am 04.01.2027"));

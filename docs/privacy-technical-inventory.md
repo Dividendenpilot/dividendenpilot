@@ -1,6 +1,6 @@
 # Datenschutz – technische Bestandsaufnahme
 
-**Interne Arbeitsunterlage – Stand 27.12.2026**  
+**Interne Arbeitsunterlage – Stand 31.12.2026**  
 **Nicht als Datenschutzerklärung veröffentlichen.** Diese Datei dokumentiert den im Branch sichtbaren technischen Datenfluss. Sie ist keine Rechtsberatung und ersetzt weder die Prüfung der Auftragsverarbeitungsverträge noch die Prüfung der tatsächlichen Hosting-/Log-Einstellungen.
 
 ## 1. Kurzbefund
@@ -27,9 +27,9 @@ Das Frontend verwendet die öffentliche Publishable-Key-Konfiguration des eigene
 Der Code übermittelt im Wesentlichen:
 
 - Aktienfinder-Suche: Suchtext sowie optionale Sektor-, Branchen-, Dividendenrendite- und KGV-Filter über die öffentliche RPC `search_mvp_securities_with_valuation_filters_v5`.
-- Depotabgleich: Für die automatische Zuordnung sendet der Browser höchstens 250 unterschiedliche ISIN-/Wertpapiernamensangaben in kleinen Batches an `resolve_mvp_portfolio_positions`. Es werden weder Transaktionsdaten noch Stückzahlen, Kauf-/Verkaufsrichtungen, Kurse, Gebühren, Daten oder Broker-Referenzen mitgesendet. Die Abfrage kann dennoch Rückschlüsse auf die im Depot enthaltenen Emittenten zulassen.
+- Depotabgleich: Für die automatische Zuordnung sendet der Browser höchstens 250 unterschiedliche ISIN-/Wertpapiernamensangaben, aufgeteilt in RPC-Batches mit jeweils höchstens 50 Positionen, an `resolve_mvp_portfolio_positions`. Die Datenbankfunktion begrenzt zusätzlich die Verarbeitung pro Aufruf auf 50 Einträge sowie ISINs auf 32 und Namen auf 256 Zeichen. Es werden weder Transaktionsdaten noch Stückzahlen, Kauf-/Verkaufsrichtungen, Kurse, Gebühren, Daten oder Broker-Referenzen mitgesendet. Die Abfrage kann dennoch Rückschlüsse auf die im Depot enthaltenen Emittenten zulassen.
 - Manuelle Depotpflege: Bei der Suche nach einem Wertpapier wird der eingegebene Suchbegriff wie bei der öffentlichen Aktien-Suche an `search_mvp_securities_with_valuation_filters_v5` gesendet.
-- Unternehmensanalyse: ausgewählten Ticker, Börsenplatz und die beiden Analyse-Optionen `include_iex_daily` und `mvp_only`.
+- Unternehmensanalyse: ausgewählten Ticker, Börsenplatz und die Option `include_iex_daily`. Der Browser sendet zusätzlich `mvp_only: true` aus Kompatibilitätsgründen; die Edge Function liest diese clientseitige Option nicht aus und erzwingt den 200er-MVP-Scope serverseitig unabhängig davon. Ein Aufrufer kann den Scope daher weder durch Weglassen noch durch Manipulation des Feldes erweitern.
 - Dividendenkalender: das angefragte Kalenderjahr.
 - Unternehmensvergleich: ausgewählte Ticker und Börsenplätze.
 

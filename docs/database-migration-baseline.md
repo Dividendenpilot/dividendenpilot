@@ -41,3 +41,29 @@ Der Workflow `.github/workflows/supabase-migration-validation.yml` führt daher 
 4. Fehler beheben und einen vollständigen Replay belegen. Erst danach den Remote-CLI-Preflight für die 24 ausstehenden Migrationen separat prüfen.
 
 **Unverändert:** Live-Supabase wurde nicht verändert. Keine Migration wurde angewendet, kein Edge-Function-Deployment durchgeführt und kein Branch nach `main` gemergt.
+
+
+---
+
+## Nachtrag · Suchlauf nach dem ursprünglichen Ausgangsschema · 31.12.2026
+
+Der benötigte historische Schema-Stand wurde erneut gesucht, bevor eine Rekonstruktion begonnen wird:
+
+- Der aktuelle Feature-Tree enthält 179 Dateien und 91 versionierte SQL-Migrationen, aber kein separates Initialschema, keinen historischen Schema-Dump und keine vor der ersten Migration liegende Baseline-Datei.
+- Der reconciliierte Integrationszweig enthält denselben 91-Dateien-Migrationsbestand; auch dort liegt kein separates Ausgangsschema vor.
+- Die Repository-Historie beginnt am 21.12.2026 mit einem Website-Upload. Die erste registrierte Supabase-Migration folgt am 22.12.2026 um 14:19:55 UTC und setzt bereits vorhandene Tabellen voraus.
+- Die verfügbare Supabase-Remote-Migrationshistorie enthält 67 Migrationen und deren SQL-Statements. Sie enthält nicht das davor manuell angelegte Ausgangsschema.
+- Eine Suche in den verfügbaren Projektdateien der ChatGPT-Bibliothek nach `CREATE TABLE public.data_import_jobs`, `company_sec_ciks` und dem initialen Unternehmens-/Wertpapierschema fand die Import-Worker-Quellen, jedoch kein entsprechendes Initial-SQL oder Schema-Backup.
+- Das Supabase-Projekt meldet aktuell keine Entwicklungsbranches. Es ist daher kein vorhandener, älterer Schema-Branch verfügbar, aus dem sich ein Vor-Migrations-Stand übernehmen ließe.
+
+**Ergebnis:** Die Baseline ist in den aktuell verfügbaren Repository-, Remote-Migrations- und Projektdateiquellen weiterhin nicht vorhanden. Sie wird nicht aus dem aktuellen Live-Schema rückwärts erfunden. Der vollständige 91-Migrations-Replay bleibt gesperrt, bis das ursprüngliche SQL-Editor-Skript oder ein zeitlich passender Datenbank-/Schema-Backup vor der Migration `20261222141955` gefunden wird.
+
+### Neuer Offline-Preflight für den Migrations-Ledger
+
+- Der read-only Remote-Ledger vom 31.12.2026 ist als datierter Fixture unter `supabase/fixtures/migration-ledger-2026-12-31.json` abgelegt.
+- `scripts/validate_migration_ledger.py` vergleicht Versionsnummern und Namen der lokalen Dateien mit genau diesem Snapshot und verlangt exakt die dort dokumentierte Liste der 24 ausstehenden Migrationen.
+- Sechs Python-Unit-Tests decken gültige Sets, fehlende Remote-Quellen, Namensabweichungen, doppelte lokale/remote Versionen und abweichende Pending-Listen ab.
+- Die Migration-CI führt jetzt zusätzlich zum PostgreSQL-17-Syntaxparser diesen Offline-Abgleich und die Unit-Tests aus. Der Snapshot ist datiert und ersetzt keine neue Live-Prüfung.
+- Vor einem echten Deployment bleiben `supabase migration list --remote` und `supabase db push --dry-run --remote` zwingend. Für beide Befehle ist der aktuelle Remote-Zustand zu prüfen; der Snapshot vom 31.12. darf nicht als Live-Bestätigung behandelt werden.
+
+**Unverändert:** Kein Live-Schema, kein Migrationsledger, keine Supabase-Entwicklungsbranch und keine Edge Function wurde verändert. Es gab weder `db push` noch `migration repair` oder einen Datenbank-Reset.

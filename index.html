@@ -2987,14 +2987,20 @@ function renderCompanyAnalysis(panel, data) {
     if (marketQuote.market_cap !== null && marketQuote.market_cap !== undefined) {
       addMetric(marketGrid, "Börsenwert laut Profil", formatLargeMoney(marketQuote.market_cap, quoteCurrency), "Anbieterangabe · " + fetchedAt);
     }
+    const dividendTtmLabel = data.dividend_data_status === "suspended"
+      ? "Historische Dividendenrendite (TTM)"
+      : "Dividendenrendite (TTM)";
     if (dividendYieldTtm !== null) {
       const ttmAmount = data.dividend_ttm_per_share !== null && data.dividend_ttm_per_share !== undefined
         ? formatNumber(data.dividend_ttm_per_share, 4) + " " + (data.dividend_ttm_currency || quoteCurrency) + " je Aktie"
         : "";
       const ttmSource = [data.dividend_ttm_source, data.dividend_ttm_period].filter(Boolean).join(" · ");
-      addMetric(dividendGrid, "Dividendenrendite (TTM)", formatNumber(dividendYieldTtm, 2) + " %", [ttmAmount, ttmSource].filter(Boolean).join(" · "));
+      const ttmContext = data.dividend_data_status === "suspended"
+        ? "Historischer Rückblick; keine laufende Ausschüttung."
+        : "";
+      addMetric(dividendGrid, dividendTtmLabel, formatNumber(dividendYieldTtm, 2) + " %", [ttmAmount, ttmSource, ttmContext].filter(Boolean).join(" · "));
     } else {
-      addMetric(dividendGrid, "Dividendenrendite (TTM)", "Nicht berechenbar", "Keine vollständige, passende 12-Monats- bzw. 4-Quartals-Historie in der Kurswährung.");
+      addMetric(dividendGrid, dividendTtmLabel, "Nicht berechenbar", "Keine vollständige, passende 12-Monats- bzw. 4-Quartals-Historie in der Kurswährung.");
     }
 
     if (annualizedDividendYield !== null) {

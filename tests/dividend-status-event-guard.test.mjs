@@ -79,6 +79,9 @@ test("Company analysis honours suspension while retaining historical TTM data", 
   assert.ok(edge.includes('next_dividend_payment: isdividendsuspended ? null : (() => {'));
   assert.ok(edge.includes('dividend_data_status: isdividendsuspended ? "suspended" : null'));
   assert.ok(edge.includes("die ttm-summe bleibt nur als historische zahlungshistorie sichtbar"));
+  assert.ok(frontend.includes('const dividendTtmLabel = data.dividend_data_status === "suspended"'));
+  assert.ok(frontend.includes('"Historische Dividendenrendite (TTM)"'));
+  assert.ok(frontend.includes("Historischer Rückblick; keine laufende Ausschüttung."));
   const renderedWarning = frontend.includes("if (data.dividend_data_warning)") &&
     frontend.includes("addTextElement(panel, \"p\", \"analysis-note\", data.dividend_data_warning)");
   assert.ok(renderedWarning, "The detail panel must render the explicit suspension explanation.");

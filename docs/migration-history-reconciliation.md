@@ -74,3 +74,19 @@ Der Supabase-Migrationsledger wurde erneut read-only gelesen und gegen den Featu
 Der genaue Remote-Bestand und die ausdrücklich erwartete Pending-Liste sind in `supabase/fixtures/migration-ledger-2026-12-31.json` eingefroren. `scripts/validate_migration_ledger.py` validiert diesen datierten Vergleich offline. Dazu gehören sechs Standardbibliothek-Unit-Tests unter `scripts/test_validate_migration_ledger.py`. Der CI-Workflow führt den Offline-Abgleich nach dem PostgreSQL-17-Syntaxcheck aus.
 
 **Wichtig:** Das ist kein Supabase-CLI-Dry-Run und kein Nachweis des aktuellen Remote-Zustands nach dem 31.12.2026. Vor jeder Live-Aktion müssen Remote-Liste und Dry-Run erneut gegen das Projekt ausgeführt werden. Der fehlende historische Ausgangs-Schema-Stand bleibt ein separates Release-Gate; der Offline-Snapshot löst ihn nicht.
+
+
+---
+
+## Nachtrag · CI-Ergebnis und Branch-Reconciliation · 31.12.2026
+
+Im GitHub-PR-Merge-Kontext wurden folgende Ergebnisse gemessen:
+
+- Frontend: **371/371** Regressionstests bestanden; Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+- Ledger-Preflight-Unit-Tests: **7/7** bestanden.
+- PostgreSQL-17-Parser: erfolgreich.
+- Offline-Ledger-Gate: stoppt den PR-Merge-Tree, weil main drei zusätzliche SQL-Dateien unter neuen Zeitstempel-Präfixen einbringt, die byteidentisch mit bereits remote angewendeten kanonischen Dateien sind: 20261224103000, 20261224110000 und 20261224111500. Der SHA-256-Inhaltsvergleich ist Bestandteil von scripts/validate_migration_ledger.py.
+
+Der ursprüngliche Feature-PR #1 bleibt daher in seinem Merge-Kontext nicht freigabefähig. Der reconciliierte Integrationszweig integration/reconcile-migration-duplicates wurde mit dem Feature-Dateibaum synchronisiert: 182 Dateien, 91 Migrationen, null Tree-Differenzen. Die drei doppelten Dateien aus main bleiben entfernt; die Remote-Historie bleibt bei 67 Versionen und die Pending-Liste bei 24 Dateien.
+
+**Kein Merge, keine Migration, keine Reparatur des Remote-Ledgers und kein Edge-Function-Deployment ausgeführt.** Vor einem zukünftigen Live-Rollout bleibt die ursprüngliche Schema-Baseline erforderlich.

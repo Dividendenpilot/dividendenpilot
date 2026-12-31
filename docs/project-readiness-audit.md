@@ -849,3 +849,27 @@ Der noch nicht deployte Quellstand wurde ergänzt:
 - Ein zusätzlicher Regressionstest prüft API-Abfrage, Wirksamkeitsfilter, Ausblendung, TTM-Erhalt und die Warnungsdarstellung.
 
 **Wichtig:** Live läuft `get-company-analysis` weiterhin auf Version 28. Die neue Edge Function setzt die Tabelle aus Migration `20261227180000` voraus und darf erst nach gesicherter Datenbank-Baseline, geprüftem CLI-Dry-Run, erfolgreicher Live-Migration und gesonderter Deployment-Freigabe veröffentlicht werden. Es wurde kein Edge-Function-Deployment durchgeführt.
+
+
+---
+
+## 41. Öffentliche SECURITY-DEFINER-RPCs: Eingabegrenzen und Zugriffsumfang geprüft · 31.12.2026
+
+Der aktuelle Supabase-Security-Advisor meldet drei bewusst öffentlich ausführbare `SECURITY DEFINER`-Funktionen: `get_mvp_search_filter_options()`, `resolve_mvp_portfolio_positions(text[],text[])` und `search_mvp_securities_with_valuation_filters_v5(...)`. Die Funktionsrechte werden für den MVP benötigt: Filteroptionen für die Suche, automatische Zuordnung von Brokerpositionen und die öffentliche Aktien-/Bewertungssuche. Die Advisor-Warnung allein bedeutet hier nicht, dass die Funktionen entfernt werden sollen; ihre SQL-Definitionen und Eingabegrenzen müssen aber eng bleiben.
+
+### Befund und Korrektur
+
+- Alle drei Live-Funktionen besitzen `SET search_path = ''`; Tabellenzugriffe sind vollständig schemaqualifiziert.
+- Die Suchfilteroptionen lesen ausschließlich Sektor- und Branchenwerte aus aktiven, verifizierten MVP-Zuordnungen und nehmen keine Benutzereingaben entgegen.
+- Die Bewertungs-/Aktien-Suche liefert maximal 50 Treffer und verwendet nur aktive Securities mit aktiver, verifizierter Sparcero-IEX-Zuordnung. Die neueste vorbereitete Funktion begrenzt zusätzlich Suchtext auf 80, Sektor auf 120 und Branche auf 160 Zeichen.
+- Der Depot-Resolver sucht ausschließlich gegen aktive, verifizierte MVP-Zuordnungen und gibt Kennungen nur bei genau einem Unternehmenstreffer zurück. Die Datenbank-Funktion begrenzt jetzt die Verarbeitung auf maximal 50 geordnete ISIN-/Namenspaare; ISIN-Eingaben werden auf 32, Namen auf 256 Zeichen begrenzt. Ein übergroßes Namensarray führt fail-closed zu keiner Zuordnung.
+- Die Browseroberfläche sendet regulär höchstens 50 Paare pro RPC-Aufruf. Die Datenbankgrenze schützt zusätzlich direkte REST-/RPC-Aufrufe, die den Browser umgehen.
+
+### Verbleibende Advisor-Hinweise
+
+- Die drei `SECURITY DEFINER`-Warnungen bleiben erwartungsgemäß sichtbar, bis öffentliche RPC-Ausführung durch eine andere API-Architektur ersetzt wird. Die Funktionen sind für die MVP-Website vorgesehen; ihre öffentliche Angriffsfläche wurde begrenzt, nicht pauschal entfernt.
+- 25 Tabellen mit aktiviertem RLS ohne Policies sind interne Backendtabellen. Der zusätzliche ACL-Abgleich fand keine direkten Tabellenrechte für `anon`, `authenticated` oder `PUBLIC`; Service-Rollen-/Owner-Zugriffe bleiben davon unberührt.
+- `pg_trgm` und `pg_net` liegen weiterhin im Schema `public`; ein Extension-Umzug wurde bewusst nicht als Teil dieser Release-Prüfung durchgeführt.
+- Fünf ungenutzte Indizes sind INFO-Hinweise. Keine Indexlöschung ohne workload-basierte Analyse.
+
+Die Anpassungen sind noch nicht live. Sie erfolgen innerhalb einer bereits ausstehenden Migration; Anzahl und Ledger-Zuordnung bleiben daher **91 lokale SQL-Dateien, 67 angewendet und 24 ausstehend**. Live-RPCs und Datenbank wurden nicht verändert.

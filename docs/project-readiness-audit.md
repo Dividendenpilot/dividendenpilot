@@ -894,3 +894,25 @@ Die beiden Einträge wurden zur bereits ausstehenden Sammelmigration `2026122613
 Die Kalender-Regressionstests prüfen jetzt zusätzlich, dass beide dokumentierten Termine auch tatsächlich in einer Datenbank-Seed-Migration enthalten sind. Die erwartete Zahl eindeutiger 2027-Seed-Ticker über die Migrationshistorie erhöht sich von 52 auf 54; die öffentliche Kalenderdokumentation bleibt bei 66 Zahlungsterminen.
 
 **Live unverändert:** Die beiden Seeds sind noch nicht angewendet. Die Datenbank-Liveabfrage hatte zuvor für GD und ABT keinen Ankündigungsdatensatz ergeben; nach einem freigegebenen Migrationslauf muss die Kalender-API beide Termine in einem Postcheck zurückgeben. Die vorhandene historische Baseline- und Dry-Run-Sperre bleibt bestehen.
+
+
+---
+
+## 43. View- und RPC-Verträge gegen Live-Schema abgeglichen · 31.12.2026
+
+Ein read-only Vergleich von `information_schema.columns`, `pg_get_viewdef`, `pg_get_function_result` und den ACLs prüfte die Kompatibilität der noch ausstehenden `CREATE OR REPLACE VIEW`- und `CREATE OR REPLACE FUNCTION`-Definitionen mit dem tatsächlichen Live-Schema.
+
+### Views
+
+- `company_bank_metric_quarters`: Live und vorbereitete Migration verwenden dieselben 15 Ausgabespalten in derselben Reihenfolge und mit denselben Typen (u. a. `company_id uuid`, Quartalsdaten `date`, Kennzahl `numeric`, Herkunftsmetadaten `text/date`).
+- `company_dividend_quarters`: 13 Ausgabespalten bleiben erhalten. Die abhängige View `company_dividend_analysis` liest weiterhin genau die benötigten Felder wie `quarter_start`, `quarter_end`, `dividend_per_share`, `unit`, `fiscal_year`, `filed` und `source`.
+- `company_dividend_declarations`: alle 18 vorhandenen Spalten bleiben in Reihenfolge und Typ erhalten.
+- Alle drei Live-Views besitzen bereits `security_invoker=true`. Der ACL-Abgleich fand als Berechtigte nur `postgres` und `service_role`; keine direkten Grants an `PUBLIC`, `anon` oder `authenticated`. Die Bankmigration setzt die Rechte anschließend gezielt auf `SELECT` für `service_role`; die zwei Dividendensichten behalten durch `CREATE OR REPLACE VIEW` ihre vorhandenen Grants.
+
+### RPC-Funktionssignaturen
+
+- `search_mvp_securities_with_valuation_filters_v4` und `_v5` behalten ihre acht Parameter und dieselbe 24-spaltige Tabellenrückgabe.
+- `resolve_mvp_portfolio_positions(text[],text[])` behält seine bestehenden zwei Array-Parameter und alle 12 Ergebnisfelder. Die neuen Eingabegrenzen ändern nicht die API-Signatur.
+- Die drei Funktionen laufen live als `SECURITY DEFINER` unter Eigentümer `postgres` mit leerem `search_path`; die vorbereiteten Definitionen behalten diese Sicherheitskonfiguration bei.
+
+**Einordnung:** Dieser Abgleich reduziert das Risiko von Spalten- oder Rückgabetyp-Inkompatibilitäten bei den vorbereiteten Ersetzungen. Er beweist weder einen vollständigen Clean-Replay noch die Ausführbarkeit sämtlicher abhängiger SQL-/PLpgSQL-Körper. Dafür bleiben die fehlende historische Baseline, ein echter CLI-Dry-Run und die gesonderte Live-Freigabe erforderlich. Die Datenbank wurde nur gelesen.

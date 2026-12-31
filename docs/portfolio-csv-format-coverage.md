@@ -39,3 +39,24 @@ Der Test nutzt ein repräsentatives Beispiel aus dem [Portfolio-Performance-Foru
 ## Noch offener Realdatei-Test
 
 Vor einem breiten Launch sollte je eine echte, vollständig exportierte und anonymisierte CSV von Trade Republic und Scalable Capital getestet werden. Dabei Kontonummern, Namen, IBANs, Referenztexte und IDs entfernen, aber Header, Delimiter, Zahlendarstellung, Typwerte und die ISINs unverändert lassen. Die Tests dürfen keine echten Depotdaten in Supabase oder in GitHub-Fixtures ablegen.
+
+
+---
+
+## Ergänzung · Asset-Class-Schutz gegen Ticker-Kollisionen · 31.12.2026
+
+Der 23-Spalten-Trade-Republic-Export enthält neben ISIN/Symbol auch die Spalte \`asset_class\` (beispielsweise STOCK, FUND, DERIVATIVE, CRYPTO oder BOND). Diese Spalte muss vor jeder Ticker-/Namensauflösung berücksichtigt werden: Das MVP enthält ETF-Wertpapiere mit Kürzeln wie BTC und ETH sowie eine Aktie LINK. Eine Kryptobuchung mit Symbol BTC oder LINK darf daher nicht allein anhand des gleichen Symbols einem Aktien-/ETF-Wertpapier zugeordnet werden.
+
+Der Parser behandelt die Spalte jetzt wie folgt:
+- \`STOCK\`: normaler Import über eine eindeutige ISIN, ersatzweise einen eindeutigen Ticker.
+- \`FUND\`: nur Import mit gültiger ISIN; eine bloße Ticker- oder Namensauflösung wird nicht verwendet.
+- Andere nicht leere Asset-Klassen (z. B. CRYPTO, DERIVATIVE, BOND): werden nicht als Aktienbestände importiert und erhalten einen eigenen Hinweis in der Vorschau.
+- Bei älteren/abweichenden Exporten ohne \`asset_class\` bleibt die bisherige Kompatibilitätslogik bestehen; ein echter aktueller Originalexport sollte diese Spalte enthalten.
+
+Regressionstests belegen:
+- CRYPTO/BTC wird nicht dem Bitcoin-ETF-Ticker BTC zugeordnet.
+- DERIVATIVE/LINK wird nicht der Aktie Interlink Electronics mit Ticker LINK zugeordnet.
+- Ein FUND mit gültiger ISIN kann über die ISIN aufgelöst werden, ohne Ticker-Fallback.
+- Allgemeine ignorierte/nicht unterstützte Zähler enthalten diese separat erläuterten Asset-Class-Fälle nicht nochmals; die Vorschau zählt jede Warnkategorie nur einmal.
+
+Die Formatdokumentation bleibt ausdrücklich eingeschränkt: Ein anonymisierter Originalexport des Nutzers für Trade Republic und Scalable Capital fehlt weiterhin. Die aktuellen Quellen und repräsentativen Fixtures ersetzen diesen letzten Realdatei-Smoke-Test nicht.

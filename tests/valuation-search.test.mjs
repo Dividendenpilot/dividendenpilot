@@ -211,7 +211,14 @@ test("REITs are marked not applicable for EPS-based KGV in both valuation RPC ve
  assert.ok(migrationSql.includes("then 'not_applicable_reit'"));
  assert.ok(migrationSql.includes("min_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
  assert.ok(migrationSql.includes("max_pe_ratio is null or (candidate_rows.pe_ratio is not null"));
- assert.ok(migrationSql.includes("to anon,authenticated,service_role"));
+ const v4AclStart = migrationSql.indexOf("revoke all on function public.search_mvp_securities_with_valuation_filters_v4(");
+ const v5FunctionStart = migrationSql.indexOf("CREATE OR REPLACE FUNCTION public.search_mvp_securities_with_valuation_filters_v5(");
+ assert.ok(v4AclStart >= 0 && v5FunctionStart > v4AclStart);
+ const v4Acl = migrationSql.slice(v4AclStart, v5FunctionStart);
+ assert.ok(v4Acl.includes("from public, anon, authenticated"));
+ assert.ok(v4Acl.includes("to service_role"));
+ assert.ok(!v4Acl.includes("to anon"));
+ assert.ok(!v4Acl.includes("to authenticated"));
  assert.ok(migrationSql.includes("to anon, authenticated, service_role"));
  assert.ok(migrationSql.includes("dividend.filed is not null"));
  assert.ok(migrationSql.includes("dividend.filed < current_date - 548"));

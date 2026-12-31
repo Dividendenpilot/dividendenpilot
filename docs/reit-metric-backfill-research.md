@@ -242,3 +242,55 @@ Ein bereits vorhandener Datensatz darf bei erneutem Ausführen nicht still über
 - Strukturelle Prüfung: 0 fehlende HTTPS-Quellen, 0 fehlende Periodenstarts, 0 doppelte Seed-Schlüssel.
 - Keine Live-Supabase-Schreiboperation in diesem Arbeitsschritt.
 - Keine Änderung an `main`, keine Production-Veröffentlichung und kein kostenpflichtiges Upgrade.
+
+
+---
+
+## Live-Kennzahltypen je REIT und Dividendendaten-Abdeckung · 31.12.2026
+
+Ein erneuter typisierter Live-Abgleich zeigt, dass die fünf Quartalsperioden je REIT nicht bedeuten, dass alle Unternehmen dieselbe Kombination aus Gesamtwerten und Werten je Aktie veröffentlichen. Die Oberfläche muss die vorhandenen Typen getrennt darstellen.
+
+| Ticker | Metrikzeilen | Hinterlegte Kennzahltypen | Gesamtbeträge |
+|---|---:|---|---|
+| AMT | 10 | AFFO, AFFO_PER_SHARE | AFFO in 5/5 Perioden |
+| BXP | 10 | FFO, FFO_PER_SHARE | FFO in 5/5 Perioden |
+| CCI | 10 | AFFO, AFFO_PER_SHARE | AFFO in 5/5 Perioden |
+| ESS | 10 | FFO_PER_SHARE, CORE_FFO_PER_SHARE | Keine Gesamtbeträge; 2 Per-Share-Typen in 5/5 Perioden |
+| FRT | 10 | FFO, FFO_PER_SHARE | FFO in 5/5 Perioden |
+| GLPI | 14 | AFFO, AFFO_PER_SHARE, FFO, FFO_PER_SHARE | AFFO in 5/5 Perioden; FFO in 2/5 Perioden |
+| IRM | 10 | AFFO, AFFO_PER_SHARE | AFFO in 5/5 Perioden |
+| O | 20 | FFO, FFO_PER_SHARE, AFFO, AFFO_PER_SHARE | FFO und AFFO jeweils in 5/5 Perioden |
+| PSA | 5 | CORE_FFO_PER_SHARE | Nur Core FFO je Aktie in 5/5 Perioden |
+| REG | 10 | AFFO, AFFO_PER_SHARE | AFFO in 5/5 Perioden |
+| SPG | 10 | FFO_PER_SHARE, REAL_ESTATE_FFO_PER_SHARE | Zwei getrennte Per-Share-Typen in 5/5 Perioden |
+| UDR | 10 | FFO_PER_SHARE, FFOA_PER_SHARE | Zwei getrennte Per-Share-Typen in 5/5 Perioden |
+| VICI | 20 | FFO, FFO_PER_SHARE, AFFO, AFFO_PER_SHARE | FFO und AFFO jeweils in 5/5 Perioden |
+| VNO | 0 | – | Keine Metriken; separat vorbereiteter FFO-/FFOA-Backfill bleibt ausstehend |
+
+**Interpretation:** Die 149 Live-Zeilen für die 13 abgedeckten REITs besitzen zusammen weiterhin fünf Quartalsperioden bis Q3 2026. Gesamtbeträge fehlen nicht automatisch deshalb, weil ein Unternehmen nur Per-Share-Werte veröffentlicht oder im geprüften Supplement nur diese Kennzahlvariante vorliegt. Es werden keine Gesamtbeträge aus Aktienzahl oder gerundeten Schlagzeilen zurückgerechnet, solange die Quelle keinen belastbaren Wert dafür liefert. GLPI wird mit AFFO als vollständiger Fünf-Quartals-Reihe geführt; seine nur zwei vorhandenen FFO-Perioden bleiben als Teilreihe sichtbar und werden nicht künstlich aufgefüllt.
+
+### REIT-spezifische Ausschüttungsreihen
+
+Die separaten REIT-Dividenden- und Zahlungstabellen sind noch schmaler als die Kennzahlenabdeckung:
+
+| Ticker | REIT-Quartalszeilen | Monatliche Zahlungen |
+|---|---:|---:|
+| BXP | 5 | 0 |
+| FRT | 5 | 0 |
+| O | 4 | 24 |
+| REG | 5 | 0 |
+| UDR | 5 | 6 |
+
+Damit besitzen **5 von 14** MVP-REITs eine separate REIT-Dividendenreihe; nur O und UDR haben zusätzlich monatliche Zahlungsdatensätze. Bei den übrigen Titeln werden Dividendendaten aus den dafür vorgesehenen SEC- und Unternehmensankündigungsquellen getrennt gehalten. Fehlende REIT-spezifische Zahlungszeilen dürfen nicht als 0 USD interpretiert werden.
+
+### Strukturprüfung
+
+Für die 149 Metrikzeilen der 13 abgedeckten MVP-REITs ergab die aktuelle Prüfung:
+
+- 0 fehlende oder unsichere HTTPS-Quellenlinks.
+- 0 fehlende period_start-Werte.
+- 0 fehlende Einheiten.
+- 0 doppelte Live-Unique-Schlüssel.
+- Letzte Berichtsperiode für alle 13 Unternehmen: 30.09.2026.
+
+Diese Prüfung bestätigt die Struktur und Quellen-URL, nicht die unabhängige Richtigkeit aller 149 Zahlen. Die Einzelquellenprüfung und die in diesem Dokument notierten Rundungsabweichungen bleiben deshalb erhalten.

@@ -164,3 +164,19 @@ test("The global REIT metrics inventory is distinguished from the verified 14-ti
   assert.match(research, /0 doppelte Schlüssel/);
   assert.match(research, /0 fehlende oder unsichere HTTPS-Quellenlinks/);
 });
+
+ 
+test("The latest REIT coverage snapshot distinguishes metric types and dividend series per ticker", () => {
+  for (const ticker of ["AMT", "BXP", "CCI", "ESS", "FRT", "GLPI", "IRM", "O", "PSA", "REG", "SPG", "UDR", "VICI", "VNO"]) {
+    assert.ok(research.includes("| " + ticker + " |"), "Missing ticker coverage row: " + ticker);
+  }
+  assert.match(research, /GLPI \| 14 \| AFFO, AFFO_PER_SHARE, FFO, FFO_PER_SHARE \| AFFO in 5\/5 Perioden; FFO in 2\/5 Perioden/);
+  assert.match(research, /ESS \| 10 \| FFO_PER_SHARE, CORE_FFO_PER_SHARE/);
+  assert.match(research, /PSA \| 5 \| CORE_FFO_PER_SHARE/);
+  assert.match(research, /SPG \| 10 \| FFO_PER_SHARE, REAL_ESTATE_FFO_PER_SHARE/);
+  assert.match(research, /UDR \| 10 \| FFO_PER_SHARE, FFOA_PER_SHARE/);
+  assert.match(research, /5 von 14/);
+  assert.match(research, /O \| 4 \| 24/);
+  assert.match(research, /UDR \| 5 \| 6/);
+  assert.match(research, /0 fehlende oder unsichere HTTPS-Quellenlinks/);
+});

@@ -1143,6 +1143,32 @@ test("Trade-Republic-Import verarbeitet den vollständigen 23-Spalten-Export und
   assert.match(html, /andere Buchungen \(z\. B\. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen\) wurden ignoriert/);
 });
 
+
+test("Trade-Republic-Import nutzt asset_class, damit Krypto und Derivate nicht auf gleichnamige Aktien-Ticker fallen", () => {
+  const csv = [
+    "date,category,type,asset_class,symbol,shares,price,amount,transaction_id",
+    "2026-03-01,TRADING,BUY,CRYPTO,BTC,0.01,90000,-900,crypto-btc",
+    "2026-03-02,TRADING,BUY,DERIVATIVE,LINK,1,20,-20,derivative-link",
+    "2026-03-03,TRADING,BUY,FUND,US9256521090,2,30,-60,fund-with-isin",
+    "2026-03-04,TRADING,BUY,FUND,BTC,1,50,-50,fund-without-isin",
+    "2026-03-05,TRADING,BUY,STOCK,LINK,1,20,-20,stock-link"
+  ].join("\n");
+
+  const parsed = api.parseBrokerCsv(csv, "trade_republic");
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].type, "BUY");
+  assert.equal(parsed.trades[0].isin, "US9256521090");
+  assert.equal(parsed.trades[0].ticker, "");
+  assert.equal(parsed.trades[1].ticker, "LINK");
+  assert.equal(parsed.unsupportedAssetClasses, 3);
+  assert.equal(parsed.ignored, 3);
+  assert.equal(parsed.unsupported, 0);
+  assert.deepEqual(plain(api.getPortfolioImportNoticeCounts(parsed)), { ignored: 0, unsupported: 0 });
+  assert.match(html, /state\.parsed\.unsupportedAssetClasses/);
+  assert.match(html, /um Ticker-Verwechslungen zu vermeiden/);
+});
+
+
 test("Scalable-Capital-Import verarbeitet das 14-Spalten-Exportlayout mit ausgeführten Trades", () => {
   const csv = [
     "date;time;status;reference;description;assetType;type;isin;shares;price;amount;fee;tax;currency",

@@ -49,7 +49,7 @@ Der Workflow `.github/workflows/supabase-migration-validation.yml` führt daher 
 
 Der benötigte historische Schema-Stand wurde erneut gesucht, bevor eine Rekonstruktion begonnen wird:
 
-- Der aktuelle Feature-Tree enthält 179 Dateien und 91 versionierte SQL-Migrationen, aber kein separates Initialschema, keinen historischen Schema-Dump und keine vor der ersten Migration liegende Baseline-Datei.
+- Der aktuelle Feature-Tree enthält 182 Dateien und 91 versionierte SQL-Migrationen, aber kein separates Initialschema, keinen historischen Schema-Dump und keine vor der ersten Migration liegende Baseline-Datei.
 - Der reconciliierte Integrationszweig enthält denselben 91-Dateien-Migrationsbestand; auch dort liegt kein separates Ausgangsschema vor.
 - Die Repository-Historie beginnt am 21.12.2026 mit einem Website-Upload. Die erste registrierte Supabase-Migration folgt am 22.12.2026 um 14:19:55 UTC und setzt bereits vorhandene Tabellen voraus.
 - Die verfügbare Supabase-Remote-Migrationshistorie enthält 67 Migrationen und deren SQL-Statements. Sie enthält nicht das davor manuell angelegte Ausgangsschema.
@@ -62,7 +62,7 @@ Der benötigte historische Schema-Stand wurde erneut gesucht, bevor eine Rekonst
 
 - Der read-only Remote-Ledger vom 31.12.2026 ist als datierter Fixture unter `supabase/fixtures/migration-ledger-2026-12-31.json` abgelegt.
 - `scripts/validate_migration_ledger.py` vergleicht Versionsnummern und Namen der lokalen Dateien mit genau diesem Snapshot und verlangt exakt die dort dokumentierte Liste der 24 ausstehenden Migrationen.
-- Sechs Python-Unit-Tests decken gültige Sets, fehlende Remote-Quellen, Namensabweichungen, doppelte lokale/remote Versionen und abweichende Pending-Listen ab.
+- Sieben Python-Unit-Tests decken gültige Sets, fehlende Remote-Quellen, Namensabweichungen, doppelte lokale/remote Versionen und abweichende Pending-Listen ab.
 - Die Migration-CI führt jetzt zusätzlich zum PostgreSQL-17-Syntaxparser diesen Offline-Abgleich und die Unit-Tests aus. Der Snapshot ist datiert und ersetzt keine neue Live-Prüfung.
 - Vor einem echten Deployment bleiben `supabase migration list --remote` und `supabase db push --dry-run --remote` zwingend. Für beide Befehle ist der aktuelle Remote-Zustand zu prüfen; der Snapshot vom 31.12. darf nicht als Live-Bestätigung behandelt werden.
 

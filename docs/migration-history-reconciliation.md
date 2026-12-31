@@ -71,7 +71,7 @@ Der Supabase-Migrationsledger wurde erneut read-only gelesen und gegen den Featu
 - Lokal vorhanden, remote noch nicht registriert: **24**.
 - Fehlende oder doppelte Zeitstempel im lokalen Bestand: **0**.
 
-Der genaue Remote-Bestand und die ausdrücklich erwartete Pending-Liste sind in `supabase/fixtures/migration-ledger-2026-12-31.json` eingefroren. `scripts/validate_migration_ledger.py` validiert diesen datierten Vergleich offline. Dazu gehören sechs Standardbibliothek-Unit-Tests unter `scripts/test_validate_migration_ledger.py`. Der CI-Workflow führt den Offline-Abgleich nach dem PostgreSQL-17-Syntaxcheck aus.
+Der genaue Remote-Bestand und die ausdrücklich erwartete Pending-Liste sind in `supabase/fixtures/migration-ledger-2026-12-31.json` eingefroren. `scripts/validate_migration_ledger.py` validiert diesen datierten Vergleich offline. Dazu gehören sieben Standardbibliothek-Unit-Tests unter `scripts/test_validate_migration_ledger.py`. Der CI-Workflow führt den Offline-Abgleich nach dem PostgreSQL-17-Syntaxcheck aus.
 
 **Wichtig:** Das ist kein Supabase-CLI-Dry-Run und kein Nachweis des aktuellen Remote-Zustands nach dem 31.12.2026. Vor jeder Live-Aktion müssen Remote-Liste und Dry-Run erneut gegen das Projekt ausgeführt werden. Der fehlende historische Ausgangs-Schema-Stand bleibt ein separates Release-Gate; der Offline-Snapshot löst ihn nicht.
 

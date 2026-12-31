@@ -331,3 +331,17 @@ Der neue Offline-Preflight wurde im PR-Merge-Kontext ausgeführt:
 Der Feature-Branch und integration/reconcile-migration-duplicates besitzen nach der Synchronisierung denselben Dateibaum: 182 Dateien und 91 SQL-Migrationen. Der Integrationszweig enthält main als Vorfahren und hält die drei Duplikate aus dem ausführbaren Migrationsordner heraus.
 
 **Operative Regel:** PR #1 nicht unverändert nach main mergen. Die reconciliierte Integrationsspur ist für eine spätere separate Zusammenführung vorbereitet; es wurde dafür kein neuer PR erstellt und keine PR- oder Main-Änderung durchgeführt. Der Live-Supabase-Stand bleibt unverändert. Auch mit sauberem Offline-Preflight ist vor einer Live-Migration weiterhin der echte aktuelle CLI-Dry-Run notwendig; die historische Ausgangs-Baseline ist ein separates Release-Gate.
+
+
+---
+
+## Nachtrag · Direkt validierte Integrationsspur · 31.12.2026
+
+Direkte Push-CI auf integration/reconcile-migration-duplicates ist vollständig grün:
+
+- 373/373 Frontend-Regressionstests, Deno-Typechecks und Auth-Guard-Tests erfolgreich.
+- PostgreSQL-17-Parser: 91 Dateien, 91 eindeutige Versionen, 377 Top-Level-Anweisungen.
+- Python-Migrations-Ledger-Preflight: 7/7 Unit-Tests bestanden.
+- Datierter Offline-Ledger-Abgleich: 67 remote angewendet, 91 lokal, 24 pending.
+
+Der Feature- und Integrationszweig besitzen identische Datei-Bäume (182 Dateien); der Integrationszweig ist die bereinigte, direkt validierte Integrationsspur. PR #1s Merge-Tree bleibt separat blockiert, weil GitHub darin drei byteidentische Dateien aus main zusätzlich einbindet. Keine Zusammenführung nach main und keine Live-Supabase-Aktion wurde ausgeführt.

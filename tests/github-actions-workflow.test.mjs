@@ -38,3 +38,8 @@ test("Frontend-CI verwendet gepinnte Node-24-kompatible Actions und nur Leserech
   );
   assert.match(workflow, /^        run: node --test tests\/\*\.test\.mjs$/m);
 });
+
+ 
+test("Frontend-CI runs directly on feature and reconciled integration branches", () => {
+  assert.match(workflow, /push:\n    branches:\n      - main\n      - 'improve\/\*\*'\n      - 'integration\/\*\*'/);
+});

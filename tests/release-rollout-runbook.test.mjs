@@ -183,7 +183,7 @@ test("Release-Runbook führt alle vierundzwanzig ausstehenden Migrationen und di
   assert.match(runbook, /Vierundzwanzig noch nicht angewendete SQL-Dateien/);
   assert.match(runbook, /Die siebzehn Seed-Migrationen enthalten jetzt 35 quellenbestätigte Zahlungseinträge/);
   assert.match(runbook, /GIS, CLX, HRL, EIX, CAG, KMB und CCI/);
-  assert.ok(runbook.includes("dreiundzwanzig jüngsten Zielankündigungen (AMT, GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT, VICI)"));
+  assert.ok(runbook.includes("fünfundzwanzig jüngsten Zielankündigungen (AMT, GIS, CLX, HRL, EIX, CAG, KMB, CCI, PSA, PFE, CB, NUE, APH, MOS, APD, BEN, REG, CMCSA, CPB, GPC, MKC, FRT, VICI, GD, ABT)"));
   assert.ok(runbook.includes("Amphenol (APH: 0,15 USD am 13.01.2027"));
   assert.ok(runbook.includes("Mosaic (MOS: 0,22 USD am 18.03.2027"));
   assert.ok(runbook.includes("search_mvp_securities_with_valuation_filters_v4"));

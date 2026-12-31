@@ -812,3 +812,23 @@ Nach der abgeschlossenen Feature-/Integrationsvalidierung wurde ein separater Re
 Der Branch wird bei Änderungen jeweils als ein Snapshot-Commit direkt auf dem aktuellen main-Elterncommit gehalten. Es wurde kein Pull Request eröffnet, kein Merge nach main durchgeführt und keine Production-Promotion ausgeführt. Live-Supabase ist unverändert. Der ursprüngliche PR #1 bleibt als Entwicklungs- und Review-Spur offen; wegen seiner drei zusätzlichen byteidentischen SQL-Dateien darf er nicht unverändert gemergt werden.
 
 **Offene Januar-Gates bleiben unverändert:** historische Datenbank-Ausgangs-Baseline vor 20261222141955 wiederfinden; aktuellen Live-CLI-Migrationsvergleich und Dry-Run ausführen; 24 Migrationen fachlich abnehmen; get-company-analysis gezielt nach Freigabe deployen; Browser-/Broker-CSV-Abnahme mit echten anonymisierten Exporten; Impressum und Datenschutzerklärung vervollständigen. Dieser Release-Kandidat ist eine geprüfte technische Snapshot-Basis, noch keine Produktionsfreigabe.
+
+
+---
+
+## 39. Dividend-Status-Override nach REIT-RPC-Update abgesichert · 31.12.2026
+
+Beim erneuten Review der 24 noch offenen Migrationen wurde eine Reihenfolge-Regression gefunden: Die Migration `20261227180000_add_dividend_status_event_guard.sql` führt einen issuer-bestätigten Aussetzungs-/Wiederaufnahme-Status ein und berücksichtigt ihn zunächst in der Bewertungs-Suchfunktion v4. Die nachfolgende Migration `20261228000000_make_reit_pe_not_applicable.sql` definiert v4 und die vom Aktienfinder verwendete v5 erneut, hatte dabei aber die Statusprüfung nicht übernommen. Nach Ausführung beider Migrationen hätte daher die spätere RPC-Version eine alte SEC-Dividendenrate trotz FMC-Aussetzung wieder als aktuell behandeln können.
+
+### Korrektur im Quellstand
+
+- Beide RPC-Versionen v4 und v5 lesen jetzt das jüngste Statusereignis mit `effective_date <= current_date`; die Sortierung erfolgt deterministisch nach Wirksamkeits- und Ankündigungsdatum.
+- Bei `suspended` werden annualisierte Dividende und Rendite unterdrückt und der Datenstatus als `suspended` ausgewiesen. Ein späteres, wirksames `reinstated`-Ereignis kann die Aussetzung entsprechend der zeitlichen Reihenfolge wieder aufheben.
+- Die Tabelle `public.company_dividend_status_events` aktiviert jetzt ausdrücklich Row Level Security. Die bestehenden Rechte bleiben backend-only: `public`, `anon` und `authenticated` werden widerrufen; `service_role` behält die benötigten Schreib-/Leserechte.
+- Ein zusätzlicher Node-Regressionstest prüft den RLS-Schutz, die FMC-Quelle und beide RPC-Funktionskörper. Er läuft automatisch über `node --test tests/*.test.mjs`.
+
+### Verifikation und Grenzen
+
+Die Quelländerungen werden in Feature-, Integrations- und Release-Zweig synchronisiert. Die Korrektur verändert die Gesamtzahl der Migrationen nicht: weiterhin 91 lokale SQL-Dateien, 67 im Live-Ledger registriert und 24 ausstehend. Die neue RLS-Regel und die Statusfunktion wurden **nicht** live angewendet; die Live-Datenbank bleibt unverändert. Ein vollständiger Clean-Replay und der echte Supabase-CLI-Dry-Run bleiben wegen der fehlenden historischen Baseline weiterhin offen.
+
+Unabhängiger Folgepunkt: `get-company-analysis` läuft live weiterhin auf Version 28 und enthält noch nicht alle Sicherheits- und Bewertungsabfragen des aktuellen Release-Quellstands. Es wurde kein Edge-Function-Deployment durchgeführt.

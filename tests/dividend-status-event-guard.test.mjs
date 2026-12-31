@@ -51,11 +51,11 @@ for (const functionName of [
   test(functionName + " keeps the latest dividend-status event authoritative", function () {
     const body = extractFunction(reitMigration, functionName);
     assert.ok(body.includes("from public.company_dividend_status_events e"));
-    assert.ok(body.includes("e.effective_date <= current_date"));
-    assert.ok(body.includes("order by e.effective_date desc, e.announcement_date desc"));
-    const suppressed = body.match(/when dividend_status_event\.event_type = 'suspended' then null/g) || [];
+    assert.match(body, /e\.effective_date\s*<=\s*current_date/);
+    assert.match(body, /order by e\.effective_date desc\s*,\s*e\.announcement_date desc/);
+    const suppressed = body.match(/when dividend_status_event\.event_type\s*=\s*'suspended'\s+then\s+null/g) || [];
     assert.equal(suppressed.length, 2, "Suspension must suppress both annualized dividend and dividend yield");
-    assert.ok(body.includes("when dividend_status_event.event_type = 'suspended' then 'suspended'"));
+    assert.match(body, /when dividend_status_event\.event_type\s*=\s*'suspended'\s+then\s*'suspended'/);
     assert.ok(body.includes("not_applicable_reit"));
     assert.ok(body.includes("public.reit_metrics"));
   });

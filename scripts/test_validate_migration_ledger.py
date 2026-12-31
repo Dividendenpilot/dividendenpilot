@@ -92,5 +92,19 @@ class ValidateMigrationLedgerTests(unittest.TestCase):
             MODULE.validate_migration_ledger(migrations, self.snapshot(remote=remote))
 
 
+    def test_byte_identical_sql_under_different_versions_is_rejected(self):
+        migrations = self.make_dir({
+            "20261222141955_add_sec_facts_job_orchestration.sql": "select 2;",
+            "20261225120000_bank_metric_quarter_dedup.sql": "select 1;",
+            "20261225130000_scope_public_security_search_to_verified_mvp.sql": "select 1;",
+        })
+        expected = [
+            {"version": "20261225120000", "name": "bank_metric_quarter_dedup"},
+            {"version": "20261225130000", "name": "scope_public_security_search_to_verified_mvp"},
+        ]
+        with self.assertRaisesRegex(ValueError, "Byte-identical SQL migration files detected"):
+            MODULE.validate_migration_ledger(migrations, self.snapshot(expected=expected))
+
+
 if __name__ == "__main__":
     unittest.main()

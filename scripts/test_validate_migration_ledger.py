@@ -40,7 +40,7 @@ class ValidateMigrationLedgerTests(unittest.TestCase):
     def test_valid_remote_and_pending_set(self):
         migrations = self.make_dir({
             "20261222141955_add_sec_facts_job_orchestration.sql": "select 1;",
-            "20261225120000_bank_metric_quarter_dedup.sql": "select 1;",
+            "20261225120000_bank_metric_quarter_dedup.sql": "select 2;",
         })
         result = MODULE.validate_migration_ledger(migrations, self.snapshot())
         self.assertEqual(result["remote_count"], 1)
@@ -57,7 +57,7 @@ class ValidateMigrationLedgerTests(unittest.TestCase):
     def test_remote_and_local_names_must_match(self):
         migrations = self.make_dir({
             "20261222141955_wrong_remote_name.sql": "select 1;",
-            "20261225120000_bank_metric_quarter_dedup.sql": "select 1;",
+            "20261225120000_bank_metric_quarter_dedup.sql": "select 2;",
         })
         with self.assertRaisesRegex(ValueError, "names differ"):
             MODULE.validate_migration_ledger(migrations, self.snapshot())
@@ -65,8 +65,8 @@ class ValidateMigrationLedgerTests(unittest.TestCase):
     def test_duplicate_local_version_is_rejected(self):
         migrations = self.make_dir({
             "20261222141955_add_sec_facts_job_orchestration.sql": "select 1;",
-            "20261222141955_second_name.sql": "select 1;",
-            "20261225120000_bank_metric_quarter_dedup.sql": "select 1;",
+            "20261222141955_second_name.sql": "select 2;",
+            "20261225120000_bank_metric_quarter_dedup.sql": "select 3;",
         })
         with self.assertRaisesRegex(ValueError, "Duplicate local migration version"):
             MODULE.validate_migration_ledger(migrations, self.snapshot())
@@ -74,7 +74,7 @@ class ValidateMigrationLedgerTests(unittest.TestCase):
     def test_unexpected_or_missing_pending_file_is_rejected(self):
         migrations = self.make_dir({
             "20261222141955_add_sec_facts_job_orchestration.sql": "select 1;",
-            "20261225130000_scope_public_security_search_to_verified_mvp.sql": "select 1;",
+            "20261225130000_scope_public_security_search_to_verified_mvp.sql": "select 2;",
         })
         with self.assertRaisesRegex(ValueError, "Pending migration set differs"):
             MODULE.validate_migration_ledger(migrations, self.snapshot())
@@ -82,7 +82,7 @@ class ValidateMigrationLedgerTests(unittest.TestCase):
     def test_duplicate_remote_version_is_rejected(self):
         migrations = self.make_dir({
             "20261222141955_add_sec_facts_job_orchestration.sql": "select 1;",
-            "20261225120000_bank_metric_quarter_dedup.sql": "select 1;",
+            "20261225120000_bank_metric_quarter_dedup.sql": "select 2;",
         })
         remote = [
             {"version": "20261222141955", "name": "add_sec_facts_job_orchestration"},

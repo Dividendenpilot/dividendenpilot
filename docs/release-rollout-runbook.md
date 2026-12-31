@@ -290,3 +290,28 @@ supabase functions deploy import-sec-facts --yes --remote=wohbjgxoxxgwxffnjraa
 - **Deployment-Versuch:** Vercel lehnte `POST /v13/deployments` am 27.12.2026 mit `402 payment_required` / `api-deployments-free-per-day` ab. Die Meldung nennt mehr als 100 Deployments am Tag und `retryAfter=86400` Sekunden.
 - **CLI-Fallback:** In der Arbeitsumgebung ist kein `vercel`-CLI installiert und kein bestehender Vercel-Sandbox-Session-Kontext verfügbar. Ein neuer Sandbox-Rechner wäre eine Team-Ressource und wird ohne ausdrückliche Kostenfreigabe nicht angelegt.
 - **Freigabestatus:** Kein Tarifwechsel, keine Abrechnungseinstellung, kein kostenpflichtiger Sandbox-Rechner und keine Production-Promotion wurden ausgelöst. Die Production bleibt unverändert. Bis ein Preview-Build nach dem Quota-Reset bzw. einer vom Projektinhaber autorisierten Lösung verfügbar ist, darf die letzte Preview nicht als Nachweis der jüngsten `DELIVERY/...`-Warnlogik ausgegeben werden.
+
+
+---
+
+## Nachtrag · Migrations-Preflight und Baseline-Grenze · 31.12.2026
+
+Der am 31.12. read-only abgerufene Remote-Ledger enthält 67 registrierte Migrationen. Im Feature-Branch liegen 91 SQL-Dateien mit eindeutigen Versionsnummern; alle 67 Remote-Versionen besitzen eine lokale Datei und exakt 24 lokale Migrationen sind ausstehend. Die Migrationsnamen stimmen für alle 67 Remote-Versionen überein.
+
+Für die Wiederholbarkeit liegt der Ledger-Snapshot unter `supabase/fixtures/migration-ledger-2026-12-31.json`. CI führt jetzt zusätzlich aus:
+
+```bash
+python scripts/validate_migration_ledger.py
+python -m unittest discover -s scripts -p 'test_*.py'
+```
+
+Der Validator prüft lokal Versionsnummern, Namen, fehlende Remote-Dateien und die exakt erwartete 24er-Pending-Liste. Er liest weder Zugangsdaten noch eine Datenbank und schreibt nichts. Es ist nur ein datierter Offline-Check.
+
+**Nicht gelöst:** Das ursprüngliche Ausgangsschema vor `20261222141955` ist weiterhin nicht in Repository, Supabase-Migrationsledger oder den verfügbaren Projektdateien vorhanden. Ein heutiger Live-Schema-Dump ist kein Ersatz, weil er bereits die 67 angewendeten Migrationen enthält. Ohne die historische Baseline darf kein vollständiger Clean-Replay behauptet werden.
+
+**Verbindlicher Live-Preflight vor einer separat freigegebenen Anwendung:**
+
+1. Neu `supabase migration list --remote` ausführen und genau 67 angewendete / 24 ausstehende Versionen bestätigen.
+2. Neu `supabase db push --dry-run --remote` ausführen und exakt dieselben 24 Dateien bestätigen.
+3. Bei jeder Abweichung abbrechen. Keine `migration repair`, kein `--include-all` und kein Hosted-Push als Workaround.
+4. Erst nach gefundener/validierter Ausgangs-Baseline und erfolgreichem vollständigem Replay die 24 Änderungen einzeln fachlich abnehmen. Live-Migration bleibt separat freigabepflichtig.

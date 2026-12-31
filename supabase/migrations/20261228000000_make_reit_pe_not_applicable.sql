@@ -161,8 +161,8 @@ order by
  candidate_rows.ticker
 limit least(greatest(coalesce(result_limit,20),1),50);
 $function$;
-revoke all on function public.search_mvp_securities_with_valuation_filters_v4(text,text,text,numeric,numeric,numeric,integer,text) from public;
-grant execute on function public.search_mvp_securities_with_valuation_filters_v4(text,text,text,numeric,numeric,numeric,integer,text) to anon,authenticated,service_role;
+revoke all on function public.search_mvp_securities_with_valuation_filters_v4(text,text,text,numeric,numeric,numeric,integer,text) from public, anon, authenticated;
+grant execute on function public.search_mvp_securities_with_valuation_filters_v4(text,text,text,numeric,numeric,numeric,integer,text) to service_role;
 
 
 -- Apply the same EPS-based KGV exception to the live v5 RPC used by the website.

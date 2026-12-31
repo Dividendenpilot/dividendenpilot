@@ -41,3 +41,20 @@ test("Public stock finder bounds all user-supplied text filters and result count
   assert.match(body, /limit least\(greatest\(coalesce\(result_limit,\s*20\),\s*1\),\s*50\)/);
   assert.match(body, /ps\.mapping_status\s*=\s*'verified'/);
 });
+
+
+test("Legacy v4 search RPC stays server-only after the final migration", function () {
+  const revoke = migration.indexOf(
+    "revoke all on function public.search_mvp_securities_with_valuation_filters_v4("
+  );
+  const nextFunction = migration.indexOf(
+    "CREATE OR REPLACE FUNCTION public.search_mvp_securities_with_valuation_filters_v5(",
+    revoke
+  );
+  assert.ok(revoke >= 0 && nextFunction > revoke, "The v4 ACL block must precede the v5 public RPC.");
+  const acl = migration.slice(revoke, nextFunction).replace(/\\s+/g, " ").toLowerCase();
+  assert.match(acl, /from public, anon, authenticated/);
+  assert.match(acl, /grant execute on function public\\.search_mvp_securities_with_valuation_filters_v4\\([^;]+\\) to service_role/);
+  assert.doesNotMatch(acl, /grant execute on function public\\.search_mvp_securities_with_valuation_filters_v4\\([^;]+\\) to anon/);
+  assert.doesNotMatch(acl, /grant execute on function public\\.search_mvp_securities_with_valuation_filters_v4\\([^;]+\\) to authenticated/);
+});

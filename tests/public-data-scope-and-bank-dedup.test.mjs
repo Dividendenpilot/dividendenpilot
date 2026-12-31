@@ -38,7 +38,7 @@ test("The pending public portfolio resolver caps database work at 50 verified MV
   assert.ok(start >= 0, "Missing pending portfolio resolver definition");
   const resolver = sql.slice(start);
   assert.match(resolver, /set search_path to ''/);
-  assert.match(resolver, /from generate_series\(\s*1,\s*least\(coalesce\(cardinality\(isin_values\),\s*0\),\s*50\)\s*\) as i\(ordinality\)/);
+  assert.match(resolver, /from generate_series\(\s*1,\s*case\s+when coalesce\(cardinality\(name_values\),\s*0\)\s*<=\s*50\s+then least\(coalesce\(cardinality\(isin_values\),\s*0\),\s*50\)\s+else 0\s+end\s*\) as i\(ordinality\)/);
   assert.match(resolver, /length\(trim\(coalesce\(isin_values\[i\.ordinality\],''\)\)\) between 1 and 32/);
   assert.match(resolver, /length\(trim\(coalesce\(name_values\[i\.ordinality\],''\)\)\) between 1 and 256/);
   assert.match(resolver, /p\.provider = 'sparcero_iex'/);

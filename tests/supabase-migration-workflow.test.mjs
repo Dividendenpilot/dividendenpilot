@@ -37,3 +37,18 @@ test("the validator checks timestamp uniqueness and PostgreSQL syntax", () => {
   assert.match(validator, /Duplicate migration version/);
   assert.match(validator, /No SQL migration files found/);
 });
+
+ 
+test("migration CI verifies the dated remote ledger snapshot offline", () => {
+  assert.match(workflow, /python scripts\/validate_migration_ledger\.py/);
+  assert.match(workflow, /python -m unittest discover -s scripts -p 'test_\*\.py'/);
+  assert.match(validator, /PostgreSQL 17/);
+  const ledgerValidator = readFileSync(
+    new URL("../scripts/validate_migration_ledger.py", import.meta.url),
+    "utf8",
+  );
+  assert.match(ledgerValidator, /expected_pending/);
+  assert.match(ledgerValidator, /Remote migrations missing locally/);
+  assert.match(ledgerValidator, /Duplicate local migration version/);
+  assert.match(ledgerValidator, /live Supabase CLI/);
+});

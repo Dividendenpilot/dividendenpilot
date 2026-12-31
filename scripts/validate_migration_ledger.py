@@ -7,6 +7,7 @@ the required live Supabase CLI preflight.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -39,6 +40,8 @@ def validate_migration_ledger(migrations_dir: Path, ledger: dict[str, Any]) -> d
         raise ValueError(f"Migration directory does not exist: {migrations_dir}")
 
     local_by_version: dict[str, str] = {}
+    local_by_digest: dict[str, str] = {}
+    duplicate_contents: list[tuple[str, str]] = []
     for path in sorted(migrations_dir.glob("*.sql")):
         match = FILENAME_PATTERN.fullmatch(path.name)
         if not match:
@@ -47,6 +50,16 @@ def validate_migration_ledger(migrations_dir: Path, ledger: dict[str, Any]) -> d
         if version in local_by_version:
             raise ValueError(f"Duplicate local migration version {version}: {path.name}")
         local_by_version[version] = name
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        previous_path = local_by_digest.get(digest)
+        if previous_path is not None:
+            duplicate_contents.append((previous_path, path.name))
+        else:
+            local_by_digest[digest] = path.name
+
+    if duplicate_contents:
+        pairs = "; ".join(f"{first} == {second}" for first, second in duplicate_contents)
+        raise ValueError("Byte-identical SQL migration files detected: " + pairs)
 
     if not local_by_version:
         raise ValueError("No local SQL migration files found.")

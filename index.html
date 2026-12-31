@@ -4210,10 +4210,23 @@ function parseTradeRepublicCsv(parsed) {
   let corporateActions = 0;
   let transferReceipts = 0;
   let otherDeliveryEntries = 0;
+  let unsupportedAssetClasses = 0;
   const fallbackOccurrences = new Map();
   parsed.records.forEach(record => {
     const category = String(record.category || "").toUpperCase();
     const type = String(record.type || "").toUpperCase().replace(/\s+/g, "_");
+    const assetClass = String(record.asset_class || "").trim().toUpperCase();
+    const rawSymbol = record.symbol || record.ticker || record.isin;
+    const isin = normalizeIsin(rawSymbol) || normalizeIsin(record.isin);
+    if ((assetClass && assetClass !== "STOCK" && assetClass !== "FUND") ||
+        (assetClass === "FUND" && !isin)) {
+      unsupportedAssetClasses++;
+      ignored++;
+      return;
+    }
+    const ticker = assetClass === "FUND"
+      ? ""
+      : (normalizeIsin(rawSymbol) ? normalizeTicker(record.ticker) : normalizeTicker(rawSymbol));
     if (category === "DELIVERY") {
       if (type !== "FREE_RECEIPT") {
         otherDeliveryEntries++;
@@ -4225,9 +4238,6 @@ function parseTradeRepublicCsv(parsed) {
         unsupported++;
         return;
       }
-      const rawSymbol = record.symbol || record.ticker || record.isin;
-      const isin = normalizeIsin(rawSymbol) || normalizeIsin(record.isin);
-      const ticker = normalizeIsin(rawSymbol) ? normalizeTicker(record.ticker) : normalizeTicker(rawSymbol);
       const delta = Math.abs(rawShares);
       const trade = makeImportedTrade("trade_republic", record, {
         date: record.date,
@@ -4267,9 +4277,6 @@ function parseTradeRepublicCsv(parsed) {
       return;
     }
     const delta = Math.abs(rawShares) * (type === "SELL" ? -1 : 1);
-    const rawSymbol = record.symbol || record.ticker || record.isin;
-    const isin = normalizeIsin(rawSymbol) || normalizeIsin(record.isin);
-    const ticker = normalizeIsin(rawSymbol) ? normalizeTicker(record.ticker) : normalizeTicker(rawSymbol);
     const trade = makeImportedTrade("trade_republic", record, {
       date: record.date,
       sharesDelta: delta,
@@ -4288,7 +4295,7 @@ function parseTradeRepublicCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, corporateActions, transferReceipts, otherDeliveryEntries, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, transferReceipts, otherDeliveryEntries, unsupportedAssetClasses, rowCount: parsed.records.length };
 }
 
 function parseScalableCapitalCsv(parsed) {
@@ -4350,7 +4357,7 @@ function parseScalableCapitalCsv(parsed) {
     if (trade) trades.push(trade);
     else unsupported++;
   });
-  return { trades, ignored, unsupported, corporateActions, transferReceipts: 0, otherDeliveryEntries: 0, rowCount: parsed.records.length };
+  return { trades, ignored, unsupported, corporateActions, transferReceipts: 0, otherDeliveryEntries: 0, unsupportedAssetClasses: 0, rowCount: parsed.records.length };
 }
 
 function parseBrokerCsv(rawText, provider) {
@@ -4422,6 +4429,18 @@ function buildPortfolioPositions(transactions, manualMappings, manualOverrides =
       const bName = b.security ? (b.security.ticker || b.security.company_name) : b.name;
       return String(aName || "").localeCompare(String(bName || ""), "de");
     });
+}
+
+function getPortfolioImportNoticeCounts(parsed) {
+  const count = key => {
+    const value = Number(parsed && parsed[key]);
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  };
+  const corporateActions = count("corporateActions");
+  return {
+    ignored: Math.max(0, count("ignored") - corporateActions - count("unsupportedAssetClasses")),
+    unsupported: Math.max(0, count("unsupported") - corporateActions - count("otherDeliveryEntries"))
+  };
 }
 
 function formatPortfolioQuantity(value) {
@@ -4745,11 +4764,13 @@ function renderPortfolioImportPreview() {
   });
 
   const notes = [];
-  if (state.parsed.ignored) notes.push(state.parsed.ignored + " andere Buchungen (z. B. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert; sie fließen nicht in die Bestandsberechnung ein.");
-  if (state.parsed.unsupported) notes.push(state.parsed.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
+  const noticeCounts = getPortfolioImportNoticeCounts(state.parsed);
+  if (noticeCounts.ignored) notes.push(noticeCounts.ignored + " andere Buchungen (z. B. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen) wurden ignoriert; sie fließen nicht in die Bestandsberechnung ein.");
+  if (noticeCounts.unsupported) notes.push(noticeCounts.unsupported + " Buchungen konnten nicht als Kauf oder Verkauf verarbeitet werden.");
   if (state.parsed.corporateActions) notes.push(state.parsed.corporateActions + " Kapitalmaßnahmen (z. B. Aktiensplits, Umtausch oder Einbuchungen) werden noch nicht verrechnet; die Stückzahl kann deshalb abweichen. Bitte den Bestand kontrollieren.");
   if (state.parsed.transferReceipts) notes.push(state.parsed.transferReceipts + " Depotüberträge (FREE_RECEIPT) wurden als Zugang zur Stückzahl erfasst. Ursprüngliches Kaufdatum und Anschaffungswert können daraus nicht rekonstruiert werden; prüfe diese Position bei Bedarf separat.");
   if (state.parsed.otherDeliveryEntries) notes.push(state.parsed.otherDeliveryEntries + " weitere Depotbewegungen (DELIVERY/...) wurden nicht übernommen, weil ihr Buchungstyp nicht eindeutig unterstützt wird. Bitte diese Bewegungen und den resultierenden Bestand manuell prüfen.");
+  if (state.parsed.unsupportedAssetClasses) notes.push(state.parsed.unsupportedAssetClasses + " Buchungen aus nicht als Aktienbestand unterstützten Anlageklassen (z. B. Krypto, Derivate oder Anleihen; Fonds ohne eindeutige ISIN) wurden nicht importiert, um Ticker-Verwechslungen zu vermeiden.");
   if (state.duplicates) notes.push(state.duplicates + " bereits importierte Buchungen wurden als Duplikate erkannt und nicht doppelt gezählt.");
   if (state.resolutionInfo) notes.push(state.resolutionInfo);
   if (unmapped.length) notes.push("Nicht zugeordnete Positionen bleiben im Depot sichtbar, erhalten aber noch keine Kalenderzahlungen. Eine vorhandene ISIN muss eindeutig passen; nur ohne ISIN wird ein eindeutiger Ticker genutzt, und nur ohne beides der eindeutige Firmenname. Widersprüchliche oder mehrdeutige Angaben werden nicht erraten und können manuell zugeordnet werden.");

@@ -269,3 +269,37 @@ test("REIT v5 and portfolio resolver function statements terminate before their 
  assert.match(reitPeMigration, /\$function\$;\s*revoke all on function public\.search_mvp_securities_with_valuation_filters_v5/);
  assert.match(reitPeMigration, /\$function\$;\s*revoke all on function public\.resolve_mvp_portfolio_positions/);
 });
+
+
+test("Legacy live search cannot expose or sort an EPS-based KGV for classified REITs", () => {
+ const sortStart=html.indexOf("function getSortedSearchResults(items)");
+ const sortEnd=html.indexOf("function renderSearchResults()",sortStart);
+ const sorting=html.slice(sortStart,sortEnd);
+ assert.match(sorting,/aIsReitForPe = key === "pe_ratio" && \(a\.pe_data_status === "not_applicable_reit" \|\| isReitCompany\(a\)\)/);
+ assert.match(sorting,/bIsReitForPe = key === "pe_ratio" && \(b\.pe_data_status === "not_applicable_reit" \|\| isReitCompany\(b\)\)/);
+ assert.match(html,/const isReitForPe = item\.pe_data_status === "not_applicable_reit" \|\| isReitCompany\(item\);/);
+ assert.match(html,/KGV nicht anwendbar: Für REITs sind FFO\/AFFO aussagekräftiger/);
+});
+
+test("KGV-filtered searches discard REIT hits returned by an older live v5 function", () => {
+ const start=html.indexOf("async function searchSecurities()");
+ const end=html.indexOf("async function loadCompanyAnalysis(",start);
+ const search=html.slice(start,end);
+ assert.match(search,/const hasPeFilter = Boolean\(minPeRatio \|\| maxPeRatio\)/);
+ assert.match(search,/data\.filter\(item => item\.pe_data_status !== "not_applicable_reit" && !isReitCompany\(item\)\)/);
+ assert.match(search,/excludedReitCount/);
+ assert.match(search,/currentSearchResults = safeData/);
+});
+
+test("Company detail and comparisons suppress stale EPS KGV for REITs independently of RPC status", () => {
+ const comparisonStart=html.indexOf("async function runCompanyComparison()");
+ const comparisonEnd=html.indexOf("function getSortedSearchResults(",comparisonStart);
+ const comparison=html.slice(comparisonStart,comparisonEnd);
+ assert.match(comparison,/const isReitForPe = e\.item\.pe_data_status === "not_applicable_reit" \|\| isReitCompany\(e\.item\)/);
+ const detailStart=html.indexOf("function renderCompanyAnalysis(panel, data)");
+ const detailEnd=html.indexOf("function render",detailStart+20);
+ const detail=html.slice(detailStart,detailEnd);
+ assert.match(detail,/const peNotApplicableReit = searchValuation\.pe_data_status === "not_applicable_reit"/);
+ assert.match(detail,/isReitCompany\(company\) \|\| isReitCompany\(searchValuation\)/);
+ assert.match(detail,/peNotApplicableReit \|\| peUnavailableStatus === "not_applicable_reit"/);
+});

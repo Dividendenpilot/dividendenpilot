@@ -23,7 +23,7 @@ vm.runInContext(
     "portfolioSecurityFromSearchResult, isSafePortfolioResolverMatch, makePortfolioMappingKey, " +
     "buildDirectoryIndexes, resolvePortfolioSecurity, samePortfolioMap, hasPortfolioImportChanges, parseCsvRecords, csvNumber, csvDate, " +
     "nextFallbackTradeOccurrence, makeImportedTrade, parseTradeRepublicCsv, parseScalableCapitalCsv, parseBrokerCsv, " +
-    "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup" +
+    "buildPortfolioPositions, validatePortfolioSnapshot, createPortfolioBackup, parsePortfolioBackup, getPortfolioImportNoticeCounts" +
   "};",
   sandbox,
   { filename: "index.html:portfolio-helpers" }
@@ -88,6 +88,39 @@ test("das vollständige Inline-JavaScript ist syntaktisch gültig", () => {
       () => new vm.Script(source, { filename: `index.html:inline-${index + 1}` })
     );
   });
+});
+
+
+test("Depot-CSV-Vorschau zählt separat erklärte Kapitalmaßnahmen und DELIVERY-Zeilen nicht doppelt", () => {
+  const tradeRepublic = api.getPortfolioImportNoticeCounts({
+    ignored: 3,
+    unsupported: 1,
+    corporateActions: 1,
+    transferReceipts: 1,
+    otherDeliveryEntries: 1
+  });
+  assert.deepEqual(plain(tradeRepublic), { ignored: 2, unsupported: 0 });
+
+  const scalable = api.getPortfolioImportNoticeCounts({
+    ignored: 0,
+    unsupported: 3,
+    corporateActions: 1,
+    transferReceipts: 0,
+    otherDeliveryEntries: 0
+  });
+  assert.deepEqual(plain(scalable), { ignored: 0, unsupported: 2 });
+
+  const ordinaryUnsupported = api.getPortfolioImportNoticeCounts({
+    ignored: 1,
+    unsupported: 2,
+    corporateActions: 0,
+    otherDeliveryEntries: 0
+  });
+  assert.deepEqual(plain(ordinaryUnsupported), { ignored: 1, unsupported: 2 });
+
+  assert.match(html, /const noticeCounts = getPortfolioImportNoticeCounts\(state\.parsed\)/);
+  assert.match(html, /if \(noticeCounts\.ignored\)/);
+  assert.match(html, /if \(noticeCounts\.unsupported\)/);
 });
 
 test("Depot-Backup-Oberfläche besitzt eindeutige IDs und alle Bedienelemente", () => {
@@ -1109,6 +1142,32 @@ test("Trade-Republic-Import verarbeitet den vollständigen 23-Spalten-Export und
   assert.equal(parsed.trades.some(trade => trade.id.includes("dividend")), false);
   assert.match(html, /andere Buchungen \(z\. B\. Dividenden, Zinsen, Überweisungen oder Kartenzahlungen\) wurden ignoriert/);
 });
+
+
+test("Trade-Republic-Import nutzt asset_class, damit Krypto und Derivate nicht auf gleichnamige Aktien-Ticker fallen", () => {
+  const csv = [
+    "date,category,type,asset_class,symbol,shares,price,amount,transaction_id",
+    "2026-03-01,TRADING,BUY,CRYPTO,BTC,0.01,90000,-900,crypto-btc",
+    "2026-03-02,TRADING,BUY,DERIVATIVE,LINK,1,20,-20,derivative-link",
+    "2026-03-03,TRADING,BUY,FUND,US9256521090,2,30,-60,fund-with-isin",
+    "2026-03-04,TRADING,BUY,FUND,BTC,1,50,-50,fund-without-isin",
+    "2026-03-05,TRADING,BUY,STOCK,LINK,1,20,-20,stock-link"
+  ].join("\n");
+
+  const parsed = api.parseBrokerCsv(csv, "trade_republic");
+  assert.equal(parsed.trades.length, 2);
+  assert.equal(parsed.trades[0].type, "BUY");
+  assert.equal(parsed.trades[0].isin, "US9256521090");
+  assert.equal(parsed.trades[0].ticker, "");
+  assert.equal(parsed.trades[1].ticker, "LINK");
+  assert.equal(parsed.unsupportedAssetClasses, 3);
+  assert.equal(parsed.ignored, 3);
+  assert.equal(parsed.unsupported, 0);
+  assert.deepEqual(plain(api.getPortfolioImportNoticeCounts(parsed)), { ignored: 0, unsupported: 0 });
+  assert.match(html, /state\.parsed\.unsupportedAssetClasses/);
+  assert.match(html, /um Ticker-Verwechslungen zu vermeiden/);
+});
+
 
 test("Scalable-Capital-Import verarbeitet das 14-Spalten-Exportlayout mit ausgeführten Trades", () => {
   const csv = [

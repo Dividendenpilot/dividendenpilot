@@ -78,3 +78,13 @@ test("Frontend exposes only the three intentionally public MVP RPCs", () => {
     "search_mvp_securities_with_valuation_filters_v5"
   ]);
 });
+
+
+test("Portfolio resolver batches are capped and company analysis ignores the client MVP flag", () => {
+  assert.ok(html.includes("const entries = [...unique.entries()].slice(0, 250);"));
+  assert.ok(html.includes("const batch = entries.slice(offset, offset + 50);"));
+  assert.ok(html.includes("mvp_only: true"));
+  assert.ok(analysisFunction.includes("const { ticker, exchange, include_iex_daily } = await req.json();"));
+  assert.ok(analysisFunction.includes("const mvpOnly = true;"));
+  assert.equal(analysisFunction.includes("mvp_only"), false);
+});

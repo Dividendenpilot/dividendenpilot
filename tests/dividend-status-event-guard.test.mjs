@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const eventMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227180000_add_dividend_status_event_guard.sql"),
+  "utf8"
+);
+const reitMigration = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261228000000_make_reit_pe_not_applicable.sql"),
+  "utf8"
+);
+
+function extractFunction(source, functionName) {
+  const start = source.toLowerCase().indexOf(
+    `create or replace function public.${functionName.toLowerCase()}(`
+  );
+  assert.ok(start >= 0, `Missing function public.${functionName}`);
+  const bodyStart = source.indexOf("AS $function$", start);
+  assert.ok(bodyStart > start, `Missing SQL body for public.${functionName}`);
+  const bodyEnd = source.indexOf("$function$;", bodyStart);
+  assert.ok(bodyEnd > bodyStart, `Missing SQL terminator for public.${functionName}`);
+  return source.slice(bodyStart, bodyEnd).replace(/\\s+/g, " ").toLowerCase();
+}
+
+test("Dividend status event table is backend-only and protected by RLS", () => {
+  const normalized = eventMigration.replace(/\\s+/g, " ").toLowerCase();
+  assert.ok(normalized.includes("alter table public.company_dividend_status_events enable row level security"));
+  assert.ok(normalized.includes("revoke all on table public.company_dividend_status_events from public, anon, authenticated"));
+  assert.ok(normalized.includes("grant select,insert,update,delete on table public.company_dividend_status_events to service_role"));
+});
+
+test("FMC suspension event is explicitly sourced and dated", () => {
+  const normalized = eventMigration.replace(/\\s+/g, " ").toLowerCase();
+  assert.ok(normalized.includes("s.ticker='fmc'"));
+  assert.ok(normalized.includes("'suspended',date '2026-12-21',date '2026-12-21'"));
+  assert.ok(normalized.includes("investors.fmc.com/news/news-details/2026/fmc-corporation-suspends-quarterly-dividend"));
+});
+
+for (const functionName of [
+  "search_mvp_securities_with_valuation_filters_v4",
+  "search_mvp_securities_with_valuation_filters_v5"
+]) {
+  test(`${functionName} keeps the latest dividend-status event authoritative`, () => {
+    const body = extractFunction(reitMigration, functionName);
+    assert.ok(body.includes("from public.company_dividend_status_events e"));
+    assert.ok(body.includes("e.effective_date <= current_date"));
+    assert.ok(body.includes("order by e.effective_date desc, e.announcement_date desc"));
+    const suppressed = body.match(/when dividend_status_event\\.event_type = 'suspended' then null/g) || [];
+    assert.equal(suppressed.length, 2, "Suspension must suppress both annualized dividend and dividend yield");
+    assert.ok(body.includes("when dividend_status_event.event_type = 'suspended' then 'suspended'"));
+    assert.ok(body.includes("not_applicable_reit"));
+    assert.ok(body.includes("public.reit_metrics"));
+  });
+}

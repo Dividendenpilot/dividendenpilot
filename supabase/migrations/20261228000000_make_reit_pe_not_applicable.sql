@@ -19,6 +19,7 @@ with candidate_rows as (
   s.currency,s.listing_type,s.data_source,c.sector,c.industry,c.industry_de,
   price.close_price market_price,price.currency market_price_currency,price.price_date market_price_date,
   case
+   when dividend_status_event.event_type='suspended' then null
    when announced_dividend.annualized_current_rate is not null
     and announced_dividend.annualized_current_rate<=price.close_price
     and announced_dividend.unit=price.currency||'/shares'
@@ -33,6 +34,7 @@ with candidate_rows as (
    then dividend.annualized_current_rate
    else null end annualized_dividend_per_share,
   case
+   when dividend_status_event.event_type='suspended' then null
    when announced_dividend.annualized_current_rate is not null
     and announced_dividend.annualized_current_rate<=price.close_price
     and announced_dividend.unit=price.currency||'/shares'
@@ -43,8 +45,9 @@ with candidate_rows as (
     and price.price_date>=current_date-7 and dividend.filed>=current_date-548 and price.currency=s.currency
    then round(100*dividend.annualized_current_rate/price.close_price,2)
    else null end dividend_yield_annualized_pct,
-  coalesce(announced_dividend.filed,dividend.filed) dividend_filed,
+  case when dividend_status_event.event_type='suspended' then dividend_status_event.announcement_date else coalesce(announced_dividend.filed,dividend.filed) end dividend_filed,
   case
+   when dividend_status_event.event_type='suspended' then 'suspended'
    when announced_dividend.annualized_current_rate is not null and announced_dividend.annualized_current_rate<=price.close_price then 'current'
    when announced_dividend.annualized_current_rate>price.close_price and price.close_price>0 then 'outlier'
    when dividend.annualized_current_rate>price.close_price and price.close_price>0 then 'outlier'
@@ -81,6 +84,14 @@ with candidate_rows as (
  join public.provider_symbols ps on ps.security_id=s.id and ps.provider='sparcero_iex' and ps.active is true and ps.mapping_status='verified'
  left join public.companies c on c.id=s.company_id
  left join public.company_data_status dividend_status on dividend_status.company_id=s.company_id and dividend_status.data_type='dividends'
+ left join lateral (
+  select e.event_type,e.announcement_date
+  from public.company_dividend_status_events e
+  where e.company_id=s.company_id
+    and e.effective_date<=current_date
+  order by e.effective_date desc,e.announcement_date desc
+  limit 1
+ ) dividend_status_event on true
  left join lateral (select p.close_price,p.currency,p.price_date from public.daily_prices p where p.security_id=s.id order by p.price_date desc limit 1) price on true
  left join lateral (
   select a.dividend_per_share *
@@ -180,6 +191,7 @@ with candidate_rows as (
     price.currency as market_price_currency,
     price.price_date as market_price_date,
     case
+      when dividend_status_event.event_type = 'suspended' then null
       when announced_dividend.annualized_current_rate is not null then
         case
           when announced_dividend.dividend_per_share > 25
@@ -218,6 +230,7 @@ with candidate_rows as (
       else dividend.annualized_current_rate
     end as annualized_dividend_per_share,
     case
+      when dividend_status_event.event_type = 'suspended' then null
       when announced_dividend.annualized_current_rate is not null
         and announced_dividend.dividend_per_share > 0
         and announced_dividend.dividend_per_share <= 25
@@ -255,8 +268,10 @@ with candidate_rows as (
       then round(100 * dividend.annualized_current_rate / price.close_price, 2)
       else null
     end as dividend_yield_annualized_pct,
-    coalesce(announced_dividend.filed, dividend.filed) as dividend_filed,
+    case when dividend_status_event.event_type = 'suspended' then dividend_status_event.announcement_date
+      else coalesce(announced_dividend.filed, dividend.filed) end as dividend_filed,
     case
+      when dividend_status_event.event_type = 'suspended' then 'suspended'
       when announced_dividend.annualized_current_rate is not null
         and (
           announced_dividend.dividend_per_share > 25
@@ -353,6 +368,14 @@ with candidate_rows as (
   left join public.company_data_status dividend_status
     on dividend_status.company_id = s.company_id
    and dividend_status.data_type = 'dividends'
+  left join lateral (
+    select e.event_type, e.announcement_date
+    from public.company_dividend_status_events e
+    where e.company_id = s.company_id
+      and e.effective_date <= current_date
+    order by e.effective_date desc, e.announcement_date desc
+    limit 1
+  ) dividend_status_event on true
   left join lateral (
     select p.close_price, p.currency, p.price_date
     from public.daily_prices p

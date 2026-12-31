@@ -14,6 +14,10 @@ create table public.company_dividend_status_events (
 create index company_dividend_status_events_latest_idx
   on public.company_dividend_status_events(company_id,effective_date desc,announcement_date desc);
 
+-- This table lives in the exposed public schema but is backend-only.
+-- RLS is defense in depth; only service_role receives table privileges below.
+alter table public.company_dividend_status_events enable row level security;
+
 revoke all on table public.company_dividend_status_events from public, anon, authenticated;
 grant select,insert,update,delete on table public.company_dividend_status_events to service_role;
 

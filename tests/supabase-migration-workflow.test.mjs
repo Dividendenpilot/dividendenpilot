@@ -55,7 +55,7 @@ test("migration CI verifies the dated remote ledger snapshot offline", () => {
 
  
 test("migration CI runs directly on feature, integration and release candidate branches", () => {
-  assert.match(workflow, /- 'improve\\/\\*\\*'/);
-  assert.match(workflow, /- 'integration\\/\\*\\*'/);
-  assert.match(workflow, /- 'release\\/\\*\\*'/);
+  assert.ok(workflow.includes("- 'improve/**'"));
+  assert.ok(workflow.includes("- 'integration/**'"));
+  assert.ok(workflow.includes("- 'release/**'"));
 });

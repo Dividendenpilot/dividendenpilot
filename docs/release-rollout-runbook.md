@@ -315,3 +315,19 @@ Der Validator prüft lokal Versionsnummern, Namen, fehlende Remote-Dateien und d
 2. Neu `supabase db push --dry-run --remote` ausführen und exakt dieselben 24 Dateien bestätigen.
 3. Bei jeder Abweichung abbrechen. Keine `migration repair`, kein `--include-all` und kein Hosted-Push als Workaround.
 4. Erst nach gefundener/validierter Ausgangs-Baseline und erfolgreichem vollständigem Replay die 24 Änderungen einzeln fachlich abnehmen. Live-Migration bleibt separat freigabepflichtig.
+
+
+---
+
+## Nachtrag · Merge-Tree-Blocker und sichere Integrationsspur · 31.12.2026
+
+Der neue Offline-Preflight wurde im PR-Merge-Kontext ausgeführt:
+
+- Frontend-CI: 371/371 Tests bestanden, Deno-Checks erfolgreich.
+- Migrations-Preflight-Unit-Tests: 7/7 bestanden.
+- PostgreSQL-17-Parser: erfolgreich.
+- Offline-Ledger-Gate: stoppt den PR-Merge-Tree, weil drei byteidentische SQL-Dateien aus main zusätzlich auftauchen (Versionspräfixe 20261224103000, 20261224110000, 20261224111500). Die Inhalte entsprechen den bereits remote registrierten Versionen 20261224100446, 20261224101951 und 20261224102325. Diese Dateien dürfen nicht als neue Pending-Migrationen übernommen werden.
+
+Der Feature-Branch und integration/reconcile-migration-duplicates besitzen nach der Synchronisierung denselben Dateibaum: 182 Dateien und 91 SQL-Migrationen. Der Integrationszweig enthält main als Vorfahren und hält die drei Duplikate aus dem ausführbaren Migrationsordner heraus.
+
+**Operative Regel:** PR #1 nicht unverändert nach main mergen. Die reconciliierte Integrationsspur ist für eine spätere separate Zusammenführung vorbereitet; es wurde dafür kein neuer PR erstellt und keine PR- oder Main-Änderung durchgeführt. Der Live-Supabase-Stand bleibt unverändert. Auch mit sauberem Offline-Preflight ist vor einer Live-Migration weiterhin der echte aktuelle CLI-Dry-Run notwendig; die historische Ausgangs-Baseline ist ein separates Release-Gate.
